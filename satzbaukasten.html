@@ -934,9 +934,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     opt = opt || {};
     var zz = SB.TAKTE[opt.zz] ? opt.zz : 4, takte = opt.takte || 4, i, s = {
       v: 1, titel: opt.titel || "Neuer Satz", unter: opt.unter || "", zz: zz, tempo: opt.tempo || 96,
-      takte: takte, akk: [], teil: [], stimmen: [], ablauf: "", folge: "", be: false, klassen: ""
+      takte: takte, akk: [], teil: [], tx: [], stimmen: [], ablauf: "", folge: "", be: false, klassen: ""
     };
-    for (i = 0; i < takte; i++) { s.akk.push(""); s.teil.push(""); }
+    for (i = 0; i < takte; i++) { s.akk.push(""); s.teil.push(""); s.tx.push(""); }   // tx: Liedtext unter dem Takt
     var n = opt.stimmen === undefined ? 2 : opt.stimmen;
     for (i = 0; i < n; i++) s.stimmen.push(SB.neueStimme(s, "Gruppe " + (i + 1), "b"));
     return s;
@@ -1025,6 +1025,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Liedtext unter der Melodie: eine Silbe je Ton. Ein Bindestrich trennt Silben eines Worts, „_“ hält einen Ton ohne neue Silbe (Melisma).
   // Liefert je Feld mit Ton die Silbe, gezählt wird ohne Wiederholung. Überzählige Silben fallen weg, fehlende bleiben leer.
   SB.LIEDTEXT_MAX = 800;
+  SB.TAKTTEXT_MAX = 80;                                                  // Liedtext je Takt (s.tx), etwa bei Songs ohne Melodiestimme
   SB.liedSilbenListe = function (text) {
     var teile = [];
     String(text || "").split(/\s+/).forEach(function (w) {
@@ -1043,6 +1044,34 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   SB.liedtextStand = function (stimme) {                                  // für das Fenster der Gruppe: Silben und Töne im Vergleich
     return { silben: SB.liedSilbenListe(stimme.lt).length, toene: stimme.z.filter(Boolean).length };
+  };
+  // Differenzierung im Arbeitsblatt: eine Stimme in drei Stufen. Stufe 1 spielt in jedem Takt nur den ersten Anschlag, auf der Eins,
+  // Stufe 2 in jedem Schlag den ersten Anschlag, auf dem Schlag, Stufe 3 wie notiert. Die Töne bleiben, deshalb klingen alle Stufen zusammen.
+  SB.stimmeInStufe = function (satz, st, stufe) {
+    if (!(stufe < 3)) return st;
+    var n = stufe === 1 ? SB.spt(satz) : SB.takt(satz.zz).schlag;
+    function reduziere(z) {
+      var out = z.map(function () { return 0; });
+      for (var a = 0; a < z.length; a += n) for (var i = a; i < Math.min(a + n, z.length); i++) if (z[i]) { out[a] = SB.klon(z[i]); break; }
+      return out;
+    }
+    var neu = SB.klon(st);
+    neu.z = reduziere(st.z); if (Array.isArray(st.zk)) neu.zk = reduziere(st.zk);
+    if (neu.lt) neu.lt = ""; if (neu.ms) neu.ms = "";                     // Silben und Merksatz passen nur zur Stimme wie notiert
+    return neu;
+  };
+  // Anspruch einer Stimme für die Sterne auf dem Stimmenauszug (Regel des Satzbaukastens, keine Quelle): mehr als zwei Röhren,
+  // mehr Anschläge als Schläge, viele Anschläge zwischen den Schlägen und Zwischentöne machen sie schwerer. Liefert 1 bis 3.
+  SB.stimmenAnspruch = function (satz, st) {
+    var schlag = SB.takt(satz.zz).schlag, spt = SB.spt(satz), an = 0, zwischen = 0, punkte = 0;
+    st.z.forEach(function (z, i) { if (z) { an++; if ((i % spt) % schlag) zwischen++; } });
+    if (!an) return 1;
+    var roehren = st.art === "r" ? [] : SB.roehrenDerStimme(st);
+    if ((st.art === "r" ? SB.rhythmusCodes([st]).length : roehren.length) > 2) punkte++;
+    if (an / satz.takte > spt / schlag) punkte++;
+    if (zwischen / an > 0.25) punkte++;
+    if (roehren.some(function (p) { return !SB.istStammton(SB.roehre(p)); })) punkte++;
+    return punkte === 0 ? 1 : punkte <= 2 ? 2 : 3;
   };
   SB.becherSilben = function (stimme) {
     var silben = String(stimme.ms || "").split(/[\s-]+/).filter(function (x) { return x; }), out = {}, k = 0;
@@ -1075,6 +1104,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     });
     s.akk.splice(vor, 0, kopieVon === undefined || kopieVon === null ? "" : s.akk[kopieVon]);
     s.teil.splice(vor, 0, "");
+    if (s.tx) s.tx.splice(vor, 0, "");                                    // ein kopierter Takt bekommt keinen Text
     s.takte++;
   };
   SB.taktLoeschen = function (s, t) {
@@ -1082,7 +1112,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var n = SB.spt(s);
     s.stimmen.forEach(function (st) { st.z.splice(t * n, n); });
     if (s.teil[t] && t + 1 < s.takte && !s.teil[t + 1]) s.teil[t + 1] = s.teil[t];   // der Formteil behält seinen Namen
-    s.akk.splice(t, 1); s.teil.splice(t, 1); s.takte--;
+    s.akk.splice(t, 1); s.teil.splice(t, 1); if (s.tx) s.tx.splice(t, 1); s.takte--;
   };
   SB.taktLeeren = function (s, t) {
     var n = SB.spt(s);
@@ -1556,8 +1586,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   /* ------------------------------------------------------------------ Akkordblatt einlesen */
   // Liest ein Akkordblatt, wie es Akkordseiten im Netz zeigen: Überschriften in eckigen Klammern, Zeilen mit Akkorden,
-  // Zeilen mit Taktstrichen und %-Zeichen. Zeilen mit Liedtext fallen weg. Heraus kommt der Text für den Assistenten
-  // mit einer Zeile je Formteil und dem Ablauf. opt.jeAkkord: Takte je Akkord in Zeilen ohne Taktstriche (0.5, 1, 2, 4).
+  // Zeilen mit Taktstrichen und %-Zeichen. Heraus kommt der Text für den Assistenten mit einer Zeile je Formteil und dem Ablauf.
+  // opt.jeAkkord: Takte je Akkord in Zeilen ohne Taktstriche (0.5, 1, 2, 4). opt.text: den Liedtext unter einer Akkordzeile
+  // (oder mit Akkorden in eckigen Klammern) Takt für Takt mitnehmen, als tx in der Reihenfolge der Formteile. Sonst fällt er weg.
   var KOPFNAME = "intro|vorspiel|verse|vers|strophe|chorus|refrain|pre-?\\s?chorus|post-?\\s?chorus|bridge|interlude|zwischenspiel|instrumental|solo|outro|nachspiel|ending|schluss|fade-?\\s?out|coda|hook|riff|break|teil|part";
   var KOPFWORT = new RegExp("^(" + KOPFNAME + ")\\b[\\s\\d.:]*$", "i");
   var KOPFZEILE = new RegExp("^((?:" + KOPFNAME + ")(?:\\s*\\d{1,2})?)\\s*[:.]?\\s+(\\S.*)$", "i");   // Überschrift und Akkorde in einer Zeile: „Strophe 1  Em G D A“
@@ -1568,22 +1599,38 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   SB.leseAkkordblatt = function (text, opt) {
     opt = opt || {};
-    var je = opt.jeAkkord || 1, vorkommen = [], akt = null, laeufe = [], unlesbar = 0;
-    function neu(name) { akt = { name: name.replace(/[:.]+$/, "").replace(/\s+/g, " ").trim().slice(0, 16), takte: [] }; vorkommen.push(akt); }
-    function takte(akkorde) {                                             // Akkorde ohne Taktstriche auf Takte verteilen
+    var je = opt.jeAkkord || 1, vorkommen = [], akt = null, laeufe = [], unlesbar = 0, vorige = null;
+    function neu(name) { akt = { name: name.replace(/[:.]+$/, "").replace(/\s+/g, " ").trim().slice(0, 16), takte: [], texte: [] }; vorkommen.push(akt); }
+    function takte(akkorde) {                                             // Akkorde ohne Taktstriche auf Takte verteilen, liefert den ersten neuen Takt
       if (!akt) neu("");
+      var start = akt.takte.length;
       if (je < 1) for (var i = 0; i < akkorde.length; i += 2) akt.takte.push(akkorde.slice(i, i + 2).join(" "));
       else akkorde.forEach(function (c) { for (var k = 0; k < je; k++) akt.takte.push(c); });
+      while (akt.texte.length < akt.takte.length) akt.texte.push("");
+      return start;
+    }
+    function textZuTakten(stuecke, start) {                               // ein Textstück je Akkord, an den Takt, in dem der Akkord beginnt
+      stuecke.forEach(function (st, i) {
+        var b = start + (je < 1 ? Math.floor(i / 2) : i * je);
+        if (st && b < akt.texte.length) akt.texte[b] = (akt.texte[b] ? akt.texte[b] + " " : "") + st;
+      });
+    }
+    function wortgrenze(zeile, c) {                                       // Schnitt mitten im Wort: an die nähere Wortgrenze
+      if (c <= 0 || c >= zeile.length || /\s/.test(zeile[c]) || /\s/.test(zeile[c - 1])) return c;
+      var l = c, r = c;
+      while (l > 0 && !/\s/.test(zeile[l - 1])) l--;
+      while (r < zeile.length && !/\s/.test(zeile[r])) r++;
+      return c - l <= r - c ? l : r;
     }
     function nurAkkorde(rest) {                                           // Rest einer Zeile: nur Akkorde, Taktstriche, Wiederholungen?
       var tok = rest.replace(/\|/g, " ").split(/\s+/).filter(function (x) { return x && !/^(%|-|\/+|n\.?c\.?|[x×]\d+|\(?\d+[x×]\)?)$/i.test(x); });
       return tok.length > 0 && tok.every(strengAkkord);
     }
     String(text || "").replace(/\r/g, "").split("\n").forEach(function (zeile) {
-      var z = zeile.trim(), m;
+      var z = zeile.trim(), m, voll = zeile.replace(/\t/g, "    ");
       if (!z) return;
-      if ((m = z.match(/^\[\s*([^\[\]|]{2,24}?)\s*\]$/)) && !strengAkkord(m[1].trim())) { neu(m[1]); return; }
-      if (KOPFWORT.test(z)) { neu(z); return; }
+      if ((m = z.match(/^\[\s*([^\[\]|]{2,24}?)\s*\]$/)) && !strengAkkord(m[1].trim())) { neu(m[1]); vorige = null; return; }
+      if (KOPFWORT.test(z)) { neu(z); vorige = null; return; }
       if ((m = z.match(KOPFZEILE)) && nurAkkorde(m[2])) { neu(m[1]); z = m[2].trim(); }   // Überschrift vorn, Akkorde dahinter
       if (z.indexOf("|") >= 0 && z.split("|").some(function (zelle) { return zelle.trim().split(/\s+/).filter(strengAkkord).length > 4; })) z = z.replace(/\|/g, " ").trim();   // Striche, die keine Takte teilen
       if (z.indexOf("|") >= 0) {                                          // Zeile mit Taktstrichen
@@ -1599,14 +1646,32 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           vor = ak.join(" "); lauf = 1; gefunden.push(vor);
         });
         if (vor !== null) laeufe.push(lauf);
-        if (gefunden.length) { if (!akt) neu(""); for (var k = 0; k < mal; k++) akt.takte = akt.takte.concat(gefunden); return; }
+        if (gefunden.length) { if (!akt) neu(""); for (var k = 0; k < mal; k++) { akt.takte = akt.takte.concat(gefunden); akt.texte = akt.texte.concat(gefunden.map(function () { return ""; })); } vorige = null; return; }
       }
       var inline = z.match(/\[[^\[\]]{1,12}\]/g), roh = z.replace(/\[\s*[^\[\]]{1,12}\s*\]/g, " ").trim();
       var tok = roh.split(/\s+/).filter(function (x) { return x && !/^(n\.?c\.?|[x×]\d+|\(?\d+[x×]\)?)$/i.test(x); });
-      if (tok.length && tok.every(strengAkkord)) { takte(tok); return; }  // Zeile nur aus Akkorden, Akkorde in Klammern gelten als Durchgang
+      if (tok.length && tok.every(strengAkkord)) {                       // Zeile nur aus Akkorden, Akkorde in Klammern gelten als Durchgang
+        var spalten = [], re = /\S+/g, mm;
+        while ((mm = re.exec(voll))) if (strengAkkord(mm[0])) spalten.push(mm.index);
+        var st0 = takte(tok);
+        vorige = opt.text && spalten.length === tok.length && !inline ? { spalten: spalten, start: st0, teil: akt } : null;
+        return;
+      }
       if (inline && roh && inline.length) {                               // Akkorde im Liedtext in eckigen Klammern
         var ak2 = inline.map(function (x) { return strengAkkord(x.replace(/[\[\]\s]/g, "")); }).filter(function (x) { return x; });
-        if (ak2.length) { takte(ak2); return; }
+        if (ak2.length) {
+          var st1 = takte(ak2), stuecke = z.split(/\[\s*[^\[\]]{1,12}\s*\]/).map(function (x) { return x.replace(/\s+/g, " ").trim(); });
+          if (opt.text && ak2.length === inline.length && stuecke.length === ak2.length + 1) {
+            if (stuecke[0]) stuecke[1] = (stuecke[0] + " " + stuecke[1]).trim();
+            textZuTakten(stuecke.slice(1), st1);
+          }
+          vorige = null; return;
+        }
+      }
+      if (vorige && vorige.teil === akt) {                                // Liedtext unter einer Akkordzeile: Stücke nach den Spalten der Akkorde
+        var sp = vorige.spalten, grenzen = sp.map(function (c, i) { return i ? wortgrenze(voll, c) : 0; });
+        var teile = grenzen.map(function (c, i) { return voll.slice(c, i + 1 < grenzen.length ? grenzen[i + 1] : voll.length).replace(/\s+/g, " ").trim(); });
+        textZuTakten(teile, vorige.start); vorige = null; return;
       }
       if (/[A-H][#b]?(m|maj|sus|dim|7)?\s{3,}[A-H]/.test(z) && !tok.every(strengAkkord)) unlesbar++;
     });
@@ -1616,11 +1681,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     vorkommen.forEach(function (v) {
       var basis = v.name.replace(/\s*\d+$/, "").trim() || v.name, teil = null;
       teile.forEach(function (t) { if (!teil && t.basis.toLowerCase() === basis.toLowerCase() && (!v.takte.length || gleich(t.takte, v.takte))) teil = t; });
+      if (teil && !teil.texte.some(function (x) { return x; }) && v.texte.some(function (x) { return x; })) teil.texte = v.texte;   // die erste Fassung mit Text gilt
       if (!teil && !v.takte.length) { if (v.name) hinweise.push("„" + v.name + "“ steht ohne Akkorde im Blatt und fehlt deshalb."); return; }
       if (!teil) {
         var name = teile.some(function (t) { return t.name.toLowerCase() === basis.toLowerCase(); }) ? v.name : basis;
         while (teile.some(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })) name = (name + "'").slice(0, 16);
-        teil = { name: name, basis: basis, takte: v.takte }; teile.push(teil);
+        teil = { name: name, basis: basis, takte: v.takte, texte: v.texte }; teile.push(teil);
       }
       var marke = teil.name === basis && v.name !== basis && /\d+$/.test(v.name) ? v.name : teil.name, letzter = schritte[schritte.length - 1];
       if (letzter && letzter.marke === marke) letzter.x++; else schritte.push({ marke: marke, x: 1 });
@@ -1632,7 +1698,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var benannt = teile.some(function (t) { return t.name; }), ablauf = schritte.map(function (st) { return st.marke + (st.x > 1 ? " " + st.x + "x" : ""); }).join(", ");
     var zeilen = teile.map(function (t) { return (benannt ? (t.name || "Anfang") + ": " : "") + t.takte.join(" | "); });
     if (benannt && schritte.length > 1) zeilen.push("Ablauf: " + ablauf);
+    var tx = opt.text ? [].concat.apply([], teile.map(function (t) { return t.texte.map(function (x) { return x.slice(0, SB.TAKTTEXT_MAX); }); })) : [];
     return { teile: teile.map(function (t) { return { name: t.name, takte: t.takte.length }; }), text: zeilen.join("\n"), ablauf: benannt ? ablauf : "", takte: summe,
+      tx: tx.some(function (x) { return x; }) ? tx : [],
       hinweise: hinweise, vorschlag: laeufe.length ? laeufe[Math.floor(laeufe.length / 2)] : 0 };
   };
 
@@ -2017,6 +2085,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   SB.alsCode = function (satz) {
     var k = { v: 1, t: satz.titel, u: satz.unter, zz: satz.zz, bpm: satz.tempo, n: satz.takte, a: satz.akk, f: satz.teil, ab: satz.ablauf, fo: satz.folge || "", be: satz.be ? 1 : 0, kl: satz.klassen || "",
+      tx: (satz.tx || []).some(function (x) { return x; }) ? satz.tx : undefined,
       s: satz.stimmen.map(function (st) {
         var z = {};
         st.z.forEach(function (x, i) { if (x) z[i] = x; });
@@ -2033,14 +2102,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!m) throw new Error("Das ist kein Satz-Code. Er beginnt mit SB1.");
     var k;
     try { k = JSON.parse(b64urlZurueck(m[1])); } catch (e) { throw new Error("Der Code ist unvollständig oder beschädigt."); }
-    return SB.pruefeSatz({ v: 1, titel: k.t, unter: k.u, zz: k.zz, tempo: k.bpm, takte: k.n, akk: k.a, teil: k.f, ablauf: k.ab, folge: k.fo, be: !!k.be, klassen: k.kl,
+    return SB.pruefeSatz({ v: 1, titel: k.t, unter: k.u, zz: k.zz, tempo: k.bpm, takte: k.n, akk: k.a, teil: k.f, ablauf: k.ab, folge: k.fo, be: !!k.be, klassen: k.kl, tx: k.tx,
       stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: st.z, zkDuenn: st.k, ms: st.m, lt: st.lt }; }) });
   };
   SB.pruefeSatz = function (s) {                                         // fremde Daten in einen gültigen Satz überführen
     var zz = SB.TAKTE[s.zz] ? s.zz : 4, takte = Math.max(1, Math.min(64, parseInt(s.takte, 10) || 1)), n = takte * SB.sptVon(zz), i;
     var out = { v: 1, titel: String(s.titel || "Ohne Titel").slice(0, 80), unter: String(s.unter || "").slice(0, 120), zz: zz,
-      tempo: Math.max(40, Math.min(200, parseInt(s.tempo, 10) || 96)), takte: takte, akk: [], teil: [], stimmen: [], ablauf: String(s.ablauf || "").slice(0, 300), folge: String(s.folge || "").slice(0, 400), be: !!s.be,
+      tempo: Math.max(40, Math.min(200, parseInt(s.tempo, 10) || 96)), takte: takte, akk: [], teil: [], tx: [], stimmen: [], ablauf: String(s.ablauf || "").slice(0, 300), folge: String(s.folge || "").slice(0, 400), be: !!s.be,
       klassen: /^Klasse \d{1,2} bis \d{1,2}$/.test(String(s.klassen || "")) ? String(s.klassen) : "" };
+    for (i = 0; i < takte; i++) { out.tx.push(String((s.tx || [])[i] || "").replace(/\s+/g, " ").trim().slice(0, SB.TAKTTEXT_MAX)); }
     for (i = 0; i < takte; i++) { out.akk.push(String((s.akk || [])[i] || "").slice(0, 24)); out.teil.push(String((s.teil || [])[i] || "").slice(0, 16)); }
     (s.stimmen || []).slice(0, SB.MAXGRUPPEN).forEach(function (st, k) {
       var z = [], zk = [], becher = st.art === "r", merk = !becher && (st.zkDuenn || Array.isArray(st.zk));
@@ -2627,6 +2697,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (b > platz) { fs = Math.max(groesse * 0.6, fs * platz / b); b = SB.textBreite(text, fs, false); }
     g.text(Math.min(Math.max(x, x - L * 0.96 + b / 2), x + R * 0.96 - b / 2), y, text, { size: fs, fill: DARK, anchor: "middle" });
   }
+  function taktTexte(satz, von, n) {                                     // steht unter einem der Takte Text?
+    for (var t = von; t < Math.min(satz.takte, von + n); t++) if (satz.tx && satz.tx[t]) return true;
+    return false;
+  }
+  function taktText(g, text, x, y, breite, groesse) {                    // Text je Takt: linksbündig ab dem Taktanfang, notfalls kleiner
+    var fs = groesse, b = SB.textBreite(text, fs, false);
+    if (b > breite) fs = Math.max(groesse * 0.55, fs * breite / b);
+    g.text(x, y, text, { size: fs, fill: DARK });
+  }
   function silbenRaum(z, start, i, spt, w) {                               // Abstand zur Mitte zum vorigen und zum nächsten Ton im Takt
     var v = i - 1, n = i + 1;
     while (v >= 0 && !z[start + v]) v--;
@@ -2641,7 +2720,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var gap = o.gap !== undefined ? o.gap : B * 0.02, cw = o.cw || (B - labelW - (tpz - 1) * gap) / (tpz * spt), ch = Math.min(cw, o.maxCh || 1e9), r = Math.min(cw, ch) * 0.4;
     var kopfH = Math.max(11, cw * 0.56), zaehlH = Math.max(10, cw * 0.48), abst = Math.max(8, cw * 0.4), bloecke = [];
     for (var z = 0; z * tpz < satz.takte; z++) (function (z) {
-      bloecke.push({ h: kopfH + zaehlH + ns * ch + abst, takt: z * tpz, draw: function (g, x0, y0) {
+      var txH = !o.nurRand && taktTexte(satz, z * tpz, tpz) ? Math.max(9, cw * 0.5) : 0;    // Liedtext je Takt unter der letzten Zeile
+      bloecke.push({ h: kopfH + zaehlH + ns * ch + txH + abst, takt: z * tpz, draw: function (g, x0, y0) {
         var yz = y0 + kopfH + zaehlH, st, i, j;
         for (j = 0; !o.nurRand && j < tpz && z * tpz + j < satz.takte; j++) {
           var t = z * tpz + j, bx = x0 + labelW + j * (spt * cw + gap), fs = Math.max(6, cw * 0.27), tx = bx, tw = 0;
@@ -2669,6 +2749,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
             if (voll) g.rect(bx + i * cw, yz, cw, ns * ch, { fill: BOX });
           }
           if (o.lauf) for (i = 0; i < spt; i++) g.rect(bx + i * cw, yz, cw, ns * ch, { fill: LEAD, op: 0, cls: "lauf", data: { s: t * spt + i } });
+          if (txH && satz.tx[t]) taktText(g, satz.tx[t], bx + cw * 0.08, yz + ns * ch + txH * 0.74, spt * cw - cw * 0.16, Math.max(6, Math.min(cw * 0.37, 20)));
           for (i = 0; i <= spt; i++) g.line(bx + i * cw, yz, bx + i * cw, yz + ns * ch, { stroke: i % (spt) === 0 ? GT2 : LINE, w: i % spt === 0 ? 0.9 : 0.5 });
           for (st = 0; st <= ns; st++) g.line(bx, yz + st * ch, bx + spt * cw, yz + st * ch, { stroke: st === 0 || st === ns ? GT2 : LINE, w: st === 0 || st === ns ? 0.9 : 0.5 });
           for (st = 0; st < ns; st++) for (i = 0; i < spt; i++) {
@@ -2730,7 +2811,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return { oben: 2.3 * S, unten: Math.max(2.3, -min * 0.5 + 1.2) * S + namen + (lied[si] ? 2.3 * T : 0) + (hand[si] ? 1.7 * S : 0) };
     });
     for (var z = 0; z * tpz < satz.takte; z++) (function (z) {
-      var hoehe = kopfzeile + raum.reduce(function (s, x) { return s + x.oben + 4 * S + x.unten; }, 0) + 1.2 * S;
+      var txN = taktTexte(satz, z * tpz, tpz) ? 2.4 * T : 0;              // Liedtext je Takt unter dem untersten System
+      var hoehe = kopfzeile + raum.reduce(function (s, x) { return s + x.oben + 4 * S + x.unten; }, 0) + txN + 1.2 * S;
       bloecke.push({ h: hoehe, takt: z * tpz, draw: function (g, x0, y0) {
         var xs0 = x0 + labelW, y = y0 + kopfzeile, yErste = null, yLetzte = null, t, j, i;
         var timeW = z === 0 ? 2.3 * S : 0.5 * S, taktW = (B - labelW - clefW - timeW) / tpz, slotW = (taktW - padL - padR) / spt;
@@ -2778,6 +2860,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           }
           y = yL0 + raum[si].unten;
         });
+        if (txN) for (j = 0; j < tpz && z * tpz + j < satz.takte; j++) if (satz.tx[z * tpz + j]) taktText(g, satz.tx[z * tpz + j], xs0 + clefW + timeW + j * taktW + padL, y + 1.75 * T, taktW - padL - padR, 1.45 * T);
         g.line(xs0, yErste, xs0, yLetzte, { stroke: DARK, w: 0.16 * S });
         if (ns > 1) g.rect(xs0 - 0.75 * S, yErste - 0.1 * S, 0.42 * S, yLetzte - yErste + 0.2 * S, { fill: DARK });
         if (o.lauf) for (j = 0; j < tpz && z * tpz + j < satz.takte; j++) for (i = 0; i < spt; i++) {
@@ -2938,7 +3021,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // opt.zeige: "alles" | "m" | "b" · opt.druck: "partitur" (alle Stimmen zusammen), "stimmen" (Melodie und Begleitung getrennt
   // untereinander) oder "auszuege" (ein Blatt je Gruppe, auf Wunsch mit Übe-Checkliste)
   SB.arbeitsblatt = function (satz, opt, neueLeinwand) {
-    var B = 595.28, H = 841.89, rand = 42, breite = B - 2 * rand, seiten = [], g, y, nr = 0;
+    opt = Object.assign({}, opt);                                          // Stufen der Differenzierung ändern Raster, Noten und Hilfe je Blatt
+    var B = 595.28, H = 841.89, rand = 42, breite = B - 2 * rand, seiten = [], g, y, nr = 0, stufeText = "";
     var datum = opt.datum || "", sw = opt.sw, AKZ = sw ? "#000000" : LEAD, sicht = SB.sicht(satz, opt.zeige);
     function fuss() {
       g.line(rand, H - 38, B - rand, H - 38, { stroke: LINE, w: 0.6 });
@@ -3093,6 +3177,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var st = satz.stimmen[si], toene = SB.roehrenDerStimme(st), hand = SB.hand(st), x;
       marke(g, rand, y, 18, 18, String(si + 1), {});
       g.text(rand + 26, y + 14, st.name, { size: 14, bold: true, fill: DARK });
+      var xk = rand + 26 + SB.textBreite(st.name, 14, true) + 12;
+      if (opt.diff && opt.diff.sterne) {                                    // Anspruch der Stimme in Sternen
+        var an = SB.stimmenAnspruch(satz, st);
+        for (var k = 0; k < 3; k++) stern(xk + 6 + k * 13, y + 9, 5.6, k < an ? (sw ? "#000000" : AKZ) : (sw ? "#BBBBBB" : LINE));
+        xk += 46;
+      }
+      if (stufeText) {                                                     // Stufe der Differenzierung
+        var bw = SB.textBreite(stufeText, 8.5, true) + 14;
+        g.rect(xk, y + 2, bw, 15, { fill: sw ? "#FFFFFF" : BOX, stroke: sw ? "#000000" : GT2, w: 0.6, rx: 7.5 });
+        g.text(xk + 7, y + 12.6, stufeText, { size: 8.5, bold: true, fill: DARK });
+      }
       g.text(B - rand - 200, y + 14, "Namen", { size: 9, fill: GT });
       g.line(B - rand - 166, y + 15, B - rand, y + 15, { stroke: GT2, w: 0.6 });
       y += 30;
@@ -3100,6 +3195,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         g.text(rand, y + 10, "Wir spielen mit Bechern." + (st.ms ? " Unser Merksatz steht unter den Zeichen." : ""), { size: 9.5, fill: DARK });
         y += 20; ablaufUndHinweis(); inhalt([si]);
         if (opt.checkliste !== false) checkliste(st);
+        diffKaesten(st);
         bgHaupt();
         return;
       }
@@ -3115,7 +3211,44 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       ablaufUndHinweis();
       inhalt([si]);
       if (opt.checkliste !== false) checkliste(st);
+      diffKaesten(st);
       bgHaupt();
+    }
+    /* Differenzierung: gestufte Hilfen zum Umknicken und Aufgaben für schnelle Gruppen, in einfacher Sprache */
+    function diffKaesten(st) {
+      var d = opt.diff || {}, r = st.art === "r", toene = r ? [] : SB.roehrenDerStimme(st);
+      if (d.hilfen) kasten("Hilfen, wenn es hakt", "Knickt eine Hilfe erst um, wenn ihr sie braucht.", [
+        ["Hilfe 1", r ? "Sprecht die Bewegungen langsam mit und zeigt dabei auf die Felder." : "Klatscht zuerst nur den Rhythmus und sprecht die Zählzeiten mit."],
+        ["Hilfe 2", r ? "Spielt erst nur die Bewegung auf der Eins. Dann nehmt ihr die anderen dazu." : "Spielt erst nur den ersten Ton in jedem Takt. Dann nehmt ihr die anderen dazu."],
+        ["Hilfe 3", !r && toene.length > 2 ? "Teilt die Röhren auf. Jede Person spielt nur ihre eigenen Töne." : "Spielt zu zweit. Eine Person zählt laut, die andere spielt. Dann wechselt ihr."]], true);
+      if (d.extra) kasten("Schon fertig? Dann probiert das", "", [
+        ["", "Spielt eure Stimme auswendig, ohne auf das Blatt zu schauen."],
+        ["", r ? "Erfindet für zwei Takte eigene Bewegungen und zeigt sie der Klasse." : "Erfindet für zwei Takte einen eigenen Rhythmus mit euren Röhren."],
+        ["", "Zählt für alle ein und gebt das Zeichen zum Einsatz."]], false);
+    }
+    function kasten(titel, unter, felder, spalten) {                     // spalten: nebeneinander mit Knicklinie, sonst untereinander zum Abhaken
+      var fs = 9, zh = 12, n = felder.length, bS = spalten ? (breite - 24 - (n - 1) * 12) / n : breite - 44;
+      var zl = felder.map(function (f) { return SB.umbrechen(f[1], fs, false, bS); });
+      var innen = spalten ? Math.max.apply(null, zl.map(function (z) { return z.length; })) * zh + 18 : zl.reduce(function (s, z) { return s + z.length * zh + 6; }, 0);
+      var hoehe = 22 + innen + 12;
+      platz(hoehe + 8); y += 4;
+      g.rect(rand, y, breite, hoehe, { stroke: sw ? "#000000" : GT2, w: 0.8, rx: 4 });
+      g.rect(rand, y, breite, 20, { fill: sw ? "#FFFFFF" : BOX, stroke: sw ? "#000000" : undefined, w: 0.6, rx: 4 });
+      g.text(rand + 12, y + 14, titel, { size: 10.5, bold: true, fill: DARK });
+      if (unter) g.text(B - rand - 12, y + 14, unter, { size: 8, fill: GT, anchor: "end" });
+      var yy = y + 32;
+      if (spalten) felder.forEach(function (f, i) {
+        var x = rand + 12 + i * (bS + 12);
+        if (i) g.line(x - 6, y + 24, x - 6, y + hoehe - 6, { stroke: sw ? "#000000" : GT2, w: 0.6, dash: [3, 3] });
+        g.text(x, yy, f[0], { size: fs, bold: true, fill: sw ? "#000000" : AKZ });
+        zl[i].forEach(function (z, k) { g.text(x, yy + 13 + k * zh, z, { size: fs, fill: DARK }); });
+      });
+      else felder.forEach(function (f, i) {
+        g.rect(rand + 12, yy - 8, 10, 10, { stroke: sw ? "#000000" : DARK, w: 0.9, rx: 2.6 });
+        zl[i].forEach(function (z, k) { g.text(rand + 30, yy + k * zh, z, { size: fs, fill: DARK }); });
+        yy += zl[i].length * zh + 6;
+      });
+      y += hoehe + 6;
     }
     /* Fachbegriffe: Inhalt aus SB.begriffeAufgabe (begriffe.js), hier nur das Zeichnen */
     function bgOpt() {
@@ -3462,6 +3595,27 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       schluss.forEach(function (z) { g.text(rand, y + 6.5, z, { size: 7.5, fill: GT2 }); y += 9.5; });
     }
     var mit = sicht.filter(function (i) { return SB.hatToene(satz.stimmen[i]); });
+    // Differenzierung: Rhythmus und Darstellung in drei Stufen. Beides zusammen ergibt drei Blätter von leicht bis schwer.
+    var RH = ["", "nur die Eins", "Grundschlag", "wie notiert"], DA = ["", "Raster", "farbige Noten", "Noten"];
+    function stufenVon(si) {
+      var d = opt.diff || {}, rh = !!d.rhythmus, da = !!d.darstellung && satz.stimmen[si].art !== "r", out = [], vorher = "";
+      if (!rh && !da) return [null];
+      [1, 2, 3].forEach(function (n) {
+        var st = SB.stimmeInStufe(satz, satz.stimmen[si], rh ? n : 3), z = JSON.stringify(st.z);
+        if (!da && z === vorher) return;                                    // gleiche Stufe zweimal: nur einmal drucken
+        vorher = z;
+        out.push({ n: out.length + 1, stufe: rh ? n : 3, darstellung: da ? n : 0, st: st, text: [rh ? RH[n] : "", da ? DA[n] : ""].filter(function (x) { return x; }).join(", ") });
+      });
+      return out.length > 1 ? out : [null];
+    }
+    function auszugInStufe(si, v) {
+      if (!v) { auszug(si); return; }
+      var vorSatz = satz, vor = { raster: opt.raster, noten: opt.noten, hilfe: opt.hilfe };
+      satz = Object.assign({}, satz, { stimmen: satz.stimmen.map(function (x, i) { return i === si ? v.st : x; }) });
+      if (v.darstellung) { opt.raster = v.darstellung === 1; opt.noten = v.darstellung > 1; opt.hilfe = v.darstellung === 2 ? 1 : 4; }
+      stufeText = "Stufe " + v.n + ": " + v.text;
+      try { auszug(si); } finally { satz = vorSatz; opt.raster = vor.raster; opt.noten = vor.noten; opt.hilfe = vor.hilfe; stufeText = ""; }
+    }
     if (opt.druck === "lehrkraft") { lehrkraft(); return { seiten: seiten, B: B, H: H, mass: mass }; }
     if (opt.vorlage) {                                                     // leere Vorlage zum Erfinden eines Becher-Rhythmus
       seite(true);
@@ -3484,7 +3638,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return { seiten: seiten, B: B, H: H };
     }
     if (opt.druck === "auszuege" && mit.length) {
-      mit.forEach(function (si) { seite(true); auszug(si); });
+      mit.forEach(function (si) { stufenVon(si).forEach(function (v) { seite(true); auszugInStufe(si, v); }); });
       bgAnhang();
       return { seiten: seiten, B: B, H: H };
     }
@@ -5743,14 +5897,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   T.akkordblatt = {
     titel: "Liedtext mit Akkorden einfügen", kurz: "Ein Akkordblatt aus dem Netz oder aus eigenen Unterlagen einlesen",
-    kern: "„Liedtext mit Akkorden“ auf der Startseite liest Formteile und Akkorde aus einem kopierten Text. Den Liedtext selbst übernimmt die App nicht.",
+    kern: "„Liedtext mit Akkorden“ auf der Startseite liest Formteile und Akkorde aus einem kopierten Text. Auf Wunsch setzt die App den Liedtext Takt für Takt unter das Raster.",
     html: "<ol><li>Den Liedtext mit den Akkorden markieren und kopieren.</li><li>Auf der Startseite „Liedtext mit Akkorden“ wählen und den Text in das Feld setzen. Im Assistenten „Begleitsatz aus Akkorden“ liegt dasselbe Feld zum Aufklappen.</li>" +
       "<li>Wählen, wie lange ein Akkord ohne Taktstrich dauert: einen halben Takt, einen Takt, zwei oder vier Takte.</li>" +
-      "<li>„Akkorde herauslesen“ antippen. Formteile, Akkorde und Ablauf stehen danach im Feld Akkordfolge und lassen sich dort ändern.</li></ol>",
+      "<li>„Akkorde herauslesen“ antippen. Formteile, Akkorde und Ablauf stehen danach im Feld Akkordfolge und lassen sich dort ändern.</li>" +
+      "<li>Mit dem Häkchen „Liedtext Takt für Takt“ steht der Text nach dem Bauen unter den Takten, im Raster, in den Noten und auf dem Arbeitsblatt. Ändern lässt er sich über die Kopfzeile eines Takts. Bei mehreren Strophen gilt der Text der ersten.</li></ol>",
     tiefer: [
       ["Was die App erkennt", "<ul><li>Überschriften in eckigen Klammern wie [Verse 1] oder [Chorus] und einzelne Wörter wie Intro, Strophe, Refrain, Bridge, Schluss</li><li>Überschrift und Akkorde in einer Zeile, zum Beispiel „Strophe 1  Em G D A“</li><li>Zeilen, die nur aus Akkorden bestehen, auch über einer Zeile mit Liedtext</li><li>Zeilen mit Taktstrichen und dem Zeichen % für die Wiederholung</li><li>Akkorde in eckigen Klammern mitten im Liedtext</li></ul><p>Gleiche Formteile fasst die App zusammen. Aus Verse 1 und Verse 2 mit denselben Akkorden wird ein Teil, der im Ablauf zweimal vorkommt.</p>"],
       ["Wenn das Ergebnis nicht stimmt", "<p>Akkordblätter nennen selten die Dauer der Akkorde. Hören Sie den Satz an und vergleichen Sie mit dem Original. Passt die Länge nicht, lesen Sie das Blatt mit einer anderen Dauer noch einmal ein oder setzen Taktstriche in das Feld Akkordfolge. Mehr als 64 Takte fasst das Raster nicht.</p>"],
-      ["Rechte", "<p>Die App liest nur Formteile und Akkorde. Der eingefügte Text wird nirgends gespeichert. Für Kopien von Liedtexten und Noten im Unterricht gelten die Regeln Ihrer Schule und Ihres Landes.</p>"]
+      ["Rechte", "<p>Ohne Häkchen liest die App nur Formteile und Akkorde. Mit Häkchen bleibt der Liedtext in diesem Browser und steht im Code des Satzes. Teilen Sie den Code nur, wenn Sie den Text weitergeben dürfen. Für Kopien von Liedtexten und Noten im Unterricht gelten die Regeln Ihrer Schule und Ihres Landes.</p>"]
     ],
     tun: [["Liedtext mit Akkorden einfügen", "akkordblatt"], ["Thema Ganzer Song", "thema:anleitung:song"]]
   };
@@ -5940,6 +6095,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     html: "<ul><li><b>Partitur.</b> Alle gewählten Stimmen stehen zusammen untereinander.</li>" +
       "<li><b>Melodie und Begleitung getrennt.</b> Erst die Melodie, darunter die Begleitung, jede mit eigenem Raster und eigenen Noten.</li>" +
       "<li><b>Stimmenauszüge je Gruppe.</b> Ein Blatt für jede Gruppe mit Platz für die Namen, ihren Röhren, dem Ablauf, ihrer Stimme und auf Wunsch einer Übe-Checkliste.</li>" +
+      "<li><b>Differenzierung.</b> Für heterogene Gruppen lassen sich die Stimmenauszüge in Stufen drucken: im Rhythmus (nur die Eins, Grundschlag, wie notiert), in der Darstellung (Raster, farbige Noten, Noten) oder beides zusammen von leicht bis schwer. Dazu kommen gestufte Hilfen zum Umknicken, Sterne für den Anspruch jeder Stimme und Aufgaben für Gruppen, die schon sicher spielen. Alle Stufen klingen zusammen, weil die Töne gleich bleiben.</li>" +
       "<li><b>Inhalt wählen.</b> Raster, Noten, Röhrenliste, Schwarz-Weiß und die Hilfe in den Noten. Die Vorschau zeigt jede Seite.</li>" +
       "<li><b>Fachbegriffe.</b> Ausgewählte Begriffe als Liste mit Erklärung, als Text, als Lückentext oder zum Zuordnen, mit Hilfen in Stufen.</li></ul>",
     tiefer: [
@@ -7164,6 +7320,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var Z = {
     satz: null, ansicht: "bauen", ton: 60, kappe: false, radieren: false, chrom: false, vergangen: [], zukunft: [], meine: [],
     opt: { lage: "auto", hilfe: 1, kinder: 24, proKind: 2, sets: 14, kappen: 32, zusatz: 0, hand: false, raster: true, noten: true, roehren: true, sw: false,
+      dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false,         // Differenzierung der Stimmenauszüge
       ebenen: "alles", klangrest: true, lauf: "zeilen", druck: "partitur", checkliste: true, cktext: "", einfach: true, wliste: false,
       // Fachbegriffe auf dem Blatt (begriffe.js): bgwahl "" folgt dem Vorschlag zum Satz, "-" heißt keine
       bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
@@ -7733,9 +7890,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; };
     return iso ? d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) : z(d.getDate()) + "." + z(d.getMonth() + 1) + "." + d.getFullYear();
   }
+  function diffText() {                                                    // was die gewählten Formen der Differenzierung drucken
+    var rh = Z.opt.dfrh, da = Z.opt.dfda, t = [];
+    if (rh && da) t.push("Je Gruppe drei Blätter von leicht bis schwer: Stufe 1 nur die Eins im Raster, Stufe 2 der Grundschlag in farbigen Noten, Stufe 3 wie notiert in Noten.");
+    else if (rh) t.push("Je Gruppe bis zu drei Blätter: nur die Eins, Grundschlag, wie notiert.");
+    else if (da) t.push("Je Gruppe drei Blätter mit derselben Stimme: im Raster, in farbigen Noten, in Noten.");
+    if (rh) t.push("Die Töne bleiben gleich, deshalb klingen alle Stufen zusammen.");
+    if (Z.opt.dfhi) t.push("Drei Hilfen zum Umknicken stehen unter jeder Stimme.");
+    if (Z.opt.dfst) t.push("Sterne zeigen den Anspruch der Stimme, ein Vorschlag der App nach Röhren, Dichte und Anschlägen zwischen den Schlägen.");
+    if (Z.opt.dfex) t.push("Ein Kasten mit drei Aufgaben für Gruppen, die schon sicher spielen.");
+    return t.length ? t.join(" ") : "Rhythmus und Darstellung in Stufen, Hilfen, Sterne und Zusatzaufgaben lassen sich frei verbinden.";
+  }
   function blattOpt() {
     return { raster: Z.opt.raster, noten: Z.opt.noten, roehren: Z.opt.roehren, sw: Z.opt.sw, lage: Z.opt.lage, hilfe: Z.opt.hilfe, kinder: Z.opt.kinder, proKind: Z.opt.proKind, bestand: bestand(), hand: Z.opt.hand, datum: heute(false),
-      zeige: Z.opt.ebenen, druck: Z.opt.druck, checkliste: Z.opt.checkliste, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt() };
+      zeige: Z.opt.ebenen, druck: Z.opt.druck, checkliste: Z.opt.checkliste, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt(),
+      diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex } };
   }
   function bgOpt() {
     return { wahl: Z.opt.bgwahl, eigen: Z.opt.bgeigen, form: Z.opt.bgform, falsch: Z.opt.bgfalsch, n: Z.opt.bgn, umk: Z.opt.bgumk, buch: Z.opt.bgbuch, zahl: Z.opt.bgzahl,
@@ -7809,6 +7978,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           return '<label class="check" id="bl-l-' + x[0] + '"><input type="checkbox" id="bl-' + x[0] + '" data-o="' + x[0] + '"> ' + x[1] + "</label>";
         }).join("") + '</div><div class="zeile" id="bl-hz"><span id="bl-hl">Hilfe in den Noten</span><div class="wahl" id="bl-hilfe" role="group" aria-labelledby="bl-hl">' +
         '<button type="button" data-h="1">farbig mit Buchstaben</button><button type="button" data-h="2">farbig</button><button type="button" data-h="3">schwarz mit Namen</button><button type="button" data-h="4">schwarz</button></div></div>' +
+        '<div id="bl-diff"><p class="klein"><b>Differenzierung für heterogene Gruppen.</b> Mehrere Formen lassen sich verbinden.</p><div class="zeile">' +
+        [["dfrh", "Rhythmus in drei Stufen"], ["dfda", "Darstellung in drei Stufen"], ["dfhi", "Gestufte Hilfen"], ["dfst", "Anspruch mit Sternen"], ["dfex", "Aufgaben für Schnelle"]].map(function (x) {
+          return '<label class="check"><input type="checkbox" id="bl-' + x[0] + '" data-o="' + x[0] + '"> ' + x[1] + "</label>";
+        }).join("") + '</div><p class="klein" id="bl-difftext" role="status"></p></div>' +
         '<details class="klein" id="bl-ckd"><summary>Text der Übe-Checkliste ändern</summary><p>Eine Zeile ist ein Schritt zum Abhaken. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor. {tempo} setzt das Tempo des Satzes ein. Für eine Becherstimme nutzt die App eine eigene Fassung, solange Sie den Text nicht ändern.</p>' +
         '<textarea id="bl-cktext" class="code" style="min-height:200px;font-size:13px;word-break:normal" aria-label="Text der Übe-Checkliste"></textarea><div class="zeile">' + knopf("bl-ckstd", "Vorschlag der App wiederherstellen", "klein") + "</div></details>" +
         bgPanelHtml() +
@@ -7855,7 +8028,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $("bl-becher").addEventListener("click", function () { speichern(new Blob([SB.becherVorlagePdf({ sw: Z.opt.sw, datum: heute(false) })], { type: "application/pdf" }), "Satzbaukasten_Becher-Vorlage.pdf"); });
     }
     var beides = SB.hatBeides(Z.satz), aus = Z.opt.druck === "auszuege", lk = Z.opt.druck === "lehrkraft";
-    ["raster", "noten", "roehren", "checkliste", "bg", "sw"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    $("bl-diff").hidden = !aus; $("bl-difftext").textContent = diffText();
     $("bl-l-bg").hidden = lk || !SB.begriffeAufgabe; $("bl-bgp").hidden = lk || !Z.opt.bg || !SB.begriffeAufgabe;
     if (!$("bl-bgp").hidden) bgAus();
     $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = aus || lk; $("bl-ckd").hidden = !aus || !Z.opt.checkliste; $("bl-zz").hidden = SB.ebenenIm(Z.satz).length < 2;
@@ -8016,6 +8190,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function taktMenue(t) {
     var s = Z.satz, gemerkt = false;
     var html = '<label for="tk-akk">Akkord über dem Takt</label><input type="text" id="tk-akk" maxlength="24" value="' + esc(s.akk[t]) + '" autocapitalize="off" spellcheck="false">' +
+      '<label for="tk-tx">Liedtext unter dem Takt</label><input type="text" id="tk-tx" maxlength="' + SB.TAKTTEXT_MAX + '" value="' + esc((s.tx || [])[t] || "") + '" placeholder="Worte, die in diesem Takt gesungen werden">' +
       '<label for="tk-teil">Formteil, der hier beginnt</label><input type="text" id="tk-teil" maxlength="16" value="' + esc(s.teil[t]) + '" placeholder="zum Beispiel A oder Refrain">' +
       '<div class="zeile" id="tk-schnell">' + SB.FORMTEILE.map(function (n) { return '<button type="button" class="btn klein" data-n="' + n + '">' + n + "</button>"; }).join("") + '<button type="button" class="btn klein" data-n="">kein Formteil</button></div>' +
       '<div class="aktionen">' + knopf("tk-ab", "Ab hier abspielen", "stark") + knopf("tk-doppelt", "Takt kopieren") + knopf("tk-davor", "Leeren Takt davor einfügen") +
@@ -8027,7 +8202,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $(id).addEventListener("input", function () { if (!gemerkt) { merke(); gemerkt = true; } ziel[t] = this.value; sichern(); });
       $(id).addEventListener("change", zeichne);
     }
-    feld("tk-akk", s.akk); feld("tk-teil", s.teil);
+    if (!s.tx) s.tx = s.akk.map(function () { return ""; });
+    feld("tk-akk", s.akk); feld("tk-teil", s.teil); feld("tk-tx", s.tx);
     var teilVorher = s.teil[t];
     function teilFertig() {                                                // der Ablauf behält den Teil unter seinem neuen Namen
       var neu = String(s.teil[t] || "").trim();
@@ -8129,9 +8305,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     o.ziel = Z.satz.stimmen.some(function (st) { return (st.art === "m" || st.art === "r") && SB.hatToene(st); }) ? "dazu" : "neu";
     var mitBlatt = modus === "blatt", syntax = "Je Akkord ein Takt. Wer Takte mit | trennt, kann mehrere Akkorde in einen Takt schreiben. Das Zeichen % wiederholt den letzten Akkord. Kleinbuchstaben gelten als Moll.";
     var html = (mitBlatt ? "<p>Fügen Sie einen Liedtext mit Akkorden ein und tippen Sie auf „Akkorde herauslesen“. Formteile und Akkorde stehen danach im Feld Akkordfolge und lassen sich dort ändern.</p>" : "<p>" + syntax + "</p>") +
-      '<details class="klein" id="as-blattd"><summary>Liedtext mit Akkorden einfügen (Akkordblatt)</summary><p>Kopieren Sie ein Akkordblatt in das Feld, zum Beispiel von einer Akkordseite im Netz oder aus einem eigenen Dokument. Die App liest die Akkorde und Überschriften wie [Verse], Refrain oder „Strophe 1“ vor einer Akkordzeile. Zeilen mit Liedtext fallen weg, gespeichert wird davon nichts.</p>' +
+      '<details class="klein" id="as-blattd"><summary>Liedtext mit Akkorden einfügen (Akkordblatt)</summary><p>Kopieren Sie ein Akkordblatt in das Feld, zum Beispiel von einer Akkordseite im Netz oder aus einem eigenen Dokument. Die App liest die Akkorde und Überschriften wie [Verse], Refrain oder „Strophe 1“ vor einer Akkordzeile. Mit Häkchen setzt sie den Liedtext Takt für Takt unter das Raster, sonst fällt er weg. Der Text bleibt in diesem Browser und steht im Code des Satzes.</p>' +
       '<textarea id="as-blatt" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Liedtext mit Akkorden" placeholder="Strophe 1   Em     G     D     A&#10;            Hier steht der Liedtext&#10;&#10;Refrain     C  G  |  D  Em"></textarea>' +
       '<div class="zeile"><span class="klein" id="as-jl">Ein Akkord ohne Taktstrich dauert</span><div class="wahl schmal" id="as-je" role="group" aria-labelledby="as-jl"><button type="button" data-n="0.5">einen halben Takt</button><button type="button" data-n="1">einen Takt</button><button type="button" data-n="2">zwei Takte</button><button type="button" data-n="4">vier Takte</button></div></div>' +
+      '<label class="check"><input type="checkbox" id="as-blatttx" checked> Liedtext Takt für Takt unter das Raster setzen</label>' +
       '<div class="zeile">' + knopf("as-blattlos", "Akkorde herauslesen", "stark klein") + '</div><div id="as-blattinfo"></div></details>' +
       '<details class="klein"><summary>Ganzer Song mit Formteilen</summary><p>Je Zeile ein Formteil mit Namen und Doppelpunkt, dazu eine Zeile für den Ablauf. Eine Zahl in Klammern legt die Stufe dieses Teils fest.</p><pre>Intro: C F | G\nStrophe (1): C F | G\nRefrain (3): C F | G\nAblauf: Intro 2x, Strophe 4x, Refrain 2x</pre>' + knopf("as-muster", "Dieses Muster einsetzen", "klein") + "</details>" +
       (mitBlatt ? '<p class="klein">' + syntax + "</p>" : "") + '<label for="as-text">Akkordfolge</label><textarea id="as-text" spellcheck="false" autocapitalize="off" autocomplete="off">' + esc(o.text) + "</textarea>" +
@@ -8233,12 +8410,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       else return;
       neu();
     });
-    $("as-blattlos").addEventListener("click", function () {              // Akkordblatt: nur Formteile und Akkorde wandern ins Feld, kein Liedtext
-      var r = SB.leseAkkordblatt($("as-blatt").value, { jeAkkord: o.je }), info = $("as-blattinfo");
+    var blatt = null;                                                      // zuletzt gelesenes Akkordblatt mit Liedtext je Takt
+    $("as-blattlos").addEventListener("click", function () {              // Akkordblatt: Formteile und Akkorde wandern ins Feld, der Liedtext wartet je Takt
+      var r = SB.leseAkkordblatt($("as-blatt").value, { jeAkkord: o.je, text: $("as-blatttx").checked }), info = $("as-blattinfo");
+      blatt = r.tx.length ? { text: r.text, tx: r.tx } : null;
       if (!r.takte) { info.innerHTML = '<p class="hinweis warn">Im Text stehen keine Akkorde, die sich sicher lesen lassen. Akkorde brauchen eine eigene Zeile oder eckige Klammern im Liedtext.</p>'; return; }
       ta.value = r.text; neu();
       info.innerHTML = '<p class="hinweis">Gelesen: ' + r.teile.map(function (tl) { return esc(tl.name || "Akkorde") + " (" + tl.takte + " T.)"; }).join(", ") + ". Zusammen " + r.takte + (r.takte === 1 ? " Takt" : " Takte") +
-        ". Formteile und Akkorde stehen jetzt im Feld Akkordfolge." + (r.hinweise.length ? "<br>" + r.hinweise.map(esc).join("<br>") : "") + "</p>";
+        ". Formteile und Akkorde stehen jetzt im Feld Akkordfolge." + (blatt ? " Den Liedtext setzt die App beim Bauen Takt für Takt unter das Raster." : "") + (r.hinweise.length ? "<br>" + r.hinweise.map(esc).join("<br>") : "") + "</p>";
     });
     if (modus === "blatt") { $("as-blattd").open = true; $("as-blatt").focus(); }
     $("as-muster").addEventListener("click", function () { ta.value = "Intro: C F | G\nStrophe (1): C F | G\nRefrain (3): C F | G\nAblauf: Intro 2x, Strophe 4x, Refrain 2x"; neu(); });
@@ -8266,6 +8445,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         r.stimmen.forEach(function (st) { st.z = st.z.slice(0, neuS.takte * spt); namen.push(st.name); });
         neuS.stimmen = r.stimmen; neuS.akk = r.akk.slice(0, neuS.takte); neuS.be = r.be;
         if (song) { neuS.teil = r.teil.slice(0, neuS.takte); neuS.folge = song.folge; neuS.titel = "Song aus Formteilen"; }
+        if (blatt && blatt.text === ta.value && blatt.tx.length === neuS.takte) neuS.tx = blatt.tx.slice();   // nur, solange die Akkorde aus dem Blatt unverändert sind
         Z.satz = neuS;
       }
       Z.bericht = { stufe: o.stufe, gruppen: r.gruppen, namen: namen, aktiv: r.aktiv, fehlend: r.fehlend, hinweise: r.hinweise, art: r.art || 2, voll: r.voll, akkorde: r.akkorde, technik: r.technik || 0 };
