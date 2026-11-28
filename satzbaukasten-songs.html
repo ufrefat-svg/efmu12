@@ -4491,6 +4491,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     s.ablauf = ablauf;
     return s;
   }
+  function danceMonkey() {
+    return songInStufen("Begleitsatz zu „Dance Monkey“", "Akkordfolge des Songs von Tones and I, nach a-Moll versetzt", "Am F G Em", 98,
+      "Nur Begleitung, die Klasse singt dazu. Die vier Akkorde laufen durch den ganzen Song. Jede Stufe einzeln in der Schleife üben.");
+  }
   function sevenYears() {
     return songInStufen("Begleitsatz zu „7 Years“", "Akkordfolge des Songs von Lukas Graham, nach a-Moll versetzt", "Am G/H | C | F | F G", 100,
       "Nur Begleitung, die Klasse singt dazu. Die Akkordschleife läuft durch den ganzen Song. Jede Stufe einzeln in der Schleife üben.");
@@ -4503,6 +4507,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return s;
   }
 
+  function anyoneForYou() {
+    var f = "C F | G";
+    return songAusTeilen({ titel: "Begleitsatz zu „Anyone for You“", unter: "Akkordfolge und Ablauf des Songs von George Ezra, nach C-Dur versetzt", tempo: 112,
+      folge: "Intro 2x, Strophe 1 4x, Prechorus 1 4x, Refrain 2x, Strophe 2 6x, Prechorus 2 4x, Refrain 2x, Bridge, Prechorus 3 4x, Prechorus 4 4x, Refrain 2x, Outro 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Zwei Takte tragen fast den ganzen Song, die Teile unterscheiden sich in der Stufe. In F-Dur, fünf Halbtöne höher, braucht der Satz ein B aus dem Ergänzungsset." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: f, stufe: 2 }, { name: "Refrain", folge: f, stufe: 3 },
+       { name: "Bridge", folge: "F | G | F | G", stufe: 2 }, { name: "Outro", folge: f, stufe: 1 }], { zz: 4, art: 3 });
+  }
+
   function fadeIntoYou() {
     var f = "C | G | Dm | Dm";
     return songAusTeilen({ titel: "Begleitsatz zu „Fade Into You“", unter: "Akkordfolge des Songs von Mazzy Star, nach C-Dur versetzt", tempo: 52,
@@ -4511,17 +4524,227 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
        { name: "Fade Out", folge: f, stufe: 1 }], { zz: 6, art: 3 });
   }
 
+  function houdini() {
+    var f = "Am Dm | G", z = "F5 | F5 | E5 | E5 | F5 | F5 | E5 | G5";
+    return songAusTeilen({ titel: "Begleitsatz zu „Houdini“", unter: "Akkordfolge und Ablauf des Songs, nach a-Moll versetzt", tempo: 112,
+      folge: "Intro 4x, Refrain 1 4x, Strophe 1 4x, Refrain 2 4x, Postchorus 4x, Strophe 2 4x, Refrain 3 4x, Postchorus 4x, Interlude, Refrain 4, Outro 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Interlude und Refrain 4 stehen als leere Quinten über den Basstönen. In d-Moll, fünf Halbtöne höher, braucht der Satz ein B aus dem Ergänzungsset." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Refrain", folge: f, stufe: 3 }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Postchorus", folge: f, stufe: 2 },
+       { name: "Interlude", folge: z, stufe: 1 }, { name: "Refrain 4", folge: z, stufe: 2 }, { name: "Outro", folge: f, stufe: 1, ohne: [2] }], { zz: 4, art: 3 });
+  }
+
+  function lastChristmas() {
+    var f = "C | C | Am | Am | Dm | Dm | G | G";
+    return songAusTeilen({ titel: "Begleitsatz zu „Last Christmas“", unter: "Akkordfolge und Ablauf des Songs von Wham!, nach C-Dur versetzt", tempo: 108,
+      folge: "Intro, Chorus 2x, Interlude, Verse 1, Verse 2, Chorus 2x, Interlude, Verse 3, Verse 4, Chorus 2x, Verse 5, Fade-out",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Der ganze Song läuft über dieselben acht Takte, die Teile unterscheiden sich in der Stufe: Verse in Stufe 1, Chorus in Stufe 2. In D-Dur, zwei Halbtöne höher, braucht der Satz Fis und Cis aus dem Ergänzungsset." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Chorus", folge: f, stufe: 2 }, { name: "Interlude", folge: f, stufe: 1, ohne: [2] },
+       { name: "Verse", folge: f, stufe: 1 }, { name: "Fade-out", folge: f, stufe: 1, ohne: [2] }], { zz: 4, art: 3 });
+  }
+
+  /* ---------------------------------------------------------------- weitere Begleitsätze (Beta 7) */
+  function africa() {
+    return songAusTeilen({ titel: "Begleitsatz zu „Africa“", unter: "Akkordfolge und Ablauf des Songs von Toto, Strophe in C-Dur, Refrain in B-Dur", tempo: 94,
+      folge: "Riff 2x, Strophe 1 3x, Strophenschluss, Refrain, Riff 2x, Strophe 2 2x, Strophenschluss, Refrain, Riff 2x, Strophe 3, Strophenschluss, Refrain, Riff",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe steht in C-Dur, der Refrain in B-Dur. Der 2/4-Takt hält die Strophe mit ihren neun Takten übersichtlich. Vor dem ersten Riff passen acht Takte Schlagwerk. Der Satz braucht B und Es aus dem Ergänzungsset." },
+      [{ name: "Riff", folge: "Bb | Am Dm | Dm | Dm", stufe: 1 }, { name: "Strophe", folge: "C | Em7 | Am | Am/G | Bb/F | F/G | Am | Bb | Am Dm", stufe: 1 },
+       { name: "Strophenschluss", folge: "C | Em7 | Am | Am | Bb | Am Dm | Dm | Dm", stufe: 1 },
+       { name: "Refrain", folge: "Gm | Eb | Bb | F | Gm | Eb | Bb | F | Gm | Eb | Bb | F | Gm | Eb | Bb | Dm7 | F | Gm F/A", stufe: 2 }], { zz: 2, art: 3, chrom: true });
+  }
+
+  function boulevard() {
+    var f = "Dm F | C G";
+    return songAusTeilen({ titel: "Begleitsatz zu „Boulevard of Broken Dreams“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach d-Moll versetzt", tempo: 84,
+      folge: "Intro 2x, Strophe 1 7x, Refrain, Bridge 1 2x, Strophe 2 7x, Refrain, Bridge 2 2x, Strophe 3 2x, Refrain, Bridge 3 2x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Intro, Strophe und Bridge kommen mit dem Grundset aus, der Refrain braucht B und Cis aus dem Ergänzungsset. In e-Moll, zwei Halbtöne höher, braucht der Satz Fis, Cis und Dis. Tempo 84 ist ein Vorschlag." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 },
+       { name: "Refrain", folge: "Bb F | C Dm | Bb F | C Dm | Bb F | C Dm | Bb F | A7", stufe: 2 },
+       { name: "Bridge", folge: f, stufe: 2 }, { name: "Schluss", folge: "Dm", stufe: 1 }], { zz: 4, art: 3, chrom: true });
+  }
+
+  function happy() {
+    var v = "A5 | A5 | A5 D5 | E5";
+    return songAusTeilen({ titel: "Begleitsatz zu „Happy“", unter: "Akkordfolge und Ablauf des Songs von Pharrell Williams, nach A versetzt", tempo: 144,
+      folge: "Intro, Strophe 2x, Refrain 4x, Bridge 4x, Refrain 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Bridge stehen als leere Quinten, so reicht das Grundset. In F, vier Halbtöne tiefer, braucht der Satz B, Des und Es aus dem Ergänzungsset. Tempo 144 ist zügig, für den Anfang reicht deutlich weniger." },
+      [{ name: "Intro", folge: "A5 | " + v + " | " + v, stufe: 1 }, { name: "Strophe", folge: v, stufe: 1 },
+       { name: "Refrain", folge: "Fmaj7 | Em7 | Em7 | A5", stufe: 2 }, { name: "Bridge", folge: "A5 | A5 | A5 | A5", stufe: 1 }], { zz: 4, art: 3 });
+  }
+
+  function hallelujah() {
+    return songAusTeilen({ titel: "Begleitsatz zu „Hallelujah“", unter: "Akkordfolge des Songs von Leonard Cohen, nach C-Dur versetzt", tempo: 56,
+      folge: "Strophe 1, Refrain, Strophe 2, Refrain, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Der Satz braucht ein Gis aus dem Ergänzungsset, nur im vierzehnten Takt der Strophe. Weitere Strophen lassen sich unter Ablauf eintragen. In F-Dur, fünf Halbtöne höher, braucht der Satz B und Cis. Tempo 56 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | Am | C | Am | F | G | C | G | C | F G | Am | F | G | E7/G# | Am | Am", stufe: 1 },
+       { name: "Refrain", folge: "F | F | Am | Am | F | F | C/G | G", stufe: 2 }, { name: "Schluss", folge: "C", stufe: 1 }], { zz: 6, art: 3, chrom: true });
+  }
+
+  function standByMe() {
+    var f = "C | C | Am | Am | F | G | C | C";
+    return songAusTeilen({ titel: "Begleitsatz zu „Stand by Me“", unter: "Akkordfolge des Songs von Ben E. King, Jerry Leiber und Mike Stoller, nach C-Dur versetzt", tempo: 116,
+      folge: "Intro, Strophe 1, Refrain, Strophe 2, Refrain",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Der ganze Song läuft über dieselben acht Takte, die Teile unterscheiden sich in der Stufe. Das Grundset reicht. Tempo 116 ist ein Vorschlag." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 2 }], { zz: 4, art: 3 });
+  }
+
+  function lionSleeps() {
+    var f = "C | F | C | G | C | F | C | G";
+    return songAusTeilen({ titel: "Begleitsatz zu „The Lion Sleeps Tonight“", unter: "Akkordfolge des Songs, nach C-Dur versetzt", tempo: 120,
+      folge: "Teil A 2x, Teil B 2x, Teil A, Teil B",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Takte mit drei Akkorden tragen den Song, das Grundset reicht. Gut klingt der Satz als Shuffle, die Achtel also triolisch. In F-Dur, fünf Halbtöne höher, braucht der Satz ein B aus dem Ergänzungsset. Tempo 120 ist ein Vorschlag." },
+      [{ name: "Teil A", folge: f, stufe: 1 }, { name: "Teil B", folge: f, stufe: 2 }], { zz: 4, art: 3 });
+  }
+
+  function stillHaventFound() {
+    return songAusTeilen({ titel: "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“", unter: "Akkordfolge des Songs von U2, in C-Dur", tempo: 100,
+      folge: "Strophe 1 2x, Refrain 2x, Strophe 2 2x, Refrain 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Drei Akkorde tragen den Song, das Grundset reicht. Tempo 100 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | C | C | C | F | F | C | C", stufe: 1 }, { name: "Refrain", folge: "G | F | C | C", stufe: 2 }], { zz: 4, art: 3 });
+  }
+
+  /* Begleitsätze mit Rhythmusstimmen (seit 28.11.2026). Die Tempi sind Vorschläge. */
+  function dreiStufen(kopf, folge, wahl) {                                // Schleife dreimal in der Satzart Drei Stimmen: jeder Akkord vollständig
+    return songAusTeilen(kopf, [1, 2, 3].map(function (st) { return { name: "Stufe " + st, folge: folge, stufe: st }; }), wahl);
+  }
+  function mitRhythmus(s, ebenen) {                                       // Rhythmusstimmen: [Name, [[von Takt, bis Takt, Felder], ...]], Felder je Takt: [Achtel, Bewegung]
+    ebenen.forEach(function (e) {
+      var st = SB.neueStimme(s, e[0], "r");
+      e[1].forEach(function (a) { SB.rhythmusSetzen(st, s, a[2], a[0], a[1] === null ? s.takte : a[1]); });
+      s.stimmen.push(st);
+    });
+    return s;
+  }
   var S = 10, P = 11, K = 1, SN = 12, SH = 13, TA = 14, KH = 15;           // Stampfen, Patschen, Klatschen, Schnipsen, Shaker, Tamburin, Klanghölzer
   var STAMPF_KLATSCH = [[0, S], [2, K], [4, S], [6, K]], PATSCH_SCHNIPS = [[0, P], [2, SN], [4, P], [6, SN]];
   var SHAKER_ACHTEL = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return [i, SH]; }), SHAKER_SCHLAG = [[0, SH], [2, SH], [4, SH], [6, SH]];
 
+  function alwaysOnMyMind() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Always on My Mind“", unter: "Akkordfolge des Songs von Wayne Carson, Johnny Christopher und Mark James, nach C-Dur versetzt", tempo: 72,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die ersten vier Takte der Strophe kommen zweimal, dann führen vier Takte zum Refrain. Körper und Tamburin spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Tempo 72 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | G/B | Am | F G | C | G/B | Am | F G | F | C/E | F C/E | Dm7", stufe: 1 },
+       { name: "Refrain", folge: "G | C | F G | C", stufe: 2 }], { zz: 4, art: 3 }),
+      [["Körper", [[0, 12, [[2, SN], [6, SN]]], [12, null, STAMPF_KLATSCH]]], ["Tamburin", [[0, 12, [[6, TA]]], [12, null, [[2, TA], [6, TA]]]]]]);
+  }
+
+  function angels() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Angels“", unter: "Akkordfolge des Songs von Robbie Williams und Guy Chambers, nach C-Dur versetzt", tempo: 76,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Bridge und Refrain brauchen ein B aus dem Ergänzungsset. Erst im Refrain kommen Körper und Tamburin dazu. Die Reihenfolge der Teile lässt sich unter Ablauf anpassen. Tempo 76 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | C | F | G | C | C | F | G | Dm7 | F | Am | F", stufe: 1 },
+       { name: "Bridge", folge: "Bb | F/A | C | Bb F/A | C", stufe: 1 },
+       { name: "Refrain", folge: "G | Am | F | C | G | Am | F | C/E | Dm | Bb F/A | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[17, null, STAMPF_KLATSCH]]], ["Tamburin", [[17, null, [[2, TA], [6, TA]]]]]]);
+  }
+
+  function apologize() {
+    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Apologize“", unter: "Akkordfolge des Songs von OneRepublic, nach a-Moll versetzt", tempo: 100,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song. Jede Stufe einzeln in der Schleife üben. Körper und Shaker spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Tempo 100 ist ein Vorschlag." },
+      "Am | F | C | G/B", { zz: 4, art: 3 }),
+      [["Körper", [[0, null, [[0, S], [3, S], [4, K], [7, S]]]]], ["Shaker", [[0, null, SHAKER_ACHTEL]]]]);
+  }
+
+  function downUnder() {
+    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Down Under“", unter: "Akkordfolge der Strophe des Songs von Men at Work, nach a-Moll versetzt", tempo: 104,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Zwei Takte tragen die Strophe, im zweiten wechseln die Akkorde schneller. Jede Stufe einzeln in der Schleife üben. Körper und Shaker in Achteln halten das Tempo. Tempo 104 ist ein Vorschlag." },
+      "Am G | Am F G", { zz: 4, art: 3 }),
+      [["Körper", [[0, null, STAMPF_KLATSCH]]], ["Shaker", [[0, null, SHAKER_ACHTEL]]]]);
+  }
+
+  function everythingIDo() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „(Everything I Do) I Do It for You“", unter: "Akkordfolge des Songs von Bryan Adams, Michael Kamen und Robert John Lange, in C-Dur", tempo: 66,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Im B-Teil wechselt der Akkord erst auf der Vier. Die Bridge wechselt die Tonart und braucht B, Fis und Cis aus dem Ergänzungsset. Patschen und Schnipsen bleiben leise. Tempo 66 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | G/C | F/C | G/C | C | G/C | F/C | C/G G", stufe: 1 },
+       { name: "B-Teil", folge: "Dm . . C/E | Dm/F . . C | Dm . . C/E | Dm/F | C/G | G | C | C", stufe: 2 },
+       { name: "Bridge", folge: "F | Bb | F | C | G | D | A | D | D", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]]]);
+  }
+
+  function nothingElseMatters() {
+    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Nothing Else Matters“", unter: "Akkordfolge der Strophe des Songs von Metallica, nach a-Moll versetzt", tempo: 46,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe im 6/8-Takt in drei Stufen, jede Stufe einzeln in der Schleife üben. Der E-Dur-Akkord braucht ein Gis aus dem Ergänzungsset. Körper und Tamburin auf der Vier halten den Puls." },
+      "Am | G F | Am | G F | Am | G F | C E | Am", { zz: 6, art: 3, chrom: true }),
+      [["Körper", [[0, null, [[0, S], [3, K], [5, S]]]]], ["Tamburin", [[0, null, [[3, TA]]]]]]);
+  }
+
+  function somethinStupid() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Somethin’ Stupid“", unter: "Akkordfolge der Strophe des Songs von C. Carson Parks, nach C-Dur versetzt", tempo: 100,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Viele Akkordwechsel, deshalb Stufe 1. Gm7, C7 und As-Dur brauchen B, As und Es aus dem Ergänzungsset. Patschen, Schnipsen und ein Shaker auf jedem Schlag tragen den Rhythmus. Tempo 100 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | C | Dm7 G7 | Dm7 G7 | Dm7 G7 | Dm7 G7 | C | C | C Gm7 | C7 | F | Ab | Dm7 G7 | Dm7 G7 | C | C", stufe: 1 }],
+      { zz: 4, art: 3, chrom: true }),
+      [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]], ["Shaker", [[0, null, SHAKER_SCHLAG]]]]);
+  }
+
+  function summerWine() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Summer Wine“", unter: "Akkordfolge des Songs von Lee Hazlewood, in a-Moll", tempo: 92,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Teil A wechselt zwischen a-Moll und G-Dur, Teil B zwischen d-Moll und a-Moll. Kurz vor Schluss klingt G-Dur nur auf der Eins. Drei Akkorde, das Grundset reicht. Stampfen und Klatschen geben den Takt." },
+      [{ name: "Teil A", folge: "Am | Am | G | G | Am | Am | G | G", stufe: 1 },
+       { name: "Teil B", folge: "Dm | Dm | Am | Am | Dm | Dm | Am | Am | Dm | G - - - | Am | Am", stufe: 2 }], { zz: 4, art: 3 }),
+      [["Körper", [[0, null, STAMPF_KLATSCH]]]]);
+  }
+
+  function sweetAboutMe() {
+    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Sweet About Me“", unter: "Akkordfolge des Songs von Gabriella Cilmi, in D-Dur", tempo: 110,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde in drei Stufen, das D-Dur braucht ein Fis aus dem Ergänzungsset. Gut klingt der Satz als Shuffle, die Achtel also triolisch. Stampfen und Klatschen geben den Rhythmus vor. Jede Stufe einzeln in der Schleife üben." },
+      "D | F | C | D", { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[0, null, [[0, S], [2, K], [3, K], [4, S], [6, K]]]]]]);
+  }
+
+  function wakeMeUp() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Wake Me Up When September Ends“", unter: "Akkordfolge des Songs von Green Day, nach C-Dur versetzt", tempo: 100,
+      hinweis: "Nur Begleitung, die Klasse singt dazu. In der Strophe läuft der Bass abwärts, das f-Moll braucht ein As aus dem Ergänzungsset. Im Solo pendelt Gsus4 mit G-Dur. Körper und Shaker spielen den Rhythmus, gern mit Klanghölzern auf Schlag 2. Tempo 100 ist ein Vorschlag." },
+      [{ name: "Strophe", folge: "C | C/B | Am7 | C/G | F | Fm | C | C", stufe: 1 },
+       { name: "Solo", folge: "Am | Em | F | C G/B | Am | Em | F | Gsus4 | G | Gsus4 | G", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[0, null, [[0, S], [1, S], [2, K], [4, S], [5, S], [6, K]]]]], ["Shaker", [[0, null, SHAKER_SCHLAG]]]]);
+  }
+
+  function madWorld() {
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Mad World“", unter: "Akkordfolge des Songs von Tears for Fears, nach d-Moll versetzt", tempo: 88,
+      folge: "Intro, Strophe 2x, Refrain, Zwischenspiel, Strophe 2x, Refrain",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song, das Grundset reicht. Der Refrain pendelt zwischen d-Moll und G-Dur. Patschen und Schnipsen bleiben leise, unter Ebenen lassen sie sich ausschalten. Tempo 88." },
+      [{ name: "Intro", folge: "Dm | G | Dm | G", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "Dm | F | C | G | Dm | F | C | G", stufe: 1 },
+       { name: "Refrain", folge: "Dm | G | Dm | G | Dm | G | Dm | G | Dm | G", stufe: 2 },
+       { name: "Zwischenspiel", folge: "Dm | G", stufe: 1, ohne: [2] }], { zz: 4, art: 3 }),
+      [["Körper leise", [[4, null, PATSCH_SCHNIPS]]]]);
+  }
+
   [
     { name: "Begleitsatz zu „Proud Mary“", text: "Strophe und Refrain, nur Begleitung", bau: proudMary },
+    { name: "Begleitsatz zu „Dance Monkey“", text: "Vier Akkorde in drei Stufen, nur Begleitung", bau: danceMonkey },
     { name: "Begleitsatz zu „7 Years“", text: "Akkordschleife in drei Stufen, nur Begleitung", bau: sevenYears },
-    { name: "Begleitsatz zu „Fade Into You“", text: "6/8-Takt, Intro, Verse, Chorus, Fade Out, nur Begleitung", bau: fadeIntoYou }
+    { name: "Begleitsatz zu „Anyone for You“", text: "Sechs Formteile mit ganzem Ablauf, nur Begleitung", bau: anyoneForYou },
+    { name: "Begleitsatz zu „Fade Into You“", text: "6/8-Takt, Intro, Verse, Chorus, Fade Out, nur Begleitung", bau: fadeIntoYou },
+    { name: "Begleitsatz zu „Houdini“", text: "Sieben Formteile mit ganzem Ablauf, nur Begleitung", bau: houdini },
+    { name: "Begleitsatz zu „Last Christmas“", text: "Acht Takte für den ganzen Song, mit Ablauf", bau: lastChristmas },
+    { name: "Begleitsatz zu „Africa“", text: "2/4-Takt, Riff, Strophe in C-Dur, Refrain in B-Dur", bau: africa },
+    { name: "Begleitsatz zu „Boulevard of Broken Dreams“", text: "Zwei Takte tragen Intro, Strophe und Bridge, dazu der Refrain", bau: boulevard },
+    { name: "Begleitsatz zu „Happy“", text: "Leere Quinten in Strophe und Bridge, Refrain mit drei Akkorden", bau: happy },
+    { name: "Begleitsatz zu „Hallelujah“", text: "6/8-Takt, Strophe und Refrain, ein Gis", bau: hallelujah },
+    { name: "Begleitsatz zu „Stand by Me“", text: "Acht Takte für den ganzen Song, vier Akkorde", bau: standByMe },
+    { name: "Begleitsatz zu „The Lion Sleeps Tonight“", text: "Vier Takte mit drei Akkorden, zwei Teile", bau: lionSleeps },
+    { name: "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“", text: "Strophe und Refrain mit drei Akkorden", bau: stillHaventFound },
+    { name: "Begleitsatz zu „Always on My Mind“", text: "Strophe und Refrain, nur Begleitung", bau: alwaysOnMyMind },
+    { name: "Begleitsatz zu „Angels“", text: "Strophe, Bridge und Refrain, ein B", bau: angels },
+    { name: "Begleitsatz zu „Apologize“", text: "Vier Akkorde in drei Stufen, nur Begleitung", bau: apologize },
+    { name: "Begleitsatz zu „Down Under“", text: "Zwei Takte Strophe in drei Stufen", bau: downUnder },
+    { name: "Begleitsatz zu „(Everything I Do) I Do It for You“", text: "Strophe, B-Teil und Bridge mit Tonartwechsel", bau: everythingIDo },
+    { name: "Begleitsatz zu „Nothing Else Matters“", text: "6/8-Takt, Strophe in drei Stufen, ein Gis", bau: nothingElseMatters },
+    { name: "Begleitsatz zu „Somethin’ Stupid“", text: "Sechzehn Takte Strophe mit Zwischentönen", bau: somethinStupid },
+    { name: "Begleitsatz zu „Summer Wine“", text: "Zwei Teile mit drei Akkorden, nur Begleitung", bau: summerWine },
+    { name: "Begleitsatz zu „Sweet About Me“", text: "Vier Akkorde in drei Stufen, ein Fis", bau: sweetAboutMe },
+    { name: "Begleitsatz zu „Wake Me Up When September Ends“", text: "Strophe und Solo, ein As", bau: wakeMeUp },
+    { name: "Begleitsatz zu „Mad World“", text: "Vier Akkorde, Intro, Strophe und Refrain", bau: madWorld }
   ].forEach(function (b) { b.verlag = true; SB.BEISPIELE.push(b); });
   SB._bsp.ordne({
-    "Begleitsatz zu „Proud Mary“": [2, "Pop Song Rock Oldie"], "Begleitsatz zu „7 Years“": [2, "Pop Song Soul"], "Begleitsatz zu „Fade Into You“": [2, "Pop Song Ballade"]
+    "Begleitsatz zu „Proud Mary“": [2, "Pop Song Rock Oldie"], "Begleitsatz zu „Dance Monkey“": [2, "Pop Song Elektropop"], "Begleitsatz zu „7 Years“": [2, "Pop Song Soul"], "Begleitsatz zu „Anyone for You“": [3, "Pop Song Folk"],
+    "Begleitsatz zu „Fade Into You“": [2, "Pop Song Ballade"], "Begleitsatz zu „Houdini“": [3, "Pop Song Elektropop"], "Begleitsatz zu „Last Christmas“": [2, "Pop Song Weihnachten Elektropop"],
+    "Begleitsatz zu „Africa“": [3, "Pop Song Rock"], "Begleitsatz zu „Boulevard of Broken Dreams“": [2, "Pop Song Rock"], "Begleitsatz zu „Happy“": [2, "Pop Song Soul"],
+    "Begleitsatz zu „Hallelujah“": [2, "Pop Song Ballade Folk"], "Begleitsatz zu „Stand by Me“": [1, "Pop Song Soul Oldie"], "Begleitsatz zu „The Lion Sleeps Tonight“": [1, "Pop Song Oldie"],
+    "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“": [1, "Pop Song Rock"],
+    "Begleitsatz zu „Always on My Mind“": [2, "Pop Song Ballade Oldie"], "Begleitsatz zu „Angels“": [3, "Pop Song Ballade"], "Begleitsatz zu „Apologize“": [1, "Pop Song Ballade"],
+    "Begleitsatz zu „Down Under“": [1, "Pop Song Rock"], "Begleitsatz zu „(Everything I Do) I Do It for You“": [3, "Pop Song Rock Ballade"],
+    "Begleitsatz zu „Nothing Else Matters“": [2, "Pop Song Rock Ballade"], "Begleitsatz zu „Somethin’ Stupid“": [3, "Pop Song Oldie"], "Begleitsatz zu „Summer Wine“": [1, "Pop Song Folk Oldie"],
+    "Begleitsatz zu „Sweet About Me“": [2, "Pop Song Soul"], "Begleitsatz zu „Wake Me Up When September Ends“": [2, "Pop Song Rock Ballade"],
+    "Begleitsatz zu „Mad World“": [1, "Pop Song Ballade"]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -6899,7 +7122,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       lbl("Satz") + chips("art", [["m", "mit Melodie"], ["b", "nur Begleitung"]]) + "</div>" +
       '<p class="klein" id="bib-zahl" role="status"></p><div class="karten" id="bib-karten"></div>' +
       U.tippHtml("bibliothek") +
-      '<p class="klein">Anspruch, Stil und Klassenstufen sind eine grobe Orientierung. Stücke mit Melodie sind gemeinfrei, die Begleitung ist neu gebaut.' + (K.some(function (k) { return k.b.verlag; }) ? " Die Begleitsätze zu Songs enthalten nur Akkordfolge und Ablauf. Sie sind zur Erprobung im Seminar gedacht, bitte nicht öffentlich weitergeben. Die Melodie singt die Klasse." : "") + "</p></div>" +
+      '<p class="klein">Anspruch, Stil und Klassenstufen sind eine grobe Orientierung. Stücke mit Melodie sind gemeinfrei, die Begleitung ist neu gebaut.' + (K.some(function (k) { return k.b.verlag; }) ? " Die Begleitsätze zu Songs übernehmen nur Akkordfolge und Ablauf, die Begleitung ist neu gebaut. Die Melodie singt die Klasse." : "") + "</p></div>" +
       '<div id="bib-meine" hidden><p class="klein">Gemerkt wird nur in diesem Browser auf diesem Gerät. Zum Weitergeben dient der Code im Reiter Arbeitsblatt.</p><div class="zeile">' + knopf("sz-merken", "Aktuellen Satz merken", "stark") + '</div><div class="liste" id="sz-meine"></div>' +
       '<h3>Satz aus Code öffnen</h3><label for="sz-code">Code, der mit SB1. beginnt</label><textarea id="sz-code" spellcheck="false" autocapitalize="off"></textarea><div class="aktionen">' + knopf("sz-code-auf", "Code öffnen") + "</div></div>" +
       '<div id="bib-neu" hidden><h3>Leeres Raster</h3><p class="klein">Zwei Zeilen und vier Takte. Die obere Zeile ist als Melodie angelegt.</p><div class="zeile">' + knopf("sz-44", "4/4-Takt") + knopf("sz-34", "3/4-Takt") + knopf("sz-24", "2/4-Takt") + knopf("sz-68", "6/8-Takt") + "</div>" +
