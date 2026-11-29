@@ -122,6 +122,12 @@ body.tafel .tafeltitel{display:block;position:relative;z-index:6}   /* über dem
 .liste .btn{justify-content:space-between;text-align:left;width:100%}
 .liste .btn span{font-weight:400;color:#3A3F7A!important;font-size:13px}
 .liste .btn[aria-pressed="true"] span{color:#ffffff!important}
+.bd-laut{margin:2px 0 14px}
+.bd-ltitel{display:block;font-weight:700;margin-bottom:6px}
+.bd-lzeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bd-lzeile output{min-width:68px;text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.bd-lzeile .rund:disabled{opacity:.4}
+.bd-laut p.klein{margin:6px 0 0}
 .liste .btn.gut{border-color:#1F8A96!important;box-shadow:inset 5px 0 0 #1F8A96!important}
 .liste .btn:disabled{opacity:.55}
 .liste .btn .linie{font-style:normal;font-weight:600;color:#1F8A96!important}
@@ -535,6 +541,7 @@ body.vk .dlg label{font-weight:800}
 body.vk .liste{gap:9px}
 body.vk .liste .btn span{color:#5A5F86!important;font-weight:600}
 body.vk .liste .btn[aria-pressed="true"] span{color:#F1F2FF!important}
+body.vk .bd-ltitel,body.vk .bd-lzeile output{font-weight:800}
 body.vk .liste .btn.gut{border:0!important;box-shadow:inset 6px 0 0 #1F8A96,0 4px 0 #D3D6EA!important}
 body.vk .liste .btn .linie{color:#16707A!important;font-weight:800}
 @media(min-width:700px){body.vk .dlg{border-radius:24px}}
@@ -919,7 +926,7 @@ body.tafel .griffe{max-width:none}
       <span class="ebenen" id="w-zeige" role="group" aria-labelledby="w-zeigel"></span>
       <label class="check" id="s-rest"><input type="checkbox" id="c-rest"> Ausgeschaltetes klingt leise mit</label></span>
     <span class="teil"><span class="lbl" id="w-laufl">Ansicht</span>
-      <span class="wahl schmal" id="w-lauf" role="group" aria-labelledby="w-laufl"><button type="button" data-l="zeilen">Zeilen</button><button type="button" data-l="band">Band</button></span></span>
+      <span class="wahl schmal" id="w-lauf" role="group" aria-labelledby="w-laufl"><button type="button" data-l="zeilen">Zeilen</button><button type="button" data-l="band">Streifen</button></span></span>
     <span class="luecke"></span>
     <button type="button" class="btn klein nurbauen" id="b-modus" aria-pressed="false">Mehr Funktionen</button>
   </div>
@@ -2807,6 +2814,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.alsMidi = function (s, opt) {
     opt = opt || {};
     var spt = SB.spt(s), tk = SB.takt(s.zz), folge = SB.spielfolge(s), n = folge.length, spuren = [], kanal = 0, st;
+    var bp = opt.bandPegel > 0 ? opt.bandPegel : 1;                       // Lautstärke der Band: skaliert die Anschlagstärke ihrer Spuren
     function naechsterKanal() { if (kanal === 9) kanal++; return Math.min(15, kanal++); }
     function neueSpur(name, kan, prog) { var sp = { name: name, kanal: kan, prog: prog, noten: [], texte: [], meta: [{ tick: 0, typ: 3, daten: utf8(name) }] }; spuren.push(sp); return sp; }
     function taktEnde(x) { return (Math.floor(x / spt) + 1) * spt; }
@@ -2843,9 +2851,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         if (st >= n - spt) {
           var a = band.akk[ort];
           if (st === n - spt && a) {
-            sz.noten.push({ tick: tick, ende: tick + ACHTEL, p: GM_BAND.kick, v: vel(0.7) }, { tick: tick, ende: tick + 4 * ACHTEL, p: GM_BAND.crash, v: vel(0.6) });
-            bass.noten.push({ tick: tick, ende: n * ACHTEL, p: a.bass, v: vel(0.7) });
-            a.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: n * ACHTEL, p: p, v: vel(0.5) }); });
+            sz.noten.push({ tick: tick, ende: tick + ACHTEL, p: GM_BAND.kick, v: vel(0.7 * bp) }, { tick: tick, ende: tick + 4 * ACHTEL, p: GM_BAND.crash, v: vel(0.6 * bp) });
+            bass.noten.push({ tick: tick, ende: n * ACHTEL, p: a.bass, v: vel(0.7 * bp) });
+            a.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: n * ACHTEL, p: p, v: vel(0.5 * bp) }); });
           }
           continue;
         }
@@ -2853,9 +2861,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           var e = b.z[ort];
           if (!e) return;
           // Die Band begleitet etwas leiser als die Röhren (Melodie 0,85, Begleitung 0,7)
-          if (b.instr === "schlagzeug") e.forEach(function (x) { if (GM_BAND[x.d]) sz.noten.push({ tick: tick, ende: tick + ACHTEL / 2, p: GM_BAND[x.d], v: vel(x.v * 0.8) }); });
-          else if (b.instr === "bass") bass.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: e.p, v: vel(e.v * 0.8) });
-          else e.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: p, v: vel(e.v * 0.65) }); });
+          if (b.instr === "schlagzeug") e.forEach(function (x) { if (GM_BAND[x.d]) sz.noten.push({ tick: tick, ende: tick + ACHTEL / 2, p: GM_BAND[x.d], v: vel(x.v * 0.8 * bp) }); });
+          else if (b.instr === "bass") bass.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: e.p, v: vel(e.v * 0.8 * bp) });
+          else e.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: p, v: vel(e.v * 0.65 * bp) }); });
         });
       }
     }
@@ -5255,20 +5263,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     });
     var band = this.band ? this.band() : null;
     if (!band) return;
+    var lb = this.bandPegel ? this.bandPegel() : 1;                       // Lautstärke der Band (seit Beta 14 einstellbar, 1 = Grundeinstellung)
     if (!this.schleife && st >= total - spt) {                            // Schluss: ein langer Akkord auf der Eins des letzten Takts
       var a = band.akk[ort];
       if (st !== total - spt || !a) return;
-      this.trommel("kick", t, BAND.schlagzeug * 1.6); this.trommel("crash", t, BAND.schlagzeug * 1.2);
-      this.bassTon(a.bass, t, spt * dauer, BAND.bass);
-      a.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * 0.8); });
+      this.trommel("kick", t, BAND.schlagzeug * 1.6 * lb); this.trommel("crash", t, BAND.schlagzeug * 1.2 * lb);
+      this.bassTon(a.bass, t, spt * dauer, BAND.bass * lb);
+      a.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * 0.8 * lb); });
       return;
     }
     band.spuren.forEach(function (sp) {
       var e = sp.z[ort];
       if (!e) return;
-      if (sp.instr === "schlagzeug") e.forEach(function (x) { self.trommel(x.d, t, BAND.schlagzeug * x.v); });
-      else if (sp.instr === "bass") self.bassTon(e.p, t, e.dauer * dauer * 0.95, BAND.bass * e.v);
-      else e.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * e.v); });
+      if (sp.instr === "schlagzeug") e.forEach(function (x) { self.trommel(x.d, t, BAND.schlagzeug * x.v * lb); });
+      else if (sp.instr === "bass") self.bassTon(e.p, t, e.dauer * dauer * 0.95, BAND.bass * e.v * lb);
+      else e.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * e.v * lb); });
     });
   };
   Player.prototype.becherTon = function (codes) {                         // Vorhören einer Bewegung
@@ -5357,7 +5366,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!AC) return Promise.reject(new Error("Dieser Browser kann keine Audiodatei rechnen."));
     var s = this.holeSatz(), spt = SB.spt(s), folge = SB.spielfolge(s), total = folge.length, dauer = 60 / s.tempo / SB.takt(s.zz).schlag, rate = 44100;
     var off = new Player(this.holeSatz, {}), laenge = Math.ceil((total * dauer + 2.6) * rate);
-    off.pegel = this.pegel; off.spuren = this.spuren; off.band = this.band; off.schleife = false;
+    off.pegel = this.pegel; off.spuren = this.spuren; off.band = this.band; off.bandPegel = this.bandPegel; off.schleife = false;
     off.ctx = new AC(1, laenge, rate);
     off.master = off.ctx.createGain(); off.master.gain.value = 0.75;
     var comp = off.ctx.createDynamicsCompressor(); off.master.connect(comp); comp.connect(off.ctx.destination);
@@ -6960,7 +6969,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<p>Jeder Abschnitt endet mit einem hörbaren Ergebnis. Auch die erste Stunde schließt mit einem Durchlauf, und sei es nur ein Formteil.</p>",
     tiefer: [["Das Original als Lehrmeister", "<p>Allwardt setzt das Hören des Originals mitten in die Erarbeitung. Die Klasse hört mit dem Auftrag, das eigene Instrument zu entdecken, und passt danach ihre Stimme an. Das Hören dient so dem eigenen Spiel. Am Ende stehen eine Generalprobe, eine kurze Reflexion und ein Durchlauf mit Aufnahme (Allwardt 2026).</p>"],
       ["Wiederholen ist Teil des Plans", "<p>Erarbeitetes wird in der Folgestunde wieder aufgenommen. Ein kurzer Durchlauf zu Beginn zeigt, was geblieben ist. Die Wiederholung bekommt jedes Mal einen neuen Hörauftrag, damit sie wach bleibt.</p>"],
-      ["Was die App für die Einheit liefert", "<ul><li>Vorbereitung: Blatt für die Lehrkraft mit Überblick, Verlauf und Tipps zum Satz.</li><li>Stunde 1: Raster an der Wand, Lauflicht langsam.</li><li>Stunde 2: Stimmenauszüge mit Checkliste für die Gruppen.</li><li>Stunde 3: Noten mit weniger Hilfen, Ablaufzeile für den ganzen Song.</li><li>Stunde 4: Band-Ansicht für den Durchlauf, Aufnahme mit dem Tablet.</li></ul>"]],
+      ["Was die App für die Einheit liefert", "<ul><li>Vorbereitung: Blatt für die Lehrkraft mit Überblick, Verlauf und Tipps zum Satz.</li><li>Stunde 1: Raster an der Wand, Lauflicht langsam.</li><li>Stunde 2: Stimmenauszüge mit Checkliste für die Gruppen.</li><li>Stunde 3: Noten mit weniger Hilfen, Ablaufzeile für den ganzen Song.</li><li>Stunde 4: Ansicht Streifen für den Durchlauf, Aufnahme mit dem Tablet.</li></ul>"]],
     tun: [["Thema Präsentieren öffnen", "thema:didaktik:praesentieren"], ["Reiter Arbeitsblatt", "reiter:blatt"], ["Blatt für die Lehrkraft zeigen", "lehrkraft"]],
     quellen: ["al"]
   };
@@ -6975,7 +6984,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Wege.</b> Die Kiste mit den Röhren steht dort, wo beim Austeilen kein Stau entsteht.</li></ul>",
     tiefer: [["Präsenz im Raum", "<p>Kounin beschreibt, dass Lehrkräfte Störungen vorbeugen, wenn die Klasse spürt, dass sie alles wahrnehmen (Kounin 2006). Für den Musikraum heißt das: den Platz am Klavier oder Pult verlassen und auch die Ränder im Blick halten. Wer einer Gruppe hilft, stellt sich so, dass die übrigen im Blick bleiben.</p>"],
       ["Mehrere Räume", "<p>Getrennte Räume senken die Lautstärke und erleichtern das Üben in Gruppen. Klären Sie vorher die Aufsicht mit der Schulleitung. Ein gemeinsames Signal ruft alle zurück.</p>"],
-      ["Die Tafel-Ansicht der App", "<p>Die Tafel-Ansicht zeigt nur Raster oder Noten, groß und ohne Bedienelemente. Als Band läuft der Satz in einer Zeile durch, in der Zeilen-Ansicht steht er wie ein Notenblatt. Der Formteil ist in beiden Fällen sichtbar.</p>"]],
+      ["Die Tafel-Ansicht der App", "<p>Die Tafel-Ansicht zeigt nur Raster oder Noten, groß und ohne Bedienelemente. Als Streifen läuft der Satz in einer Zeile durch, in der Zeilen-Ansicht steht er wie ein Notenblatt. Der Formteil ist in beiden Fällen sichtbar.</p>"]],
     tun: [["Thema Präsenz öffnen", "thema:didaktik:praesenz"], ["Thema Röhren austeilen öffnen", "thema:didaktik:material"]],
     quellen: ["al", "ko"]
   };
@@ -7353,7 +7362,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Kontrolle.</b> Die Aufnahme zeigt, was wirklich klingt.</li>" +
       "<li><b>Organisation.</b> Ein Tablet mit kleiner Box je Gruppe erlaubt, dass mehrere Gruppen an Verschiedenem arbeiten.</li></ul>" +
       "<p>Prüffrage: Könnte man das Gerät weglassen, ohne dass etwas fehlt? Dann lassen Sie es weg.</p>",
-    tiefer: [["Was der Satzbaukasten übernimmt", "<ul><li>Aus Akkorden, einem Akkordblatt oder einer MusicXML-Datei entsteht ein spielbarer Satz.</li><li>Raster und Noten laufen als Zeilen oder als Band mit Lauflicht.</li><li>Stimmenauszüge und Röhrenlisten entstehen als PDF.</li><li>Ein Code gibt den Satz an Kolleg:innen weiter.</li></ul>"],
+    tiefer: [["Was der Satzbaukasten übernimmt", "<ul><li>Aus Akkorden, einem Akkordblatt oder einer MusicXML-Datei entsteht ein spielbarer Satz.</li><li>Raster und Noten laufen als Zeilen oder als Streifen mit Lauflicht.</li><li>Stimmenauszüge und Röhrenlisten entstehen als PDF.</li><li>Ein Code gibt den Satz an Kolleg:innen weiter.</li></ul>"],
       ["Was er nicht kann", "<p>Die App hört nicht zu und bewertet nicht. Ob die Klasse zusammen ist, hören Sie selbst. Der Klang der App ist eine Annäherung an Röhren und ersetzt nicht das Ausprobieren im Raum.</p>"],
       ["Vor der Stunde", "<p>Richten Sie Ton und Projektion ein, bevor die Klasse kommt. Technik, die erst vor der Klasse zum Laufen gebracht wird, gehört zu den häufigsten Anlässen für Unruhe.</p>"]],
     tun: [["Gerätetest im Reiter Feedback", "reiter:feedback"]],
@@ -7747,7 +7756,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var A = W.anleitung = {
     titel: "Anleitung: So arbeiten Sie mit dem Satzbaukasten",
     einleitung: "Jede Karte erklärt einen Handgriff. Die Knöpfe in den Karten öffnen die passende Stelle der App. Fachliche und methodische Fragen beantwortet der Reiter Didaktik.",
-    suchwort: "zum Beispiel Band, Checkliste, Kappe",
+    suchwort: "zum Beispiel Begleitband, Checkliste, Kappe",
     gruppen: [
       { titel: "Schnell starten", themen: ["start", "bibliothek", "akkorde", "akkordblatt", "song", "melodie", "import"] },
       { titel: "Den Satz gestalten", themen: ["raster", "satzarten", "gruppen", "form", "tonart", "takt", "becher"] },
@@ -7904,7 +7913,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Ablauf festlegen.</b> Unter „Mehr Funktionen“ öffnet der Knopf Ablauf ein Fenster. Beispiel: Intro 2x, Strophe 1 4x, Refrain 2x. Für ein Rondo genügt A, B, A, C, A.</li>" +
       "<li><b>Abspielen.</b> Die App folgt dem Ablauf. Ohne Ablauf läuft der Satz einmal von vorn bis hinten.</li>" +
       "<li><b>Springen.</b> Ein Tipp auf eine Station in der Ablaufzeile oder auf die farbige Marke im Raster spielt ab dort.</li></ul>" +
-      "<p>Die Ablaufzeile bleibt beim Blättern oben stehen. In beiden Ansichten, Zeilen und Band, sehen Sie so immer, welcher Teil gerade läuft.</p>",
+      "<p>Die Ablaufzeile bleibt beim Blättern oben stehen. In beiden Ansichten, Zeilen und Streifen, sehen Sie so immer, welcher Teil gerade läuft.</p>",
     tiefer: [["Schreibweisen", "<p>Die Zahl vor dem x nennt die Durchgänge. Eine Nummer hinter dem Namen zählt Strophen, „Strophe 2“ spielt also den Teil Strophe. Benennen Sie einen Formteil um, zieht der Ablauf mit. Das Arbeitsblatt druckt die Ablaufzeile.</p>"]],
     tun: [["Ablauf einrichten", "ablauf"], ["Beispiel mit ganzem Ablauf", "bsp:Four-Chord-Song"], ["Thema Formteile und Ablauf (Didaktik)", "thema:didaktik:formlehre"]]
   };
@@ -7969,14 +7978,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tun: [["Reiter Bauen", "reiter:bauen"], ["Thema Zeitlupe und Zieltempo (Didaktik)", "thema:didaktik:zeitlupe"], ["Thema Proben mit der Klasse (Didaktik)", "thema:didaktik:proben"]]
   };
   T.ansichten = {
-    titel: "Zeilen, Band und Tafelansicht", kurz: "Von oben nach unten oder als durchlaufendes Band",
-    kern: "Raster und Noten laufen entweder in Zeilen von oben nach unten oder als ein Band von links nach rechts.",
+    titel: "Zeilen, Streifen und Tafelansicht", kurz: "Von oben nach unten oder als durchlaufender Streifen",
+    kern: "Raster und Noten laufen entweder in Zeilen von oben nach unten oder als ein Streifen von links nach rechts.",
     html: "<ul><li><b>Zeilen.</b> Die Takte brechen um wie in einem Notenheft. Beim Abspielen blättert die Ansicht mit.</li>" +
-      "<li><b>Band.</b> Alle Takte stehen in einer Zeile. Das Band rückt weiter, sobald das Lauflicht die Mitte überschreitet. Die Nummern der Gruppen bleiben links stehen.</li>" +
-      "<li><b>Umschalten.</b> Über Raster und Noten steht „Ansicht“ mit Zeilen und Band.</li>" +
+      "<li><b>Streifen.</b> Alle Takte stehen in einer Zeile. Der Streifen rückt weiter, sobald das Lauflicht die Mitte überschreitet. Die Nummern der Gruppen bleiben links stehen.</li>" +
+      "<li><b>Umschalten.</b> Über Raster und Noten steht „Ansicht“ mit Zeilen und Streifen (früher hieß er Band).</li>" +
       "<li><b>Tafelansicht.</b> Sie zeigt Raster oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar.</li></ul>" +
       "<p>In beiden Ansichten ist der Formteil zu sehen und lässt sich antippen: als Marke über dem Takt und in der Ablaufzeile.</p>",
-    tiefer: [["Welche Ansicht wofür", "<p>Zeilen geben den Überblick über das ganze Stück und eignen sich für das Einstudieren von Abschnitten. Das Band lenkt den Blick auf eine Stelle und passt zum Mitspielen im Durchlauf, vor allem bei wenigen Zeilen. Probieren Sie an Ihrer Tafel aus, was von hinten im Raum besser lesbar ist.</p>"]],
+    tiefer: [["Welche Ansicht wofür", "<p>Zeilen geben den Überblick über das ganze Stück und eignen sich für das Einstudieren von Abschnitten. Der Streifen lenkt den Blick auf eine Stelle und passt zum Mitspielen im Durchlauf, vor allem bei wenigen Zeilen. Probieren Sie an Ihrer Tafel aus, was von hinten im Raum besser lesbar ist.</p>"]],
     tun: [["Tafelansicht öffnen", "tafel"], ["Thema Raum und Aufstellung (Didaktik)", "thema:didaktik:raum"]]
   };
   T.zeigen = {
@@ -7985,7 +7994,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     html: "<ul><li><b>Röhren.</b> Melodie und Röhren der Begleitung blenden Sie getrennt aus und wieder ein. Eine Stimme bleibt immer an.</li>" +
       "<li><b>Rhythmus.</b> Körper, Becher, Schulsachen und Percussion stehen immer da. Fehlt eine Art im Satz, ergänzt der Knopf mit dem Plus einen Vorschlag, den Sie im Raster ändern können.</li>" +
       "<li><b>Gitarre, Ukulele, Klaviatur.</b> Eingeschaltet spielen sie mit. Griffe und Stimme zeigt das Thema Gitarre, Ukulele und Klaviatur.</li>" +
-      "<li><b>Begleitband.</b> Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes mit, etwa als Pop, Ballade, Walzer, Marsch oder im 6/8-Takt. Der Knopf daneben wählt den Stil. Ein Auftakt bleibt frei, im letzten Takt klingt ein Schlussakkord. Die Band hilft beim Üben im Tempo und macht aus dem Satz ein Playback.</li>" +
+      "<li><b>Begleitband.</b> Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes mit, etwa als Pop, Ballade, Walzer, Marsch oder im 6/8-Takt. Der Knopf daneben öffnet ein Fenster für Stil und Lautstärke. Bei 100 Prozent spielt die Band etwas leiser als die Röhren, mit „Anhören“ lassen sich Stile gleich dort vergleichen. Ein Auftakt bleibt frei, im letzten Takt klingt ein Schlussakkord. Die Band hilft beim Üben im Tempo und macht aus dem Satz ein Playback.</li>" +
       "<li><b>Ausgeschaltetes klingt leise mit.</b> Mit Haken spielen ausgeblendete Röhren und Rhythmen leise weiter. Ohne Haken schweigen sie.</li>" +
       "<li><b>Druck und Listen.</b> Im Reiter Arbeitsblatt gilt dieselbe Wahl, auch für das Blatt für die Lehrkraft. Im Reiter Röhren zählt nur, was eingeschaltet ist.</li></ul>" +
       "<p>Was Melodie ist, legen Sie im Fenster der Gruppe fest. Rhythmusstimmen legt der Knopf „Rhythmus ergänzen“ an.</p>" +
@@ -8130,7 +8139,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     titel: "Was die App nicht kann", kurz: "Ehrliche Liste für die Planung",
     kern: "Der Satzbaukasten ist eine Beta-Fassung mit klaren Grenzen. Wer sie kennt, plant sicherer.",
     html: "<ul><li><b>Rhythmus.</b> Kleinster Wert ist die Achtel. Sechzehntel nur mit verdoppelten Notenwerten, keine Triolen, keine Taktwechsel.</li>" +
-      "<li><b>Noten lesen.</b> MusicXML ja, PDF, Fotos und Audiodateien nein.</li><li><b>Klang.</b> Künstlich erzeugt, keine Aufnahmen echter Röhren. Die Lautstärke einzelner Gruppen lässt sich nicht regeln, nur stumm schalten.</li>" +
+      "<li><b>Noten lesen.</b> MusicXML ja, PDF, Fotos und Audiodateien nein.</li><li><b>Klang.</b> Künstlich erzeugt, keine Aufnahmen echter Röhren. Die Lautstärke einzelner Gruppen lässt sich nicht regeln, nur stumm schalten. Die Begleitband hat einen eigenen Regler.</li>" +
       "<li><b>Umfang.</b> Zwei Oktaven vom tiefen C mit Kappe bis zum hohen C, 64 Takte, acht Zeilen.</li><li><b>Gemeinsames Arbeiten.</b> Kein Konto, keine Ablage im Netz. Sätze wandern als Code.</li>" +
       "<li><b>Urteil.</b> Der Assistent baut nach Regeln. Er weiß nicht, wie Ihre Klasse spielt.</li></ul>",
     tiefer: [["Was als Nächstes kommen kann", "<p>Sechzehntel und Haltebögen, ein Aufstellungsplan und Aufnahmen echter Röhren stehen auf der Liste der Ideen. Was davon gebaut wird, entscheidet die Rückmeldung aus der Erprobung.</p>"]],
@@ -9745,12 +9754,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["takt", "Blinken die Felder genau mit den Klicks?", "Bei Funklautsprechern und manchen Tafeln kommt der Ton verspätet. Mit Kabel läuft es genauer."],
     ["finger", "Lassen sich die Felder im Raster sicher treffen?", "Bitte im Reiter Bauen ein paar Töne setzen und wieder löschen."],
     ["pdf", "Ließ sich das Test-PDF speichern und öffnen?", ""],
-    ["tafel", "Ist die Tafelansicht von hinten im Raum lesbar?", "Im Reiter Bauen die Tafelansicht öffnen, einmal mit Zeilen und einmal als Band."],
+    ["tafel", "Ist die Tafelansicht von hinten im Raum lesbar?", "Im Reiter Bauen die Tafelansicht öffnen, einmal mit Zeilen und einmal als Streifen."],
     ["hell", "Sind alle Flächen hell und die Röhrenfarben richtig?", "Im Dunkelmodus mancher Geräte kippen Farben. Die App soll immer hell bleiben."]
   ];
   var ERPROBUNG = [
     "Klasse, Zahl der Lernenden und der Satz (Titel oder Code aus dem Reiter Arbeitsblatt)",
-    "Was stand an der Tafel: Raster oder Noten, Zeilen oder Band?",
+    "Was stand an der Tafel: Raster oder Noten, Zeilen oder Streifen?",
     "Wie lange dauerten Austeilen und Einsammeln der Röhren?",
     "Welche Rhythmus-Stufe und welche Spieltechnik passten zur Klasse?",
     "Konnten die Gruppen mit Stimmenauszug und Checkliste allein üben? An welchem Schritt brauchten sie Hilfe?",
@@ -9890,7 +9899,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false, dfse: false,   // Differenzierung und Selbsteinschätzung der Stimmenauszüge
       ebenen: "alles", klangrest: true, lauf: "zeilen", druck: "partitur", checkliste: true, cktext: "", einfach: true, wliste: false, werkzeuge: false,   // werkzeuge: „Alle Werkzeuge“ auf der Startseite aufgeklappt
       mit: "", raus: "", leicht: false,                                   // seit Beta 13: Akkordinstrumente, die mitspielen; ausgeschaltete Arten von Rhythmus; leichte Griffe
-      bandan: false, band: "",                                            // seit Beta 14: Begleitband an oder aus, gewählter Stil (leer: der übliche Stil der Taktart)
+      bandan: false, band: "", bandlaut: 1,                               // seit Beta 14: Begleitband an oder aus, gewählter Stil (leer: der übliche der Taktart), Lautstärke (1 = Grundeinstellung)
       // Fachbegriffe auf dem Blatt (begriffe.js): bgwahl "" folgt dem Vorschlag zum Satz, "-" heißt keine
       bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgmehr: false, bgformen: "auswahl,speicher", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
       bgselbst: false, bgschreib: false, bgdreh: false, bgloes: false, bggross: false, bgseed: 0 },
@@ -9898,6 +9907,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     bericht: null, tafel: false, cursor: null, imArtefakt: false, downloads: null, assi: null, stop: null, vorschau: null, neu: true, becher: false, bew: 1, bewGruppe: ""
   };
   var ANSICHTEN = ["start", "bauen", "noten", "roehren", "blatt", "anleitung", "didaktik", "feedback"];
+  var BANDLAUT = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];                // Lautstärke der Begleitband in Schritten, 1 = Grundeinstellung (etwas leiser als die Röhren, gemessen in beta14.py)
   var wege = [];                                                          // Verlauf der Ansichten für den Knopf „Zurück“ im Kopf
   // Seit Beta 10: Wer aus der Arbeit am Satz in Anleitung, Didaktik oder Feedback geht, kommt an dieselbe Stelle zurück.
   // stand: Scrollstand je Ansicht. arbeit: in welcher Ansicht zuletzt am Satz gearbeitet wurde (für die Leiste „Zurück zu …“).
@@ -9920,6 +9930,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       Z.opt.mit = liste(Z.opt.mit).filter(function (x) { return SB.INSTRUMENTE.some(function (i) { return i[0] === x; }); }).join(",");
       Z.opt.raus = liste(Z.opt.raus).filter(function (x) { return SB.MATERIAL.some(function (m) { return m[0] === x; }); }).join(",");
       if (Z.opt.band && !(SB.BANDSTILE && SB.BANDSTILE[Z.opt.band])) Z.opt.band = "";
+      if (BANDLAUT.indexOf(Z.opt.bandlaut) < 0) Z.opt.bandlaut = 1;
       if (Z.opt.lauf !== "band") Z.opt.lauf = "zeilen";
       if (["partitur", "stimmen", "auszuege", "lehrkraft"].indexOf(Z.opt.druck) < 0) Z.opt.druck = "partitur";
       if ((SB.BEGRIFF_FORMEN || []).indexOf(Z.opt.bgform) < 0) Z.opt.bgform = "liste";
@@ -10035,13 +10046,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     schritt: function (s, i) { zeigeSchritt(s, i, !!player.reihe); },
     bild: function (lage) { folgeBand(lage); },
     vor: function (n) { if (Z.vorschau) return; alle(".lauf.an").forEach(function (el) { el.classList.remove("an"); }); $("stand").textContent = "Vorzählen " + n; },
-    start: function () { if (Z.vorschau) return; $("b-start").innerHTML = ICON_STOPP; $("b-start").setAttribute("aria-label", "Anhalten"); folgeStart(); },
+    start: function () { if (Z.vorschau) return; $("b-start").innerHTML = ICON_STOPP; $("b-start").setAttribute("aria-label", "Anhalten"); folgeStart(); hoerenKnopf(); },
     stopp: function () {
       player.einmal = false;
       if (Z.vorschau) { var f = vorCb; Z.vorschau = null; vorCb = null; if (f) f(); return; }
       $("b-start").innerHTML = ICON_START; $("b-start").setAttribute("aria-label", "Abspielen");
       alle(".lauf.an, .chipab.an").forEach(function (el) { el.classList.remove("an"); });
-      $("stand").textContent = ""; folge.zeile = null;
+      $("stand").textContent = ""; folge.zeile = null; hoerenKnopf();
     },
     fehler: toast
   });
@@ -10065,6 +10076,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (bandMemo.satz !== s || bandMemo.key !== key) bandMemo = { key: key, satz: s, band: SB.bandStimmen(s, Z.opt.band, { akkorde: SB.akkordeDesSatzes(s) }) };
     return bandMemo.band;
   };
+  player.bandPegel = function () { return Z.opt.bandlaut || 1; };     // Lautstärke der Begleitband, gilt auch für MIDI- und Audiodatei
   // Ausgeblendete Stimmen klingen leise weiter oder schweigen, je nach Wahl in der Sichtzeile
   player.pegel = function (si) {                                        // ausgeschaltete Ebenen schweigen oder klingen leise mit
     if (Z.vorschau) return 1;
@@ -10327,25 +10339,53 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function bandUmschalten() {                                             // Begleitband an oder aus, im zuletzt gewählten Stil
     Z.opt.bandan = !Z.opt.bandan; sichern();
-    if (Z.opt.bandan) toast("Die Begleitband spielt mit, im Stil " + SB.bandStil(Z.satz, Z.opt.band).name + ". Schlagzeug, Bass und Klavier folgen den Akkorden. Den Stil wählt der Knopf daneben.");
+    if (Z.opt.bandan) toast("Die Begleitband spielt mit, im Stil " + SB.bandStil(Z.satz, Z.opt.band).name + ". Schlagzeug, Bass und Klavier folgen den Akkorden. Stil und Lautstärke wählt der Knopf daneben.");
     return true;
+  }
+  function bandLautText(x) {
+    return x < 1 ? "Die Band spielt leise im Hintergrund." : x > 1 ? "Die Band spielt lauter, die Röhren treten zurück." : "Grundeinstellung. Die Band spielt etwas leiser als die Röhren.";
+  }
+  function hoerenKnopf() {                                                // Knopf „Anhören“ im Fenster der Begleitband folgt dem Abspielen
+    var k = $("bd-hoeren");
+    if (k) { k.textContent = player.aktiv && !Z.vorschau ? "Anhalten" : "Anhören"; k.setAttribute("aria-pressed", String(!!(player.aktiv && !Z.vorschau))); }
   }
   function bandDialog() {
     var stile = SB.bandStileFuer(Z.satz.zz), akt = SB.bandStil(Z.satz, Z.opt.band);
     var knopf2 = function (k, titel, text, an) { return '<button type="button" class="btn" data-stil="' + k + '" aria-pressed="' + an + '"><b>' + esc(titel) + "</b><span>" + esc(text) + "</span></button>"; };
     var html = "<p>Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes mit, beim Abspielen und in der MIDI- und der Audiodatei im Reiter Arbeitsblatt. " +
-      "Zur Wahl stehen Stile für den " + SB.takt(Z.satz.zz).name + "-Takt. Im letzten Takt spielt die Band einen Schlussakkord.</p>" +
+      "Zur Wahl stehen Stile für den " + SB.takt(Z.satz.zz).name + "-Takt. Im letzten Takt spielt die Band einen Schlussakkord. Mit „Anhören“ lassen sich Stile und Lautstärke gleich hier vergleichen.</p>" +
+      '<div class="bd-laut"><span class="bd-ltitel" id="bd-lt">Lautstärke der Band</span><div class="bd-lzeile" role="group" aria-labelledby="bd-lt">' +
+      '<button type="button" class="btn rund" data-bl="-1" aria-label="Band leiser">−</button><output id="bd-wert" aria-live="polite"></output>' +
+      '<button type="button" class="btn rund" data-bl="1" aria-label="Band lauter">+</button>' +
+      '<button type="button" class="btn" id="bd-hoeren" aria-pressed="false">Anhören</button></div><p class="klein" id="bd-lhin"></p></div>' +
       '<div class="liste" id="bd-wahl">' + stile.map(function (st) { return knopf2(st.key, st.name, st.text, Z.opt.bandan && st.key === akt.key); }).join("") +
       knopf2("", "Ohne Begleitband", "Es klingen nur die Röhren und was sonst eingeschaltet ist.", !Z.opt.bandan) + "</div>";
     var d = dialog("Begleitband", html, "");
+    function lautZeigen() {
+      var x = Z.opt.bandlaut, i = BANDLAUT.indexOf(x);
+      $("bd-wert").textContent = Math.round(x * 100) + " %";
+      $("bd-lhin").textContent = bandLautText(x);
+      d.el.querySelector('[data-bl="-1"]').disabled = i <= 0;
+      d.el.querySelector('[data-bl="1"]').disabled = i >= BANDLAUT.length - 1;
+    }
+    lautZeigen(); hoerenKnopf();
     d.el.addEventListener("click", function (e) {
+      var l = e.target.closest ? e.target.closest("button[data-bl]") : null;
+      if (l) {                                                             // leiser oder lauter: das Fenster bleibt offen, beim Abspielen klingt es sofort
+        var i = Math.max(0, Math.min(BANDLAUT.length - 1, BANDLAUT.indexOf(Z.opt.bandlaut) + +at(l, "data-bl")));
+        Z.opt.bandlaut = BANDLAUT[i]; sichern(); lautZeigen();
+        return;
+      }
+      if (e.target.closest && e.target.closest("#bd-hoeren")) {            // Anhören ohne Vorzählen, damit die Band gleich zu hören ist
+        if (player.aktiv) player.stop(); else { var ez = player.einzaehlen; player.einzaehlen = false; player.start(0); player.einzaehlen = ez; }
+        hoerenKnopf(); return;
+      }
       var b = e.target.closest ? e.target.closest("button[data-stil]") : null;
       if (!b) return;
-      var k = at(b, "data-stil");
-      d.zu();
+      var k = at(b, "data-stil");                                          // Das Fenster bleibt offen: Mit „Anhören“ lassen sich Stile nacheinander vergleichen
       if (k) { Z.opt.band = k; Z.opt.bandan = true; } else Z.opt.bandan = false;
       sichern(); zeichne();
-      toast(k ? "Die Begleitband spielt im Stil " + SB.BANDSTILE[k].name + "." : "Die Begleitband pausiert.");
+      d.el.querySelectorAll("#bd-wahl button[data-stil]").forEach(function (x) { x.setAttribute("aria-pressed", String(at(x, "data-stil") === (Z.opt.bandan ? k : ""))); });
     });
   }
   function sichtKlick(b) {                                                // gemeinsam für die Sichtzeile und den Reiter Arbeitsblatt; true: neu zeichnen
@@ -10792,7 +10832,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function dateiName(endung) { return "Satzbaukasten_" + (Z.satz.titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || "Satz") + "_" + heute(true) + "." + endung; }
   function midiSpeichern() {                                              // wie beim Abspielen: Ablauf, eingeschaltete Stimmen, Instrumente, Begleitband
-    speichern(new Blob([SB.alsMidi(Z.satz, { pegel: player.pegel, spuren: player.spuren(), band: player.band() })], { type: "audio/midi" }), dateiName("mid"));
+    speichern(new Blob([SB.alsMidi(Z.satz, { pegel: player.pegel, spuren: player.spuren(), band: player.band(), bandPegel: player.bandPegel() })], { type: "audio/midi" }), dateiName("mid"));
   }
   function wavSpeichern() {
     var k = $("bl-wav"), text = k.textContent;
