@@ -11853,9 +11853,24 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       d.roehren.forEach(function (si) {
         SB.rhythmus(s.stimmen[si], tak, s.zz).forEach(function (e) { if (e.typ === "n") e.toene.forEach(function (p) { bl.push({ p: p, von: e.pos, bis: e.pos + e.dauer }); }); });
       });
-      out.push(bl);
+      out.push(mitEntzerre(bl));
     }
     return (d.rollen = out);
+  }
+  // Je Ton eine Reihe von Anschlägen ohne Überlappung: Spielen zwei Stimmen denselben Ton zugleich, steht er einmal da; ein neuer
+  // Anschlag beendet den vorigen. Sonst sähen doppelte Töne dunkler aus, fast wie die leuchtenden.
+  function mitEntzerre(bl) {
+    var nach = {}, out = [];
+    bl.forEach(function (b) { (nach[b.p] = nach[b.p] || []).push(b); });
+    Object.keys(nach).forEach(function (p) {
+      var vorige = null;
+      nach[p].sort(function (a, b) { return a.von - b.von || b.bis - a.bis; }).forEach(function (b) {
+        if (vorige && b.von === vorige.von) return;
+        if (vorige && b.von < vorige.bis) vorige.bis = b.von;
+        vorige = { p: b.p, von: b.von, bis: b.bis }; out.push(vorige);
+      });
+    });
+    return out;
   }
   function mitRollenBau(d, W, H) {
     var rl = $("mit-rollen"), leg = $("mit-rleg"), n = d.toene.length, kopf = Math.max(26, Math.min(40, H * 0.12)), rh = Math.max(9, (H - kopf - 6) / n);
