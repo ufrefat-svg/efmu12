@@ -408,6 +408,19 @@ details.tippd p{margin:4px 0;max-width:70ch}
 .chipab.passt::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#4C4FD8!important;margin-left:6px;vertical-align:1px}
 .chipab.an.passt::after{background:#ffffff!important}
 
+/* Legende der Rhythmuszeichen unter dem Raster (seit 29.11.2026) */
+.legende{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 10px;font-size:14px;color:#3A3F7A!important}
+.legende .lt{font-weight:700;color:#23264F!important}
+.legende ul{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none}
+.legende li{display:flex;align-items:center;gap:6px}
+.legende li svg{flex:none}
+.legende b{color:#23264F!important}
+body.tafel .legende{font-size:18px}
+
+/* Ebenen: fehlende Ebene zum Ergänzen oder gekennzeichnet (seit Beta 12) */
+.wahl button.ebneu{border-style:dashed;background:transparent!important;color:#23264F!important}
+.wahl button.ebfehlt{border-style:dashed;background:transparent!important;color:#5A5F86!important;cursor:help}
+
 /* Satzbaukasten · Gestaltung „Vierklang“. Seit Beta 6 die einzige, der body trägt fest die Klasse vk.
    Übernommen aus Vierklang: Seite #F4F6FB, Fläche #FFFFFF, Tinte #23264F, gedämpft #5A5F86, Linie #DCDFF0, weiche Fläche #EEF0FA.
    Akzent #4C4FD8 mit Kante #3437A6, Kopf #2B2E8C, Stern #FFB020 mit Kante #C98500, Quadrat #1F8A96, Raute #C1502E, Verbindung #6A3BB5, gut #2D7A4B.
@@ -643,7 +656,7 @@ body.vk .karte.r-kanon .titelbild{background:#6A3BB5!important}
 body.vk .karte.r-klassik .titelbild{background:#4C4FD8!important}
 body.vk .karte.r-akkordfolge .titelbild,body.vk .karte.r-pop .titelbild{background:#C1502E!important}
 body.vk .karte.r-weihnachten .titelbild{background:#2D7A4B!important}
-body.vk .karte.r-becher .titelbild{background:#FFB020!important}
+body.vk .karte.r-rhythmus .titelbild{background:#FFB020!important}
 body.vk .karte .innen{padding:11px 7px 5px;gap:7px}
 body.vk .karte h4{font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-weight:400;font-size:19px;line-height:1.08}
 body.vk .dlg .karte p{color:#5A5F86!important;font-weight:600}
@@ -767,7 +780,7 @@ body.vk .chipab.an.passt::after{background:#ffffff!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 11</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 12</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -816,6 +829,7 @@ body.vk .chipab.an.passt::after{background:#ffffff!important}
     <div id="ohnekappen"></div>
     <div id="bericht"></div>
     <div id="raster" tabindex="0" aria-label="Raster. Pfeiltasten bewegen die Marke, die Leertaste setzt den gewählten Ton."></div>
+    <div id="legende" class="legende" hidden></div>
     <div class="werkzeug unten nurbauen">
       <button type="button" class="btn" id="b-takt">Takt anhängen</button>
       <button type="button" class="btn erw" id="b-doppelt">Alle Takte verdoppeln</button>
@@ -950,27 +964,52 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return st;
   };
   // Rhythmusstimme (Art "r", bis Beta 10 Becherstimme): je Feld eine Bewegung oder ein Schlag statt einer Tonhöhe.
-  // k Kürzel, n Name, t Bild und Klangfarbe (d dunkel, h hell, l leise), g Gruppe (koerper, becher, instrument), s eigener Klang
+  // k Kürzel, n Name, t Bild und Klangfarbe (d dunkel, h hell, l leise), g Gruppe (koerper, becher, schulsachen, instrument), s eigener Klang,
+  // w Merkwort (eine Silbe, zum Mitsprechen unter den Zeichen), m Gegenstand für die Materialliste (Schulsachen)
   SB.BECHER = {
-    1: { k: "K", n: "Klatschen", t: "h", g: "koerper" }, 2: { k: "T", n: "Hände auf den Tisch", t: "d", g: "koerper" }, 3: { k: "G", n: "Becher greifen", t: "l", g: "becher" },
-    4: { k: "H", n: "Becher heben", t: "l", g: "becher" }, 5: { k: "A", n: "Becher absetzen", t: "d", g: "becher" }, 6: { k: "B", n: "auf den Becherboden tippen", t: "h", g: "becher" },
-    7: { k: "O", n: "Öffnung an die Handfläche", t: "h", g: "becher" }, 8: { k: "R", n: "Becherrand auf den Tisch", t: "d", g: "becher" }, 9: { k: "W", n: "Becher in die andere Hand", t: "l", g: "becher" },
-    10: { k: "S", n: "Stampfen", t: "d", g: "koerper", s: "stampfen" }, 11: { k: "P", n: "Patschen auf die Oberschenkel", t: "l", g: "koerper", s: "patschen" },
-    12: { k: "Sn", n: "Schnipsen", t: "h", g: "koerper", s: "schnipsen" },
-    13: { k: "Sh", n: "Shaker", t: "l", g: "instrument", s: "shaker" }, 14: { k: "Ta", n: "Tamburin", t: "h", g: "instrument", s: "tamburin" },
-    15: { k: "Kh", n: "Klanghölzer", t: "h", g: "instrument", s: "klangholz" }, 16: { k: "Tt", n: "Trommel tief", t: "d", g: "instrument", s: "trommelTief" },
-    17: { k: "Th", n: "Trommel hoch", t: "h", g: "instrument", s: "trommelHoch" }
+    1: { k: "K", n: "Klatschen", t: "h", g: "koerper", w: "klatsch" }, 2: { k: "T", n: "Hände auf den Tisch", t: "d", g: "koerper", w: "Tisch" },
+    3: { k: "G", n: "Becher greifen", t: "l", g: "becher", w: "greif" }, 4: { k: "H", n: "Becher heben", t: "l", g: "becher", w: "hoch" },
+    5: { k: "A", n: "Becher absetzen", t: "d", g: "becher", w: "ab" }, 6: { k: "B", n: "auf den Becherboden tippen", t: "h", g: "becher", w: "tipp" },
+    7: { k: "O", n: "Öffnung an die Handfläche", t: "h", g: "becher", w: "Hand" }, 8: { k: "R", n: "Becherrand auf den Tisch", t: "d", g: "becher", w: "Rand" },
+    9: { k: "W", n: "Becher in die andere Hand", t: "l", g: "becher", w: "Tausch" },
+    10: { k: "S", n: "Stampfen", t: "d", g: "koerper", s: "stampfen", w: "stampf" }, 11: { k: "P", n: "Patschen auf die Oberschenkel", t: "l", g: "koerper", s: "patschen", w: "patsch" },
+    12: { k: "Sn", n: "Schnipsen", t: "h", g: "koerper", s: "schnipsen", w: "schnips" },
+    13: { k: "Sh", n: "Shaker", t: "l", g: "instrument", s: "shaker", w: "tsch" }, 14: { k: "Ta", n: "Tamburin", t: "h", g: "instrument", s: "tamburin", w: "tschin" },
+    15: { k: "Kh", n: "Klanghölzer", t: "h", g: "instrument", s: "klangholz", w: "klack" }, 16: { k: "Tt", n: "Trommel tief", t: "d", g: "instrument", s: "trommelTief", w: "bum" },
+    17: { k: "Th", n: "Trommel hoch", t: "h", g: "instrument", s: "trommelHoch", w: "tak" },
+    // Schulsachen (seit 29.11.2026): was im Ranzen liegt. Die Brotdose übernimmt die Rolle der großen Trommel, das Blatt die der kleinen,
+    // Stifte und Radiergummi füllen leise auf. Das Lineal klingt frei, ohne Takt: Im Raster steht es dort, wo der Klang beginnt.
+    18: { k: "Br", n: "flache Hand auf die Brotdose", t: "d", g: "schulsachen", s: "brotdose", w: "Box", m: "Brotdose" },
+    19: { k: "Bu", n: "flache Hand auf das Buch", t: "d", g: "schulsachen", s: "buch", w: "Buch", m: "Buch" },
+    20: { k: "Bl", n: "gegen das Blatt schnipsen", t: "h", g: "schulsachen", s: "blatt", w: "Blatt", m: "Blatt" },
+    21: { k: "St", n: "zwei Stifte aneinander", t: "h", g: "schulsachen", s: "stifte", w: "klick", m: "Stifte" },
+    22: { k: "Ra", n: "Radiergummi auf den Tisch", t: "l", g: "schulsachen", s: "radiergummi", w: "tock", m: "Radiergummi" },
+    23: { k: "Fl", n: "Stift an die Flasche", t: "h", g: "schulsachen", s: "flasche", w: "pling", m: "Metallflasche" },
+    24: { k: "Sb", n: "Schlüsselbund schütteln", t: "l", g: "schulsachen", s: "schluessel", w: "kling", m: "Schlüsselbund" },
+    25: { k: "Li", n: "Lineal an der Tischkante", t: "l", g: "schulsachen", s: "lineal", w: "boing", m: "Lineal" }
   };
   SB.BECHERSPIEL = [1, 2, 3, 4, 5, 6, 7, 8, 9];                             // Bewegungen des Becherspiels (leere Becher-Vorlage)
-  SB.RHYTHMUS_GRUPPEN = [["koerper", "Körper", [10, 11, 1, 12, 2]], ["becher", "Becher", [3, 4, 5, 6, 7, 8, 9]], ["instrument", "Instrumente", [13, 14, 15, 16, 17]]];
+  SB.RHYTHMUS_GRUPPEN = [["koerper", "Körper", [10, 11, 1, 12, 2]], ["becher", "Becher", [3, 4, 5, 6, 7, 8, 9]], ["schulsachen", "Schulsachen", [18, 19, 20, 21, 22, 23, 24, 25]],
+    ["instrument", "Instrumente", [13, 14, 15, 16, 17]]];
+  SB.merkwort = function (code) { return (SB.BECHER[code] || {}).w || ""; };
   SB.rhythmusCodes = function (stimmen) {                                 // welche Bewegungen in den Rhythmusstimmen vorkommen
     var da = {};
     stimmen.forEach(function (st) { if (st.art === "r") st.z.forEach(function (z) { if (z) da[z[0]] = 1; }); });
     return Object.keys(da).map(Number).sort(function (a, b) { return a - b; });
   };
-  SB.rhythmusArt = function (stimmen) {                                   // was die Rhythmusstimmen brauchen: Becher, Instrumente oder nur den Körper
+  SB.rhythmusArt = function (stimmen) {                                   // was die Rhythmusstimmen brauchen: Becher, Schulsachen, Instrumente oder nur den Körper
     var codes = SB.rhythmusCodes(stimmen), von = function (g) { return codes.filter(function (c) { return (SB.BECHER[c] || {}).g === g; }); };
-    return { codes: codes, becher: von("becher").length > 0, instrumente: von("instrument").map(function (c) { return SB.BECHER[c].n; }) };
+    var schul = []; von("schulsachen").forEach(function (c) { if (schul.indexOf(SB.BECHER[c].m) < 0) schul.push(SB.BECHER[c].m); });
+    return { codes: codes, becher: von("becher").length > 0, instrumente: von("instrument").map(function (c) { return SB.BECHER[c].n; }), schulsachen: schul };
+  };
+  // Für den Kopf eines Stimmenauszugs: womit eine Rhythmusstimme spielt, in einfacher Sprache
+  SB.rhythmusWomit = function (stimme) {
+    var a = SB.rhythmusArt([stimme]);
+    function und(x) { return x.length < 2 ? x.join("") : x.slice(0, -1).join(", ") + " und " + x[x.length - 1]; }
+    if (a.becher) return "mit Bechern";
+    if (a.schulsachen.length) return "mit Schulsachen: " + und(a.schulsachen.slice(0, 4));
+    if (a.instrumente.length) return "mit " + und(a.instrumente.slice(0, 3));
+    return "mit dem Körper";
   };
   // Grundmuster für eine Rhythmusstimme: je Taktart die Achtel im Takt und die Bewegung
   SB.RHYTHMUS_MUSTER = {
@@ -982,8 +1021,48 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       2: [0, 1, 2, 3].map(function (i) { return [i, 13]; }), 6: [0, 1, 2, 3, 4, 5].map(function (i) { return [i, 13]; }) } },
     trommel: { name: "Trommel", text: "Trommel tief und hoch im Wechsel", je: { 4: [[0, 16], [2, 17], [4, 16], [6, 17]], 3: [[0, 16], [2, 17], [4, 17]], 2: [[0, 16], [2, 17]], 6: [[0, 16], [3, 17]] } },
     // Becher ohne Heben: Hände auf den Tisch und auf den Becherboden tippen. Mit Heben: absetzen, klatschen, heben, im nächsten Takt wieder absetzen.
-    becher: { name: "Becher", text: "Becher stehen lassen, Tisch und Becherboden im Wechsel", je: { 4: [[0, 2], [2, 6], [4, 2], [6, 6]], 3: [[0, 2], [2, 6], [4, 6]], 2: [[0, 2], [2, 6]], 6: [[0, 2], [3, 6]] } },
-    becherHeben: { name: "Becher", text: "Becher absetzen, klatschen und heben", je: { 4: [[0, 5], [2, 1], [4, 1], [6, 4]], 3: [[0, 5], [2, 1], [4, 4]], 2: [[0, 5], [2, 4]], 6: [[0, 5], [3, 1], [5, 4]] } }
+    becher: { name: "Becher", text: "Becher stehen lassen, Tisch und Becherboden im Wechsel", mw: true, je: { 4: [[0, 2], [2, 6], [4, 2], [6, 6]], 3: [[0, 2], [2, 6], [4, 6]], 2: [[0, 2], [2, 6]], 6: [[0, 2], [3, 6]] } },
+    becherHeben: { name: "Becher", text: "Becher absetzen, klatschen und heben", mw: true, je: { 4: [[0, 5], [2, 1], [4, 1], [6, 4]], 3: [[0, 5], [2, 1], [4, 4]], 2: [[0, 5], [2, 4]], 6: [[0, 5], [3, 1], [5, 4]] } },
+    // Schulsachen (seit 29.11.2026): Brotdose und Blatt wie große und kleine Trommel, Stifte füllen zwischen den Schlägen auf
+    schulsachen: { name: "Schulsachen", text: "Brotdose und Blatt im Wechsel", je: { 4: [[0, 18], [2, 20], [4, 18], [6, 20]], 3: [[0, 18], [2, 20], [4, 20]], 2: [[0, 18], [2, 20]], 6: [[0, 18], [3, 20]] } },
+    stifte: { name: "Stifte", text: "Stifte zwischen den Schlägen", je: { 4: [[1, 21], [3, 21], [5, 21], [7, 21]], 3: [[1, 21], [3, 21], [5, 21]], 2: [[1, 21], [3, 21]], 6: [[1, 21], [2, 21], [4, 21], [5, 21]] } },
+    schulLeise: { name: "Schulsachen leise", text: "Buch auf der Eins, sonst Radiergummi", je: { 4: [[0, 19], [2, 22], [4, 22], [6, 22]], 3: [[0, 19], [2, 22], [4, 22]], 2: [[0, 19], [2, 22]], 6: [[0, 19], [3, 22]] } }
+  };
+  // Becher in Stufen (Regel des Satzbaukastens, eigene Muster): Jeder Formteil bekommt eine Stufe, jede Stufe bringt eine neue Bewegung.
+  // Stufe 1 lässt den Becher stehen (Tisch und Becherboden), Stufe 2 klatscht dazu, Stufe 3 hebt den Becher und setzt ihn wieder ab.
+  // Wer den Wechsel nicht schafft, spielt den ganzen Satz in Stufe 1. Die Felder sind [Achtel im Takt, Bewegung] wie bei den Grundmustern.
+  SB.BECHERSTUFEN = {
+    4: [[[0, 2], [2, 6], [4, 2], [6, 6]], [[0, 2], [2, 6], [3, 1], [4, 2], [6, 6]], [[0, 2], [2, 6], [3, 1], [4, 4], [6, 5]]],
+    3: [[[0, 2], [2, 6], [4, 6]], [[0, 2], [2, 6], [3, 1], [4, 6]], [[0, 4], [2, 5], [3, 1], [4, 6]]],
+    2: [[[0, 2], [2, 6]], [[0, 2], [2, 6], [3, 1]], [[0, 4], [2, 5], [3, 1]]],
+    6: [[[0, 2], [3, 6]], [[0, 2], [2, 1], [3, 6]], [[0, 2], [2, 1], [3, 4], [5, 5]]]
+  };
+  SB.BECHERSTUFEN_TEXT = ["Tisch und Becherboden, der Becher bleibt stehen", "dazu ein Klatschen", "dazu den Becher heben und absetzen"];
+  (function () {
+    function je(n) { var o = {}; [2, 3, 4, 6].forEach(function (zz) { o[zz] = SB.BECHERSTUFEN[zz][0]; }); return { stufen: n, je: o }; }
+    SB.RHYTHMUS_MUSTER.becherStufen = Object.assign({ name: "Becher", text: "Becher in drei Stufen, mit jedem Formteil eine Bewegung mehr", mw: true }, je(3));
+    SB.RHYTHMUS_MUSTER.becherStufen2 = Object.assign({ name: "Becher", text: "Becher in zwei Stufen, im zweiten Teil mit Klatschen", mw: true }, je(2));
+  })();
+  // Stufe eines Formteils nach seinem Namen (Regel des Satzbaukastens): Refrain und Chorus oben, Prechorus, Bridge, B-Teil und Solo in der Mitte,
+  // Strophe, Intro, Outro und alles andere unten. Teile mit dem Namen „Stufe 2“ behalten ihre Zahl.
+  SB.formStufe = function (name) {
+    var t = String(name || "").toLowerCase().trim(), m = t.match(/^stufe\s*(\d)/);
+    if (m) return Math.max(1, Math.min(3, +m[1]));
+    if (/^(schluss-?)?(refrain|chorus|post-?chorus|hook)/.test(t)) return 3;          // auch Schlussrefrain
+    if (/^(pre-?chorus|bridge|b-teil|teil b|solo|instrumental|mittelteil|zwischenteil)/.test(t)) return 2;
+    return 1;
+  };
+  // Stufe je Takt, 0 bis max - 1. Die vorkommenden Stufen rücken zusammen: Strophe und Refrain ergeben Stufe 1 und 2, nie 1 und 3.
+  SB.becherStufenJeTakt = function (satz, max) {
+    var teile = SB.teile(satz), roh = teile.map(function (tl) { return SB.formStufe(tl.name); }), da = [], aus = [];
+    roh.forEach(function (s) { if (da.indexOf(s) < 0) da.push(s); });
+    da.sort(function (a, b) { return a - b; });
+    teile.forEach(function (tl, k) { for (var t = tl.von; t < tl.bis; t++) aus[t] = Math.min(da.indexOf(roh[k]), (max || 3) - 1); });
+    return aus;
+  };
+  SB.becherStufenZahl = function (satz, max) {                             // wie viele verschiedene Stufen ein Satz bekäme
+    var da = {}; SB.becherStufenJeTakt(satz, max).forEach(function (s) { da[s] = 1; });
+    return Object.keys(da).length;
   };
   // Vorschlag für Rhythmusstimmen (Regel des Satzbaukastens, keine Quelle). Orientierung an Mustern, die in Klassenmusiziersätzen häufig sind:
   // leise Bodypercussion in Balladen und ruhigen Stücken, sonst Stampfen und Klatschen, Shaker in Achteln bei Rock und Dance, Tamburin im Nachschlag
@@ -994,12 +1073,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     // Bei verdoppelten Notenwerten zählt das halbe Tempo: „Stille Nacht“ mit Tempo 132 im Raster ist ein ruhiges Lied.
     var doppelt = /Notenwerte[^.]*verdoppelt/.test([satz.unter, satz.ablauf, b && b.text].join(" ")), zz = satz.zz, tempo = satz.tempo || 96, wirkt = doppelt ? tempo / 2 : tempo;
     var langsam = zz === 6 ? wirkt < 70 : wirkt < 84, schnell = zz === 6 ? wirkt >= 96 : wirkt >= 126;
-    var ruhig = hat("Ballade") || langsam, stil = SB.stileVon ? SB.stileVon(w.join(" ")).map(function (s) { return s.name; }) : [];
+    var ruhig = hat("Ballade") || langsam, stil = SB.stileVon ? SB.stileVon(w.join(" ")).filter(function (s) { return s.rubrik !== "Rhythmus"; }).map(function (s) { return s.name; }) : [];
     var perc = ruhig ? ["shaker"] : hat("Rock") || hat("Elektropop") ? [schnell ? "shaker" : "shakerAchtel", "trommel"] : hat("Soul") || hat("Oldie") ? ["tamburin", "shaker"] : ["shaker", "tamburin"];
+    // Becher: Hat der Satz Formteile, die verschiedene Stufen ergeben, bekommt jeder Teil seine Stufe. Ruhig oder schnell bleibt der Becher stehen.
+    var leicht = ruhig || schnell || zz === 6, stufen = SB.becherStufenZahl(satz, leicht ? 2 : 3);
+    var becher = stufen > 1 ? (leicht ? "becherStufen2" : "becherStufen") : leicht ? "becher" : "becherHeben";
     return {
-      grundlage: (stil.length ? stil.join(", ") + ", " : "") + "Tempo " + tempo + (doppelt ? " bei verdoppelten Notenwerten" : "") + ", " + SB.takt(zz).name + "-Takt" + (ruhig && !hat("Ballade") ? ", ruhig" : schnell ? ", schnell" : ""),
+      grundlage: (stil.length ? stil.join(", ") + ", " : "") + "Tempo " + tempo + (doppelt ? " bei verdoppelten Notenwerten" : "") + ", " + SB.takt(zz).name + "-Takt" + (ruhig && !hat("Ballade") ? ", ruhig" : schnell ? ", schnell" : "") +
+        (stufen > 1 ? ", " + Object.keys(SB.teile(satz).reduce(function (m, tl) { if (tl.name) m[tl.name.toLowerCase()] = 1; return m; }, {})).length + " Formteile" : ""),
       wahl: [{ titel: "Ohne Material", muster: [ruhig ? "leise" : "koerper"] },
-        { titel: "Mit Bechern", muster: [ruhig || schnell || zz === 6 ? "becher" : "becherHeben"] },
+        { titel: "Mit Bechern", muster: [becher] },
+        { titel: "Mit Schulsachen", muster: ruhig ? ["schulLeise"] : ["schulsachen", "stifte"] },
         { titel: "Mit kleiner Percussion", muster: perc }]
     };
   };
@@ -1017,7 +1101,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   SB.rhythmusStimme = function (satz, art, name) {                         // neue Rhythmusstimme mit einem Grundmuster über den ganzen Satz
     var m = SB.RHYTHMUS_MUSTER[art], st = SB.neueStimme(satz, name || (m ? m.name : "Rhythmus"), "r");
-    return m ? SB.rhythmusSetzen(st, satz, m.je[satz.zz] || m.je[4], 0, satz.takte) : st;
+    if (!m) return st;
+    if (m.mw) st.mw = true;                                                // Becher: die Wörter der Bewegungen stehen als Merksatz unter den Zeichen
+    if (m.stufen) {                                                        // Becher in Stufen: jeder Takt bekommt die Stufe seines Formteils
+      var leiter = SB.BECHERSTUFEN[satz.zz] || SB.BECHERSTUFEN[4], je = SB.becherStufenJeTakt(satz, m.stufen);
+      for (var t = 0; t < satz.takte; t++) SB.rhythmusSetzen(st, satz, leiter[je[t] || 0], t, t + 1);
+      return st;
+    }
+    return SB.rhythmusSetzen(st, satz, m.je[satz.zz] || m.je[4], 0, satz.takte);
   };
   SB.hatBecher = function (satz) { return satz.stimmen.some(function (st) { return st.art === "r"; }); };
   SB.hatToene = function (stimme) { return stimme.z.some(function (z) { return !!z; }); };
@@ -1073,8 +1164,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (roehren.some(function (p) { return !SB.istStammton(SB.roehre(p)); })) punkte++;
     return punkte === 0 ? 1 : punkte <= 2 ? 2 : 3;
   };
+  // Merksatz unter den Zeichen: mit mw die Wörter der Bewegungen (passen immer, auch wenn das Muster wechselt), sonst die Silben des Merksatzes
   SB.becherSilben = function (stimme) {
     var silben = String(stimme.ms || "").split(/[\s-]+/).filter(function (x) { return x; }), out = {}, k = 0;
+    if (stimme.mw) { stimme.z.forEach(function (z, i) { if (z && SB.merkwort(z[0])) out[i] = SB.merkwort(z[0]); }); return out; }
     if (!silben.length) return out;
     stimme.z.forEach(function (z, i) { if (z) { out[i] = silben[k % silben.length]; k++; } });
     return out;
@@ -1706,6 +1799,28 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   // Baut alle Formteile in einem Zug, damit jede Gruppe in allen Teilen dieselben Röhren behält.
   // teile: [{name, text, stufe, ohne}], opt: {zz, gruppen, stufe, kappen, chrom, art, bDeutsch}
+  // Reihenfolge der Gruppen im Raster (Uli, 29.11.2026: „der Basston sollte immer unten stehen“): Melodien oben, dann die Begleitung
+  // von hoch nach tief, eine Gruppe namens Bass ganz unten bei den Röhren, Rhythmusstimmen darunter. Gleich hohe Gruppen behalten ihre Folge.
+  function mittlereHoehe(st) { var s = 0, n = 0; st.z.forEach(function (z) { if (z) z.forEach(function (p) { s += p; n++; }); }); return n ? s / n : 0; }
+  function stimmenRang(stimmen) {
+    var m = stimmen.map(mittlereHoehe);
+    function klasse(st) { return st.art === "r" ? 3 : /^bass/i.test(st.name) ? 2 : st.art === "m" ? 0 : 1; }   // ein Bass steht unten, auch als Melodie (Pachelbel)
+    return stimmen.map(function (st, i) { return i; }).sort(function (a, b) {
+      var ka = klasse(stimmen[a]), kb = klasse(stimmen[b]);
+      return ka - kb || (ka === 1 ? m[b] - m[a] : 0) || a - b;
+    });
+  }
+  SB.ordneStimmen = function (satz) { var r = stimmenRang(satz.stimmen); satz.stimmen = r.map(function (i) { return satz.stimmen[i]; }); return satz; };
+  // Ergebnis des Assistenten: Stimmen, Röhren je Gruppe und Anteil der Spielzeit in derselben neuen Folge. „Gruppe 1“ bleibt die oberste Zeile.
+  SB.tiefUnten = function (r) {
+    if (!r || !r.stimmen || r.stimmen.length < 2) return r;
+    var idx = stimmenRang(r.stimmen), namen = r.stimmen.every(function (st) { return /^Gruppe \d+$/.test(st.name); });
+    r.stimmen = idx.map(function (i) { return r.stimmen[i]; });
+    if (r.gruppen && r.gruppen.length === idx.length) r.gruppen = idx.map(function (i) { return r.gruppen[i]; });
+    if (r.aktiv && r.aktiv.length === idx.length) r.aktiv = idx.map(function (i) { return r.aktiv[i]; });
+    if (namen) r.stimmen.forEach(function (st, k) { st.name = "Gruppe " + (k + 1); });
+    return r;
+  };
   SB.baueSong = function (teile, opt) {
     var zz = SB.TAKTE[opt.zz] ? opt.zz : 4, spt = SB.sptVon(zz), alle = { takte: [], fehler: [] }, laengen = [], je = {};
     teile.forEach(function (tl) {
@@ -1731,8 +1846,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       });
       t0 += laengen[ti];
     });
-    return { stimmen: stimmen, akk: basis.akk, teil: namen, fehler: alle.fehler, folge: alle, fehlend: basis.fehlend, hinweise: basis.hinweise,
-      gruppen: basis.gruppen, aktiv: basis.aktiv, be: basis.be, art: basis.art || 2, voll: basis.voll, akkorde: basis.akkorde, technik: basis.technik || 0 };
+    return SB.tiefUnten({ stimmen: stimmen, akk: basis.akk, teil: namen, fehler: alle.fehler, folge: alle, fehlend: basis.fehlend, hinweise: basis.hinweise,
+      gruppen: basis.gruppen, aktiv: basis.aktiv, be: basis.be, art: basis.art || 2, voll: basis.voll, akkorde: basis.akkorde, technik: basis.technik || 0 });
   };
 
   /* ------------------------------------------------------------------ Notenwerte aus dem Raster */
@@ -2091,6 +2206,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         st.z.forEach(function (x, i) { if (x) z[i] = x; });
         var k = { n: st.name, a: st.art, z: z };
         if (st.art === "r" && st.ms) k.m = st.ms;
+        if (st.art === "r" && st.mw) k.mw = 1;                               // Wörter der Bewegungen als Merksatz
         if (st.art === "m" && st.lt) k.lt = st.lt;                           // Liedtext unter der Melodie
         if (zkGilt(st)) { k.k = {}; st.zk.forEach(function (x, i) { if (x && !zellenGleich(x, st.z[i])) k.k[i] = x; }); }
         return k;
@@ -2103,7 +2219,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var k;
     try { k = JSON.parse(b64urlZurueck(m[1])); } catch (e) { throw new Error("Der Code ist unvollständig oder beschädigt."); }
     return SB.pruefeSatz({ v: 1, titel: k.t, unter: k.u, zz: k.zz, tempo: k.bpm, takte: k.n, akk: k.a, teil: k.f, ablauf: k.ab, folge: k.fo, be: !!k.be, klassen: k.kl, tx: k.tx,
-      stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: st.z, zkDuenn: st.k, ms: st.m, lt: st.lt }; }) });
+      stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: st.z, zkDuenn: st.k, ms: st.m, mw: st.mw, lt: st.lt }; }) });
   };
   SB.pruefeSatz = function (s) {                                         // fremde Daten in einen gültigen Satz überführen
     var zz = SB.TAKTE[s.zz] ? s.zz : 4, takte = Math.max(1, Math.min(64, parseInt(s.takte, 10) || 1)), n = takte * SB.sptVon(zz), i;
@@ -2128,6 +2244,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       }
       var neu = { name: String(st.name || "Gruppe " + (k + 1)).slice(0, 24), art: st.art === "m" ? "m" : becher ? "r" : "b", z: z, stumm: !!st.stumm };
       if (becher) neu.ms = String(st.ms || "").slice(0, 200);
+      if (becher && st.mw) neu.mw = true;
       if (neu.art === "m" && st.lt) neu.lt = String(st.lt).replace(/\s+/g, " ").trim().slice(0, SB.LIEDTEXT_MAX);
       if (merk) { neu.zk = zk; if (!zkGilt(neu)) delete neu.zk; }           // die Fassung mit Oktavkappen bleibt nur, solange sie zum Stand passt
       out.stimmen.push(neu);
@@ -3010,8 +3127,27 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Wir spielen im Zieltempo. Fällt ein Becher, läuft der Puls weiter.\n" +
     "Stopp: Wir spielen der Lehrkraft vor. Danach geht es weiter.\n" +
     "Bonus: Wir geben den Becher am Ende im Kreis weiter.";
+  SB.CHECKLISTE_RHYTHMUS = "Ziel: Wir spielen unseren Rhythmus zweimal hintereinander sicher im Tempo {tempo}.\n" +
+    "Wir klären die Zeichen: Welcher Klang gehört zu welchem Buchstaben?\n" +
+    "Wir sprechen den Rhythmus und patschen dazu auf die Oberschenkel.\n" +
+    "Wir spielen sehr langsam und sprechen dazu.\n" +
+    "Wir spielen den schwersten Teil dreimal hintereinander.\n" +
+    "Wir spielen in Varianten: einmal leise, einmal kräftig, einmal von der Mitte aus.\n" +
+    "Wir spielen im Zieltempo. Wer herausfällt, steigt beim nächsten Takt wieder ein.\n" +
+    "Stopp: Wir spielen der Lehrkraft vor. Danach geht es weiter.\n" +
+    "Bonus: Wir spielen den Rhythmus mit anderen Klängen.";
+  // Vorlage für die Arbeit zu zweit mit Vorspielen am Ende (nach einer Vorlage aus dem Fachseminar). Die Lehrkraft setzt sie im Reiter Arbeitsblatt ein.
+  SB.CHECKLISTE_PARTNER = "Ziel: Wir spielen unsere Stimme zu zweit sicher im Tempo {tempo} und spielen sie der Klasse vor.\n" +
+    "Jede Person spielt jeden Teil einmal vor. Die andere schaut genau hin und hilft bei Fehlern.\n" +
+    "Wir spielen jeden Teil zusammen. Der Puls bleibt in allen Teilen gleich.\n" +
+    "Wir spielen alle Teile in der richtigen Reihenfolge, in unserem Tempo. Es darf langsam sein, Hauptsache gleichmäßig.\n" +
+    "Wir werden Schritt für Schritt schneller, bis wir das Tempo {tempo} schaffen.\n" +
+    "Wir üben die Übergänge zwischen den Teilen.\n" +
+    "Stopp: Wir melden uns und spielen der Lehrkraft vor.\n" +
+    "Bonus: Wir spielen der Klasse vor.";
   SB.checkZeilen = function (text, satz, stimme) {
-    var roh = String(text || "").trim() || (stimme && stimme.art === "r" ? SB.CHECKLISTE_BECHER : SB.CHECKLISTE);
+    var r = stimme && stimme.art === "r", becher = r && (SB.rhythmusArt([stimme]).becher || (!SB.hatToene(stimme) && /becher/i.test(stimme.name)));
+    var roh = String(text || "").trim() || (r ? (becher ? SB.CHECKLISTE_BECHER : SB.CHECKLISTE_RHYTHMUS) : SB.CHECKLISTE);
     return roh.split(/\n/).map(function (z) { return z.trim(); }).filter(function (z) { return z; }).slice(0, 14).map(function (z) {
       var m = z.match(/^(Ziel|Stopp|Bonus)\s*:\s*(.*)$/i), t = (m ? m[2] : z).replace(/\{tempo\}/gi, String(satz.tempo)).replace(/\{stimme\}/gi, stimme ? stimme.name : "");
       return { art: m ? m[1].toLowerCase() : "schritt", text: t.slice(0, 240) };
@@ -3191,11 +3327,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       g.text(B - rand - 200, y + 14, "Namen", { size: 9, fill: GT });
       g.line(B - rand - 166, y + 15, B - rand, y + 15, { stroke: GT2, w: 0.6 });
       y += 30;
-      if (st.art === "r") {                                                // Becherstimme: Merksatz statt Röhren
-        g.text(rand, y + 10, "Wir spielen mit Bechern." + (st.ms ? " Unser Merksatz steht unter den Zeichen." : ""), { size: 9.5, fill: DARK });
+      if (st.art === "r") {                                                // Rhythmusstimme: Merksatz statt Röhren
+        g.text(rand, y + 10, "Wir spielen " + SB.rhythmusWomit(st) + "." + (st.ms || st.mw ? " Unser Merksatz steht unter den Zeichen." : ""), { size: 9.5, fill: DARK });
         y += 20; ablaufUndHinweis(); inhalt([si]);
         if (opt.checkliste !== false) checkliste(st);
         diffKaesten(st);
+        selbst(st);
         bgHaupt();
         return;
       }
@@ -3212,7 +3349,30 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       inhalt([si]);
       if (opt.checkliste !== false) checkliste(st);
       diffKaesten(st);
+      selbst(st);
       bgHaupt();
+    }
+    /* Selbsteinschätzung: Was kann ich? Was können wir? Je Zeile drei Kästchen zum Ankreuzen (minus, null, plus) */
+    function selbst(st) {
+      if (!(opt.diff && opt.diff.selbst)) return;
+      var r = st.art === "r", teile = SB.teile(satz).filter(function (tl) { return tl.name; }).length > 1;
+      var zeilen = [r ? "Ich kenne alle Zeichen und die Bewegungen dazu." : "Ich kenne meine Röhren und weiß, wann ich spiele.",
+        "Ich spiele meine Stimme langsam ohne Fehler.", "Ich spiele meine Stimme im Tempo " + satz.tempo + ".",
+        "Wir spielen zusammen und bleiben im Puls."].concat(teile ? ["Wir schaffen die Übergänge zwischen den Teilen."] : []).concat(["Wir spielen der Klasse vor."]);
+      var fs = 9, zh = 17, spalte = 30, hoehe = 22 + 10 + zeilen.length * zh + 6, xk = B - rand - 12 - 3 * spalte;
+      platz(hoehe + 8); y += 4;
+      g.rect(rand, y, breite, hoehe, { stroke: sw ? "#000000" : GT2, w: 0.8, rx: 4 });
+      g.rect(rand, y, breite, 20, { fill: sw ? "#FFFFFF" : BOX, stroke: sw ? "#000000" : undefined, w: 0.6, rx: 4 });
+      g.text(rand + 12, y + 14, "Was kann ich? Was können wir?", { size: 10.5, bold: true, fill: DARK });
+      // Halbgeviertstrich als Minus, er steht im Zeichensatz des PDF
+      ["–", "0", "+"].forEach(function (z, k) { g.text(xk + k * spalte + spalte / 2, y + 14, z, { size: 10.5, bold: true, fill: DARK, anchor: "middle" }); });
+      var yy = y + 30;
+      zeilen.forEach(function (z) {
+        g.text(rand + 12, yy + 7, z, { size: fs, fill: DARK });
+        for (var k = 0; k < 3; k++) g.rect(xk + k * spalte + spalte / 2 - 5.5, yy - 2, 11, 11, { stroke: sw ? "#000000" : DARK, w: 0.9, rx: 2.6 });
+        yy += zh;
+      });
+      y += hoehe + 6;
     }
     /* Differenzierung: gestufte Hilfen zum Umknicken und Aufgaben für schnelle Gruppen, in einfacher Sprache */
     function diffKaesten(st) {
@@ -3221,10 +3381,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         ["Hilfe 1", r ? "Sprecht die Bewegungen langsam mit und zeigt dabei auf die Felder." : "Klatscht zuerst nur den Rhythmus und sprecht die Zählzeiten mit."],
         ["Hilfe 2", r ? "Spielt erst nur die Bewegung auf der Eins. Dann nehmt ihr die anderen dazu." : "Spielt erst nur den ersten Ton in jedem Takt. Dann nehmt ihr die anderen dazu."],
         ["Hilfe 3", !r && toene.length > 2 ? "Teilt die Röhren auf. Jede Person spielt nur ihre eigenen Töne." : "Spielt zu zweit. Eine Person zählt laut, die andere spielt. Dann wechselt ihr."]], true);
+      var mitBecher = r && SB.rhythmusArt([st]).becher;
       if (d.extra) kasten("Schon fertig? Dann probiert das", "", [
         ["", "Spielt eure Stimme auswendig, ohne auf das Blatt zu schauen."],
-        ["", r ? "Erfindet für zwei Takte eigene Bewegungen und zeigt sie der Klasse." : "Erfindet für zwei Takte einen eigenen Rhythmus mit euren Röhren."],
-        ["", "Zählt für alle ein und gebt das Zeichen zum Einsatz."]], false);
+        ["", r ? "Erfindet für zwei Takte eigene Bewegungen und zeigt sie der Klasse." : "Erfindet für zwei Takte einen eigenen Rhythmus mit euren Röhren."]].concat(
+        mitBecher ? [["", "Stellt im letzten Takt euren Becher vor die Person rechts neben euch und spielt mit dem neuen Becher weiter."]] : [],
+        [["", "Zählt für alle ein und gebt das Zeichen zum Einsatz."]]), false);
     }
     function kasten(titel, unter, felder, spalten) {                     // spalten: nebeneinander mit Knicklinie, sonst untereinander zum Abhaken
       var fs = 9, zh = 12, n = felder.length, bS = spalten ? (breite - 24 - (n - 1) * 12) / n : breite - 44;
@@ -3442,14 +3604,56 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       bgUnten(A, fs);
       y += 6;
     }
+    // Mehrere Formen zugleich (seit Beta 12): je Form ein Blatt am Ende, von der leichtesten Form an. Bei einer Form bleibt sie auf dem Blatt.
+    var BG_REIHE = ["liste", "text", "zuordnen", "auswahl", "speicher", "offen"];
+    function bgFormen(o) {
+      if (o.form !== "mehr") return null;
+      return (o.formen || []).filter(function (f) { return BG_REIHE.indexOf(f) >= 0; }).sort(function (a, b) { return BG_REIHE.indexOf(a) - BG_REIHE.indexOf(b); });
+    }
     function bgHaupt() {
       if (!opt.bg || !SB.begriffeAufgabe) return;
-      var o = bgOpt();
-      if (o.form !== "stufen") bgBlock(SB.begriffeAufgabe(satz, o));
+      var o = bgOpt(), fm = bgFormen(o);
+      if (fm && fm.length < 2) o.form = fm[0] || "liste";
+      if (o.form !== "stufen" && o.form !== "mehr") bgBlock(SB.begriffeAufgabe(satz, o));
     }
-    function bgAnhang() {                                                  // drei Stufen und Lösungsseite auf eigenen Seiten am Ende
+    function bgAnhang() {                                                  // drei Stufen, mehrere Formen und Lösungsseite auf eigenen Seiten am Ende
       if (!opt.bg || !SB.begriffeAufgabe) return;
-      var o = bgOpt();
+      var o = bgOpt(), fm = bgFormen(o);
+      if (fm && fm.length < 2) { o.form = fm[0] || "liste"; fm = null; }
+      if (fm) fm.forEach(function (f, k) {
+        var A = SB.begriffeAufgabe(satz, Object.assign({}, o, { form: f }));
+        if (A.leer) return;
+        seite(true);
+        var bu = "Blatt " + "ABCDEF".charAt(k);
+        g.rect(rand, y, SB.textBreite(bu, 10.5, true) + 14, 16, { fill: sw ? "#000000" : AKZ, rx: 8 });
+        g.text(rand + 7, y + 11.6, bu, { size: 10.5, bold: true, fill: WEISS });
+        g.text(rand + SB.textBreite(bu, 10.5, true) + 22, y + 11.6, A.titel, { size: 10.5, bold: true, fill: DARK });
+        g.text(B - rand - 200, y + 10.5, "Name", { size: 9, fill: GT });
+        g.line(B - rand - 166, y + 11.5, B - rand, y + 11.5, { stroke: GT2, w: 0.6 });
+        y += 26;
+        bgBlock(A, true);
+      });
+      if (fm && o.loes) {                                                   // Lösung: Sätze der Lückentexte, dazu die Zuordnung, wenn sie dabei ist
+        var satzForm = fm.filter(function (f) { return ["auswahl", "speicher", "offen", "text"].indexOf(f) >= 0; })[0];
+        var LS = satzForm ? SB.begriffeAufgabe(satz, Object.assign({}, o, { form: satzForm === "text" ? "offen" : satzForm })) : null;
+        var LZ = fm.indexOf("zuordnen") >= 0 ? SB.begriffeAufgabe(satz, Object.assign({}, o, { form: "zuordnen" })) : null;
+        if ((!LS || LS.leer) && (!LZ || LZ.leer)) return;
+        seite(true, "Lösung für die Lehrkraft");
+        titel("Lösung zu allen Blättern", 40);
+        if (LS && !LS.leer) { var T2 = {}; Object.keys(LS).forEach(function (k) { T2[k] = LS[k]; }); T2.form = "text"; bgSaetze(T2, 10); }
+        if (LZ && !LZ.leer) {
+          y += 6; titel("Zuordnung", 30);
+          LZ.zuordnen.links.forEach(function (li) {
+            var R = LZ.zuordnen.rechts.filter(function (x) { return x.nr === li.nr; })[0], zl = SB.umbrechen(R.bu + "  " + R.t, 9.5, false, breite - 150);
+            platz(zl.length * 13 + 6);
+            g.text(rand, y + 10, li.nr + "  " + li.t, { size: 10, bold: true, fill: DARK });
+            zl.forEach(function (z, k) { g.text(rand + 150, y + 10 + k * 13, z, { size: 9.5, fill: DARK }); });
+            y += zl.length * 13 + 6;
+          });
+        }
+        y += 6; SB.umbrechen("Alle Blätter haben dieselben Sätze und dieselbe Lösung. Tipps zum Einführen der Begriffe stehen im Reiter Didaktik unter „Fachbegriffe lernen“.", 8.5, false, breite).forEach(function (z) { platz(12); g.text(rand, y + 8, z, { size: 8.5, fill: GT2 }); y += 11.5; });
+        return;
+      }
       if (o.form === "stufen") [1, 2, 3].forEach(function (st) {
         var A = SB.begriffeAufgabe(satz, o, st);
         if (A.leer) return;
@@ -3486,8 +3690,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
 
     var mass = null;
-    function lehrkraft() {                                                 // Blatt für die Lehrkraft: Inhalte aus SB.lehrkraft
-      var L = SB.lehrkraft(satz, opt), fs = 8.6, zh = 11.1, kx = rand + 98, kb = breite - 98, unten = H - 48;
+    function lehrkraft(eng) {                                              // Blatt für die Lehrkraft: Inhalte aus SB.lehrkraft; eng: zweiter Versuch mit weniger Zeilenabstand
+      var L = SB.lehrkraft(satz, opt), fs = 8.6, zh = eng ? 10.5 : 11.1, luft = eng ? 2 : 3, kx = rand + 98, kb = breite - 98, unten = H - 48;
       function absatz(x, b, teile, size, hoch, farbe) {                    // Fließtext mit fettem Anfang, liefert die Höhe
         var zl = SB.fliess(teile, size || fs, b);
         zl.forEach(function (zeile, i) { zeile.forEach(function (st) { g.text(x + st.x, y + 8 + i * (hoch || zh), st.t, { size: size || fs, bold: st.bold, fill: st.bold ? DARK : (farbe || DARK) }); }); });
@@ -3496,9 +3700,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       function hoehe(b, teile, size, hoch) { return SB.fliess(teile, size || fs, b).length * (hoch || zh); }
       function kv(k, t) {                                                  // Zeile mit Stichwort links
         var teile = [{ t: t }], h = hoehe(kb, teile);
-        platz(h + 3);
+        platz(h + luft);
         if (k) g.text(rand, y + 8, k, { size: fs, bold: true, fill: GT });
-        absatz(kx, kb, teile); y += h + 3;
+        absatz(kx, kb, teile); y += h + luft;
       }
       function kopf(x, text) { g.rect(x, y, 3, 11, { fill: AKZ }); g.text(x + 8, y + 9, text, { size: 10.5, bold: true, fill: DARK }); }
       seite(true);
@@ -3507,7 +3711,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       /* Der Satz auf einen Blick */
       titel("Der Satz auf einen Blick", 60);
       kv(L.blick[0].k, L.blick[0].t);
-      if (L.ablauf) { platz(24); y += SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw, size: 8, ksize: fs, kfill: GT, start: kx, zeilen: 2 }) + 5; }
+      if (L.ablauf) { platz(24); y += SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw, size: 8, ksize: fs, kfill: GT, start: kx, zeilen: eng ? 1 : 2 }) + 5; }
       L.blick.slice(1).forEach(function (z) { kv(z.k, z.t); });
       y += 3;
       var xR = rand + 122, xK = rand + 293, xT = rand + 314, bT = breite - 314;
@@ -3524,7 +3728,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           text: nm.slice(0, -1).join(", ") + " und " + nm[nm.length - 1] + ", Gruppen " + rh.map(function (gr) { return gr.i + 1; }).join(", ") }]);
       }
       zeilen.forEach(function (gr) {
-        var zl = SB.umbrechen(gr.text, 8, false, bT), h = Math.max(gr.art === "r" ? 16 : 19, zl.length * 9.6 + 9), nb = SB.textBreite(gr.name, 9, true), x, n = gr.toene.length;
+        var zl = SB.umbrechen(gr.text, 8, false, bT), h = Math.max(gr.art === "r" ? (eng ? 15 : 16) : (eng ? 17 : 19), zl.length * 9.6 + 9), nb = SB.textBreite(gr.name, 9, true), x, n = gr.toene.length;
         platz(h + 1);
         marke(g, rand, y + 2.5, 14, 14, String(gr.i + 1), {});
         g.text(rand + 21, y + 13, gr.name, { size: nb > 96 ? 9 * 96 / nb : 9, bold: true, fill: DARK });
@@ -3582,7 +3786,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (!passt() && hakt.length > 4) hakt.pop();
       if (!passt()) lang = false;
       if (!passt() && hakt.length > 3) hakt.pop();
-      mass = { vor: Math.round(y), block: Math.round(block()), unten: Math.round(unten), tipps: tipps.length, hakt: hakt.length, lang: lang };   // für die Prüfung: Wie viel Platz blieb?
+      mass = { vor: Math.round(y), block: Math.round(block()), unten: Math.round(unten), tipps: tipps.length, hakt: hakt.length, haktAlle: L.hakt.length, lang: lang };   // für die Prüfung: Wie viel Platz blieb?
       if (!passt()) { tipps = L.tipps.slice(); hakt = L.hakt.slice(); lang = true; seite(false); }
       if (tipps.length) kopf(rand, "Tipps zu diesem Satz");
       kopf(xH, "Wenn es hakt");
@@ -3616,7 +3820,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       stufeText = "Stufe " + v.n + ": " + v.text;
       try { auszug(si); } finally { satz = vorSatz; opt.raster = vor.raster; opt.noten = vor.noten; opt.hilfe = vor.hilfe; stufeText = ""; }
     }
-    if (opt.druck === "lehrkraft") { lehrkraft(); return { seiten: seiten, B: B, H: H, mass: mass }; }
+    if (opt.druck === "lehrkraft") {
+      var eng = !!opt.eng;
+      if (opt.eng === undefined) {                                         // erst zur Probe auf leeren Leinwänden: passt das Blatt nicht oder fehlt ein Griff, wird es enger gesetzt
+        var probeNeu = function () { return new Svg("Helvetica, Arial, sans-serif"); };
+        var knapp = function (r) { return r.seiten.length > 1 || (r.mass && r.mass.hakt < Math.min(4, r.mass.haktAlle)); };
+        var p1 = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: false }), probeNeu);
+        if (knapp(p1)) eng = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: true }), probeNeu).seiten.length <= p1.seiten.length;
+      }
+      lehrkraft(eng);
+      return { seiten: seiten, B: B, H: H, mass: mass };
+    }
     if (opt.vorlage) {                                                     // leere Vorlage zum Erfinden eines Becher-Rhythmus
       seite(true);
       g.text(rand, y + 9, "Namen", { size: 9, fill: GT }); g.line(rand + 36, y + 10, rand + 250, y + 10, { stroke: GT2, w: 0.6 }); y += 24;
@@ -4119,7 +4333,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tamburin: function (p, t, l) { p._rausch(t, "highpass", 6500, 0, l * 1.1, 0.16); p._rausch(t + 0.012, "bandpass", 8200, 4, l * 1.6, 0.09); },
     klangholz: function (p, t, l) { p._fall(t, "sine", 2300, 2300, l * 0.6, 0.06); p._fall(t, "triangle", 1150, 1150, l * 0.25, 0.04); },
     trommelTief: function (p, t, l) { p._fall(t, "sine", 130, 75, l * 1.3, 0.26); p._rausch(t, "lowpass", 500, 0, l * 0.9, 0.05); },
-    trommelHoch: function (p, t, l) { p._fall(t, "sine", 270, 190, l * 1.0, 0.18); p._rausch(t, "bandpass", 1300, 1, l * 1.2, 0.04); }
+    trommelHoch: function (p, t, l) { p._fall(t, "sine", 270, 190, l * 1.0, 0.18); p._rausch(t, "bandpass", 1300, 1, l * 1.2, 0.04); },
+    // Schulsachen: Annäherungen, damit sich die Klänge unterscheiden lassen. Echte Gegenstände klingen je nach Tisch anders.
+    brotdose: function (p, t, l) { p._fall(t, "sine", 210, 120, l * 1.3, 0.12); p._rausch(t, "bandpass", 520, 1.4, l * 2.2, 0.07); },
+    buch: function (p, t, l) { p._rausch(t, "lowpass", 1400, 0, l * 1.8, 0.05); p._fall(t, "sine", 140, 90, l * 0.9, 0.08); },
+    blatt: function (p, t, l) { p._rausch(t, "highpass", 2200, 0, l * 2.4, 0.035); p._rausch(t + 0.008, "bandpass", 4200, 1.5, l * 1.2, 0.06); },
+    stifte: function (p, t, l) { p._fall(t, "triangle", 3100, 2900, l * 0.5, 0.025); p._rausch(t, "bandpass", 5200, 3, l * 1.4, 0.02); },
+    radiergummi: function (p, t, l) { p._fall(t, "sine", 420, 300, l * 0.7, 0.05); p._rausch(t, "lowpass", 900, 0, l * 0.8, 0.03); },
+    flasche: function (p, t, l) { p._fall(t, "sine", 1320, 1320, l * 0.35, 0.55); p._fall(t, "sine", 2870, 2870, l * 0.18, 0.35); p._fall(t, "sine", 4410, 4410, l * 0.1, 0.2); p._rausch(t, "highpass", 6000, 0, l * 0.5, 0.01); },
+    schluessel: function (p, t, l) { for (var i = 0; i < 4; i++) p._rausch(t + i * 0.018, "bandpass", 6500 + i * 700, 6, l * 1.2, 0.05); },
+    lineal: function (p, t, l) { p._rausch(t, "bandpass", 900, 1, l * 1.4, 0.03); p._fall(t, "triangle", 140, 480, l * 0.35, 0.7); }
   };
   // Becherspiel: drei Klänge aus Rauschen, dunkel (Tisch, Absetzen), hell (Klatschen, Becherboden) und leise (Greifen, Heben)
   Player.prototype.becher = function (code, t, laut) {
@@ -4231,7 +4454,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   "use strict";
   var SB = root.SB;
 
-  function ausFolge(text, opt) { return SB.baueBegleitung(SB.parseFolge(text, opt.zz || 4, false), opt); }
+  function ausFolge(text, opt) { return SB.tiefUnten(SB.baueBegleitung(SB.parseFolge(text, opt.zz || 4, false), opt)); }
 
   function bruderJakob() {
     var s = SB.neuerSatz({ titel: "Bruder Jakob", unter: "Kanon, überliefert", zz: 4, takte: 10, tempo: 96, stimmen: 0 });
@@ -4435,7 +4658,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   /* ---------------------------------------------------------------- Bekannte Melodien, alle gemeinfrei */
   function mitBegleitung(s, folge, opt, name) {                           // Begleitung des Assistenten unter die Melodie setzen
     var f = SB.parseFolge(folge, s.zz, false), o = { zz: s.zz, gruppen: opt.gruppen || 2, stufe: opt.stufe || 1, kappen: opt.kappen !== false };
-    var r = opt.art === 3 ? SB.baueDreistimmig(f, o) : SB.baueBegleitung(f, o);
+    var r = SB.tiefUnten(opt.art === 3 ? SB.baueDreistimmig(f, o) : SB.baueBegleitung(f, o));
     r.stimmen.forEach(function (st, i) { if (opt.art !== 3) st.name = (name || "Begleitung") + " " + (i + 1); s.stimmen.push(st); });
     s.akk = r.akk.map(function (a) { return a === "-" ? "" : a; });
     return s;
@@ -4544,6 +4767,26 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return s;
   }
 
+  // Rondo mit Schulsachen (eigener Satz, seit 29.11.2026): Im A-Teil spielen alle, in den Solos spielt eine Person frei, die anderen halten den Puls.
+  // Notiert sind A, Solo und Schluss, der Ablauf wiederholt sie. Am Ende schwingt das Lineal an der Tischkante.
+  function rondoSchulsachen() {
+    var s = SB.neuerSatz({ titel: "Rhythmus-Rondo mit Schulsachen", unter: "Rondo zum Ausprobieren der Schulsachen, mit Solos", zz: 4, takte: 9, tempo: 100, stimmen: 0 });
+    var BR = 18, BL = 20, ST = 21, RA = 22, LI = 25;
+    var tief = SB.neueStimme(s, "Brotdose und Blatt", "r"), stifte = SB.neueStimme(s, "Stifte", "r"), puls = SB.neueStimme(s, "Puls und Lineal", "r");
+    SB.rhythmusSetzen(tief, s, [[0, BR], [2, BL], [4, BR], [6, BL]], 0, 3);
+    SB.rhythmusSetzen(tief, s, [[0, BR], [2, BL], [4, BR], [5, BR], [6, BL]], 3, 4);
+    SB.rhythmusSetzen(stifte, s, [[1, ST], [3, ST], [5, ST], [7, ST]], 0, 3);
+    SB.rhythmusSetzen(stifte, s, [[1, ST], [3, ST]], 3, 4);
+    SB.rhythmusSetzen(puls, s, [[0, RA], [2, RA], [4, RA], [6, RA]], 4, 8);
+    SB.rhythmusSetzen(tief, s, [[0, BR]], 8, 9); SB.rhythmusSetzen(stifte, s, [[0, ST]], 8, 9); SB.rhythmusSetzen(puls, s, [[0, LI]], 8, 9);
+    tief.mw = true;
+    s.stimmen.push(tief, stifte, puls);
+    s.teil[0] = "A"; s.teil[4] = "Solo"; s.teil[8] = "Schluss";
+    s.folge = "A, Solo 1, A, Solo 2, A, Solo 3, A, Schluss";
+    s.ablauf = "Vorher eine Minute frei ausprobieren, wie die Sachen klingen. Im A-Teil spielen alle. Im Solo spielt eine Person vier Takte frei mit einer Sache ihrer Wahl, die anderen halten mit dem Radiergummi leise den Puls.";
+    return s;
+  }
+
   SB._bsp = { ausFolge: ausFolge, songAusTeilen: songAusTeilen };
   SB.BEISPIELE = [
     { name: "Bruder Jakob", text: "Kanon mit Bordun, Melodie im Raster", bau: bruderJakob },
@@ -4567,14 +4810,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "O Tannenbaum", text: "3/4-Takt mit Auftakt, zwei Oktavkappen", bau: tannenbaum, melodie: true },
     { name: "Stille Nacht", text: "In G-Dur mit Fis, Notenwerte verdoppelt", bau: stilleNacht, melodie: true },
     { name: "Joplin: The Entertainer", text: "Erster Teil mit Melodie, Bass und Nachschlag, mit Gis", bau: entertainer, melodie: true },
-    { name: "Becherspiel", text: "Becherstimme in zwei Teilen mit Merksatz, ohne Röhren", bau: becherspiel, becher: true }
+    { name: "Becherspiel", text: "Becherstimme in zwei Teilen mit Merksatz, ohne Röhren", bau: becherspiel, becher: true },
+    { name: "Rhythmus-Rondo mit Schulsachen", text: "Brotdose, Papier, Stifte und Lineal, Solos zwischen den A-Teilen, ohne Röhren", bau: rondoSchulsachen }
   ];
   // Einordnung für die Bibliothek: Anspruch (1 Einstieg, 2 mittel, 3 anspruchsvoll) als grobe Orientierung, dazu Rubriken für Suche und Filter
   // Stile innerhalb einer Rubrik, für die zweite Filterreihe der Bibliothek: Kürzel wie bei den Rubriken eines Satzes, daneben der Name für die Anzeige.
   // Die Zuordnung ist ein Vorschlag. Oldies sind Songs aus den 60er- und 70er-Jahren.
   SB.STILE = {
-    Pop: [["Rock", "Rock"], ["Ballade", "Ballade"], ["Soul", "Soul und R&B"], ["Folk", "Folk und Country"], ["Elektropop", "Elektropop und Dance"], ["Oldie", "Oldies"]],
-    Klassik: [["Barock", "Barock"], ["Wiener-Klassik", "Wiener Klassik"], ["Romantik", "Romantik"], ["Ragtime", "Ragtime"]]
+    Pop: [["Rock", "Rock"], ["Ballade", "Ballade"], ["Soul", "Soul und R&B"], ["Folk", "Folk und Country"], ["Elektropop", "Elektropop und Dance"], ["HipHop", "Hip-Hop"], ["Disco", "Disco"], ["Deutsch", "Deutschsprachig"], ["Oldie", "Oldies"]],
+    Klassik: [["Barock", "Barock"], ["Wiener-Klassik", "Wiener Klassik"], ["Romantik", "Romantik"], ["Ragtime", "Ragtime"]],
+    Rhythmus: [["Becher", "Becher"], ["Schulsachen", "Schulsachen"], ["Koerper", "Bodypercussion"]]
   };
   // Liedtexte unter der Melodie (seit Beta 11): nur gemeinfreie Texte, eine Silbe je Ton, „_“ hält einen Ton ohne neue Silbe.
   // Die Zahl der Silben passt zu den Tönen der Stimme, das prüft tests/test_rhythmus.js.
@@ -4596,6 +4841,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   SB._bsp.ordne = function (tabelle) {
     SB.BEISPIELE.forEach(function (b) {
+      if (!b.bau.geordnet) {                                               // seit Beta 12: der Bass steht unten
+        var roh = b.bau, kl = roh.klassen;
+        b.bau = function () { return SB.ordneStimmen(roh()); }; b.bau.klassen = kl; b.bau.geordnet = true;
+      }
       if (!tabelle[b.name]) return;
       b.anspruch = tabelle[b.name][0]; b.rubriken = tabelle[b.name][1];
       if (b.bau.klassen) return;                                          // der Satz trägt den Vorschlag für die Klassenstufen
@@ -4609,7 +4858,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Blues in C": [2, "Akkordfolge Blues"], "Brahms: Hauptthema der 1. Sinfonie": [2, "Klassik Romantik"], "Mozart: Eine kleine Nachtmusik": [3, "Klassik Wiener-Klassik"], "Jingle Bells": [1, "Lied Weihnachten"],
     "Grieg: Morgenstimmung": [2, "Klassik Romantik"], "Cuncti simus concanentes": [1, "Lied Mittelalter"], "Haydn: Sinfonie mit dem Paukenschlag": [3, "Klassik Wiener-Klassik"], "Pachelbel: Kanon": [3, "Klassik Kanon Barock"],
     "Oh! Susanna": [2, "Lied"], "Amazing Grace": [2, "Lied"], "Row, Row, Row Your Boat": [2, "Kanon Lied"], "Morgen kommt der Weihnachtsmann": [1, "Lied Weihnachten"],
-    "Lasst uns froh und munter sein": [1, "Lied Weihnachten"], "Kling, Glöckchen": [2, "Lied Weihnachten"], "O Tannenbaum": [2, "Lied Weihnachten"], "Stille Nacht": [3, "Lied Weihnachten"], "Joplin: The Entertainer": [3, "Klassik Ragtime"], "Becherspiel": [2, "Becher Rhythmus"]
+    "Lasst uns froh und munter sein": [1, "Lied Weihnachten"], "Kling, Glöckchen": [2, "Lied Weihnachten"], "O Tannenbaum": [2, "Lied Weihnachten"], "Stille Nacht": [3, "Lied Weihnachten"], "Joplin: The Entertainer": [3, "Klassik Ragtime"], "Becherspiel": [2, "Rhythmus Becher"],
+    "Rhythmus-Rondo mit Schulsachen": [1, "Rhythmus Schulsachen"]
   });
   SB._bsp.liedtexte({
     "Bruder Jakob": [[0, 1], "Bru-der Ja-kob, Bru-der Ja-kob, schläfst du noch? Schläfst du noch? Hörst du nicht die Glo-cken? Hörst du nicht die Glo-cken? Ding, dang, dong! Ding, dang, dong!"],
@@ -4636,29 +4886,31 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   "use strict";
   var SB = root.SB, ausFolge = SB._bsp.ausFolge, songAusTeilen = SB._bsp.songAusTeilen;
 
-  function songInStufen(titel, unter, folge, tempo, ablauf) {             // kurze Akkordschleife dreimal: leicht, mittel, schwer
-    var teile = [1, 2, 3].map(function (st) { return ausFolge(folge, { zz: 4, gruppen: 3, stufe: st, kappen: true }); });
-    var n = teile[0].akk.length, s = SB.neuerSatz({ titel: titel, unter: unter, zz: 4, takte: n * 3, tempo: tempo, stimmen: 0 });
-    teile[0].stimmen.forEach(function (st, i) { st.z = st.z.concat(teile[1].stimmen[i].z, teile[2].stimmen[i].z); s.stimmen.push(st); });
-    s.akk = teile[0].akk.concat(teile[1].akk, teile[2].akk);
-    s.teil[0] = "Stufe 1"; s.teil[n] = "Stufe 2"; s.teil[2 * n] = "Stufe 3";
-    s.ablauf = ablauf;
-    return s;
+  function danceMonkey() {                                                 // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var f = "Am | F | G | Em";
+    return songAusTeilen({ titel: "Begleitsatz zu „Dance Monkey“", unter: "Akkordfolge und Ablauf des Songs von Tones and I, nach a-Moll versetzt", tempo: 98,
+      folge: "Intro, Strophe 1 2x, Prechorus 1 2x, Refrain 1 2x, Strophe 2 2x, Prechorus 2 2x, Refrain 2 4x, Bridge 2x, Refrain 3 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde laufen durch den ganzen Song, die Formteile unterscheiden sich in der Stufe. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: f, stufe: 2 },
+       { name: "Refrain", folge: f, stufe: 3 }, { name: "Bridge", folge: f, stufe: 2 }], { zz: 4, art: 3 });
   }
-  function danceMonkey() {
-    return songInStufen("Begleitsatz zu „Dance Monkey“", "Akkordfolge des Songs von Tones and I, nach a-Moll versetzt", "Am F G Em", 98,
-      "Nur Begleitung, die Klasse singt dazu. Die vier Akkorde laufen durch den ganzen Song. Jede Stufe einzeln in der Schleife üben.");
+  function sevenYears() {                                                 // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var f = "Am G/H | C | F | F G";
+    return songAusTeilen({ titel: "Begleitsatz zu „7 Years“", unter: "Akkordfolge und Ablauf des Songs von Lukas Graham, nach a-Moll versetzt", tempo: 100,
+      folge: "Intro 2x, Refrain 1 2x, Strophe 1 2x, Refrain 2 2x, Strophe 2 2x, Refrain 3 2x, Strophe 3 2x, Refrain 4 2x, Refrain 5 2x, Bridge, Refrain 6 2x, Refrain 7 2x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Akkordschleife trägt Refrain und Strophe, nur die Bridge hat eigene Akkorde. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Refrain", folge: f, stufe: 2 }, { name: "Strophe", folge: f, stufe: 1 },
+       { name: "Bridge", folge: f + " | F | Fmaj7 | F | G/H | F | G | Am | G G/H | F | G | Am | Em | F | G | C | G G/H | F | G | C | F", stufe: 2 },
+       { name: "Schluss", folge: "Am G/H | C", stufe: 1 }], { zz: 4, art: 3 });
   }
-  function sevenYears() {
-    return songInStufen("Begleitsatz zu „7 Years“", "Akkordfolge des Songs von Lukas Graham, nach a-Moll versetzt", "Am G/H | C | F | F G", 100,
-      "Nur Begleitung, die Klasse singt dazu. Die Akkordschleife läuft durch den ganzen Song. Jede Stufe einzeln in der Schleife üben.");
-  }
-  function proudMary() {
-    var r = ausFolge("C C C C C C C C G G Am Am C C C C", { zz: 4, gruppen: 3, stufe: 2, kappen: true });
-    var s = SB.neuerSatz({ titel: "Begleitsatz zu „Proud Mary“", unter: "Akkordfolge des Songs von John Fogerty, nach C-Dur versetzt", zz: 4, takte: 16, tempo: 116, stimmen: 0 });
-    s.stimmen = r.stimmen; s.akk = r.akk; s.teil[0] = "Strophe"; s.teil[8] = "Refrain";
-    s.ablauf = "Nur Begleitung in Stufe 2, die Klasse singt dazu. Acht Takte Strophe, dann acht Takte Refrain.";
-    return s;
+  function proudMary() {                                                   // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var c = "C | C | C | C";
+    return songAusTeilen({ titel: "Begleitsatz zu „Proud Mary“", unter: "Akkordfolge und Ablauf des Songs von John Fogerty, nach C-Dur versetzt", tempo: 116,
+      folge: "Intro, Strophe 1, Refrain 1, Strophe 2, Refrain 2, Zwischenspiel 1, Solo, Zwischenspiel 2, Strophe 3, Refrain 3, Schluss 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Intro und Zwischenspiel bleiben auf C-Dur, das Gitarrenriff des Songs fehlt. Im Solo laufen Strophe und Refrain ohne Gesang. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: c, stufe: 1, ohne: [2] }, { name: "Strophe", folge: c + " | " + c, stufe: 2 }, { name: "Refrain", folge: "G | G | Am | Am | C | C | C | C", stufe: 3 },
+       { name: "Zwischenspiel", folge: c, stufe: 1, ohne: [2] }, { name: "Solo", folge: c + " | " + c + " | G | G | Am | Am | C | C | C | C", stufe: 2 },
+       { name: "Schluss", folge: c, stufe: 3 }], { zz: 4, art: 3 });
   }
 
   function anyoneForYou() {
@@ -4670,12 +4922,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
        { name: "Bridge", folge: "F | G | F | G", stufe: 2 }, { name: "Outro", folge: f, stufe: 1 }], { zz: 4, art: 3 });
   }
 
-  function fadeIntoYou() {
-    var f = "C | G | Dm | Dm";
-    return songAusTeilen({ titel: "Begleitsatz zu „Fade Into You“", unter: "Akkordfolge des Songs von Mazzy Star, nach C-Dur versetzt", tempo: 52,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Im Chorus endet der dritte von vier Durchgängen auf F statt Dm, das Solo läuft über dieselbe Folge. Die Reihenfolge der Teile lässt sich unter Ablauf eintragen. In A-Dur, drei Halbtöne tiefer, braucht der Satz Cis, Fis und Gis." },
-      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Verse", folge: f, stufe: 1 }, { name: "Chorus", folge: f + " | " + f + " | C | G | Dm | F | " + f, stufe: 2 },
-       { name: "Fade Out", folge: f, stufe: 1 }], { zz: 6, art: 3 });
+  function fadeIntoYou() {                                                 // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var f = "C | G | Dm | Dm", ch = f + " | " + f + " | C | G | Dm | F | " + f;
+    return songAusTeilen({ titel: "Begleitsatz zu „Fade Into You“", unter: "Akkordfolge und Ablauf des Songs von Mazzy Star, nach C-Dur versetzt", tempo: 52,
+      folge: "Intro 2x, Verse 1 4x, Verse 2 4x, Chorus 1, Solo, Verse 3 4x, Chorus 2 2x, Fade Out 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. In Chorus und Solo endet der dritte von vier Durchgängen auf F statt Dm. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme. In A-Dur, drei Halbtöne tiefer, braucht der Satz Cis, Fis und Gis." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Verse", folge: f, stufe: 1 }, { name: "Chorus", folge: ch, stufe: 2 },
+       { name: "Solo", folge: ch, stufe: 2 }, { name: "Fade Out", folge: f, stufe: 1 }], { zz: 6, art: 3 });
   }
 
   function houdini() {
@@ -4708,12 +4961,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   function boulevard() {
     var f = "Dm F | C G";
-    return songAusTeilen({ titel: "Begleitsatz zu „Boulevard of Broken Dreams“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach d-Moll versetzt", tempo: 84,
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Boulevard of Broken Dreams“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach d-Moll versetzt", tempo: 84,
       folge: "Intro 2x, Strophe 1 7x, Refrain, Bridge 1 2x, Strophe 2 7x, Refrain, Bridge 2 2x, Strophe 3 2x, Refrain, Bridge 3 2x, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Intro, Strophe und Bridge kommen mit dem Grundset aus, der Refrain braucht B und Cis aus dem Ergänzungsset. In e-Moll, zwei Halbtöne höher, braucht der Satz Fis, Cis und Dis. Tempo 84 ist ein Vorschlag." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Bridge in Vierteln, der Refrain treibt in Achteln und endet mit einem Stopp. Intro, Strophe und Bridge kommen mit dem Grundset aus, der Refrain braucht B und Cis aus dem Ergänzungsset. Tempo 84 ist ein Vorschlag." },
       [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 },
        { name: "Refrain", folge: "Bb F | C Dm | Bb F | C Dm | Bb F | C Dm | Bb F | A7", stufe: 2 },
        { name: "Bridge", folge: f, stufe: 2 }, { name: "Schluss", folge: "Dm", stufe: 1 }], { zz: 4, art: 3, chrom: true });
+    // Rhythmus nach Ulis Begleitbausteinen: Akkorde und Bass gemeinsam, Strophe in Vierteln, Refrain in Achteln, am Ende des Refrains ein Stopp auf der Drei
+    return neuRhythmisch(s, function (teil, t, letzter) {
+      if (teil === "Schluss") return null;
+      if (teil === "Refrain") return letzter ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6, 7];
+      return [0, 2, 4, 6];
+    });
   }
 
   function happy() {
@@ -4757,9 +5016,6 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
 
   /* Begleitsätze mit Rhythmusstimmen (seit 28.11.2026). Die Tempi sind Vorschläge. */
-  function dreiStufen(kopf, folge, wahl) {                                // Schleife dreimal in der Satzart Drei Stimmen: jeder Akkord vollständig
-    return songAusTeilen(kopf, [1, 2, 3].map(function (st) { return { name: "Stufe " + st, folge: folge, stufe: st }; }), wahl);
-  }
   function mitRhythmus(s, ebenen) {                                       // Rhythmusstimmen: [Name, [[von Takt, bis Takt, Felder], ...]], Felder je Takt: [Achtel, Bewegung]
     ebenen.forEach(function (e) {
       var st = SB.neueStimme(s, e[0], "r");
@@ -4772,101 +5028,277 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var STAMPF_KLATSCH = [[0, S], [2, K], [4, S], [6, K]], PATSCH_SCHNIPS = [[0, P], [2, SN], [4, P], [6, SN]];
   var SHAKER_ACHTEL = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return [i, SH]; }), SHAKER_SCHLAG = [[0, SH], [2, SH], [4, SH], [6, SH]];
 
-  function alwaysOnMyMind() {
+  function alwaysOnMyMind() {                                              // Form nach Akkordblättern (29.11.2026): Bridge und Schluss ergänzt
+    var sn = [[2, SN], [6, SN]], tb = [[6, TA]];
     return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Always on My Mind“", unter: "Akkordfolge des Songs von Wayne Carson, Johnny Christopher und Mark James, nach C-Dur versetzt", tempo: 72,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Die ersten vier Takte der Strophe kommen zweimal, dann führen vier Takte zum Refrain. Körper und Tamburin spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Tempo 72 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | G/B | Am | F G | C | G/B | Am | F G | F | C/E | F C/E | Dm7", stufe: 1 },
-       { name: "Refrain", folge: "G | C | F G | C", stufe: 2 }], { zz: 4, art: 3 }),
-      [["Körper", [[0, 12, [[2, SN], [6, SN]]], [12, null, STAMPF_KLATSCH]]], ["Tamburin", [[0, 12, [[6, TA]]], [12, null, [[2, TA], [6, TA]]]]]]);
+      folge: "Intro, Strophe 1, Refrain 1, Strophe 2, Refrain 2, Bridge, Strophe 3, Refrain 3, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 3 beginnt mit acht Takten Solo. Körper und Tamburin spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "C | G/B | Am | F G", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "C | G/B | Am | F G | C | G/B | Am | F G | F | C/E | F C/E | Dm7", stufe: 1 },
+       { name: "Refrain", folge: "G | C | F G | C", stufe: 2 },
+       { name: "Bridge", folge: "C G/B | Am | F C/E | Dm7 G | C G/B | Am | F C/E | Dm7 G", stufe: 2 },
+       { name: "Schluss", folge: "C G/B | Am | F C/E | Dm7 G | C", stufe: 1 }], { zz: 4, art: 3 }),
+      [["Körper", [[4, 16, sn], [16, 28, STAMPF_KLATSCH], [28, null, sn]]], ["Tamburin", [[4, 16, tb], [16, 28, [[2, TA], [6, TA]]], [28, null, tb]]]]);
   }
 
-  function angels() {
+  function angels() {                                                      // Form nach Akkordblättern (29.11.2026): Strophe 2 ist kürzer, Solo ergänzt
     return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Angels“", unter: "Akkordfolge des Songs von Robbie Williams und Guy Chambers, nach C-Dur versetzt", tempo: 76,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Bridge und Refrain brauchen ein B aus dem Ergänzungsset. Erst im Refrain kommen Körper und Tamburin dazu. Die Reihenfolge der Teile lässt sich unter Ablauf anpassen. Tempo 76 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | C | F | G | C | C | F | G | Dm7 | F | Am | F", stufe: 1 },
+      folge: "Intro, Strophe 1, Bridge 1, Refrain 1, Strophe 2, Bridge 2, Refrain 2, Solo 4x, Refrain 3",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 2 ist vier Takte kürzer als Strophe 1. Bridge, Refrain und Solo brauchen ein B aus dem Ergänzungsset. Erst im Refrain kommen Körper und Tamburin dazu. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "C | C", stufe: 1, ohne: [2] },
+       { name: "Strophe 1", folge: "C | C | F | G | C | C | F | G | Dm7 | F | Am | F", stufe: 1 },
        { name: "Bridge", folge: "Bb | F/A | C | Bb F/A | C", stufe: 1 },
-       { name: "Refrain", folge: "G | Am | F | C | G | Am | F | C/E | Dm | Bb F/A | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[17, null, STAMPF_KLATSCH]]], ["Tamburin", [[17, null, [[2, TA], [6, TA]]]]]]);
+       { name: "Refrain", folge: "G | Am | F | C | G | Am | F | C/E | Dm | Bb F/A | C", stufe: 2 },
+       { name: "Strophe 2", folge: "C | C | F | G | C | C | F | G", stufe: 1 },
+       { name: "Solo", folge: "Gm | F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[19, null, STAMPF_KLATSCH]]], ["Tamburin", [[19, null, [[2, TA], [6, TA]]]]]]);
   }
 
-  function apologize() {
-    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Apologize“", unter: "Akkordfolge des Songs von OneRepublic, nach a-Moll versetzt", tempo: 100,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song. Jede Stufe einzeln in der Schleife üben. Körper und Shaker spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Tempo 100 ist ein Vorschlag." },
-      "Am | F | C | G/B", { zz: 4, art: 3 }),
-      [["Körper", [[0, null, [[0, S], [3, S], [4, K], [7, S]]]]], ["Shaker", [[0, null, SHAKER_ACHTEL]]]]);
+  function apologize() {                                                   // Form nach einer Kursübersicht und Akkordblättern (29.11.2026)
+    var f = "Am | F | C | G/H";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Apologize“", unter: "Akkordfolge und Ablauf des Songs von OneRepublic, nach a-Moll versetzt", tempo: 118,
+      folge: "Intro 4x, Strophe 1 4x, Refrain 1 2x, Übergang, Strophe 2 4x, Refrain 2 2x, Solo 2x, Refrain 3 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, die Formteile unterscheiden sich in der Stufe. Körper und Shaker spielen den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 3 },
+       { name: "Übergang", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }], { zz: 4, art: 3 }),
+      [["Körper", [[4, null, [[0, S], [3, S], [4, K], [7, S]]]]], ["Shaker", [[4, null, SHAKER_ACHTEL]]]]);
   }
 
-  function downUnder() {
-    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Down Under“", unter: "Akkordfolge der Strophe des Songs von Men at Work, nach a-Moll versetzt", tempo: 104,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Zwei Takte tragen die Strophe, im zweiten wechseln die Akkorde schneller. Jede Stufe einzeln in der Schleife üben. Körper und Shaker in Achteln halten das Tempo. Tempo 104 ist ein Vorschlag." },
-      "Am G | Am F G", { zz: 4, art: 3 }),
-      [["Körper", [[0, null, STAMPF_KLATSCH]]], ["Shaker", [[0, null, SHAKER_ACHTEL]]]]);
+  function downUnder() {                                                   // Form nach Akkordblättern (29.11.2026): Strophe und Refrain mit eigener Folge
+    var s = "Am | G | Am | F G";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Down Under“", unter: "Akkordfolge und Ablauf des Songs von Men at Work, nach a-Moll versetzt", tempo: 104,
+      folge: "Intro 2x, Strophe 1 2x, Refrain 1 2x, Zwischenspiel 2x, Strophe 2 2x, Refrain 2 2x, Zwischenspiel 4x, Strophe 3 2x, Refrain 3 2x, Refrain 4 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe pendelt um a-Moll, der Refrain beginnt auf C-Dur. Körper und Shaker in Achteln halten das Tempo. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: s, stufe: 1, ohne: [2] }, { name: "Strophe", folge: s, stufe: 1 }, { name: "Refrain", folge: "C | G | Am | F G", stufe: 3 },
+       { name: "Zwischenspiel", folge: s, stufe: 2 }], { zz: 4, art: 3 }),
+      [["Körper", [[0, null, STAMPF_KLATSCH]]], ["Shaker", [[4, null, SHAKER_ACHTEL]]]]);
   }
 
-  function everythingIDo() {
+  function everythingIDo() {                                               // Form nach Akkordblättern (29.11.2026); die Bridge wie dort, damit Solo und Schluss wieder in C-Dur stehen
+    var b = "Dm . . C/E | Dm/F . . C | Dm . . C/E | Dm/F";
     return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „(Everything I Do) I Do It for You“", unter: "Akkordfolge des Songs von Bryan Adams, Michael Kamen und Robert John Lange, in C-Dur", tempo: 66,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Im B-Teil wechselt der Akkord erst auf der Vier. Die Bridge wechselt die Tonart und braucht B, Fis und Cis aus dem Ergänzungsset. Patschen und Schnipsen bleiben leise. Tempo 66 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | G/C | F/C | G/C | C | G/C | F/C | C/G G", stufe: 1 },
-       { name: "B-Teil", folge: "Dm . . C/E | Dm/F . . C | Dm . . C/E | Dm/F | C/G | G | C | C", stufe: 2 },
-       { name: "Bridge", folge: "F | Bb | F | C | G | D | A | D | D", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      folge: "Intro, Strophe 1, B-Teil 1, Strophe 2, B-Teil 2, Bridge, Solo 2x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Im B-Teil wechselt der Akkord erst auf der Vier. Die Bridge braucht B, Es und Fis, der Schluss ein As aus dem Ergänzungsset. Patschen und Schnipsen bleiben leise. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "C | G | F | G", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "C | G/C | F/C | G/C | C | G/C | F/C | C/G G", stufe: 1 },
+       { name: "B-Teil", folge: b + " | C/G | G | C | C", stufe: 2 },
+       { name: "Bridge", folge: "Bb | Eb | Bb | F | C | G | D | G", stufe: 2 },
+       { name: "Solo", folge: "F | C | F | C", stufe: 2 },
+       { name: "Schluss", folge: b + " | C | G | F | Fm | C/G | G F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
       [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]]]);
   }
 
-  function nothingElseMatters() {
-    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Nothing Else Matters“", unter: "Akkordfolge der Strophe des Songs von Metallica, nach a-Moll versetzt", tempo: 46,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe im 6/8-Takt in drei Stufen, jede Stufe einzeln in der Schleife üben. Der E-Dur-Akkord braucht ein Gis aus dem Ergänzungsset. Körper und Tamburin auf der Vier halten den Puls." },
-      "Am | G F | Am | G F | Am | G F | C E | Am", { zz: 6, art: 3, chrom: true }),
-      [["Körper", [[0, null, [[0, S], [3, K], [5, S]]]]], ["Tamburin", [[0, null, [[3, TA]]]]]]);
+  function nothingElseMatters() {                                          // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var s = "Am | G F | Am | G F | Am | G F | C E | Am", r = "F D | G | F D | G | F D | G";   // der Refrain beginnt mit dem Auftakt F D
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Nothing Else Matters“", unter: "Akkordfolge und Ablauf des Songs von Metallica, nach a-Moll versetzt", tempo: 46,
+      folge: "Intro, Instrumental 1, Strophe 1, Strophe 2, Strophe 3, Refrain 1, Strophe 4, Refrain 2, Zwischenspiel 2x, Strophe 5, Strophe 6, Schlussrefrain, Instrumental 2, Strophe 7, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Im Instrumentalteil spielt die Gitarre Melodie und Solo. D-Dur und E-Dur brauchen Fis und Gis aus dem Ergänzungsset. Körper und Tamburin auf der Vier halten den Puls. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "Am | Am | Am | Am | Am | Am | Dm | Dm | F | G | Am | Am | Am", stufe: 1, ohne: [2] },
+       { name: "Instrumental", folge: s + " | Am | Am", stufe: 2 }, { name: "Strophe", folge: s, stufe: 1 },
+       { name: "Refrain", folge: r + " | Am | Am", stufe: 2 }, { name: "Schlussrefrain", folge: r + " | F D | G | F D | G | Am | Am", stufe: 3 },
+       { name: "Zwischenspiel", folge: "Am | Am | Dm | Dm | F | G | Am | Am", stufe: 1 },
+       { name: "Schluss", folge: "Am | Am | Am | Am", stufe: 1, ohne: [2] }], { zz: 6, art: 3, chrom: true }),
+      [["Körper", [[13, 59, [[0, S], [3, K], [5, S]]]]], ["Tamburin", [[13, 59, [[3, TA]]]]]]);
   }
 
-  function somethinStupid() {
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Somethin’ Stupid“", unter: "Akkordfolge der Strophe des Songs von C. Carson Parks, nach C-Dur versetzt", tempo: 100,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Viele Akkordwechsel, deshalb Stufe 1. Gm7, C7 und As-Dur brauchen B, As und Es aus dem Ergänzungsset. Patschen, Schnipsen und ein Shaker auf jedem Schlag tragen den Rhythmus. Tempo 100 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | C | Dm7 G7 | Dm7 G7 | Dm7 G7 | Dm7 G7 | C | C | C Gm7 | C7 | F | Ab | Dm7 G7 | Dm7 G7 | C | C", stufe: 1 }],
-      { zz: 4, art: 3, chrom: true }),
+  function somethinStupid() {                                              // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var a = "C | C | Dm7 G7 | Dm7 G7 | Dm7 G7 | Dm7 G7 | C | C";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Somethin’ Stupid“", unter: "Akkordfolge und Ablauf des Songs von C. Carson Parks, nach C-Dur versetzt", tempo: 100,
+      folge: "Intro, Strophe 1, Refrain 1, Bridge, Strophe 2, Refrain 2, Zwischenspiel, Refrain 3, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Viele Akkordwechsel, deshalb meist Stufe 1. Gm7, C7, As-Dur und D-Dur brauchen B, As, Es und Fis aus dem Ergänzungsset. Patschen, Schnipsen und ein Shaker tragen den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "Dm7 G7 | Dm7 G7 | C | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: a, stufe: 1 },
+       { name: "Refrain", folge: "C Gm7 | C7 | F | Ab | Dm7 G7 | Dm7 G7 | C | C", stufe: 1 },
+       { name: "Bridge", folge: "C7 | C7 | F | F | D | D7 | G | G7", stufe: 2 },
+       { name: "Zwischenspiel", folge: a, stufe: 1, ohne: [2] }, { name: "Schluss", folge: "C Ab | C Ab | C Ab | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }),
       [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]], ["Shaker", [[0, null, SHAKER_SCHLAG]]]]);
   }
 
-  function summerWine() {
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Summer Wine“", unter: "Akkordfolge des Songs von Lee Hazlewood, in a-Moll", tempo: 92,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Teil A wechselt zwischen a-Moll und G-Dur, Teil B zwischen d-Moll und a-Moll. Kurz vor Schluss klingt G-Dur nur auf der Eins. Drei Akkorde, das Grundset reicht. Stampfen und Klatschen geben den Takt." },
-      [{ name: "Teil A", folge: "Am | Am | G | G | Am | Am | G | G", stufe: 1 },
+  function summerWine() {                                                  // Form nach Akkordblättern (29.11.2026): sieben Strophen im Wechsel, die erste nur Teil A
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Summer Wine“", unter: "Akkordfolge und Ablauf des Songs von Lee Hazlewood, in a-Moll", tempo: 92,
+      folge: "Intro, Teil A 1, Teil A 2, Teil B 2, Teil A 3, Teil B 3, Teil A 4, Teil B 4, Teil A 5, Teil B 5, Teil A 6, Teil B 6, Teil A 7, Teil B 7",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Sie und Er singen im Wechsel, die Zahl nennt die Strophe, die erste hat nur Teil A. Teil A wechselt zwischen a-Moll und G-Dur, Teil B zwischen d-Moll und a-Moll. Das Grundset reicht. Stampfen und Klatschen geben den Takt. Im Song etwa Tempo 140." },
+      [{ name: "Intro", folge: "Am | Am | G | G", stufe: 1, ohne: [2] },
+       { name: "Teil A", folge: "Am | Am | G | G | Am | Am | G | G", stufe: 1 },
        { name: "Teil B", folge: "Dm | Dm | Am | Am | Dm | Dm | Am | Am | Dm | G - - - | Am | Am", stufe: 2 }], { zz: 4, art: 3 }),
       [["Körper", [[0, null, STAMPF_KLATSCH]]]]);
   }
 
-  function sweetAboutMe() {
-    return mitRhythmus(dreiStufen({ titel: "Begleitsatz zu „Sweet About Me“", unter: "Akkordfolge des Songs von Gabriella Cilmi, in D-Dur", tempo: 110,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde in drei Stufen, das D-Dur braucht ein Fis aus dem Ergänzungsset. Gut klingt der Satz als Shuffle, die Achtel also triolisch. Stampfen und Klatschen geben den Rhythmus vor. Jede Stufe einzeln in der Schleife üben." },
-      "D | F | C | D", { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[0, null, [[0, S], [2, K], [3, K], [4, S], [6, K]]]]]]);
+  function sweetAboutMe() {                                                // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    var f = "D | F | C | D";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Sweet About Me“", unter: "Akkordfolge und Ablauf des Songs von Gabriella Cilmi, in D-Dur", tempo: 110,
+      folge: "Intro 2x, Strophe 1 4x, Prechorus 1 2x, Refrain 1 4x, Zwischenspiel 2x, Strophe 2 4x, Prechorus 2 2x, Refrain 2 6x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song, das D-Dur braucht ein Fis aus dem Ergänzungsset. Als Shuffle klingt er gut, die Achtel triolisch. Stampfen und Klatschen geben den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: f, stufe: 2 },
+       { name: "Refrain", folge: f, stufe: 3 }, { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[4, null, [[0, S], [2, K], [3, K], [4, S], [6, K]]]]]]);
   }
 
-  function wakeMeUp() {
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Wake Me Up When September Ends“", unter: "Akkordfolge des Songs von Green Day, nach C-Dur versetzt", tempo: 100,
-      hinweis: "Nur Begleitung, die Klasse singt dazu. In der Strophe läuft der Bass abwärts, das f-Moll braucht ein As aus dem Ergänzungsset. Im Solo pendelt Gsus4 mit G-Dur. Körper und Shaker spielen den Rhythmus, gern mit Klanghölzern auf Schlag 2. Tempo 100 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | C/B | Am7 | C/G | F | Fm | C | C", stufe: 1 },
-       { name: "Solo", folge: "Am | Em | F | C G/B | Am | Em | F | Gsus4 | G | Gsus4 | G", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[0, null, [[0, S], [1, S], [2, K], [4, S], [5, S], [6, K]]]]], ["Shaker", [[0, null, SHAKER_SCHLAG]]]]);
+  function wakeMeUp() {                                                    // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Wake Me Up When September Ends“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach C-Dur versetzt", tempo: 100,
+      folge: "Intro, Strophe 1, Strophe 2, Bridge 1, Strophe 3, Zwischenspiel 3x, Strophe 4, Strophe 5, Bridge 2, Strophe 6, Solo, Strophe 7, Strophe 8, Schluss 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. In der Strophe läuft der Bass abwärts, das f-Moll braucht ein As aus dem Ergänzungsset. Im Solo pendelt Gsus4 mit G-Dur. Körper und Shaker spielen den Rhythmus. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: "C | C | C | C", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "C | C/B | Am7 | C/G | F | Fm | C | C", stufe: 1 },
+       { name: "Bridge", folge: "Am | Em | F | C G/B | Am | Em | F | G", stufe: 2 },
+       { name: "Zwischenspiel", folge: "C | C", stufe: 1, ohne: [2] },
+       { name: "Solo", folge: "Am | Em | F | C G/B | Am | Em | F | Gsus4 | G | Gsus4 | G", stufe: 2 },
+       { name: "Schluss", folge: "F | Fm | C | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[4, null, [[0, S], [1, S], [2, K], [4, S], [5, S], [6, K]]]]], ["Shaker", [[4, null, SHAKER_SCHLAG]]]]);
   }
 
+  // Mad World: Begleitstimmen nach Ulis Notenbausteinen (eigenes Arrangement): Grundton auf 1 und 3, Zweiklang auf 2 und 4, Bass mit
+  // Oktavkappe im Rhythmus der Bausteine (Strophe Viertel und zwei Achtel, Refrain punktierte Viertel, Achtel und Halbe). Die Klavierstimme
+  // des Refrains ist die Gesangsmelodie und fehlt deshalb. Intro und Zwischenspiel ohne Zweiklang, so wächst der Satz.
   function madWorld() {
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Mad World“", unter: "Akkordfolge des Songs von Tears for Fears, nach d-Moll versetzt", tempo: 88,
-      folge: "Intro, Strophe 2x, Refrain, Zwischenspiel, Strophe 2x, Refrain",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song, das Grundset reicht. Der Refrain pendelt zwischen d-Moll und G-Dur. Patschen und Schnipsen bleiben leise, unter Ebenen lassen sie sich ausschalten. Tempo 88." },
-      [{ name: "Intro", folge: "Dm | G | Dm | G", stufe: 1, ohne: [2] },
-       { name: "Strophe", folge: "Dm | F | C | G | Dm | F | C | G", stufe: 1 },
-       { name: "Refrain", folge: "Dm | G | Dm | G | Dm | G | Dm | G | Dm | G", stufe: 2 },
-       { name: "Zwischenspiel", folge: "Dm | G", stufe: 1, ohne: [2] }], { zz: 4, art: 3 }),
-      [["Körper leise", [[4, null, PATSCH_SCHNIPS]]]]);
+    var form = [["Intro", "Dm G Dm G"], ["Strophe", "Dm F C G Dm F C G"], ["Refrain", "Dm G Dm G Dm G Dm G Dm G"], ["Zwischenspiel", "Dm G"]];
+    var GT = { Dm: "D", G: "G", F: "F", C: "C" }, ZK = { Dm: "F+A", G: "D+H", F: "A+C'", C: "E+G" }, BS = { Dm: "D,", G: "G,", F: "F,", C: "C," };
+    var akk = [], teil = {}, grund = [], zwei = [], bass = [], leer = ". . . . . . . .";
+    form.forEach(function (f) {
+      f[1].split(" ").forEach(function (a, k) {
+        if (!k) teil[akk.length] = f[0];
+        akk.push(a);
+        var b = BS[a], voll = f[0] === "Strophe" || f[0] === "Refrain";
+        grund.push(GT[a] + " . . . " + GT[a] + " . . .");
+        zwei.push(voll ? ". . " + ZK[a] + " . . . " + ZK[a] + " ." : leer);
+        bass.push(f[0] === "Strophe" ? b + " . " + b + " " + b + " . . . ." : b + " . . " + b + " " + b + " . . .");
+      });
+    });
+    var s = SB.neuerSatz({ titel: "Begleitsatz zu „Mad World“", unter: "Akkordfolge des Songs von Tears for Fears, nach d-Moll versetzt", zz: 4, takte: akk.length, tempo: 88, stimmen: 0 });
+    s.akk = akk; Object.keys(teil).forEach(function (t) { s.teil[+t] = teil[t]; });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Bass", "b", bass), SB.stimmeAusKurz(s, "Grundton", "b", grund), SB.stimmeAusKurz(s, "Zweiklang", "b", zwei));
+    s.folge = "Intro, Strophe 2x, Refrain, Zwischenspiel, Strophe 2x, Refrain";
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Grundton auf 1 und 3, Zweiklang auf 2 und 4, der Bass mit Oktavkappe hat seinen eigenen Rhythmus. " +
+      "Intro und Zwischenspiel ohne Zweiklang. Patschen und Schnipsen bleiben leise, unter Ebenen lassen sie sich ausschalten. Tempo 88.";
+    return mitRhythmus(s, [["Körper leise", [[4, null, PATSCH_SCHNIPS]]]]);
+  }
+
+  /* Begleitsätze nach Ulis Bausteinen (seit 29.11.2026). Übernommen sind Akkorde, Form und seine Begleitmuster, keine Melodie und kein Riff des Songs. */
+  // Stimmen neu rhythmisieren: Jede Stimme behält je Akkordabschnitt ihren ersten Ton und spielt ihn an den Achteln, die plan(Teil, Takt, letzter Takt des Teils) liefert.
+  function neuRhythmisch(s, plan) {
+    var spt = SB.spt(s), teil = "", tl = SB.teile(s);
+    s.stimmen.forEach(function (st) {
+      if (st.art === "r") return;
+      tl.forEach(function (x) {
+        for (var t = x.von; t < x.bis; t++) {
+          var pos = plan(x.name, t, t === x.bis - 1);
+          if (!pos) continue;
+          var n = Math.max(1, String(s.akk[t] || "").split(/\s+/).filter(Boolean).length), lang = spt / n;
+          for (var a = 0; a < n; a++) {
+            var von = t * spt + Math.round(a * lang), bis = t * spt + Math.round((a + 1) * lang), ton = 0;
+            for (var i = von; i < bis && !ton; i++) if (st.z[i]) ton = st.z[i];
+            for (i = von; i < bis; i++) st.z[i] = 0;
+            if (ton) pos.forEach(function (p) { var q = t * spt + p; if (q >= von && q < bis) st.z[q] = ton.slice(); });
+          }
+        }
+      });
+    });
+    return s;
+  }
+  function taktAus(spt, felder) {                                         // felder: [[Achtel, Ton], ...] → "D, . . D, . . . ."
+    var z = []; for (var i = 0; i < spt; i++) z.push(".");
+    felder.forEach(function (f) { if (f[1] && f[0] < spt) z[f[0]] = f[1]; });
+    return z.join(" ");
+  }
+  function auf(ton, pos) { return pos.map(function (p) { return [p, ton]; }); }
+
+  function jein() {                                                        // Form nach Akkordblättern (29.11.2026): Intro und Strophe in Stufe 1, Refrain in Stufe 2
+    var akk = ["Em", "G", "A", "C"], s = SB.neuerSatz({ titel: "Begleitsatz zu „Jein“", unter: "Akkordfolge und Ablauf des Songs von Fettes Brot, in e-Moll", zz: 4, takte: 12, tempo: 92, stimmen: 0 });
+    var oben = { Em: "H", G: "H", A: "A", C: "C'" }, mitte = { Em: "G", G: "G", A: "E", C: "G" }, unten = { Em: "E", G: "D", A: "Cis", C: "E" };
+    // Ulis Bass: lange Note, am Taktende Achtel. Eine Oktave höher, damit er auf Röhren mit Kappe passt.
+    var bass = [[[0, "E,"], [7, "E,"]], [[0, "G,"], [5, "G,"], [6, "G,"], [7, "H,"]], [[0, "A,"], [5, "E"], [6, "A,"], [7, "H,"]], [[0, "C"], [5, "E,"], [6, "C"], [7, "C"]]];
+    var reihen = { Oben: [], Mitte: [], Unten: [], Bass: [] };
+    for (var t = 0; t < 12; t++) {
+      var a = akk[t % 4], zwei = t >= 8, rh = !zwei ? [0] : t % 4 < 2 ? [0, 3, 6] : [0, 3];   // Refrain: Akkorde im Rhythmus 3 + 3 + 2
+      reihen.Oben.push(taktAus(8, t < 4 ? [] : auf(oben[a], rh))); reihen.Mitte.push(taktAus(8, auf(mitte[a], rh))); reihen.Unten.push(taktAus(8, auf(unten[a], rh)));
+      reihen.Bass.push(taktAus(8, zwei ? bass[t % 4] : [[0, bass[t % 4][0][1]]]));
+      s.akk[t] = a;
+    }
+    ["Bass", "Unten", "Mitte", "Oben"].forEach(function (n) { s.stimmen.push(SB.stimmeAusKurz(s, n, "b", reihen[n])); });
+    s.teil[0] = "Intro"; s.teil[4] = "Strophe"; s.teil[8] = "Refrain";
+    s.folge = "Intro 2x, Strophe 1 7x, Refrain 1 2x, Strophe 2 6x, Refrain 2 2x, Strophe 3 6x, Refrain 3 4x";
+    s.ablauf = "Nur Begleitung, die Klasse singt oder rappt dazu. In der Strophe klingt jeder Akkord einmal, im Refrain spielen die Akkorde 3 + 3 + 2 und der Bass Achtel. Das A-Dur braucht ein Cis aus dem Ergänzungsset. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme.";
+    return mitRhythmus(s, [["Körper", [[0, 8, STAMPF_KLATSCH], [8, null, [[0, S], [2, K], [3, S], [5, S], [6, K]]]]]]);
+  }
+
+  function iWillSurvive() {                                                // Form nach Akkordblättern (29.11.2026): Intro, Strophe, Refrain und Zwischenspiel je eine Schleife
+    var akk = ["Am", "Dm", "G", "Cmaj7", "Fmaj7", "Hm7b5", "Esus4", "E7"];
+    var oben = ["A", "A", "H", "C'", "A", "A", "A", "Gis"], mitte = ["E", "F", "G", "G", "F", "F", "E", "E"], unten = ["C", "D", "D", "E", "E", "D", "D", "D"];
+    var tief = ["A,", "D,", "G,", "C,", "F,", "H,", "E,", "E,"], teile = ["Intro", "Strophe", "Refrain", "Zwischenspiel"];
+    var s = SB.neuerSatz({ titel: "Begleitsatz zu „I Will Survive“", unter: "Akkordfolge und Ablauf des Songs von Freddie Perren und Dino Fekaris, in a-Moll", zz: 4, takte: 32, tempo: 116, stimmen: 0 });
+    var reihen = { Bass: [], Unten: [], Mitte: [], Oben: [] };
+    for (var t = 0; t < 32; t++) {                                          // Intro ganze Noten, Strophe auf 1 und 3, Refrain und Zwischenspiel: Bass auf 1 und 3, Akkord auf 2 und 4
+      var k = t % 8, st = Math.min(3, Math.floor(t / 8) + 1), rb = st === 1 ? [0] : [0, 4], ra = st === 1 ? [0] : st === 2 ? [0, 4] : [2, 6];
+      reihen.Bass.push(taktAus(8, auf(tief[k], rb))); reihen.Unten.push(taktAus(8, auf(unten[k], ra)));
+      reihen.Mitte.push(taktAus(8, auf(mitte[k], ra))); reihen.Oben.push(taktAus(8, auf(oben[k], ra)));
+      s.akk[t] = akk[k];
+      if (!k) s.teil[t] = teile[t / 8];
+    }
+    ["Bass", "Unten", "Mitte", "Oben"].forEach(function (n) { s.stimmen.push(SB.stimmeAusKurz(s, n, "b", reihen[n])); });
+    s.folge = "Intro, Strophe 1, Refrain 1 2x, Zwischenspiel 1, Strophe 2 2x, Refrain 2 2x, Zwischenspiel 2, Refrain 3 2x";
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Acht Akkorde tragen den Song, die Stimmen gehen kleine Schritte. Im Song ist das Intro frei im Tempo. Das E7 braucht ein Gis aus dem Ergänzungsset. Ab der Strophe stampfen und klatschen alle, im Refrain mit Shaker. Die Wiederholungen sind ein Vorschlag.";
+    return mitRhythmus(s, [["Körper", [[8, null, STAMPF_KLATSCH]]], ["Shaker", [[16, null, SHAKER_ACHTEL]]]]);
+  }
+
+  function zombie() {                                                      // Form nach Akkordblättern und Kursübersicht (29.11.2026)
+    var f = "Am | Fmaj7 | C | G/H";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Zombie“", unter: "Akkordfolge und Ablauf des Songs von Dolores O’Riordan, nach a-Moll versetzt", tempo: 84,
+      folge: "Intro 4x, Strophe 1 4x, Refrain 1 4x, Zwischenspiel 2x, Strophe 2 4x, Refrain 2 4x, Solo 4x, Schluss 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, das Grundset reicht. Stampfen und Klatschen geben den Takt, das Tamburin spielt auf 2 und 4. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 3 },
+       { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }, { name: "Schluss", folge: f, stufe: 1 }], { zz: 4, art: 3 }),
+      [["Körper", [[4, null, STAMPF_KLATSCH]]], ["Tamburin", [[8, null, [[2, TA], [6, TA]]]]]]);
+  }
+
+  function allApologies() {
+    var c = "C | C | C | C";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „All Apologies“", unter: "Akkordfolge und Ablauf des Songs von Kurt Cobain, nach C-Dur versetzt", tempo: 114,
+      folge: "Intro, Strophe 1 5x, Refrain, Strophe 2 4x, Refrain, Strophe 3 4x, Schluss 5x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Schluss liegen auf C-Dur, der Refrain wechselt nach F und G. Im Schluss treibt die Begleitung in Stufe 3. Das Grundset reicht. Stampfen und Klatschen geben den Takt. Tempo 114 ist ein Vorschlag." },
+      [{ name: "Intro", folge: c, stufe: 1, ohne: [2] }, { name: "Strophe", folge: c, stufe: 1 }, { name: "Refrain", folge: "F | F | F | F | F | F | G | G | G | G", stufe: 2 },
+       { name: "Schluss", folge: c, stufe: 3 }], { zz: 4, art: 3 }),
+      [["Körper", [[4, null, STAMPF_KLATSCH]]]]);
+  }
+
+  function allesNurGeklaut() {                                             // nach Ulis Akkordblatt (29.11.2026), je Akkord ein Takt wie beim Einlesen
+    var z = "Am | F | Am | F";
+    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Alles nur geklaut“", unter: "Akkordfolge und Ablauf des Songs von Die Prinzen, nach a-Moll versetzt", tempo: 112,
+      folge: "Intro, Strophe 1, Refrain, Strophe 2, Refrain, Strophe 3, Refrain, Zwischenspiel, Bridge, Refrain",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Je Akkord ein Takt. Bleibt der Song länger auf einem Akkord, passen Sie den Ablauf an. Das E-Dur braucht ein Gis aus dem Ergänzungsset. Stampfen und Klatschen geben den Takt." },
+      [{ name: "Intro", folge: z, stufe: 1, ohne: [2] }, { name: "Strophe", folge: "Am | C | G | Am | C | G | F | C | F | C | F | C | E", stufe: 1 },
+       { name: "Refrain", folge: "Am | F | Am | F | C | G | F | E | G | E | Am | G | E | Am", stufe: 2 }, { name: "Zwischenspiel", folge: z, stufe: 1, ohne: [2] },
+       { name: "Bridge", folge: "Am | C | G | F | Am | C | G | E", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
+      [["Körper", [[4, null, STAMPF_KLATSCH]]]]);
+  }
+
+  function heyThereDelilah() {
+    // Ulis Notenbild: Der Daumen spielt den Grundton auf den Schlägen, die Finger den Zweiklang dazwischen. Der Grundton liegt mit Oktavkappe
+    // als Bass unter dem Zweiklang (Uli, 29.11.2026: der Basston steht immer unten).
+    var form = [["Strophe", ["C", "Em", "C", "Em", "Am", "F G", "Am", "G"]], ["Refrain", ["C", "Am", "C", "Am", "C", "Am", "C", "Am"]], ["Schluss", ["C"]]];
+    var grund = { C: "C,", Em: "E,", Am: "A,", F: "F,", G: "G," }, zwei = { C: "G+C'", Em: "G+H", Am: "E+C'", F: "A+C'", G: "D+H" };
+    var akk = [], teil = {}, g = [], z = [];
+    form.forEach(function (f) {
+      f[1].forEach(function (a, k) {
+        if (!k) teil[akk.length] = f[0];
+        var ch = a.split(" "), gf = [], zf = [];
+        if (f[0] === "Schluss") { gf = [[0, grund[a]]]; zf = [[0, zwei[a]]]; }
+        else ch.forEach(function (x, i) { var von = i * 8 / ch.length; for (var p = von; p < von + 8 / ch.length; p += 2) { gf.push([p, grund[x]]); zf.push([p + 1, zwei[x]]); } });
+        akk.push(a); g.push(taktAus(8, gf)); z.push(taktAus(8, zf));
+      });
+    });
+    var s = SB.neuerSatz({ titel: "Begleitsatz zu „Hey There Delilah“", unter: "Akkordfolge des Songs von Tom Higgenson, nach C-Dur versetzt", zz: 4, takte: akk.length, tempo: 104, stimmen: 0 });
+    s.akk = akk; Object.keys(teil).forEach(function (t) { s.teil[+t] = teil[t]; });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Zweiklang", "b", z), SB.stimmeAusKurz(s, "Bass", "b", g));
+    s.folge = "Strophe 1 2x, Refrain, Strophe 2 2x, Refrain, Strophe 3 2x, Refrain, Schluss";
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Wie beim Zupfen der Gitarre: der Bass auf den Schlägen, der Zweiklang genau dazwischen. Erst jede Gruppe allein, dann zusammen. Die Bridge fehlt. Schnipsen auf 2 und 4 bleibt leise. Das Grundset reicht. Tempo 104 ist ein Vorschlag.";
+    return mitRhythmus(s, [["Körper leise", [[0, null, [[2, SN], [6, SN]]]]]]);
   }
 
   [
-    { name: "Begleitsatz zu „Proud Mary“", text: "Strophe und Refrain, nur Begleitung", bau: proudMary },
-    { name: "Begleitsatz zu „Dance Monkey“", text: "Vier Akkorde in drei Stufen, nur Begleitung", bau: danceMonkey },
-    { name: "Begleitsatz zu „7 Years“", text: "Akkordschleife in drei Stufen, nur Begleitung", bau: sevenYears },
+    { name: "Begleitsatz zu „Proud Mary“", text: "Strophe, Refrain und Solo mit ganzem Ablauf, nur Begleitung", bau: proudMary },
+    { name: "Begleitsatz zu „Dance Monkey“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: danceMonkey },
+    { name: "Begleitsatz zu „7 Years“", text: "Akkordschleife und Bridge mit ganzem Ablauf, nur Begleitung", bau: sevenYears },
     { name: "Begleitsatz zu „Anyone for You“", text: "Sechs Formteile mit ganzem Ablauf, nur Begleitung", bau: anyoneForYou },
-    { name: "Begleitsatz zu „Fade Into You“", text: "6/8-Takt, Intro, Verse, Chorus, Fade Out, nur Begleitung", bau: fadeIntoYou },
+    { name: "Begleitsatz zu „Fade Into You“", text: "6/8-Takt, Verse, Chorus und Solo mit ganzem Ablauf", bau: fadeIntoYou },
     { name: "Begleitsatz zu „Houdini“", text: "Sieben Formteile mit ganzem Ablauf, nur Begleitung", bau: houdini },
     { name: "Begleitsatz zu „Last Christmas“", text: "Acht Takte für den ganzen Song, mit Ablauf", bau: lastChristmas },
     { name: "Begleitsatz zu „Africa“", text: "2/4-Takt, Riff, Strophe in C-Dur, Refrain in B-Dur", bau: africa },
@@ -4876,17 +5308,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Begleitsatz zu „Stand by Me“", text: "Acht Takte für den ganzen Song, vier Akkorde", bau: standByMe },
     { name: "Begleitsatz zu „The Lion Sleeps Tonight“", text: "Vier Takte mit drei Akkorden, zwei Teile", bau: lionSleeps },
     { name: "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“", text: "Strophe und Refrain mit drei Akkorden", bau: stillHaventFound },
-    { name: "Begleitsatz zu „Always on My Mind“", text: "Strophe und Refrain, nur Begleitung", bau: alwaysOnMyMind },
-    { name: "Begleitsatz zu „Angels“", text: "Strophe, Bridge und Refrain, ein B", bau: angels },
-    { name: "Begleitsatz zu „Apologize“", text: "Vier Akkorde in drei Stufen, nur Begleitung", bau: apologize },
-    { name: "Begleitsatz zu „Down Under“", text: "Zwei Takte Strophe in drei Stufen", bau: downUnder },
-    { name: "Begleitsatz zu „(Everything I Do) I Do It for You“", text: "Strophe, B-Teil und Bridge mit Tonartwechsel", bau: everythingIDo },
-    { name: "Begleitsatz zu „Nothing Else Matters“", text: "6/8-Takt, Strophe in drei Stufen, ein Gis", bau: nothingElseMatters },
-    { name: "Begleitsatz zu „Somethin’ Stupid“", text: "Sechzehn Takte Strophe mit Zwischentönen", bau: somethinStupid },
-    { name: "Begleitsatz zu „Summer Wine“", text: "Zwei Teile mit drei Akkorden, nur Begleitung", bau: summerWine },
-    { name: "Begleitsatz zu „Sweet About Me“", text: "Vier Akkorde in drei Stufen, ein Fis", bau: sweetAboutMe },
-    { name: "Begleitsatz zu „Wake Me Up When September Ends“", text: "Strophe und Solo, ein As", bau: wakeMeUp },
-    { name: "Begleitsatz zu „Mad World“", text: "Vier Akkorde, Intro, Strophe und Refrain", bau: madWorld }
+    { name: "Begleitsatz zu „Always on My Mind“", text: "Strophe, Refrain und Bridge mit ganzem Ablauf", bau: alwaysOnMyMind },
+    { name: "Begleitsatz zu „Angels“", text: "Strophe, Bridge, Refrain und Solo, ein B", bau: angels },
+    { name: "Begleitsatz zu „Apologize“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: apologize },
+    { name: "Begleitsatz zu „Down Under“", text: "Strophe und Refrain mit ganzem Ablauf", bau: downUnder },
+    { name: "Begleitsatz zu „(Everything I Do) I Do It for You“", text: "Strophe, B-Teil, Bridge und Solo mit ganzem Ablauf", bau: everythingIDo },
+    { name: "Begleitsatz zu „Nothing Else Matters“", text: "6/8-Takt, Strophe, Refrain und Solo, Fis und Gis", bau: nothingElseMatters },
+    { name: "Begleitsatz zu „Somethin’ Stupid“", text: "Strophe, Refrain und Bridge mit Zwischentönen", bau: somethinStupid },
+    { name: "Begleitsatz zu „Summer Wine“", text: "Zwei Teile im Wechsel, sieben Strophen, drei Akkorde", bau: summerWine },
+    { name: "Begleitsatz zu „Sweet About Me“", text: "Vier Akkorde in fünf Formteilen, ein Fis", bau: sweetAboutMe },
+    { name: "Begleitsatz zu „Wake Me Up When September Ends“", text: "Strophe, Bridge und Solo mit ganzem Ablauf, ein As", bau: wakeMeUp },
+    { name: "Begleitsatz zu „Mad World“", text: "Grundton, Zweiklang und Bass im eigenen Rhythmus", bau: madWorld },
+    { name: "Begleitsatz zu „Jein“", text: "Vier Takte tragen den Song, Refrain im Rhythmus 3 + 3 + 2", bau: jein },
+    { name: "Begleitsatz zu „I Will Survive“", text: "Acht Akkorde in vier Formteilen, Stimmen in kleinen Schritten", bau: iWillSurvive },
+    { name: "Begleitsatz zu „Zombie“", text: "Sechs Formteile mit ganzem Ablauf, das Grundset reicht", bau: zombie },
+    { name: "Begleitsatz zu „All Apologies“", text: "Drei Akkorde, Strophe, Refrain und Schluss", bau: allApologies },
+    { name: "Begleitsatz zu „Hey There Delilah“", text: "Grundton und Zweiklang im Wechsel wie beim Zupfen", bau: heyThereDelilah },
+    { name: "Begleitsatz zu „Alles nur geklaut“", text: "Fünf Formteile mit ganzem Ablauf, ein Gis", bau: allesNurGeklaut }
   ].forEach(function (b) { b.verlag = true; SB.BEISPIELE.push(b); });
   SB._bsp.ordne({
     "Begleitsatz zu „Proud Mary“": [2, "Pop Song Rock Oldie"], "Begleitsatz zu „Dance Monkey“": [2, "Pop Song Elektropop"], "Begleitsatz zu „7 Years“": [2, "Pop Song Soul"], "Begleitsatz zu „Anyone for You“": [3, "Pop Song Folk"],
@@ -4898,7 +5336,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Begleitsatz zu „Down Under“": [1, "Pop Song Rock"], "Begleitsatz zu „(Everything I Do) I Do It for You“": [3, "Pop Song Rock Ballade"],
     "Begleitsatz zu „Nothing Else Matters“": [2, "Pop Song Rock Ballade"], "Begleitsatz zu „Somethin’ Stupid“": [3, "Pop Song Oldie"], "Begleitsatz zu „Summer Wine“": [1, "Pop Song Folk Oldie"],
     "Begleitsatz zu „Sweet About Me“": [2, "Pop Song Soul"], "Begleitsatz zu „Wake Me Up When September Ends“": [2, "Pop Song Rock Ballade"],
-    "Begleitsatz zu „Mad World“": [1, "Pop Song Ballade"]
+    "Begleitsatz zu „Mad World“": [1, "Pop Song Ballade"],
+    "Begleitsatz zu „Jein“": [2, "Pop Song HipHop Deutsch"], "Begleitsatz zu „I Will Survive“": [2, "Pop Song Disco Oldie"], "Begleitsatz zu „Zombie“": [1, "Pop Song Rock Ballade"],
+    "Begleitsatz zu „All Apologies“": [1, "Pop Song Rock"], "Begleitsatz zu „Hey There Delilah“": [2, "Pop Song Folk"], "Begleitsatz zu „Alles nur geklaut“": [2, "Pop Song Deutsch"]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -6295,21 +6735,24 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tun: [["Beispiel im 6/8-Takt", "bsp:Grieg: Morgenstimmung"], ["Beispiel mit verdoppelten Werten", "bsp:Pachelbel: Kanon"], ["Thema Puls, Takt, Notenwerte (Didaktik)", "thema:didaktik:pulslehre"]]
   };
   T.becher = {
-    titel: "Rhythmusstimme", kurz: "Bodypercussion, Becher und kleine Instrumente als eigene Zeile",
-    kern: "Eine Rhythmusstimme ist eine eigene Zeile im Raster. Jedes Feld trägt eine Bewegung oder einen Schlag: mit dem Körper, mit dem Becher oder auf einem kleinen Instrument.",
-    html: "<ul><li><b>Ergänzen.</b> Im Reiter Bauen der Knopf „Rhythmus ergänzen“. Oben stehen drei Vorschläge für den Satz: ohne Material, mit Bechern und mit kleiner Percussion. Die App wählt sie nach Tempo und Taktart, bei Sätzen aus der Bibliothek auch nach dem Stil. Darunter liegen alle Grundmuster und eine leere Zeile zum selbst Eintragen.</li>" +
-      "<li><b>Bewegung setzen.</b> Ein Tipp in die Rhythmuszeile schaltet die Leiste unten auf Bewegungen um. Oben in der Leiste wählen Sie die Gruppe: Körper, Becher oder Instrumente.</li>" +
+    titel: "Rhythmusstimme", kurz: "Bodypercussion, Becher, Schulsachen und kleine Instrumente als eigene Zeile",
+    kern: "Eine Rhythmusstimme ist eine eigene Zeile im Raster. Jedes Feld trägt eine Bewegung oder einen Schlag: mit dem Körper, mit dem Becher, mit Schulsachen oder auf einem kleinen Instrument.",
+    html: "<ul><li><b>Ergänzen.</b> Im Reiter Bauen der Knopf „Rhythmus ergänzen“. Oben stehen vier Vorschläge für den Satz: ohne Material, mit Bechern, mit Schulsachen und mit kleiner Percussion. Die App wählt sie nach Tempo und Taktart, bei Sätzen aus der Bibliothek auch nach dem Stil. Darunter liegen alle Grundmuster und eine leere Zeile zum selbst Eintragen.</li>" +
+      "<li><b>Becher in Stufen.</b> Hat ein Satz Formteile, bekommt jeder Teil eine Stufe: Stufe 1 lässt den Becher stehen (Tisch und Becherboden), Stufe 2 klatscht dazu, Stufe 3 hebt den Becher und setzt ihn wieder ab. Wer den Wechsel nicht schafft, spielt Stufe 1 durch. In ruhigen und schnellen Sätzen bleibt es bei zwei Stufen.</li>" +
+      "<li><b>Bewegung setzen.</b> Ein Tipp in die Rhythmuszeile schaltet die Leiste unten auf Bewegungen um. Oben in der Leiste wählen Sie die Gruppe: Körper, Becher, Schulsachen oder Instrumente.</li>" +
       "<li><b>Körper.</b> S Stampfen, P Patschen auf die Oberschenkel, K Klatschen, Sn Schnipsen, T Hände auf den Tisch. Dafür braucht es kein Material.</li>" +
       "<li><b>Becher.</b> G Becher greifen, H heben, A absetzen, B auf den Boden tippen, O Öffnung an die Handfläche, R Rand auf den Tisch, W Becher in die andere Hand.</li>" +
+      "<li><b>Schulsachen.</b> Br flache Hand auf die Brotdose, Bu flache Hand auf das Buch, Bl gegen das Blatt schnipsen, St zwei Stifte aneinander, Ra Radiergummi auf den Tisch, Fl Stift an die Trinkflasche aus Metall, Sb Schlüsselbund schütteln, Li Lineal an der Tischkante schwingen lassen. Die Brotdose übernimmt die Rolle der großen Trommel, das Blatt die der kleinen. Das Lineal klingt frei, ohne Takt, und eignet sich als Zeichen für den Beginn eines Formteils.</li>" +
       "<li><b>Instrumente.</b> Sh Shaker, Ta Tamburin, Kh Klanghölzer, Tt Trommel tief, Th Trommel hoch.</li>" +
       "<li><b>Klang.</b> Dunkle Kacheln klingen dumpf, weiße hell, graue leise.</li>" +
       "<li><b>Ein- und ausschalten.</b> Über „Ebenen“ über dem Raster lässt sich der ganze Rhythmus ausblenden, einzelne Zeilen schalten Sie über ihre Nummer stumm.</li>" +
-      "<li><b>Merksatz.</b> Die Nummer links öffnet die Zeile. Dort tragen Sie einen Satz mit einer Silbe je Schlag ein. Die Silben stehen dann unter den Zeichen.</li></ul>" +
-      "<p>In der Bibliothek zeigt das Becherspiel, wie eine Becherstimme aussieht. Mit „Rhythmus“ in der Suche finden Sie Sätze, die schon Rhythmusstimmen haben.</p>",
+      "<li><b>Merksatz.</b> Die Nummer links öffnet die Zeile. Dort wählen Sie die Wörter der Bewegungen als Merksatz, etwa „Tisch tipp klatsch“, oder tragen einen eigenen Satz mit einer Silbe je Schlag ein. Die Silben stehen dann unter den Zeichen. Die Wörter der Bewegungen passen auch, wenn das Muster zwischen den Formteilen wechselt.</li></ul>" +
+      "<p>In der Bibliothek zeigen das Becherspiel und das Rhythmus-Rondo mit Schulsachen, wie Rhythmusstimmen aussehen. Die Rubrik Rhythmus sammelt diese Sätze.</p>",
     tiefer: [
       ["Drucken", "<p>Rhythmuszeilen stehen im Raster des Arbeitsblatts, mit einer Zeile, die die verwendeten Zeichen erklärt. In der Notenschrift fehlen sie. Der Knopf „Leere Becher-Vorlage als PDF“ im Reiter Arbeitsblatt liefert ein Blatt zum Erfinden eigener Rhythmen.</p>"],
       ["Rhythmus und Röhren zusammen", "<p>Liegt eine Rhythmusstimme im Raster, fügt der Assistent eine Begleitung mit Röhren hinzu. So hat ein Satz eine Rhythmusgruppe, auch wenn die Röhren nicht für alle reichen. Im Reiter Röhren zählen die Kinder der Rhythmusstimmen nicht mit.</p>"],
-      ["Schritt für Schritt", "<p>Eine Klasse kann mit der Rhythmusebene beginnen und die Röhren später dazunehmen, oder umgekehrt. Über „Ebenen“ blenden Sie aus, was noch nicht dran ist. Blatt, Tafel und Materialliste folgen dieser Wahl.</p>"]
+      ["Schritt für Schritt", "<p>Eine Klasse kann mit der Rhythmusebene beginnen und die Röhren später dazunehmen, oder umgekehrt. Über „Ebenen“ blenden Sie aus, was noch nicht dran ist. Blatt, Tafel und Materialliste folgen dieser Wahl.</p>"],
+      ["Einstudieren mit Bechern und Schulsachen", "<p>Ein paar Erfahrungen aus der Praxis: Lassen Sie die Klasse vor dem Einstudieren eine Minute frei ausprobieren, wie Becher oder Schulsachen klingen, und beenden Sie das mit einem klaren Stoppsignal. Üben Sie zuerst das Muster, das alle tragen, etwa Brotdose und Blatt, und nehmen Sie die schwereren Stimmen danach dazu. Ein Vor- und Nachmachen im Kreis wärmt auf. Eine Unterlage wie ein dicker Ordner dämpft den Becher. Für die Arbeit zu zweit gibt es im Reiter Arbeitsblatt eine Vorlage der Übe-Checkliste, die bis zum Vorspielen führt, und auf Wunsch den Kasten „Was kann ich? Was können wir?“.</p>"]
     ],
     tun: [["Beispiel Becherspiel", "bsp:Becherspiel"], ["Thema Becher als Rhythmusgruppe (Didaktik)", "thema:didaktik:becher"], ["Thema Merksatz (Didaktik)", "thema:didaktik:merksatz"]]
   };
@@ -6679,14 +7122,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return out;
     }
     var mel = folge.filter(function (x) { return x.st.art === "m"; }), becher = folge.filter(function (x) { return x.st.art === "r"; });
-    var ra = SB.rhythmusArt(becher.map(function (x) { return x.st; }));   // Becher, Instrumente oder nur der Körper
-    var roehren = folge.filter(function (x) { return x.st.art !== "r"; }), nurBecher = !roehren.length, ding = nurBecher ? (ra.becher ? "Becher" : ra.instrumente.length ? "Instrumente" : "") : "Röhren";
+    var ra = SB.rhythmusArt(becher.map(function (x) { return x.st; }));   // Becher, Schulsachen, Instrumente oder nur der Körper
+    var schul = ra.schulsachen || [];
+    var roehren = folge.filter(function (x) { return x.st.art !== "r"; }), nurBecher = !roehren.length, ding = nurBecher ? (ra.becher ? "Becher" : schul.length ? "Schulsachen" : ra.instrumente.length ? "Instrumente" : "") : "Röhren";
+    // Becher in Stufen: Die Becherstimme wechselt ihr Muster zwischen den Formteilen
+    var stufig = becher.some(function (x) {
+      var spt = SB.spt(satz), da = {};
+      for (var t = 0; t < satz.takte; t++) { var k = JSON.stringify(x.st.z.slice(t * spt, (t + 1) * spt)); if (k.replace(/[0,\[\]]/g, "")) da[k] = 1; }
+      return SB.rhythmusArt([x.st]).becher && Object.keys(da).length > 1;
+    });
     var sek = ab.reihe.length * SB.schlaege(satz.zz) * 60 / satz.tempo, sp = SB.spielbarkeit(satz), nTeile = Object.keys(ab.teile.reduce(function (m, tl) { if (tl.name) m[tl.name.toLowerCase()] = 1; return m; }, {})).length;   // verschiedene benannte Formteile
     var bed = SB.bedarf(satz, kinder, proKind), vert = opt.bestand && kinder ? SB.verteile(satz, kinder, proKind, opt.bestand) : null, quelle = vert && vert.spielbar ? vert : bed;
 
     /* ---- Der Satz auf einen Blick */
     out.blick.push({ k: "Umfang", t: satz.takte + (satz.takte === 1 ? " Takt" : " Takte") + " im " + takt.name + "-Takt, " + SB.tempoText(satz) + ". " +
-      (ab.reihe.length !== satz.takte ? "Mit dem Ablauf sind es " + ab.reihe.length + " Takte, ein Durchlauf dauert " + dauerText(sek) + "." : "Ein Durchlauf dauert " + dauerText(sek) + ".") });
+      (ab.reihe.length !== satz.takte ? "Mit Ablauf " + ab.reihe.length + " Takte, das dauert " + dauerText(sek) + "." : "Ein Durchlauf dauert " + dauerText(sek) + ".") });
     out.ablauf = ab.benannt;
     out.blick.push({ k: "Vorzählen", t: VORZAEHLEN[satz.zz] || VORZAEHLEN[4] });
     satz.stimmen.forEach(function (st, i) {                                // in der Reihenfolge des Rasters
@@ -6729,6 +7179,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!nurBecher && instr && (roehrenZeile + instr).length > 48) roehrenZeile = "Röhren sortiert" + (out.kappe ? ", Kappen gesteckt" : "");
     if (!nurBecher) out.vorher.push(roehrenZeile + (instr && (roehrenZeile + instr).length <= 48 ? ", " + instr : ""));
     if (ra.becher) out.vorher.push("Becher und Unterlagen zum Dämpfen bereit");
+    if (schul.length) {                                                   // höchstens eine kurze Zeile, wie die übrigen Punkte der Liste
+      var liste = schul.slice(0, 4);
+      while (liste.length > 1 && ("Schulsachen: " + reihe(liste)).length >= 60) liste.pop();
+      out.vorher.push("Schulsachen: " + reihe(liste) + (liste.length < schul.length && ("Schulsachen: " + reihe(liste) + " und mehr").length < 60 ? " und mehr" : ""));
+    }
     if (instr && (nurBecher || (roehrenZeile + instr).length > 48)) out.vorher.push(instr);
     out.vorher.push("Stimmenauszüge mit Übe-Checkliste gedruckt", "Projektion und Ton geprüft", "Stoppsignal und Regeln sichtbar", "Aufgabe für Wartende überlegt", "Zeit für das Einsammeln eingeplant");
     // Fachbegriffe auf dem Arbeitsblatt (begriffe.js): Tipp zur Karte „Fachbegriffe einführen“ mit dem Wortspeicher an der Tafel
@@ -6747,7 +7202,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     out.stundeTitel = "Eine Stunde mit diesem Satz";
     out.stundeUnter = "Vorschlag des Fachseminars für 45 Minuten, anzupassen an Stück und Lerngruppe.";
     out.phasen.push({ zeit: "5 Min.", titel: "Ankommen" + (ding ? " ohne " + ding : ""), text: "Echospiel mit Klatschen und Patschen, gern schon mit Rhythmen aus dem Satz." });
-    out.phasen.push({ zeit: "10 Min.", titel: "Erarbeiten im Plenum", text: (nurBecher ? "Rhythmus mit dem Merksatz sprechen und patschen. " + (ra.becher ? "Becher austeilen" : ra.instrumente.length ? "Instrumente austeilen" : "Bewegungen vormachen") : "Rhythmus sprechen und patschen. Röhren Gruppe für Gruppe austeilen") + ", wer wartet, patscht leise weiter. Dann " + teil +
+    out.phasen.push({ zeit: "10 Min.", titel: "Erarbeiten im Plenum", text: (schul.length ? "Eine Minute frei ausprobieren, wie die Schulsachen klingen, dann Stoppsignal. " : "") +
+      (nurBecher ? "Rhythmus mit dem Merksatz sprechen und patschen. " + (ra.becher ? "Becher austeilen" : schul.length ? "Schulsachen bereitlegen" : ra.instrumente.length ? "Instrumente austeilen" : "Bewegungen vormachen") : "Rhythmus sprechen und patschen. Röhren Gruppe für Gruppe austeilen") + ", wer wartet, patscht leise weiter. Dann " + teil +
       " anspielen" + (folge.length > 1 ? ", eine Stimme nach der anderen, jede zuerst im Echo. Vorschlag der App für die Reihenfolge: " + reihe(folge.map(function (x) { return x.st.name; })) + "." : ", zuerst im Echo.") });
     out.phasen.push({ zeit: "15 Min.", titel: "Üben in Gruppen", text: (folge.length > 1 ? "Jede Gruppe übt" : "Paare oder Vierergruppen üben") +
       " mit Stimmenauszug und Übe-Checkliste. Läuft das Abspielen leise in der Schleife, haben alle denselben Puls im Ohr. Sie gehen dorthin, wo Sie gebraucht werden." });
@@ -6764,7 +7220,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (mel.length) tipps.push(tipp("melodie", mel.length > 1 ? "Der Satz hat " + mel.length + " Melodiestimmen." :
       gans(mel[0].st.name) + (mel[0].bild.toene.length > proKind ? " hat " + mel[0].bild.toene.length + " Töne und braucht bei " + (proKind === 1 ? "einer Röhre" : "zwei Röhren") + " pro Kind mindestens " +
         Math.ceil(mel[0].bild.toene.length / proKind) + " Kinder." : " kommt mit " + (mel[0].bild.toene.length === 1 ? "einer Röhre" : "zwei Röhren") + " aus.")));
-    if (ra.becher) tipps.push(tipp("becher", becher[0].st.ms ? "Der Merksatz der Becherstimme steht unter den Zeichen." : "Für die Becherstimme fehlt noch ein Merksatz. Sie tragen ihn im Fenster der Gruppe ein."));
+    if (ra.becher) tipps.push(tipp("becher", stufig ? "Die Becherstimme wechselt mit den Formteilen in die nächste Stufe, jede Stufe bringt eine Bewegung dazu." :
+      becher.some(function (x) { return x.st.ms || x.st.mw; }) ? "Der Merksatz der Becherstimme steht unter den Zeichen." : "Für die Becherstimme fehlt noch ein Merksatz. Sie tragen ihn im Fenster der Gruppe ein."));
     else if (becher.length) tipps.push(tipp("koerper", "Der Satz hat " + (becher.length > 1 ? becher.length + " Rhythmusstimmen" : "eine Rhythmusstimme") + ". Unter Ebenen lässt sich der Rhythmus ausschalten, solange die Klasse die Röhren lernt."));
     if (satz.zz === 6) tipps.push(tipp("pulslehre", "Der Satz steht im 6/8-Takt."));
     if (nTeile > 1 || ab.gesetzt) tipps.push(tipp("formlehre", nTeile > 1 ? "Der Satz hat " + nTeile + " Formteile" + (ab.gesetzt ? ", der Ablauf reiht " + ab.schritte.length + " Abschnitte." : ".") : "Der Ablauf reiht " + ab.schritte.length + " Abschnitte."));
@@ -6779,8 +7236,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
     /* ---- Wenn es hakt (nach der Karte „Was tun, wenn …“) */
     out.hakt.push({ lage: "Das Tempo läuft davon.", griff: "Rhythmus wieder sprechen. Eine Person hält den Puls, oder das Lauflicht gibt den Schlag vor." });
-    out.hakt.push({ lage: "Eine Gruppe kommt nicht mit.", griff: nurBecher ? "Sie spielt nur den ersten Schlag jedes Takts mit." : "Sie spielt nur den ersten Ton jedes Takts (Grohé 2011, S. 143 f.)." });
-    out.hakt.push({ lage: "Es wird zu laut.", griff: nurBecher ? (ra.becher ? "Eine Unterlage dämpft. " : "Patschen statt stampfen. ") + "Die halbe Klasse spielt, die andere hört zu." : "Auf die Oberschenkel wechseln. Die halbe Klasse spielt, die andere hört zu." });
+    out.hakt.push({ lage: "Eine Gruppe kommt nicht mit.", griff: stufig ? "Sie bleibt beim ersten Muster und spielt es durch alle Formteile." :
+      nurBecher ? "Sie spielt nur den ersten Schlag jedes Takts mit." + (schul.length ? " Oder sie gibt mit einem freien Klang wie dem Lineal den Beginn jedes Formteils an." : "") : "Sie spielt nur den ersten Ton jedes Takts (Grohé 2011, S. 143 f.)." });
+    out.hakt.push({ lage: "Es wird zu laut.", griff: nurBecher ? (ra.becher ? "Eine Unterlage dämpft, etwa ein dicker Ordner. " : "Patschen statt stampfen. ") + "Die halbe Klasse spielt, die andere hört zu." : "Auf die Oberschenkel wechseln. Die halbe Klasse spielt, die andere hört zu." });
     if (mel.length && folge.length > mel.length) out.hakt.push({ lage: "Der Zusammenbau zerfällt.", griff: "Zurück zum Rhythmus ohne Röhren. Dann erst die Begleitung, danach die Melodie (Beidinger 2023)." });
     out.hakt.push({ lage: "Der Schluss klappert.", griff: "Den Schluss nach kurzer Pause gleich wiederholen (Terhag 2021, S. 180)." });
     out.schluss = "Die Karten im Reiter Didaktik führen die Tipps aus und nennen die Quellen. " + (nurBecher ? "" : "Für die erste Begegnung einer Klasse mit Röhren gibt es dort die Karte „Die erste Stunde mit Röhren“. ") +
@@ -7231,7 +7689,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Bibliothek */
   // Anspruch (1 Einstieg, 2 mittel, 3 anspruchsvoll) und Rubriken stehen bei den Beispielen selbst
-  var ANSPRUCH = ["", "Einstieg", "mittel", "anspruchsvoll"], RUBRIKEN = ["Lied", "Kanon", "Klassik", "Akkordfolge", "Pop", "Weihnachten", "Becher"], kartei = null;
+  var ANSPRUCH = ["", "Einstieg", "mittel", "anspruchsvoll"], RUBRIKEN = ["Lied", "Kanon", "Klassik", "Akkordfolge", "Pop", "Weihnachten", "Rhythmus"], kartei = null;
   function karteiBauen() {
     if (kartei) return kartei;
     kartei = SB.BEISPIELE.map(function (b, i) {
@@ -7240,9 +7698,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var roehren = Object.keys(set).map(Number).sort(function (a, b2) { return a - b2; }), gruppen = s.stimmen.filter(function (st) { return SB.hatToene(st); }).length, bewegungen = {};
       s.stimmen.forEach(function (st) { if (st.art === "r") st.z.forEach(function (z) { if (z) bewegungen[z[0]] = 1; }); });
       var mel = s.stimmen.some(function (st) { return st.art === "m"; }), stile = SB.stileVon(ord[1]), lied = s.stimmen.some(function (st) { return st.art === "m" && st.lt; });
-      return { i: i, b: b, becher: Object.keys(bewegungen).map(Number), zz: s.zz, takte: s.takte, tempo: s.tempo, gruppen: gruppen, roehren: roehren, kappen: kappen, zwischen: roehren.some(function (r) { return !SB.istStammton(r); }), mel: mel, lied: lied,
+      var ra = SB.rhythmusArt(s.stimmen);                                  // womit die Rhythmusstimmen spielen, für Suche und Karte
+      return { i: i, b: b, becher: Object.keys(bewegungen).map(Number), womit: ra.becher ? "mit Bechern" : ra.schulsachen.length ? "mit Schulsachen" : ra.instrumente.length ? "mit Instrumenten" : "mit dem Körper", mitBecher: ra.becher, zz: s.zz, takte: s.takte, tempo: s.tempo, gruppen: gruppen, roehren: roehren, kappen: kappen, zwischen: roehren.some(function (r) { return !SB.istStammton(r); }), mel: mel, lied: lied,
         anspruch: ord[0], rubriken: ord[1].split(" ").filter(function (x) { return x; }), stile: stile.map(function (x) { return x.name; }), form: SB.ablauf(s).benannt,
-        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (b.becher ? " Cup Cupsong Becher" : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "")).toLowerCase() };
+        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (ra.becher ? " Cup Cupsong Becher" : "") + (ra.schulsachen.length ? " Schulsachen Schultasche Brotdose " + ra.schulsachen.join(" ") : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "")).toLowerCase() };
     });
     return kartei;
   }
@@ -7250,15 +7709,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function feld(c) { var g = new SB.Svg(); SB.becherFeld(g, 11, 11, 18, c); return g.html(22, 22, ' aria-hidden="true"'); }
     // Oktavkappen stehen nur dort, wo ein Satz sie braucht. Ohne Kappen im Bestand öffnet er eine Oktave höher.
     var kappText = !k.kappen ? "" : U.keineKappen() ? "öffnet ohne Oktavkappen, tiefe Töne eine Oktave höher" : k.kappen + (k.kappen === 1 ? " Ton" : " Töne") + " mit Oktavkappe";
-    var zusatz = !k.roehren.length ? "ohne Röhren, mit Bechern" : [k.lied ? "mit Liedtext" : "", kappText, k.zwischen ? "mit Zwischentönen" : "", k.becher.length ? "mit Rhythmus" : ""].filter(function (x) { return x; }).join(", ");
-    var rub = ["Becher", "Weihnachten", "Kanon", "Klassik", "Pop", "Akkordfolge", "Lied"].filter(function (r) { return k.rubriken.indexOf(r) >= 0; })[0] || "Lied";
+    var zusatz = !k.roehren.length ? "ohne Röhren, " + k.womit : [k.lied ? "mit Liedtext" : "", kappText, k.zwischen ? "mit Zwischentönen" : "", k.becher.length ? "mit Rhythmus" : ""].filter(function (x) { return x; }).join(", ");
+    var rub = ["Rhythmus", "Weihnachten", "Kanon", "Klassik", "Pop", "Akkordfolge", "Lied"].filter(function (r) { return k.rubriken.indexOf(r) >= 0; })[0] || "Lied";
     var sterne = [1, 2, 3].map(function (n) { return SB.bild("stern", 14, n <= k.anspruch ? "voll an" : "voll"); }).join("");
     return '<div class="karte r-' + rub.toLowerCase() + '">' +
       '<div class="titelbild"><span class="sterne" aria-hidden="true">' + sterne + '</span><span class="taktm" aria-hidden="true">' + SB.takt(k.zz).name + '</span><span class="teller" role="img" aria-label="' +
       (k.roehren.length ? k.roehren.length + " verschiedene Röhren" : k.becher.length + " Bewegungen") + '">' +
       (k.roehren.length ? k.roehren.map(function (r) { return U.kreisSvg(r, 26); }) : k.becher.map(feld)).join("") + "</span></div>" +
       '<div class="innen"><h4>' + esc(k.b.name) + '</h4><p class="was">' + esc(k.b.text) + "</p>" +
-      "<p class=\"marken\"><span class=\"marke\">" + ANSPRUCH[k.anspruch] + "</span>" + '<span class="marke">' + (k.mel ? "mit Melodie" : k.becher.length && !k.roehren.length ? "Becherstimme" : "nur Begleitung") + "</span>" + (k.stile.length ? '<span class="marke">' + esc(k.stile.join(", ")) + "</span>" : "") + '<span class="marke">Kl. ' + SB.klassenstufen(k.rubriken.join(" "), k.anspruch).join("–") + "</span></p>" +
+      "<p class=\"marken\"><span class=\"marke\">" + ANSPRUCH[k.anspruch] + "</span>" + '<span class="marke">' + (k.mel ? "mit Melodie" : k.becher.length && !k.roehren.length ? (k.mitBecher ? "Becherstimme" : "nur Rhythmus") : "nur Begleitung") + "</span>" + (k.stile.length ? '<span class="marke">' + esc(k.stile.join(", ")) + "</span>" : "") + '<span class="marke">Kl. ' + SB.klassenstufen(k.rubriken.join(" "), k.anspruch).join("–") + "</span></p>" +
       '<p class="meta takt">' + SB.takt(k.zz).name + "-Takt, " + k.takte + " Takte, " + k.gruppen + (k.gruppen === 1 ? " Gruppe" : " Gruppen") + (k.form ? ", mit Ablauf" : "") + "</p>" +
       (zusatz ? '<p class="meta zusatz">' + zusatz + "</p>" : "") +
       '<div class="kn"><button type="button" class="btn klein stark" data-b="' + k.i + '">Öffnen</button><button type="button" class="btn klein" data-h="' + k.i + '" aria-pressed="false">Reinhören</button></div></div></div>';
@@ -7594,10 +8053,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var Z = {
     satz: null, ansicht: "bauen", ton: 60, kappe: false, radieren: false, chrom: false, vergangen: [], zukunft: [], meine: [],
     opt: { lage: "auto", hilfe: 1, kinder: 24, proKind: 2, sets: 14, kappen: 32, zusatz: 0, hand: false, raster: true, noten: true, roehren: true, sw: false,
-      dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false,         // Differenzierung der Stimmenauszüge
+      dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false, dfse: false,   // Differenzierung und Selbsteinschätzung der Stimmenauszüge
       ebenen: "alles", klangrest: true, lauf: "zeilen", druck: "partitur", checkliste: true, cktext: "", einfach: true, wliste: false,
       // Fachbegriffe auf dem Blatt (begriffe.js): bgwahl "" folgt dem Vorschlag zum Satz, "-" heißt keine
-      bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
+      bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgmehr: false, bgformen: "auswahl,speicher", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
       bgselbst: false, bgschreib: false, bgdreh: false, bgloes: false, bggross: false, bgseed: 0 },
     wissen: { gesehen: {}, gemerkt: {} },                                   // Reiter Anleitung und Didaktik: angesehene und gemerkte Themen
     bericht: null, tafel: false, cursor: null, imArtefakt: false, downloads: null, assi: null, stop: null, vorschau: null, neu: true, becher: false, bew: 1, bewGruppe: ""
@@ -7625,6 +8084,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (Z.opt.lauf !== "band") Z.opt.lauf = "zeilen";
       if (["partitur", "stimmen", "auszuege", "lehrkraft"].indexOf(Z.opt.druck) < 0) Z.opt.druck = "partitur";
       if ((SB.BEGRIFF_FORMEN || []).indexOf(Z.opt.bgform) < 0) Z.opt.bgform = "liste";
+      Z.opt.bgmehr = !!Z.opt.bgmehr;                                      // mehrere Formen zugleich (seit Beta 12), je Form ein Blatt
+      Z.opt.bgformen = String(Z.opt.bgformen || "").split(",").filter(function (f, i, a) { return f !== "stufen" && (SB.BEGRIFF_FORMEN || []).indexOf(f) >= 0 && a.indexOf(f) === i; }).join(",") || "auswahl,speicher";
       if ([0, 2, 4, 6].indexOf(Z.opt.bgfalsch) < 0) Z.opt.bgfalsch = 0;
       if ([2, 3].indexOf(Z.opt.bgn) < 0) Z.opt.bgn = 2;
       if (!(Z.opt.bgseed >= 0 && Z.opt.bgseed < 1e6)) Z.opt.bgseed = 0;
@@ -7865,8 +8326,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var el = $("sichtzeile"), da = Z.ansicht === "bauen" || Z.ansicht === "noten", ebenen = SB.ebenenIm(Z.satz), mehrere = ebenen.length > 1;
     el.hidden = !da;
     if (!da) return;
-    $("s-zeige").hidden = !mehrere;
-    $("w-zeige").innerHTML = mehrere ? ebenenKnoepfe(ebenen) : "";
+    $("s-zeige").hidden = !ebenen.length;
+    $("w-zeige").innerHTML = ebenenKnoepfe(ebenen, Z.ansicht === "bauen");
     wahlSetzen($("w-lauf"), "data-l", Z.opt.lauf);
     $("s-rest").hidden = !mehrere || sichtIdx().length === Z.satz.stimmen.length; $("c-rest").checked = Z.opt.klangrest;
     $("b-modus").setAttribute("aria-pressed", String(!Z.opt.einfach));
@@ -7922,12 +8383,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var nur = sichtIdx();
     return SB.ebenenIm(Z.satz).filter(function (e) { return nur.some(function (i) { return SB.ebeneVon(Z.satz.stimmen[i]) === e; }); });
   }
-  function ebenenKnoepfe(da) {                                            // je vorhandene Ebene ein Schalter: Melodie, Röhren, Rhythmus
+  // Alle drei Ebenen stehen immer da (Uli, 29.11.2026). Fehlt eine, lässt sie sich ergänzen (+ Röhren, + Rhythmus) oder sie ist gekennzeichnet:
+  // Zu Songs gibt es keine Melodie, weil sie geschützt ist. neu: im Reiter Bauen mit Knopf zum Ergänzen, im Arbeitsblatt nur gekennzeichnet.
+  function songOhneMelodie() { return /^Begleitsatz zu „/.test(Z.satz.titel); }
+  function ebenenKnoepfe(da, neu) {
     var an = ebenenAn();
-    return da.map(function (e) {
-      var name = SB.EBENEN.filter(function (x) { return x[0] === e; })[0][1];
-      return '<button type="button" data-e="' + e + '" aria-pressed="' + (an.indexOf(e) >= 0) + '">' + name + "</button>";
+    return SB.EBENEN.map(function (x) {
+      var e = x[0], name = x[1];
+      if (da.indexOf(e) >= 0) return '<button type="button" data-e="' + e + '" aria-pressed="' + (an.indexOf(e) >= 0) + '">' + name + "</button>";
+      if (neu && e !== "m") return '<button type="button" class="ebneu" data-neu="' + e + '" title="' + name + ' ergänzen">+ ' + name + "</button>";
+      var grund = e === "m" && songOhneMelodie() ? "Melodie geschützt, die Klasse singt" : name + " fehlt im Satz";
+      return '<button type="button" class="ebfehlt" data-fehlt="' + e + '" aria-disabled="true" title="' + grund + '">' + (e === "m" && songOhneMelodie() ? "Melodie geschützt" : name + " fehlt") + "</button>";
     }).join("");
+  }
+  function ebeneFehlt(e) {                                                // Erklärung zu einer Ebene, die nicht im Satz ist
+    toast(e === "m" ? (songOhneMelodie() ? "Zu Songs enthält der Satz keine Melodie. Sie ist geschützt, die Klasse singt sie." :
+      "Dieser Satz hat keine Melodie. Eine eigene tragen Sie über „Gruppe hinzufügen“ ein und stellen die Gruppe auf Melodie.") :
+      e === "r" ? "Dieser Satz hat keinen Rhythmus. Im Reiter Bauen ergänzt ihn der Knopf „+ Rhythmus“." : "Dieser Satz hat keine Röhren. Im Reiter Bauen ergänzt sie der Knopf „+ Röhren“.");
   }
   function ebeneUmschalten(e) {                                           // eine Ebene aus oder an, eine bleibt immer an
     var da = SB.ebenenIm(Z.satz), an = ebenenAn();
@@ -7955,7 +8427,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         SB.svgAusBloecken(SB.bloeckeRaster(Z.satz, mix(o, { cw: cw, gap: gap, tpz: takte, labelW: 0, B: breit })), breit, ' role="img" aria-label="Raster des Satzes als Band"') + "</div></div>";
       bandSetzen(el, stelle);
     } else el.innerHTML = SB.svgAusBloecken(SB.bloeckeRaster(Z.satz, mix(o, { B: B, tpz: (schmal ? 1 : 2) * kurz })), B, ' role="img" aria-label="Raster des Satzes"');
+    zeichneLegende(nur);
     zeichneCursor();
+  }
+  // Legende unter dem Raster: jedes Zeichen der sichtbaren Rhythmusstimmen mit seiner Bedeutung (Uli, 29.11.2026: Wer einen Satz nur öffnet, soll S, K oder Sh verstehen)
+  function zeichneLegende(nur) {
+    var codes = SB.rhythmusCodes(nur.map(function (i) { return Z.satz.stimmen[i]; })), el = $("legende");
+    el.hidden = !codes.length;
+    el.innerHTML = !codes.length ? "" : '<span class="lt">Zeichen im Rhythmus</span><ul>' + codes.map(function (c) {
+      var g = new SB.Svg(); SB.becherFeld(g, 12, 12, 20, c);
+      return "<li>" + g.html(24, 24, ' aria-hidden="true"') + '<span><b>' + esc(SB.BECHER[c].k) + "</b> " + esc(SB.BECHER[c].n) + "</span></li>";
+    }).join("") + "</ul>";
   }
   function zeichneCursor() {
     var alt = $("raster").querySelector(".cursor");
@@ -8172,16 +8654,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (rh) t.push("Die Töne bleiben gleich, deshalb klingen alle Stufen zusammen.");
     if (Z.opt.dfhi) t.push("Drei Hilfen zum Umknicken stehen unter jeder Stimme.");
     if (Z.opt.dfst) t.push("Sterne zeigen den Anspruch der Stimme, ein Vorschlag der App nach Röhren, Dichte und Anschlägen zwischen den Schlägen.");
-    if (Z.opt.dfex) t.push("Ein Kasten mit drei Aufgaben für Gruppen, die schon sicher spielen.");
-    return t.length ? t.join(" ") : "Rhythmus und Darstellung in Stufen, Hilfen, Sterne und Zusatzaufgaben lassen sich frei verbinden.";
+    if (Z.opt.dfex) t.push("Ein Kasten mit Aufgaben für Gruppen, die schon sicher spielen.");
+    if (Z.opt.dfse) t.push("Unter jeder Stimme steht „Was kann ich? Was können wir?“ zum Ankreuzen mit Minus, Null und Plus.");
+    return t.length ? t.join(" ") : "Rhythmus und Darstellung in Stufen, Hilfen, Sterne, Zusatzaufgaben und Selbsteinschätzung lassen sich frei verbinden.";
   }
   function blattOpt() {
     return { raster: Z.opt.raster, noten: Z.opt.noten, roehren: Z.opt.roehren, sw: Z.opt.sw, lage: Z.opt.lage, hilfe: Z.opt.hilfe, kinder: Z.opt.kinder, proKind: Z.opt.proKind, bestand: bestand(), hand: Z.opt.hand, datum: heute(false),
       zeige: Z.opt.ebenen, druck: Z.opt.druck, checkliste: Z.opt.checkliste, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt(),
-      diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex } };
+      diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex, selbst: Z.opt.dfse } };
   }
   function bgOpt() {
-    return { wahl: Z.opt.bgwahl, eigen: Z.opt.bgeigen, form: Z.opt.bgform, falsch: Z.opt.bgfalsch, n: Z.opt.bgn, umk: Z.opt.bgumk, buch: Z.opt.bgbuch, zahl: Z.opt.bgzahl,
+    return { wahl: Z.opt.bgwahl, eigen: Z.opt.bgeigen, form: Z.opt.bgmehr ? "mehr" : Z.opt.bgform, formen: Z.opt.bgformen.split(","), falsch: Z.opt.bgfalsch, n: Z.opt.bgn, umk: Z.opt.bgumk, buch: Z.opt.bgbuch, zahl: Z.opt.bgzahl,
       art: Z.opt.bgart, erkl: Z.opt.bgerkl, selbst: Z.opt.bgselbst, schreib: Z.opt.bgschreib, dreh: Z.opt.bgdreh, loes: Z.opt.bgloes, gross: Z.opt.bggross, seed: Z.opt.bgseed };
   }
   // Fachbegriffe: Auswahl, Form und Hilfen im Reiter Arbeitsblatt
@@ -8207,7 +8690,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<details class="klein" id="bl-bgeigd"><summary>Eigene Begriffe und Sätze</summary><p>Eine Zeile „Wort: Erklärung“ ergibt einen Begriff mit Erklärung. Ein Satz mit einem Wort zwischen Sternchen ergibt eine Lücke, zum Beispiel „Unser Lied beginnt mit einem *Auftakt*.“ Eine Zeile „Falsch: Tonart, Klang“ ergänzt falsche Wörter für den Wortspeicher.</p>' +
       '<textarea id="bl-bgeigen" class="code" style="min-height:110px;font-size:13px;word-break:normal" aria-label="Eigene Begriffe und Sätze"></textarea><p class="klein" id="bl-bgohne"></p></details>' +
       '<div class="zeile"><span id="bl-bgfl">Form</span><div class="wahl schmal" id="bl-bgform" role="group" aria-labelledby="bl-bgfl">' +
-      BGFORMEN.map(function (f) { return '<button type="button" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + '</div></div><p class="klein" id="bl-bgftext"></p>' +
+      BGFORMEN.map(function (f) { return '<button type="button" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + '</div></div>' +
+      '<label class="check"><input type="checkbox" id="bl-bgmehr" data-o="bgmehr"> Mehrere Formen zugleich, je Form ein Blatt</label><p class="klein" id="bl-bgftext"></p>' +
       '<div class="zeile" id="bl-bgfz"><span id="bl-bgfal">Falsche Wörter</span><div class="wahl schmal" id="bl-bgfalsch" role="group" aria-labelledby="bl-bgfal">' +
       '<button type="button" data-n="0">keine</button><button type="button" data-n="2">2</button><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button></div></div>' +
       '<div class="zeile" id="bl-bgnz"><span id="bl-bgnl">Wörter je Klammer</span><div class="wahl schmal" id="bl-bgn" role="group" aria-labelledby="bl-bgnl"><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button></div></div>' +
@@ -8217,6 +8701,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function bgIds() { return SB.begriffeIds(Z.satz, Object.assign(bgOpt(), { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: Z.opt.druck })); }
   function bgAus() {                                                       // Auswahl und sichtbare Hilfen auf den Stand bringen
     var ctx = { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: Z.opt.druck }, gew = bgIds(), passt = SB.begriffePassen(Z.satz, ctx), f = Z.opt.bgform;
+    var formen = Z.opt.bgmehr ? Z.opt.bgformen.split(",") : [f];            // die Hilfen gelten, sobald sie zu einer der gewählten Formen passen
+    function inEiner(liste) { return formen.some(function (x) { return liste.indexOf(x) >= 0; }); }
     $("bl-bgchips").innerHTML = SB.BEGRIFF_GRUPPEN.map(function (gr) {
       return '<div class="bggr"><span class="bglbl">' + esc(gr.name) + '</span><div class="bgchips">' + SB.BEGRIFFE.filter(function (b) { return b.g === gr.id; }).map(function (b) {
         var an = gew.indexOf(b.id) >= 0;
@@ -8228,12 +8714,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("bl-bgzahl").textContent = (n === 1 ? "1 Begriff" : n + " Begriffe") + (Z.opt.bgwahl ? "" : ", Vorschlag zum Satz") + (n > 12 ? ". Mehr als zwölf Begriffe machen das Blatt lang." : "");
     $("bl-bgohne").textContent = eig.ohne.length ? "Ohne Erklärung bleibt außen vor: " + eig.ohne.slice(0, 4).join(", ") + ". Schreiben Sie „Wort: Erklärung“." : "";
     if (document.activeElement !== $("bl-bgeigen")) $("bl-bgeigen").value = Z.opt.bgeigen;
-    wahlSetzen($("bl-bgform"), "data-f", f); wahlSetzen($("bl-bgfalsch"), "data-n", Z.opt.bgfalsch); wahlSetzen($("bl-bgn"), "data-n", Z.opt.bgn);
-    $("bl-bgftext").textContent = BGTEXT[f] || "";
-    $("bl-bgfz").hidden = ["speicher", "zuordnen", "stufen"].indexOf(f) < 0;
-    $("bl-bgnz").hidden = f !== "auswahl";
-    BGHILFEN.forEach(function (h) { $("bl-bgl-" + h[0]).hidden = h[2].split(" ").indexOf(f) < 0 && !(h[0] === "bgart" && Z.opt.bgerkl); $("bl-" + h[0]).checked = !!Z.opt[h[0]]; });
-    $("bl-bgmisch").hidden = ["liste", "text", "offen"].indexOf(f) >= 0 && !(f === "offen" && Z.opt.bgumk);
+    if (Z.opt.bgmehr) alle("#bl-bgform [data-f]").forEach(function (b) { b.setAttribute("aria-pressed", String(formen.indexOf(at(b, "data-f")) >= 0)); b.hidden = at(b, "data-f") === "stufen"; });
+    else { alle("#bl-bgform [data-f]").forEach(function (b) { b.hidden = false; }); wahlSetzen($("bl-bgform"), "data-f", f); }
+    $("bl-bgmehr").checked = Z.opt.bgmehr;
+    wahlSetzen($("bl-bgfalsch"), "data-n", Z.opt.bgfalsch); wahlSetzen($("bl-bgn"), "data-n", Z.opt.bgn);
+    $("bl-bgftext").textContent = Z.opt.bgmehr ? (formen.length > 1 ? "Je Form ein Blatt am Ende des PDF, alle mit denselben Sätzen und derselben Lösung. Die Blätter heißen A, B, C, ohne Sterne. " : "Eine Form, deshalb ein Blatt. Tippen Sie weitere Formen an. ") +
+      formen.map(function (x) { return (BGFORMEN.filter(function (y) { return y[0] === x; })[0] || [x, x])[1]; }).join(", ") + "." : BGTEXT[f] || "";
+    $("bl-bgfz").hidden = !inEiner(["speicher", "zuordnen", "stufen"]);
+    $("bl-bgnz").hidden = !inEiner(["auswahl"]);
+    BGHILFEN.forEach(function (h) { $("bl-bgl-" + h[0]).hidden = !inEiner(h[2].split(" ")) && !(h[0] === "bgart" && Z.opt.bgerkl); $("bl-" + h[0]).checked = !!Z.opt[h[0]]; });
+    $("bl-bgmisch").hidden = !formen.some(function (x) { return ["liste", "text", "offen"].indexOf(x) < 0 || (x === "offen" && Z.opt.bgumk); });
   }
   var DRUCKTEXT = {
     partitur: "Alle gewählten Stimmen stehen zusammen untereinander, wie in einer Partitur.",
@@ -8253,11 +8743,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         }).join("") + '</div><div class="zeile" id="bl-hz"><span id="bl-hl">Hilfe in den Noten</span><div class="wahl" id="bl-hilfe" role="group" aria-labelledby="bl-hl">' +
         '<button type="button" data-h="1">farbig mit Buchstaben</button><button type="button" data-h="2">farbig</button><button type="button" data-h="3">schwarz mit Namen</button><button type="button" data-h="4">schwarz</button></div></div>' +
         '<div id="bl-diff"><p class="klein"><b>Differenzierung für heterogene Gruppen.</b> Mehrere Formen lassen sich verbinden.</p><div class="zeile">' +
-        [["dfrh", "Rhythmus in drei Stufen"], ["dfda", "Darstellung in drei Stufen"], ["dfhi", "Gestufte Hilfen"], ["dfst", "Anspruch mit Sternen"], ["dfex", "Aufgaben für Schnelle"]].map(function (x) {
+        [["dfrh", "Rhythmus in drei Stufen"], ["dfda", "Darstellung in drei Stufen"], ["dfhi", "Gestufte Hilfen"], ["dfst", "Anspruch mit Sternen"], ["dfex", "Aufgaben für Schnelle"], ["dfse", "Selbsteinschätzung"]].map(function (x) {
           return '<label class="check"><input type="checkbox" id="bl-' + x[0] + '" data-o="' + x[0] + '"> ' + x[1] + "</label>";
         }).join("") + '</div><p class="klein" id="bl-difftext" role="status"></p></div>' +
-        '<details class="klein" id="bl-ckd"><summary>Text der Übe-Checkliste ändern</summary><p>Eine Zeile ist ein Schritt zum Abhaken. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor. {tempo} setzt das Tempo des Satzes ein. Für eine Becherstimme nutzt die App eine eigene Fassung, solange Sie den Text nicht ändern.</p>' +
-        '<textarea id="bl-cktext" class="code" style="min-height:200px;font-size:13px;word-break:normal" aria-label="Text der Übe-Checkliste"></textarea><div class="zeile">' + knopf("bl-ckstd", "Vorschlag der App wiederherstellen", "klein") + "</div></details>" +
+        '<details class="klein" id="bl-ckd"><summary>Text der Übe-Checkliste ändern</summary><p>Eine Zeile ist ein Schritt zum Abhaken. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor. {tempo} setzt das Tempo des Satzes ein. Für Rhythmusstimmen nutzt die App eigene Fassungen, solange Sie den Text nicht ändern. Die Vorlage für Partnerarbeit führt zu zweit bis zum Vorspielen.</p>' +
+        '<textarea id="bl-cktext" class="code" style="min-height:200px;font-size:13px;word-break:normal" aria-label="Text der Übe-Checkliste"></textarea><div class="zeile">' + knopf("bl-ckpartner", "Vorlage für Partnerarbeit", "klein") + knopf("bl-ckstd", "Vorschlag der App wiederherstellen", "klein") + "</div></details>" +
         bgPanelHtml() +
         '<div class="zeile">' + knopf("bl-pdf", "Arbeitsblatt als PDF speichern", "akzent") + knopf("bl-becher", "Leere Becher-Vorlage als PDF", "klein") + '</div><div class="blaetter" id="bl-vorschau"></div>' +
         '<h3>Satz weitergeben</h3><p class="klein">Der Code enthält den ganzen Satz. Wer ihn unter „Sätze“ bei „Meine Sätze“ einfügt, öffnet denselben Satz. So lässt sich ein Satz auch im Padlet zeigen.</p>' +
@@ -8266,14 +8756,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $("bl-hilfe").addEventListener("click", function (e) { var h = +at(e.target, "data-h"); if (h) { Z.opt.hilfe = h; sichern(); zeichneBlatt(); } });
       $("bl-druck").addEventListener("click", function (e) { var d = at(e.target, "data-d"); if (d) { Z.opt.druck = d; sichern(); zeichneBlatt(); } });
       $("bl-zeige").addEventListener("click", function (e) {
-        var b = e.target.closest ? e.target.closest("button[data-e]") : null;
-        if (b && ebeneUmschalten(at(b, "data-e"))) zeichneBlatt();
+        var b = e.target.closest ? e.target.closest("button") : null;
+        if (b && at(b, "data-fehlt")) { ebeneFehlt(at(b, "data-fehlt")); return; }
+        if (b && at(b, "data-e") && ebeneUmschalten(at(b, "data-e"))) zeichneBlatt();
       });
       $("bl-cktext").addEventListener("input", function () {
         Z.opt.cktext = this.value.trim() === SB.CHECKLISTE ? "" : this.value.slice(0, 2000); sichern();
         clearTimeout(blattTimer); blattTimer = setTimeout(blattAus, 500);
       });
       $("bl-ckstd").addEventListener("click", function () { Z.opt.cktext = ""; $("bl-cktext").value = SB.CHECKLISTE; sichern(); blattAus(); });
+      $("bl-ckpartner").addEventListener("click", function () { Z.opt.cktext = SB.CHECKLISTE_PARTNER; $("bl-cktext").value = SB.CHECKLISTE_PARTNER; sichern(); blattAus(); toast("Vorlage für Partnerarbeit eingesetzt. Der Text lässt sich weiter ändern."); });
       $("bl-bgchips").addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("[data-bg]") : null, id = at(b, "data-bg");
         if (!id) return;
@@ -8284,7 +8776,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       });
       $("bl-bgvor").addEventListener("click", function () { Z.opt.bgwahl = ""; sichern(); zeichneBlatt(); toast("Die Auswahl folgt wieder dem Vorschlag zum Satz."); });
       $("bl-bgkeine").addEventListener("click", function () { Z.opt.bgwahl = "-"; sichern(); zeichneBlatt(); });
-      $("bl-bgform").addEventListener("click", function (e) { var f = at(e.target, "data-f"); if (f) { Z.opt.bgform = f; sichern(); zeichneBlatt(); } });
+      $("bl-bgform").addEventListener("click", function (e) {
+        var f = at(e.target, "data-f");
+        if (!f) return;
+        if (Z.opt.bgmehr) {                                                 // mehrere Formen: Antippen nimmt eine Form dazu oder weg, eine bleibt immer
+          var l = Z.opt.bgformen.split(","), k = l.indexOf(f);
+          if (k >= 0 && l.length > 1) l.splice(k, 1); else if (k < 0 && f !== "stufen") l.push(f);
+          Z.opt.bgformen = l.join(",");
+        } else Z.opt.bgform = f;
+        sichern(); zeichneBlatt();
+        var neu = document.querySelector('#bl-bgform [data-f="' + f + '"]'); if (neu) neu.focus();
+      });
       $("bl-bgfalsch").addEventListener("click", function (e) { var n = at(e.target, "data-n"); if (n !== null) { Z.opt.bgfalsch = +n; sichern(); zeichneBlatt(); } });
       $("bl-bgn").addEventListener("click", function (e) { var n = at(e.target, "data-n"); if (n !== null) { Z.opt.bgn = +n; sichern(); zeichneBlatt(); } });
       $("bl-bgmisch").addEventListener("click", function () { Z.opt.bgseed = (Z.opt.bgseed + 1) % 1000; sichern(); zeichneBlatt(); toast("Neu gemischt."); });
@@ -8302,16 +8804,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $("bl-becher").addEventListener("click", function () { speichern(new Blob([SB.becherVorlagePdf({ sw: Z.opt.sw, datum: heute(false) })], { type: "application/pdf" }), "Satzbaukasten_Becher-Vorlage.pdf"); });
     }
     var beides = SB.hatBeides(Z.satz), aus = Z.opt.druck === "auszuege", lk = Z.opt.druck === "lehrkraft";
-    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex", "dfse"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
     $("bl-diff").hidden = !aus; $("bl-difftext").textContent = diffText();
     $("bl-l-bg").hidden = lk || !SB.begriffeAufgabe; $("bl-bgp").hidden = lk || !Z.opt.bg || !SB.begriffeAufgabe;
     if (!$("bl-bgp").hidden) bgAus();
-    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = aus || lk; $("bl-ckd").hidden = !aus || !Z.opt.checkliste; $("bl-zz").hidden = SB.ebenenIm(Z.satz).length < 2;
+    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = aus || lk; $("bl-ckd").hidden = !aus || !Z.opt.checkliste; $("bl-zz").hidden = !SB.ebenenIm(Z.satz).length;
     $("bl-l-raster").hidden = lk; $("bl-l-noten").hidden = lk; $("bl-hz").hidden = lk;      // das Blatt für die Lehrkraft hat keine Noten und kein Raster
     $("bl-pdf").textContent = lk ? "Blatt für die Lehrkraft als PDF speichern" : "Arbeitsblatt als PDF speichern";
     $("bl-dtext").textContent = DRUCKTEXT[Z.opt.druck] + (Z.opt.druck === "stimmen" && !beides ? " Dieser Satz hat nur eine der beiden Arten, das Blatt gleicht deshalb der Partitur." : "");
     if (document.activeElement !== $("bl-cktext")) $("bl-cktext").value = Z.opt.cktext || SB.CHECKLISTE;
-    wahlSetzen($("bl-hilfe"), "data-h", Z.opt.hilfe); wahlSetzen($("bl-druck"), "data-d", Z.opt.druck); $("bl-zeige").innerHTML = ebenenKnoepfe(SB.ebenenIm(Z.satz));
+    wahlSetzen($("bl-hilfe"), "data-h", Z.opt.hilfe); wahlSetzen($("bl-druck"), "data-d", Z.opt.druck); $("bl-zeige").innerHTML = ebenenKnoepfe(SB.ebenenIm(Z.satz), false);
     blattAus();
   }
   function blattAus() {
@@ -8357,8 +8859,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function stimmeMenue(i) {
     var st = Z.satz.stimmen[i], toene = SB.roehrenDerStimme(st), gemerkt = false;
     var html = '<label for="st-name">Name der Gruppe</label><input type="text" id="st-name" maxlength="24" value="' + esc(st.name) + '">' +
-      (st.art === "r" ? '<label for="st-ms">Merksatz: eine Silbe je Schlag, getrennt durch Leerzeichen oder Bindestrich</label><input type="text" id="st-ms" maxlength="200" value="' + esc(st.ms || "") + '" placeholder="klatsch klatsch Tisch Tisch Tisch" autocapitalize="off">' +
-        '<p class="klein">Die Silben stehen im Raster unter den Zeichen. Nach der letzten Silbe beginnt der Satz von vorn. Die Rhythmusstimme steht nur im Raster, in der Notenschrift fehlt sie.</p>'
+      (st.art === "r" ? '<label class="check"><input type="checkbox" id="st-mw"' + (st.mw ? " checked" : "") + '> Wörter der Bewegungen als Merksatz, zum Beispiel „Tisch tipp klatsch“</label>' +
+        '<label for="st-ms">Eigener Merksatz: eine Silbe je Schlag, getrennt durch Leerzeichen oder Bindestrich</label><input type="text" id="st-ms" maxlength="200" value="' + esc(st.ms || "") + '" placeholder="klatsch klatsch Tisch Tisch Tisch" autocapitalize="off"' + (st.mw ? " disabled" : "") + '>' +
+        '<p class="klein">Die Silben stehen im Raster unter den Zeichen. Ein eigener Merksatz beginnt nach der letzten Silbe von vorn, die Wörter der Bewegungen passen auch dann, wenn das Muster wechselt. Die Rhythmusstimme steht nur im Raster, in der Notenschrift fehlt sie.</p>'
         : '<label id="st-artl">Notenwerte in der Notenschrift</label><div class="wahl" id="st-art" role="group" aria-labelledby="st-artl"><button type="button" data-a="b">Begleitung, kurze Töne</button><button type="button" data-a="m">Melodie, Töne klingen aus</button></div>' +
           '<div id="st-liedb"' + (st.art === "m" ? "" : " hidden") + '><label for="st-lied">Liedtext unter der Melodie</label><textarea id="st-lied" maxlength="' + SB.LIEDTEXT_MAX + '" spellcheck="true" placeholder="Bru-der Ja-kob, Bru-der Ja-kob, schläfst du noch?">' + esc(st.lt || "") + "</textarea>" +
           '<p class="klein">Eine Silbe je Ton. Ein Bindestrich trennt die Silben eines Worts, ein Unterstrich _ hält einen Ton ohne neue Silbe. Bei geschützten Songs gehört der Text nicht in die App. <span id="st-liedz" role="status"></span></p></div>');
@@ -8372,6 +8875,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if ($("st-ms")) {
       $("st-ms").addEventListener("input", function () { if (!gemerkt) { merke(); gemerkt = true; } st.ms = this.value.slice(0, 200); sichern(); });
       $("st-ms").addEventListener("change", zeichne);
+      $("st-mw").addEventListener("change", function () { merke(); st.mw = this.checked; if (!st.mw) delete st.mw; $("st-ms").disabled = this.checked; geaendert(); });
     }
     $("st-hoch").disabled = i === 0; $("st-runter").disabled = i === Z.satz.stimmen.length - 1; $("st-weg").disabled = Z.satz.stimmen.length < 2;
     function tun(f) { merke(); f(); d.zu(); geaendert(); }
@@ -8409,15 +8913,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (Z.satz.stimmen.length >= SB.MAXGRUPPEN) { toast("Mehr als " + SB.MAXGRUPPEN + " Gruppen passen nicht."); return; }
     var takt = SB.takt(Z.satz.zz).name, frei = SB.MAXGRUPPEN - Z.satz.stimmen.length, v = SB.rhythmusVorschlag(Z.satz);
     var muster = [["koerper", "Bodypercussion ohne Material, für den Einstieg"], ["leise", "Bodypercussion für leise Stellen"], ["becher", "Becher, ohne ihn zu heben"],
-      ["becherHeben", "Becher im Grundschlag bewegen"], ["shaker", "ein Shaker auf jedem Schlag"], ["shakerAchtel", "ein Shaker auf jeder Achtel"],
-      ["tamburin", "Tamburin auf den unbetonten Schlägen"], ["trommel", "Trommel auf jedem Schlag"]];
+      ["becherHeben", "Becher im Grundschlag bewegen"], ["becherStufen", "je Formteil eine Stufe, wer den Wechsel nicht schafft, bleibt bei Stufe 1"],
+      ["schulsachen", "Brotdose wie eine große, Blatt wie eine kleine Trommel"], ["stifte", "Stifte füllen zwischen den Schlägen auf"], ["schulLeise", "Schulsachen für leise Stellen"],
+      ["shaker", "ein Shaker auf jedem Schlag"], ["shakerAchtel", "ein Shaker auf jeder Achtel"], ["tamburin", "Tamburin auf den unbetonten Schlägen"], ["trommel", "Trommel auf jedem Schlag"]];
     function wahlKnopf(attr, titel, text) { return '<button type="button" class="btn" ' + attr + "><b>" + esc(titel) + "</b><span>" + esc(text) + "</span></button>"; }
     var html = "<p>Jede neue Zeile spielt über alle " + Z.satz.takte + " Takte ein Grundmuster im " + takt + "-Takt. Danach lässt sie sich im Raster ändern, " +
       "unter Ebenen ausschalten oder über ihre Nummer löschen.</p>" +
       '<h3>Vorschlag für diesen Satz</h3><p class="klein" id="rv-grund">Passend zu ' + esc(v.grundlage) + ".</p>" +
       '<div class="liste" id="rv-wahl">' + v.wahl.map(function (x, i) {
         return wahlKnopf('data-v="' + i + '"' + (x.muster.length > frei ? " disabled" : ""), x.titel, x.muster.map(function (m) { return SB.RHYTHMUS_MUSTER[m].text; }).join(", dazu ") +
-          (x.muster.length > 1 ? " (zwei Zeilen)" : ""));
+          (x.muster.length > 1 ? " (zwei Zeilen)" : "") + (SB.RHYTHMUS_MUSTER[x.muster[0]].stufen ? ". " + SB.BECHERSTUFEN_TEXT.slice(0, SB.RHYTHMUS_MUSTER[x.muster[0]].stufen).map(function (s, k) { return "Stufe " + (k + 1) + ": " + s; }).join(", ") : ""));
       }).join("") + "</div>" +
       '<details class="klein" id="rv-alle"><summary>Alle Grundmuster und leere Zeile</summary><div class="liste">' +
       muster.map(function (w) { return wahlKnopf('data-m="' + w[0] + '"', SB.RHYTHMUS_MUSTER[w[0]].text, w[1]); }).join("") +
@@ -8699,7 +9204,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("as-chrom").addEventListener("change", function () { o.chrom = this.checked; neu(); });
     $("as-los").addEventListener("click", function () {
       var bauOpt = { zz: zz(), gruppen: o.gruppen, stufe: o.stufe, kappen: o.kappen, chrom: o.chrom, art: o.art, bDeutsch: deutsch, technik: o.art === 3 ? 0 : o.technik };
-      var r = song ? SB.baueSong(song.teile, bauOpt) : o.art === 3 ? SB.baueDreistimmig(folge, bauOpt) : SB.baueBegleitung(folge, bauOpt);
+      var r = SB.tiefUnten(song ? SB.baueSong(song.teile, bauOpt) : o.art === 3 ? SB.baueDreistimmig(folge, bauOpt) : SB.baueBegleitung(folge, bauOpt));   // der Bass steht unten
       if (!r.stimmen.length) { toast(r.hinweise[0] || "Aus dieser Folge lässt sich kein Satz bauen."); return; }
       var s = Z.satz, spt = SB.sptVon(zz()), namen = [];
       if (o.ziel === "dazu" && s.stimmen.length + r.stimmen.length > SB.MAXGRUPPEN) { toast("Mehr als " + SB.MAXGRUPPEN + " Gruppen passen nicht ins Raster."); return; }
@@ -8828,8 +9333,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       toast(Z.opt.einfach ? "Einfache Ansicht. „Mehr Funktionen“ zeigt wieder alles." : "Alle Funktionen sind eingeblendet: Gruppen, Transponieren, Ablauf, Handsatz, Zwischentöne, Klick.");
     });
     $("w-zeige").addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("button[data-e]") : null;
-      if (b && ebeneUmschalten(at(b, "data-e"))) { Z.cursor = null; zeichne(); }
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      if (at(b, "data-neu") === "r") { rhythmusDialog(); return; }
+      if (at(b, "data-neu") === "b") { assistent(); return; }
+      if (at(b, "data-fehlt")) { ebeneFehlt(at(b, "data-fehlt")); return; }
+      if (at(b, "data-e") && ebeneUmschalten(at(b, "data-e"))) { Z.cursor = null; zeichne(); }
     });
     $("w-lauf").addEventListener("click", function (e) { var l = at(e.target, "data-l"); if (l) { Z.opt.lauf = l; sichern(); zeichne(); folge.zeile = null; } });
     ["wheel", "touchstart", "pointerdown"].forEach(function (art) {      // selbst im Band blättern: das Mitlaufen setzt kurz aus
