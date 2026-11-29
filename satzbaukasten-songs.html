@@ -763,6 +763,16 @@ body.vk .chipab.passt::after{background:#4C4FD8!important}
 body.vk .chipab.an.passt::after{background:#ffffff!important}
 
 </style>
+<style>
+.tn-box { margin: 10px 0; padding: 8px 12px; border: 1px solid #D9D9E3 !important; border-radius: 12px; background: #FFFFFF !important; }
+.tn-box summary { cursor: pointer; font-weight: 700; }
+.tn-z { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.tn-c { display: inline-block; min-width: 2.2em; text-align: center; padding: 1px 8px; border-radius: 8px; font-weight: 700; }
+.tn-c.bleibt { box-shadow: 0 0 0 2px #23264F; }
+.tn-c.weg { opacity: 0.55; text-decoration: line-through; }
+.tn-pf { min-width: 6em; }
+.tn-s { flex-basis: 100%; }
+</style>
 </head>
 <body class="vk">
 <header class="kopf">
@@ -820,6 +830,7 @@ body.vk .chipab.an.passt::after{background:#ffffff!important}
       <button type="button" class="btn" id="b-takt">Takt anhängen</button>
       <button type="button" class="btn erw" id="b-doppelt">Alle Takte verdoppeln</button>
     </div>
+    <details class="tn-box nurbauen" id="tn-box"><summary>Wer behält seinen Ton?</summary><div id="tn-wechsel"></div></details>
     <p class="klein nurbauen">Ton unten wählen, dann ein Feld antippen. Die Nummer links öffnet die Gruppe, die Taktzeile öffnet den Takt. Ein Tipp auf einen Formteil spielt ab dieser Stelle.</p>
     <div class="zeile nurbauen"><button type="button" class="btn klein" id="b-anleitung">Anleitung öffnen</button><button type="button" class="btn klein" id="b-didaktik">Didaktik öffnen</button></div>
   </section>
@@ -7888,6 +7899,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("stufe").title = s.klassen ? "Vorschlag der App nach Anspruch und Stil des Satzes" : ""; $("stufe").parentNode.classList.toggle("mitstufe", !!s.klassen);
     tempoAnzeige();
     zeichneAblauf();
+    if (Z.ansicht === "bauen") tonPanel();
     $("tafeltitel").textContent = s.titel;
     document.body.classList.toggle("tafel", Z.tafel);
     document.body.classList.toggle("einfach", !!Z.opt.einfach);
@@ -8568,6 +8580,70 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     3: "Beide Röhren erklingen zusammen. Das verlangt einen gleichzeitigen Schlag mit beiden Händen.",
     4: "Auf einen Schlag folgt sofort die zweite Röhre. Zwei Achtel hintereinander verlangen sichere Hände."
   };
+
+  /* ---------- Verbindung zur Tonnetz-Werkstatt ----------
+     Link herein: #akkorde=C | G | Am F&takt=4&titel=… öffnet den Assistenten mit dieser Folge.
+     Wer behält seinen Ton? Bei jedem Akkordwechsel: welche Röhren weiterklingen und welche wechseln. */
+  var TONNETZ_URL = "https://claude.ai/artifact/1gdhapeRqCPDD4pRYbtxWD";
+  function akkordLink(h) {
+    var q = {};
+    String(h).split("&").forEach(function (p) { var i = p.indexOf("="); if (i > 0) { try { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " ")); } catch (e) {} } });
+    if (!q.akkorde) return;
+    var zz = [4, 3, 2, 6].indexOf(+q.takt) >= 0 ? +q.takt : 4;
+    Z.assi = Z.assi || { text: "C Am F G", gruppen: 3, stufe: 1, kappen: true, chrom: false, bDeutsch: false, zz: 4, art: 2, technik: 2, je: 1 };
+    Z.assi.text = String(q.akkorde).slice(0, 2000); Z.assi.zz = zz; Z.assi.bDeutsch = false;
+    if (Z.ansicht !== "bauen") zeige("bauen");
+    assistent();
+    var bz = document.querySelector('#as-ziel [data-z="neu"]'); if (bz) bz.click();       // aus dem Link entsteht ein neuer Satz
+    toast("Akkordfolge aus der Tonnetz-Werkstatt" + (q.titel ? ": " + String(q.titel).slice(0, 80) : "") + ". Prüfen, Satzart wählen, bauen.");
+    try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) {}
+  }
+  function tnFolge() {
+    var s = Z.satz, takt = SB.takt(s.zz), schlaege = s.zz === 6 ? 2 : (s.zz || 4), folge = [];
+    (s.akk || []).forEach(function (t) {
+      var w = String(t || "").split(/\s+/).filter(function (x) { return x; }), n = w.length;
+      if (!n || (n === 1 && w[0] === "%")) { if (folge.length) folge[folge.length - 1].b += schlaege; return; }
+      w.forEach(function (x) {
+        if (x === "%") { if (folge.length) folge[folge.length - 1].b += schlaege / n; return; }
+        var a = SB.parseAkkord(x, Z.assi && Z.assi.bDeutsch);
+        if (!a || a.fehler || !a.toene) return;
+        var last = folge[folge.length - 1];
+        if (last && last.a.text === a.text) last.b += schlaege / n; else folge.push({ a: a, b: schlaege / n });
+      });
+    });
+    return folge;
+  }
+  function tnName(a) {
+    var N = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], pcs = a.toene.map(function (t) { return t.pc; });
+    var moll = pcs.indexOf((a.wurzel + 3) % 12) >= 0 && pcs.indexOf((a.wurzel + 4) % 12) < 0;
+    return N[a.wurzel] + (moll ? "m" : "");
+  }
+  function tnFarbe(pc) { var f = SB.FARBE[pc]; return f || "#8E8FA8"; }
+  function tnText(hex) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#23264F" : "#FFFFFF"; }
+  function tonPanel() {
+    var box = $("tn-wechsel"); if (!box) return;
+    var folge = tnFolge();
+    if (folge.length < 2) { box.innerHTML = '<p class="klein">Sobald der Satz Akkordsymbole hat, steht hier bei jedem Wechsel, welche Röhren weiterklingen und welche wechseln.</p>'; return; }
+    var chip = function (a, t, cls) { var f = tnFarbe(t.pc); return '<span class="tn-c' + (cls ? " " + cls : "") + '" style="background:' + f + ' !important;color:' + tnText(f) + ' !important">' + esc(SB.nameImAkkord(a, t)) + "</span>"; };
+    var zeilen = [], gesehen = {};
+    for (var i = 1; i < folge.length; i++) {
+      var A = folge[i - 1].a, B = folge[i].a, key = A.text + ">" + B.text; if (gesehen[key]) continue; gesehen[key] = 1;
+      var pa = A.toene.map(function (t) { return t.pc; }), pb = B.toene.map(function (t) { return t.pc; });
+      var bleibt = B.toene.filter(function (t) { return pa.indexOf(t.pc) >= 0; }), neu = B.toene.filter(function (t) { return pa.indexOf(t.pc) < 0; }), weg = A.toene.filter(function (t) { return pb.indexOf(t.pc) < 0; });
+      var satz = bleibt.length === 2 ? "Zwei Röhren klingen weiter, eine wechselt." : bleibt.length === 1 ? "Eine Röhre klingt weiter, zwei wechseln." : bleibt.length === 0 ? "Alle Röhren wechseln." : "";
+      zeilen.push('<div class="tn-z"><b class="tn-pf">' + esc(A.text) + " → " + esc(B.text) + "</b>" +
+        (bleibt.length ? '<span class="klein">bleibt</span>' + bleibt.map(function (t) { return chip(B, t, "bleibt"); }).join("") : "") +
+        (weg.length ? '<span class="klein">hört auf</span>' + weg.map(function (t) { return chip(A, t, "weg"); }).join("") : "") +
+        (neu.length ? '<span class="klein">setzt ein</span>' + neu.map(function (t) { return chip(B, t, ""); }).join("") : "") +
+        '<span class="klein tn-s">' + satz + "</span></div>");
+      if (zeilen.length >= 12) break;
+    }
+    var spur = folge.map(function (x) { return tnName(x.a) + ":" + (Math.round(x.b * 100) / 100); }).join(" ");
+    var href = TONNETZ_URL + "#spur=" + encodeURIComponent(spur) + "&titel=" + encodeURIComponent(Z.satz.titel || "");
+    box.innerHTML = '<p class="klein">Je mehr Röhren beim Wechsel weiterklingen, desto leichter ist der Wechsel für die Gruppen. In der Tonnetz-Werkstatt sind das Nachbarn im Netz.</p>' + zeilen.join("") +
+      '<p><a class="btn klein" id="tn-link" href="' + esc(href) + '" target="_blank" rel="noopener">Im Tonnetz ansehen</a></p><p class="klein">Die Akkordfolge wird dabei kopiert. Falls die Spur nicht gleich erscheint, in der Tonnetz-Werkstatt unter Spuren bei „Eigene Folge“ einfügen.</p>';
+    var l = $("tn-link"); if (l) l.addEventListener("click", function () { try { if (navigator.clipboard) navigator.clipboard.writeText(spur).then(function () { toast("Akkordfolge kopiert: " + spur.slice(0, 60)); }, function () {}); } catch (e) {} });
+  }
   function assistent(modus) {
     var hatToene = Z.satz.stimmen.some(function (st) { return SB.hatToene(st); });
     var o = Z.assi = Z.assi || { text: "C Am F G", gruppen: 3, stufe: 1, kappen: true, chrom: false, bDeutsch: false, zz: 4, art: 2, technik: 2, je: 1 };
@@ -8803,7 +8879,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     laden();
     if (!Z.satz) Z.satz = SB.BEISPIELE[0].bau();
     var hash = String(window.location.hash || "").slice(1);                 // ein Link mit #didaktik öffnet gleich diesen Reiter
-    Z.ansicht = ANSICHTEN.indexOf(hash) >= 0 ? hash : "start";             // sonst beginnt die App auf der Startseite
+    Z.ansicht = ANSICHTEN.indexOf(hash) >= 0 ? hash : "start";
+    if (/^akkorde=/.test(hash)) { Z.ansicht = "bauen"; setTimeout(function () { akkordLink(hash); }, 150); }             // sonst beginnt die App auf der Startseite
     if (window.claude && typeof window.claude.use === "function") {
       Z.imArtefakt = true;
       window.claude.use("downloads").then(function (d) { Z.downloads = d; }, function () {});
@@ -8838,6 +8915,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("c-rest").addEventListener("change", function () { Z.opt.klangrest = this.checked; sichern(); });
     window.addEventListener("hashchange", function () {
       var h = String(window.location.hash || "").slice(1);
+      if (/^akkorde=/.test(h)) { akkordLink(h); return; }
       if (ANSICHTEN.indexOf(h) >= 0 && h !== Z.ansicht) zeige(h);
     });
     $("b-assistent").addEventListener("click", assistent);
