@@ -121,6 +121,7 @@ body.tafel .tafeltitel{display:block;position:relative;z-index:6}   /* über dem
 .liste{display:flex;flex-direction:column;gap:6px}
 .liste .btn{justify-content:space-between;text-align:left;width:100%}
 .liste .btn span{font-weight:400;color:#3A3F7A!important;font-size:13px}
+.liste .btn[aria-pressed="true"] span{color:#ffffff!important}
 .liste .btn.gut{border-color:#1F8A96!important;box-shadow:inset 5px 0 0 #1F8A96!important}
 .liste .btn:disabled{opacity:.55}
 .liste .btn .linie{font-style:normal;font-weight:600;color:#1F8A96!important}
@@ -533,6 +534,7 @@ body.vk .dlg h3{font-weight:800}
 body.vk .dlg label{font-weight:800}
 body.vk .liste{gap:9px}
 body.vk .liste .btn span{color:#5A5F86!important;font-weight:600}
+body.vk .liste .btn[aria-pressed="true"] span{color:#F1F2FF!important}
 body.vk .liste .btn.gut{border:0!important;box-shadow:inset 6px 0 0 #1F8A96,0 4px 0 #D3D6EA!important}
 body.vk .liste .btn .linie{color:#16707A!important;font-weight:800}
 @media(min-width:700px){body.vk .dlg{border-radius:24px}}
@@ -888,7 +890,7 @@ body.tafel .griffe{max-width:none}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 13</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 14</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -2622,6 +2624,267 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   // Griffschrift wie in Liederbüchern, tiefste Saite zuerst: x32010
   SB.griffSchrift = function (g) { return g.buende.map(function (b) { return b < 0 ? "x" : b > 9 ? "(" + b + ")" : String(b); }).join(""); };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Satzbaukasten · Begleitband (seit Beta 14). Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes in einem Stil mit,
+   beim Abspielen, in der MIDI-Datei und in der Audiodatei. Die Muster sind in eigener Schreibweise notiert: Position in Achteln im Takt.
+   Schlagzeug [Position, Klang, Stärke] · Bass [Position, Ton, Dauer]: R Grundton (bei Slash-Akkorden der Basston), 5 Quinte, 8 Oktave,
+   W Grundton zum neuen Akkord, bleibt der Akkord im nächsten Takt, im Wechsel Quinte und Grundton · Klavier [Position, Art, Dauer]: h rechte Hand, v beide Hände, a0 bis a3 ein Ton der rechten Hand von unten. */
+(function (root) {
+  "use strict";
+  var SB = root.SB;
+  function pc(x) { return ((x % 12) + 12) % 12; }
+  function becken(n, klang, laut, nur) {                                  // Hi-Hat oder Becken in Achteln, auf den Zwischenschlägen etwas leiser
+    var a = [];
+    for (var i = 0; i < n; i++) if (!nur || nur.indexOf(i) >= 0) a.push([i, klang, i % 2 ? laut * 0.7 : laut]);
+    return a;
+  }
+  function arpeggio(folge) { return folge.map(function (k, i) { return [i, "a" + k, 1]; }); }
+  var STILE = {
+    pop: { name: "Pop", zz: 4, text: "Bassdrum auf 1 und 3, Snare auf 2 und 4, Klavier im Rhythmus 3 + 3 + 2.",
+      sz: [[0, "kick", 0.9], [4, "kick", 0.8], [5, "kick", 0.45], [2, "snare", 0.75], [6, "snare", 0.75]].concat(becken(8, "hat", 0.5)),
+      b: [[0, "R", 3], [3, "R", 1], [4, "R", 2], [6, "5", 2]], k: [[0, "h", 3], [3, "h", 3], [6, "h", 2]] },
+    rock: { name: "Rock", zz: 4, text: "Kräftig: Bass in Achteln, Klavier auf jedem Schlag.",
+      sz: [[0, "kick", 1], [3, "kick", 0.6], [4, "kick", 0.9], [2, "snare", 0.9], [6, "snare", 0.9]].concat(becken(8, "hat", 0.6)),
+      b: [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return [i, "R", 1]; }), k: [[0, "h", 2], [2, "h", 2], [4, "h", 2], [6, "h", 2]] },
+    ballade: { name: "Ballade", zz: 4, text: "Ruhig: Klavier in gebrochenen Akkorden, Bass mit langen Tönen.",
+      sz: [[0, "kick", 0.7], [5, "kick", 0.35], [4, "rim", 0.6]].concat(becken(8, "hat", 0.35, [0, 2, 4, 6])),
+      b: [[0, "R", 6], [6, "5", 2]], k: arpeggio([0, 1, 2, 3, 2, 1, 2, 1]) },
+    folk: { name: "Folk", zz: 4, text: "Bass im Wechsel von Grundton und Quinte, Klavier auf 2 und 4.",
+      sz: [[0, "kick", 0.8], [4, "kick", 0.7], [2, "snare", 0.55], [6, "snare", 0.55]].concat(becken(8, "hat", 0.45, [1, 3, 5, 7])),
+      b: [[0, "R", 2], [4, "5", 2]], k: [[2, "h", 2], [6, "h", 2]] },
+    reggae: { name: "Reggae", zz: 4, text: "Bassdrum und Rimclick auf 3, Klavier kurz auf 2 und 4.",
+      sz: [[4, "kick", 0.8], [4, "rim", 0.7]].concat(becken(8, "hat", 0.35)),
+      b: [[0, "R", 3], [4, "5", 2], [6, "R", 1]], k: [[2, "h", 1], [6, "h", 1]] },
+    bossa: { name: "Bossa Nova", zz: 4, text: "Leicht und synkopiert, mit Rimclick im Muster der Bossa Nova.",
+      sz: [[0, "kick", 0.7], [3, "kick", 0.5], [4, "kick", 0.7], [7, "kick", 0.5], [0, "rim", 0.6], [3, "rim", 0.6], [6, "rim", 0.6]].concat(becken(8, "shaker", 0.4)),
+      b: [[0, "R", 3], [3, "5", 1], [4, "5", 3], [7, "R", 1]], k: [[0, "h", 3], [3, "h", 2], [5, "h", 3]] },
+    walzer: { name: "Walzer", zz: 3, text: "Bass auf der Eins, im Wechsel Grundton und Quinte, Klavier auf 2 und 3.",
+      sz: [[0, "kick", 0.8], [2, "hat", 0.5], [4, "hat", 0.5]], b: [[0, "W", 2]], k: [[2, "h", 2], [4, "h", 2]] },
+    ballade3: { name: "Ballade", zz: 3, text: "Ruhig: Klavier in gebrochenen Akkorden, Bass mit langen Tönen.",
+      sz: [[0, "kick", 0.6], [4, "rim", 0.5]].concat(becken(6, "hat", 0.3, [0, 2, 4])), b: [[0, "R", 6]], k: arpeggio([0, 1, 2, 3, 2, 1]) },
+    marsch: { name: "Marsch", zz: 2, text: "Bass im Wechsel auf beiden Schlägen, Klavier mit kurzen Akkorden auf den Schlägen.",
+      sz: [[0, "kick", 0.9], [2, "kick", 0.7], [2, "snare", 0.7], [3, "snare", 0.5]], b: [[0, "R", 2], [2, "5", 2]], k: [[0, "h", 1], [2, "h", 1]] },
+    polka: { name: "Polka", zz: 2, text: "Bass auf den Schlägen, Klavier auf den Zwischenschlägen.",
+      sz: [[0, "kick", 0.8], [2, "kick", 0.8], [1, "snare", 0.6], [3, "snare", 0.6]], b: [[0, "R", 2], [2, "5", 2]], k: [[1, "h", 1], [3, "h", 1]] },
+    sechsacht: { name: "Sechsachtel", zz: 6, text: "Bass auf 1 und 4, Klavier auf den Achteln dazwischen.",
+      sz: [[0, "kick", 0.85], [3, "snare", 0.7]].concat(becken(6, "hat", 0.4)), b: [[0, "R", 3], [3, "5", 3]], k: [[1, "h", 1], [2, "h", 1], [4, "h", 1], [5, "h", 1]] },
+    ballade6: { name: "Ballade", zz: 6, text: "Ruhig: Klavier in gebrochenen Akkorden, Bass mit langen Tönen.",
+      sz: [[0, "kick", 0.6], [3, "rim", 0.5]].concat(becken(6, "hat", 0.3, [0, 3])), b: [[0, "R", 6]], k: arpeggio([0, 1, 2, 3, 2, 1]) }
+  };
+  Object.keys(STILE).forEach(function (k) { STILE[k].key = k; });
+  var STANDARD = { 4: "pop", 3: "walzer", 2: "marsch", 6: "sechsacht" };
+  SB.BANDSTILE = STILE;
+  SB.BAND_KLAENGE = { kick: "Bassdrum", snare: "Snare", hat: "Hi-Hat", rim: "Rimclick", crash: "Becken", shaker: "Shaker" };
+  SB.bandStileFuer = function (zz) { return Object.keys(STILE).filter(function (k) { return STILE[k].zz === zz; }).map(function (k) { return STILE[k]; }); };
+  // Stil, der zum Takt des Satzes passt: der gewählte, sonst der übliche für diese Taktart
+  SB.bandStil = function (satz, key) { var s = STILE[key]; return s && s.zz === satz.zz ? s : STILE[STANDARD[satz.zz]] || null; };
+
+  function quinte(a) { var q = a.toene.filter(function (x) { return x.st === 4; })[0]; return q ? pc(q.pc - a.wurzel) : 7; }
+  function bassTon(a, ton, gleich) {                                     // gleich: so viele Takte steht derselbe Akkord schon davor
+    var r = 36 + pc(a.wurzel), unten = 36 + pc(a.bass !== null && a.bass !== undefined ? a.bass : a.wurzel);
+    if (ton === "W") ton = gleich % 2 ? "5" : "R";
+    if (ton === "5") { var p = r + quinte(a); return p > 50 ? p - 12 : p; }
+    if (ton === "8") return unten + 12;
+    return unten;
+  }
+  function klavierToene(g, art) {
+    if (art === "v") return g.toene.slice();
+    var r = g.rechts.slice().sort(function (x, y) { return x - y; });
+    if (art.charAt(0) === "a") return [r[+art.slice(1) % r.length]];
+    return r;
+  }
+  // Stimmen der Begleitband: je Feld des Rasters null oder ein Ereignis. Schlagzeug [{d, v}], Bass {p, dauer, v}, Klavier {toene, dauer, v}.
+  // Gespielt wird nur in Takten mit Akkord, so bleibt ein Auftakt frei. Wechselt der Akkord ohne Basston im Muster, setzt der Bass den neuen Grundton.
+  // akk: je Feld der Akkord mit Basston und Klaviergriff, für den Schlussakkord.
+  SB.bandStimmen = function (satz, key, opt) {
+    opt = opt || {};
+    var stil = SB.bandStil(satz, key), ak = opt.akkorde || (SB.akkordeDesSatzes ? SB.akkordeDesSatzes(satz) : null);
+    if (!stil || !ak || ak.leer) return null;
+    var spt = SB.spt(satz), n = satz.takte * spt, sz = [], bass = [], kl = [], akk = [], vorher = null, erster = -1, i;
+    for (i = 0; i < n; i++) { sz.push(null); bass.push(null); kl.push(null); akk.push(null); }
+    function setze(liste, k, e) { if (liste === sz) (sz[k] = sz[k] || []).push(e); else liste[k] = e; }
+    var mitSymbolen = satz.akk.some(function (x) { return x && x.trim() && x.trim() !== "-"; }), vorAkk = "", gleich = 0;
+    for (var t = 0; t < satz.takte; t++) {
+      var segs = ak.takte[t] || [];
+      if (!segs.length || (t === 0 && mitSymbolen && !(satz.akk[0] || "").trim())) { vorAkk = ""; continue; }   // ein Auftakt ohne Akkordsymbol bleibt frei
+      gleich = segs[0].a.text === vorAkk ? gleich + 1 : 0; vorAkk = segs[segs.length - 1].a.text;
+      if (erster < 0) erster = t;
+      var griffe = segs.map(function (sg) { var g = SB.klavierGriff(sg.a, vorher); vorher = g; return g; });
+      var bei = function (p) { for (var j = 0; j < segs.length; j++) if (p >= segs[j].von && p < segs[j].bis) return j; return -1; };
+      for (var p = 0; p < spt; p++) { var j0 = bei(p); if (j0 >= 0) akk[t * spt + p] = { a: segs[j0].a, bass: bassTon(segs[j0].a, "R", 0), toene: griffe[j0].toene }; }
+      if (t === erster || (satz.teil[t] && t > erster)) setze(sz, t * spt, { d: "crash", v: 0.5 });   // Becken am Anfang und zu jedem Formteil
+      stil.sz.forEach(function (e) { if (e[0] < spt && bei(e[0]) >= 0) setze(sz, t * spt + e[0], { d: e[1], v: e[2] }); });
+      var bassDa = {};
+      stil.b.forEach(function (e) {
+        var j = bei(e[0]);
+        if (e[0] >= spt || j < 0) return;
+        bassDa[e[0]] = 1;
+        setze(bass, t * spt + e[0], { p: bassTon(segs[j].a, e[1], j === 0 ? gleich : 0), dauer: Math.min(e[2], segs[j].bis - e[0]), v: 0.8 });
+      });
+      segs.forEach(function (sg) {                                         // Akkordwechsel ohne Basston im Muster
+        if (bassDa[sg.von]) return;
+        var naechster = spt; Object.keys(bassDa).forEach(function (q) { if (+q > sg.von && +q < naechster) naechster = +q; });
+        setze(bass, t * spt + sg.von, { p: bassTon(sg.a, "R", 0), dauer: Math.max(1, Math.min(naechster, sg.bis) - sg.von), v: 0.8 });
+      });
+      stil.k.forEach(function (e) {
+        var j = bei(e[0]);
+        if (e[0] >= spt || j < 0) return;
+        setze(kl, t * spt + e[0], { toene: klavierToene(griffe[j], e[1]), dauer: Math.min(e[2], segs[j].bis - e[0]), v: e[1].charAt(0) === "a" ? 0.75 : 0.65 });
+      });
+    }
+    return { stil: stil.key, name: stil.name, spuren: [{ instr: "schlagzeug", z: sz }, { instr: "bass", z: bass }, { instr: "klavier", z: kl }], akk: akk };
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Satzbaukasten · Dateien zum Hören und Weiterarbeiten (seit Beta 14): Standard-MIDI-Datei und WAV.
+   Beide folgen dem Abspielen: Ablauf mit Wiederholungen, eingeschaltete Stimmen, Gitarre, Ukulele, Klaviatur und Begleitband. */
+(function (root) {
+  "use strict";
+  var SB = root.SB;
+  // Felder des Rasters in der Reihenfolge des Abspielens: mit festgelegtem Ablauf in dessen Folge, sonst von vorn bis hinten
+  SB.spielfolge = function (s) {
+    var spt = SB.spt(s), ab = SB.ablauf(s), reihe = ab.gesetzt ? ab.reihe : null, n = (reihe ? reihe.length : s.takte) * spt, out = [];
+    for (var st = 0; st < n; st++) out.push(reihe ? reihe[Math.floor(st / spt)] * spt + st % spt : st);
+    return out;
+  };
+
+  var PPQ = 480, ACHTEL = 240;
+  // General MIDI, Schlagzeug auf Kanal 10: Annäherungen an die Klänge der Rhythmusstimmen und der Begleitband
+  var GM_RHYTHMUS = { 1: 39, 2: 45, 3: 44, 4: 42, 5: 43, 6: 76, 7: 60, 8: 77, 9: 70, 10: 35, 11: 64, 12: 37, 13: 82, 14: 54, 15: 75, 16: 41, 17: 48,
+    18: 36, 19: 45, 20: 38, 21: 76, 22: 77, 23: 81, 24: 69, 25: 58 };
+  var GM_BAND = { kick: 36, snare: 38, hat: 42, rim: 37, crash: 49, shaker: 70 };     // General MIDI 1, Shaker als Maracas (82 gibt es erst in GS und GM 2)
+  // Programme von 0 an gezählt: Marimba für die Röhren, Westerngitarre, Nylongitarre (Ukulele), Flügel, E-Bass, E-Piano
+  var PROGRAMM = { roehre: 12, gitarre: 25, ukulele: 24, klaviatur: 0, bass: 33, klavier: 4 };
+  var NAME = { gitarre: "Gitarre", ukulele: "Ukulele", klaviatur: "Klaviatur" };
+  SB.MIDI_RHYTHMUS = GM_RHYTHMUS; SB.MIDI_BAND = GM_BAND; SB.MIDI_PROGRAMM = PROGRAMM;
+
+  function vlq(n) { var b = [n & 0x7f]; n = Math.floor(n / 128); while (n > 0) { b.unshift((n & 0x7f) | 0x80); n = Math.floor(n / 128); } return b; }
+  function u32(n) { return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; }
+  function utf8(s) {                                                      // Text in Meta-Ereignissen als UTF-8
+    var out = [];
+    String(s).replace(/\r?\n/g, " ").split("").forEach(function (ch) {
+      var c = ch.charCodeAt(0);
+      if (c < 0x80) out.push(c); else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63)); else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    });
+    return out.slice(0, 1000);
+  }
+  function meta(typ, daten) { return [0xff, typ].concat(vlq(daten.length), daten); }
+  function vel(x) { return Math.max(1, Math.min(127, Math.round(x * 127))); }
+
+  // Eine Spur als MTrk-Block. Gleichzeitige Ereignisse: erst Meta, dann Programm, Ende von Noten, Silben, Anfang von Noten.
+  function spurBlock(sp) {
+    var ev = [];
+    sp.meta.forEach(function (m) { ev.push({ tick: m.tick, ord: 0, b: meta(m.typ, m.daten) }); });
+    if (sp.prog !== null && sp.prog !== undefined) ev.push({ tick: 0, ord: 1, b: [0xc0 | sp.kanal, sp.prog] });
+    sp.texte.forEach(function (x) { ev.push({ tick: x.tick, ord: 3, b: meta(5, utf8(x.s)) }); });
+    sp.noten.forEach(function (x) {
+      ev.push({ tick: x.tick, ord: 4, b: [0x90 | sp.kanal, x.p, x.v] });
+      ev.push({ tick: x.ende, ord: 2, b: [0x80 | sp.kanal, x.p, 0] });
+    });
+    ev.sort(function (a, b) { return a.tick - b.tick || a.ord - b.ord; });
+    var out = [], zuletzt = 0;
+    function dazu(x) { for (var j = 0; j < x.length; j++) out.push(x[j]); }
+    ev.forEach(function (e) { dazu(vlq(e.tick - zuletzt)); dazu(e.b); zuletzt = e.tick; });
+    dazu([0, 0xff, 0x2f, 0]);
+    return [0x4d, 0x54, 0x72, 0x6b].concat(u32(out.length), out);
+  }
+  // Gleiche Töne einer Spur überlappen nicht: eine Note endet spätestens, wo derselbe Ton neu beginnt
+  function ordnen(sp) {
+    sp.noten.sort(function (a, b) { return a.tick - b.tick || a.p - b.p; });
+    var offen = {}, behalten = [];
+    sp.noten.forEach(function (x) {
+      var vor = offen[x.p];
+      if (vor && vor.tick === x.tick) { vor.v = Math.max(vor.v, x.v); return; }
+      if (vor && vor.ende > x.tick) vor.ende = x.tick;
+      offen[x.p] = x; behalten.push(x);
+    });
+    behalten.forEach(function (x) { if (x.ende <= x.tick) x.ende = x.tick + 1; });
+    sp.noten = behalten;
+  }
+
+  // opt: pegel(si) wie beim Abspielen (0 stumm), spuren (Gitarre, Ukulele, Klaviatur aus SB.akkordStimme), band (aus SB.bandStimmen)
+  SB.alsMidi = function (s, opt) {
+    opt = opt || {};
+    var spt = SB.spt(s), tk = SB.takt(s.zz), folge = SB.spielfolge(s), n = folge.length, spuren = [], kanal = 0, st;
+    function naechsterKanal() { if (kanal === 9) kanal++; return Math.min(15, kanal++); }
+    function neueSpur(name, kan, prog) { var sp = { name: name, kanal: kan, prog: prog, noten: [], texte: [], meta: [{ tick: 0, typ: 3, daten: utf8(name) }] }; spuren.push(sp); return sp; }
+    function taktEnde(x) { return (Math.floor(x / spt) + 1) * spt; }
+    function einsaetze(z) { var a = []; for (var k = 0; k < n; k++) if (z[folge[k]]) a.push(k); return a; }
+    // Röhren und Rhythmusstimmen, je Gruppe eine Spur. Röhren klingen bis zum nächsten Ton der Gruppe, höchstens bis zum Taktende.
+    s.stimmen.forEach(function (stimme, si) {
+      var f = opt.pegel ? opt.pegel(si) : 1;
+      if (stimme.stumm || !f || !stimme.z.some(function (z) { return z; })) return;
+      var r = stimme.art === "r", sp = neueSpur(stimme.name, r ? 9 : naechsterKanal(), r ? null : PROGRAMM.roehre);
+      var silben = stimme.art === "m" && stimme.lt && SB.liedSilben ? SB.liedSilben(stimme) : null, an = einsaetze(stimme.z);
+      an.forEach(function (x, k) {
+        var z = stimme.z[folge[x]], ende = r ? x * ACHTEL + ACHTEL / 2 : Math.min(k + 1 < an.length ? an[k + 1] : n, taktEnde(x)) * ACHTEL;
+        z.forEach(function (c) {
+          var p = r ? GM_RHYTHMUS[c] : c;
+          if (p !== undefined) sp.noten.push({ tick: x * ACHTEL, ende: ende, p: p, v: vel((r ? 0.8 : stimme.art === "m" ? 0.85 : 0.7) * f) });
+        });
+        if (silben && silben[folge[x]]) sp.texte.push({ tick: x * ACHTEL, s: silben[folge[x]] });
+      });
+    });
+    // Gitarre, Ukulele und Klaviatur: der Akkord klingt bis zum nächsten Anschlag, höchstens bis zum Taktende. Saiten leicht nacheinander.
+    (opt.spuren || []).forEach(function (spur) {
+      var sp = neueSpur(NAME[spur.instr] || spur.instr, naechsterKanal(), PROGRAMM[spur.instr] || 0), an = einsaetze(spur.z);
+      an.forEach(function (x, k) {
+        var e = spur.z[folge[x]], ende = Math.min(k + 1 < an.length ? an[k + 1] : n, taktEnde(x)) * ACHTEL;
+        e.toene.forEach(function (p, i) { sp.noten.push({ tick: x * ACHTEL + (spur.instr === "klaviatur" ? 0 : i * 8), ende: ende, p: p, v: vel(0.6) }); });
+      });
+    });
+    // Begleitband: Schlagzeug auf Kanal 10, Bass und Klavier auf eigenen Kanälen. Im letzten Takt der Schlussakkord.
+    var band = opt.band;
+    if (band) {
+      var sz = neueSpur("Schlagzeug (" + band.name + ")", 9, null), bass = neueSpur("Bass", naechsterKanal(), PROGRAMM.bass), kl = neueSpur("Klavier", naechsterKanal(), PROGRAMM.klavier);
+      for (st = 0; st < n; st++) {
+        var ort = folge[st], tick = st * ACHTEL;
+        if (st >= n - spt) {
+          var a = band.akk[ort];
+          if (st === n - spt && a) {
+            sz.noten.push({ tick: tick, ende: tick + ACHTEL, p: GM_BAND.kick, v: vel(0.7) }, { tick: tick, ende: tick + 4 * ACHTEL, p: GM_BAND.crash, v: vel(0.6) });
+            bass.noten.push({ tick: tick, ende: n * ACHTEL, p: a.bass, v: vel(0.7) });
+            a.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: n * ACHTEL, p: p, v: vel(0.5) }); });
+          }
+          continue;
+        }
+        band.spuren.forEach(function (b) {
+          var e = b.z[ort];
+          if (!e) return;
+          // Die Band begleitet etwas leiser als die Röhren (Melodie 0,85, Begleitung 0,7)
+          if (b.instr === "schlagzeug") e.forEach(function (x) { if (GM_BAND[x.d]) sz.noten.push({ tick: tick, ende: tick + ACHTEL / 2, p: GM_BAND[x.d], v: vel(x.v * 0.8) }); });
+          else if (b.instr === "bass") bass.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: e.p, v: vel(e.v * 0.8) });
+          else e.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: p, v: vel(e.v * 0.65) }); });
+        });
+      }
+    }
+    spuren.forEach(ordnen);
+    // Dirigentenspur: Titel, Taktart, Tempo und die Formteile als Marker
+    var tempo = Math.round(2 * 60000000 / (s.tempo * tk.schlag)), zaehler = s.zz === 6 ? 6 : s.zz, nenner = s.zz === 6 ? 3 : 2;
+    var dirigent = { name: s.titel, kanal: 0, prog: null, noten: [], texte: [], meta: [
+      { tick: 0, typ: 3, daten: utf8(s.titel || "Satz") }, { tick: 0, typ: 1, daten: utf8("Erstellt mit dem Satzbaukasten") },
+      { tick: 0, typ: 0x58, daten: [zaehler, nenner, s.zz === 6 ? 36 : 24, 8] }, { tick: 0, typ: 0x51, daten: [(tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255] }] };
+    var ab = SB.ablauf(s);
+    if (ab.benannt) ab.schritte.forEach(function (sc) { if (sc.anzeige) dirigent.meta.push({ tick: sc.start * spt * ACHTEL, typ: 6, daten: utf8(sc.anzeige) }); });
+    var bloecke = [spurBlock(dirigent)].concat(spuren.map(spurBlock)), kopf = [0x4d, 0x54, 0x68, 0x64].concat(u32(6), [0, 1, 0, bloecke.length, PPQ >> 8, PPQ & 255]);
+    var laenge = kopf.length; bloecke.forEach(function (b) { laenge += b.length; });
+    var aus = new Uint8Array(laenge), pos = 0;
+    [kopf].concat(bloecke).forEach(function (b) { aus.set(b, pos); pos += b.length; });
+    return aus;
+  };
+
+  // WAV, 16 Bit, mono. Der lauteste Ausschlag liegt bei 90 Prozent der Aussteuerung.
+  SB.wavAus = function (daten, rate) {
+    var n = daten.length, puffer = new ArrayBuffer(44 + n * 2), v = new DataView(puffer), spitze = 0, i;
+    for (i = 0; i < n; i++) { var a = Math.abs(daten[i]); if (a > spitze) spitze = a; }
+    var k = spitze > 0 ? Math.min(4, 0.9 / spitze) : 1;
+    function str(o, s) { for (var j = 0; j < s.length; j++) v.setUint8(o + j, s.charCodeAt(j)); }
+    str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, daten[i] * k)); v.setInt16(44 + i * 2, x < 0 ? Math.round(x * 32768) : Math.round(x * 32767), true); }
+    return new Uint8Array(puffer);
+  };
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* Satzbaukasten · MusicXML lesen (ohne Oberfläche, in Node testbar)
@@ -4951,6 +5214,63 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       o.connect(og); og.connect(this.master); o.start(t); o.stop(t + 0.14);
     }
   };
+  // Begleitband (seit Beta 14): Schlagzeug aus Rauschen und fallenden Tönen, Bass aus Dreieck und Sägezahn durch ein Filter
+  var TROMMEL = {
+    kick: function (p, t, l) { p._fall(t, "sine", 120, 45, l * 1.5, 0.32); p._rausch(t, "lowpass", 1200, 0, l * 0.5, 0.012); },
+    snare: function (p, t, l) { p._rausch(t, "highpass", 1500, 0, l * 1.4, 0.17); p._fall(t, "triangle", 200, 160, l * 0.6, 0.09); },
+    hat: function (p, t, l) { p._rausch(t, "highpass", 7500, 0, l * 0.7, 0.045); },
+    rim: function (p, t, l) { p._fall(t, "triangle", 1700, 1600, l * 0.5, 0.035); p._rausch(t, "bandpass", 2600, 3, l * 1.2, 0.025); },
+    crash: function (p, t, l) { p._rausch(t, "highpass", 4200, 0, l * 0.9, 1.3); p._rausch(t, "bandpass", 8800, 2, l * 0.6, 0.9); },
+    shaker: function (p, t, l) { KLANG.shaker(p, t, l); }
+  };
+  Player.prototype.trommel = function (d, t, laut) { if (TROMMEL[d]) TROMMEL[d](this, t, laut); };
+  // Pegel der Band: Sie begleitet, die Röhren bleiben vorn. Gemessen an der Melodie allein (Effektivwert) liegt jede Spur darunter,
+  // die ganze Band etwa gleichauf. Tiefe Töne treiben sonst den Kompressor und drücken die Röhren weg.
+  var BAND = { schlagzeug: 0.38, bass: 0.2, klavier: 0.1 };
+  Player.prototype.bassTon = function (p, t, dauer, laut) {
+    var ctx = this.ctx, f = SB.frequenz(p), d = Math.max(0.12, Math.min(2, dauer)), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    lp.type = "lowpass"; lp.Q.value = 1.2; lp.frequency.setValueAtTime(Math.min(1800, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(180, f * 2.5), t + 0.25);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.006); g.gain.exponentialRampToValueAtTime(laut * 0.55, t + 0.12);
+    g.gain.setValueAtTime(laut * 0.5, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.09);
+    lp.connect(g); g.connect(this.master);
+    [["triangle", 1], ["sawtooth", 0.35]].forEach(function (x) {
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = x[0]; o.frequency.value = f; og.gain.value = x[1];
+      o.connect(og); og.connect(lp); o.start(t); o.stop(t + d + 0.12);
+    });
+  };
+  // Was an einem Feld des Rasters erklingt: Röhren, Rhythmus, Gitarre, Ukulele, Klaviatur und Begleitband.
+  // st: Schritt in der Reihenfolge des Abspielens, total: alle Schritte. Im letzten Takt spielt die Band nur noch den Schlussakkord.
+  Player.prototype._feld = function (s, ort, t, st, total, spt, dauer) {
+    var self = this;
+    s.stimmen.forEach(function (stimme, si) {
+      var z = stimme.z[ort], f = self.pegel ? self.pegel(si) : 1;          // pegel: 0 stumm, 1 voll, dazwischen leiser (ausgeblendete Stimmen)
+      if (!z || stimme.stumm || !f) return;
+      if (stimme.art === "r") z.forEach(function (c) { self.becher(c, t, 0.8 * f); });
+      else z.forEach(function (p) { self.schlag(p, t, (stimme.art === "m" ? 0.9 : 0.7) * f); });
+    });
+    if (this.spuren) this.spuren().forEach(function (sp) {                // Gitarre, Ukulele, Klaviatur: eingeschaltet klingen sie mit
+      var e = sp.z[ort];
+      if (e) self.akkord(sp.instr, e.toene, t, sp.instr === "klaviatur" ? 0.2 : sp.instr === "ukulele" ? 0.22 : 0.17);
+    });
+    var band = this.band ? this.band() : null;
+    if (!band) return;
+    if (!this.schleife && st >= total - spt) {                            // Schluss: ein langer Akkord auf der Eins des letzten Takts
+      var a = band.akk[ort];
+      if (st !== total - spt || !a) return;
+      this.trommel("kick", t, BAND.schlagzeug * 1.6); this.trommel("crash", t, BAND.schlagzeug * 1.2);
+      this.bassTon(a.bass, t, spt * dauer, BAND.bass);
+      a.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * 0.8); });
+      return;
+    }
+    band.spuren.forEach(function (sp) {
+      var e = sp.z[ort];
+      if (!e) return;
+      if (sp.instr === "schlagzeug") e.forEach(function (x) { self.trommel(x.d, t, BAND.schlagzeug * x.v); });
+      else if (sp.instr === "bass") self.bassTon(e.p, t, e.dauer * dauer * 0.95, BAND.bass * e.v);
+      else e.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * e.v); });
+    });
+  };
   Player.prototype.becherTon = function (codes) {                         // Vorhören einer Bewegung
     var ctx = this._kontext(), self = this;
     if (ctx) codes.forEach(function (c) { self.becher(c, ctx.currentTime + 0.01, 0.8); });
@@ -5017,16 +5337,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         else { this.fertig = true; this.warte.push({ ende: true, t: t + 0.25 }); break; }
       }
       var ort = reihe ? reihe[Math.floor(st / spt)] * spt + st % spt : st;   // Feld im Raster, das jetzt klingt
-      s.stimmen.forEach(function (stimme, si) {
-        var z = stimme.z[ort], f = self.pegel ? self.pegel(si) : 1;        // pegel: 0 stumm, 1 voll, dazwischen leiser (ausgeblendete Stimmen)
-        if (!z || stimme.stumm || !f) return;
-        if (stimme.art === "r") z.forEach(function (c) { self.becher(c, t, 0.8 * f); });
-        else z.forEach(function (p) { self.schlag(p, t, (stimme.art === "m" ? 0.9 : 0.7) * f); });
-      });
-      if (this.spuren) this.spuren().forEach(function (sp) {                // Gitarre, Ukulele, Klaviatur: eingeschaltet klingen sie mit
-        var e = sp.z[ort];
-        if (e) self.akkord(sp.instr, e.toene, t, sp.instr === "klaviatur" ? 0.2 : sp.instr === "ukulele" ? 0.22 : 0.17);
-      });
+      this._feld(s, ort, t, st, total, spt, dauer);
       if (this.klick && st % schlag === 0) this.klickTon(t, st % spt === 0);
       this.warte.push({ s: ort, i: Math.floor(st / spt), t: t });
       this.schritt = st + 1; this.naechste += dauer;
@@ -5038,6 +5349,40 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var war = this.aktiv;
     this.aktiv = false; this.warte = [];
     if (war && !still && this.cb.stopp) this.cb.stopp();
+  };
+  // Audiodatei (seit Beta 14): der ganze Satz offline gerechnet, wie beim Abspielen, ohne Vorzählen und ohne Schleife.
+  // Liefert ein Promise mit { daten (Float32Array, mono), rate }.
+  Player.prototype.rendern = function () {
+    var AC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    if (!AC) return Promise.reject(new Error("Dieser Browser kann keine Audiodatei rechnen."));
+    var s = this.holeSatz(), spt = SB.spt(s), folge = SB.spielfolge(s), total = folge.length, dauer = 60 / s.tempo / SB.takt(s.zz).schlag, rate = 44100;
+    var off = new Player(this.holeSatz, {}), laenge = Math.ceil((total * dauer + 2.6) * rate);
+    off.pegel = this.pegel; off.spuren = this.spuren; off.band = this.band; off.schleife = false;
+    off.ctx = new AC(1, laenge, rate);
+    off.master = off.ctx.createGain(); off.master.gain.value = 0.75;
+    var comp = off.ctx.createDynamicsCompressor(); off.master.connect(comp); comp.connect(off.ctx.destination);
+    var n = Math.floor(rate * 0.06), buf = off.ctx.createBuffer(1, n, rate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    off.rausch = buf;
+    // In Abschnitten planen: Der Kontext hält alle zwei Sekunden an, dann kommen die Klänge der nächsten Sekunden dazu.
+    // So bleibt der Graph klein und das Rechnen schnell. Ohne suspend (ältere Browser) wird alles vorab geplant.
+    var naechst = 0, FENSTER = 2, ende = laenge / rate;
+    var plane = function (bis) { while (naechst < total && 0.05 + naechst * dauer < bis) { off._feld(s, folge[naechst], 0.05 + naechst * dauer, naechst, total, spt, dauer); naechst++; } };
+    var stueckweise = typeof off.ctx.suspend === "function";
+    if (stueckweise) {
+      try {
+        for (var z = FENSTER; z < ende - 0.2; z += FENSTER) (function (z) {
+          off.ctx.suspend(z).then(function () { plane(z + FENSTER + 0.5); off.ctx.resume(); }, function () { plane(Infinity); });
+        })(z);
+      } catch (e) { stueckweise = false; }
+    }
+    plane(stueckweise ? FENSTER + 0.5 : Infinity);
+    return new Promise(function (ok, fehler) {
+      var fertig = function (ab) { ok({ daten: ab.getChannelData(0), rate: ab.sampleRate }); };
+      off.ctx.oncomplete = function (e) { if (e && e.renderedBuffer) fertig(e.renderedBuffer); };
+      var pr = off.ctx.startRendering();
+      if (pr && pr.then) pr.then(fertig, fehler);
+    });
   };
   SB.Player = Player;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -7172,10 +7517,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   T.zeigen = {
     titel: "Instrumente ein- und ausschalten", kurz: "Röhren, Rhythmus und Akkordinstrumente für Bild, Klang und Druck",
-    kern: "Über Raster und Noten stehen unter „Instrumente“ drei Gruppen von Knöpfen: die Röhren, die Arten von Rhythmus und Gitarre, Ukulele und Klaviatur. Jeder Knopf schaltet ein oder aus.",
+    kern: "Über Raster und Noten stehen unter „Instrumente“ vier Gruppen von Knöpfen: die Röhren, die Arten von Rhythmus, Gitarre, Ukulele und Klaviatur sowie die Begleitband. Jeder Knopf schaltet ein oder aus.",
     html: "<ul><li><b>Röhren.</b> Melodie und Röhren der Begleitung blenden Sie getrennt aus und wieder ein. Eine Stimme bleibt immer an.</li>" +
       "<li><b>Rhythmus.</b> Körper, Becher, Schulsachen und Percussion stehen immer da. Fehlt eine Art im Satz, ergänzt der Knopf mit dem Plus einen Vorschlag, den Sie im Raster ändern können.</li>" +
       "<li><b>Gitarre, Ukulele, Klaviatur.</b> Eingeschaltet spielen sie mit. Griffe und Stimme zeigt das Thema Gitarre, Ukulele und Klaviatur.</li>" +
+      "<li><b>Begleitband.</b> Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes mit, etwa als Pop, Ballade, Walzer, Marsch oder im 6/8-Takt. Der Knopf daneben wählt den Stil. Ein Auftakt bleibt frei, im letzten Takt klingt ein Schlussakkord. Die Band hilft beim Üben im Tempo und macht aus dem Satz ein Playback.</li>" +
       "<li><b>Ausgeschaltetes klingt leise mit.</b> Mit Haken spielen ausgeblendete Röhren und Rhythmen leise weiter. Ohne Haken schweigen sie.</li>" +
       "<li><b>Druck und Listen.</b> Im Reiter Arbeitsblatt gilt dieselbe Wahl, auch für das Blatt für die Lehrkraft. Im Reiter Röhren zählt nur, was eingeschaltet ist.</li></ul>" +
       "<p>Was Melodie ist, legen Sie im Fenster der Gruppe fest. Rhythmusstimmen legt der Knopf „Rhythmus ergänzen“ an.</p>" +
@@ -7214,7 +7560,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Stimmenauszüge je Gruppe.</b> Ein Blatt für jede Gruppe mit Platz für die Namen, ihren Röhren, dem Ablauf, ihrer Stimme und auf Wunsch einer Übe-Checkliste.</li>" +
       "<li><b>Differenzierung.</b> Für heterogene Gruppen lassen sich die Stimmenauszüge in Stufen drucken: im Rhythmus (nur die Eins, Grundschlag, wie notiert), in der Darstellung (Raster, farbige Noten, Noten) oder beides zusammen von leicht bis schwer. Dazu kommen gestufte Hilfen zum Umknicken, Sterne für den Anspruch jeder Stimme und Aufgaben für Gruppen, die schon sicher spielen. Alle Stufen klingen zusammen, weil die Töne gleich bleiben.</li>" +
       "<li><b>Inhalt wählen.</b> Raster, Noten, Röhrenliste, Schwarz-Weiß und die Hilfe in den Noten. Die Vorschau zeigt jede Seite.</li>" +
-      "<li><b>Fachbegriffe.</b> Ausgewählte Begriffe als Liste mit Erklärung, als Text, als Lückentext oder zum Zuordnen, mit Hilfen in Stufen.</li></ul>",
+      "<li><b>Fachbegriffe.</b> Ausgewählte Begriffe als Liste mit Erklärung, als Text, als Lückentext oder zum Zuordnen, mit Hilfen in Stufen.</li>" +
+      "<li><b>Zum Hören.</b> Unter dem Blatt speichert die App den Satz als MIDI-Datei und als Audiodatei (WAV), so wie er beim Abspielen klingt, auf Wunsch mit Begleitband. Die MIDI-Datei hat je Gruppe eine Spur für Notenprogramme und GarageBand, die Audiodatei dient als Playback zum Üben.</li></ul>",
     tiefer: [
       ["Die Übe-Checkliste", "<p>Sie führt eine Gruppe in Schritten durch das selbstständige Einstudieren: Ziel, Röhren klären, Rhythmus sprechen, langsam spielen, die schwere Stelle, Varianten, Zieltempo. Vor dem Weitergehen steht ein Stopp, an dem die Gruppe vorspielt. Unter „Text der Übe-Checkliste ändern“ schreiben Sie eigene Schritte. Eine Zeile ist ein Schritt. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor, {tempo} setzt das Tempo des Satzes ein.</p>"],
       ["Speichern auf verschiedenen Geräten", "<p>Am Computer landet das PDF im Download-Ordner. In Claude fragt ein Fenster nach, wohin die Datei soll. Klappt das Speichern auf einem Gerät nicht, hilft der Computer oder der Gerätetest im Reiter Feedback.</p>"],
@@ -9079,6 +9426,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false, dfse: false,   // Differenzierung und Selbsteinschätzung der Stimmenauszüge
       ebenen: "alles", klangrest: true, lauf: "zeilen", druck: "partitur", checkliste: true, cktext: "", einfach: true, wliste: false, werkzeuge: false,   // werkzeuge: „Alle Werkzeuge“ auf der Startseite aufgeklappt
       mit: "", raus: "", leicht: false,                                   // seit Beta 13: Akkordinstrumente, die mitspielen; ausgeschaltete Arten von Rhythmus; leichte Griffe
+      bandan: false, band: "",                                            // seit Beta 14: Begleitband an oder aus, gewählter Stil (leer: der übliche Stil der Taktart)
       // Fachbegriffe auf dem Blatt (begriffe.js): bgwahl "" folgt dem Vorschlag zum Satz, "-" heißt keine
       bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgmehr: false, bgformen: "auswahl,speicher", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
       bgselbst: false, bgschreib: false, bgdreh: false, bgloes: false, bggross: false, bgseed: 0 },
@@ -9107,6 +9455,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (!Z.opt.ebenen || !/^(alles|m?b?r?)$/.test(Z.opt.ebenen)) Z.opt.ebenen = "alles";
       Z.opt.mit = liste(Z.opt.mit).filter(function (x) { return SB.INSTRUMENTE.some(function (i) { return i[0] === x; }); }).join(",");
       Z.opt.raus = liste(Z.opt.raus).filter(function (x) { return SB.MATERIAL.some(function (m) { return m[0] === x; }); }).join(",");
+      if (Z.opt.band && !(SB.BANDSTILE && SB.BANDSTILE[Z.opt.band])) Z.opt.band = "";
       if (Z.opt.lauf !== "band") Z.opt.lauf = "zeilen";
       if (["partitur", "stimmen", "auszuege", "lehrkraft"].indexOf(Z.opt.druck) < 0) Z.opt.druck = "partitur";
       if ((SB.BEGRIFF_FORMEN || []).indexOf(Z.opt.bgform) < 0) Z.opt.bgform = "liste";
@@ -9243,6 +9592,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       spurMemo = { key: key, satz: s, spuren: ak.leer ? [] : mit.map(function (i) { return SB.akkordStimme(s, i, { leicht: Z.opt.leicht, akkorde: ak }); }) };
     }
     return spurMemo.spuren;
+  };
+  // Begleitband (seit Beta 14): Schlagzeug, Bass und Klavier nach den Akkorden, im gewählten Stil. Gilt wie die Akkordinstrumente bis zum nächsten Zeichnen.
+  var bandMemo = { key: "", satz: null, band: null };
+  player.band = function () {
+    if (!Z.opt.bandan || !SB.bandStimmen) return null;
+    var s = Z.vorschau || Z.satz, key = Z.opt.band + "|" + (Z.vorschau ? "v" : zeichnung);
+    if (bandMemo.satz !== s || bandMemo.key !== key) bandMemo = { key: key, satz: s, band: SB.bandStimmen(s, Z.opt.band, { akkorde: SB.akkordeDesSatzes(s) }) };
+    return bandMemo.band;
   };
   // Ausgeblendete Stimmen klingen leise weiter oder schweigen, je nach Wahl in der Sichtzeile
   player.pegel = function (si) {                                        // ausgeschaltete Ebenen schweigen oder klingen leise mit
@@ -9453,13 +9810,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return akk ? '<button type="button" data-instr="' + x[0] + '" aria-pressed="' + (mit.indexOf(x[0]) >= 0) + '">' + x[1] + "</button>"
         : '<button type="button" class="ebfehlt" data-fehlt="akk" aria-disabled="true" title="Dieser Satz hat weder Akkorde noch Töne">' + x[1] + "</button>";
     }).join("");
+    var stil = Z.opt.bandan && akk && SB.bandStil ? SB.bandStil(Z.satz, Z.opt.band) : null;
+    var band = !SB.bandStil ? "" : akk ? '<button type="button" data-band="an" aria-pressed="' + !!stil + '">Begleitband</button>' +
+      (stil ? '<button type="button" data-band="stil" title="Stil der Begleitband wählen">Stil: ' + esc(stil.name) + "</button>" : "")
+      : '<button type="button" class="ebfehlt" data-fehlt="band" aria-disabled="true" title="Dieser Satz hat weder Akkorde noch Töne">Begleitband</button>';
     return '<span class="wahl schmal" role="group" aria-label="Röhren">' + roehren + '</span><span class="wahl schmal" role="group" aria-label="Rhythmus">' + rhythmus +
-      '</span><span class="wahl schmal" role="group" aria-label="Gitarre, Ukulele und Klaviatur">' + akkorde + "</span>";
+      '</span><span class="wahl schmal" role="group" aria-label="Gitarre, Ukulele und Klaviatur">' + akkorde + "</span>" +
+      (band ? '<span class="wahl schmal" role="group" aria-label="Begleitband">' + band + "</span>" : "");
   }
   function ebeneFehlt(e) {                                                // Erklärung zu etwas, das nicht im Satz ist
     toast(e === "m" ? (songOhneMelodie() ? "Zu Songs enthält der Satz keine Melodie. Sie ist geschützt, die Klasse singt sie." :
       "Dieser Satz hat keine Melodie. Eine eigene tragen Sie über „Gruppe hinzufügen“ ein und stellen die Gruppe auf Melodie.") :
       e === "akk" ? "Gitarre, Ukulele und Klaviatur brauchen Akkorde oder Töne. In diesem Satz steht beides nicht." :
+      e === "band" ? "Die Begleitband braucht Akkorde oder Töne. In diesem Satz steht beides nicht." :
       "Dieser Satz hat keine Röhren. Im Reiter Bauen ergänzt sie der Knopf „+ Röhren“.");
   }
   function sichtbarMit(ebenen, raus) { return SB.sicht(Z.satz, ebenen, raus, true).length > 0; }
@@ -9498,6 +9861,29 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (k < 0) toast(SB.INSTR_NAME[i] + " spielt mit. Die Griffe stehen unter dem Raster, die ganze Stimme im Reiter Noten und auf dem Arbeitsblatt.");
     return true;
   }
+  function bandUmschalten() {                                             // Begleitband an oder aus, im zuletzt gewählten Stil
+    Z.opt.bandan = !Z.opt.bandan; sichern();
+    if (Z.opt.bandan) toast("Die Begleitband spielt mit, im Stil " + SB.bandStil(Z.satz, Z.opt.band).name + ". Schlagzeug, Bass und Klavier folgen den Akkorden. Den Stil wählt der Knopf daneben.");
+    return true;
+  }
+  function bandDialog() {
+    var stile = SB.bandStileFuer(Z.satz.zz), akt = SB.bandStil(Z.satz, Z.opt.band);
+    var knopf2 = function (k, titel, text, an) { return '<button type="button" class="btn" data-stil="' + k + '" aria-pressed="' + an + '"><b>' + esc(titel) + "</b><span>" + esc(text) + "</span></button>"; };
+    var html = "<p>Schlagzeug, Bass und Klavier spielen die Akkorde des Satzes mit, beim Abspielen und in der MIDI- und der Audiodatei im Reiter Arbeitsblatt. " +
+      "Zur Wahl stehen Stile für den " + SB.takt(Z.satz.zz).name + "-Takt. Im letzten Takt spielt die Band einen Schlussakkord.</p>" +
+      '<div class="liste" id="bd-wahl">' + stile.map(function (st) { return knopf2(st.key, st.name, st.text, Z.opt.bandan && st.key === akt.key); }).join("") +
+      knopf2("", "Ohne Begleitband", "Es klingen nur die Röhren und was sonst eingeschaltet ist.", !Z.opt.bandan) + "</div>";
+    var d = dialog("Begleitband", html, "");
+    d.el.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button[data-stil]") : null;
+      if (!b) return;
+      var k = at(b, "data-stil");
+      d.zu();
+      if (k) { Z.opt.band = k; Z.opt.bandan = true; } else Z.opt.bandan = false;
+      sichern(); zeichne();
+      toast(k ? "Die Begleitband spielt im Stil " + SB.BANDSTILE[k].name + "." : "Die Begleitband pausiert.");
+    });
+  }
   function sichtKlick(b) {                                                // gemeinsam für die Sichtzeile und den Reiter Arbeitsblatt; true: neu zeichnen
     if (!b) return false;
     if (at(b, "data-neu") === "b") { assistent(); return false; }
@@ -9505,6 +9891,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (at(b, "data-e")) return ebeneUmschalten(at(b, "data-e"));
     if (at(b, "data-mat")) return materialUmschalten(at(b, "data-mat"));
     if (at(b, "data-instr")) return instrumentUmschalten(at(b, "data-instr"));
+    if (at(b, "data-band") === "an") return bandUmschalten();
+    if (at(b, "data-band") === "stil") { bandDialog(); return false; }
     return false;
   }
   // Griffe unter dem Raster (Bauen) und mit der ganzen Stimme unter den Noten
@@ -9867,6 +10255,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<textarea id="bl-cktext" class="code" style="min-height:200px;font-size:13px;word-break:normal" aria-label="Text der Übe-Checkliste"></textarea><div class="zeile">' + knopf("bl-ckpartner", "Vorlage für Partnerarbeit", "klein") + knopf("bl-ckstd", "Vorschlag der App wiederherstellen", "klein") + "</div></details>" +
         bgPanelHtml() +
         '<div class="zeile">' + knopf("bl-pdf", "Arbeitsblatt als PDF speichern", "akzent") + knopf("bl-becher", "Leere Becher-Vorlage als PDF", "klein") + '</div><div class="blaetter" id="bl-vorschau"></div>' +
+        '<h3>Zum Hören und Weiterarbeiten</h3><p class="klein">Beide Dateien klingen wie beim Abspielen, also im Tempo und Ablauf des Satzes und mit den eingeschalteten Stimmen, Instrumenten und der Begleitband. ' +
+        "Die MIDI-Datei öffnet sich in Notenprogrammen und in GarageBand. Jede Gruppe liegt dort auf einer eigenen Spur, ein Liedtext steht als Silben dabei. Die Audiodatei spielt jedes Gerät ab, etwa als Playback zum Üben.</p>" +
+        '<div class="zeile">' + knopf("bl-midi", "MIDI-Datei speichern") + knopf("bl-wav", "Audiodatei (WAV) speichern") + "</div>" +
         '<h3>Satz weitergeben</h3><p class="klein">Der Code enthält den ganzen Satz. Wer ihn unter „Sätze“ bei „Meine Sätze“ einfügt, öffnet denselben Satz. So lässt sich ein Satz auch im Padlet zeigen.</p>' +
         '<textarea class="code" id="bl-code" readonly aria-label="Code des Satzes"></textarea><div class="zeile">' + knopf("bl-kopieren", "Code kopieren") + "</div>";
       sec.addEventListener("change", function (e) { var o = at(e.target, "data-o"); if (o) { Z.opt[o] = e.target.checked; sichern(); zeichneBlatt(); } });
@@ -9913,6 +10304,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       });
       $("bl-pdf").addEventListener("click", pdfSpeichern);
       $("bl-kopieren").addEventListener("click", function () { kopieren($("bl-code").value, "Code kopiert."); });
+      $("bl-midi").addEventListener("click", midiSpeichern);
+      $("bl-wav").addEventListener("click", wavSpeichern);
       $("bl-becher").addEventListener("click", function () { speichern(new Blob([SB.becherVorlagePdf({ sw: Z.opt.sw, datum: heute(false) })], { type: "application/pdf" }), "Satzbaukasten_Becher-Vorlage.pdf"); });
     }
     var beides = SB.hatBeides(Z.satz), aus = Z.opt.druck === "auszuege", lk = Z.opt.druck === "lehrkraft";
@@ -9932,6 +10325,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var art = Z.opt.druck === "auszuege" ? "_Stimmenauszuege" : Z.opt.druck === "stimmen" ? "_Stimmen" : Z.opt.druck === "lehrkraft" ? "_Lehrkraft" : "";
     var name = "Satzbaukasten_" + (Z.satz.titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || "Satz") + art + "_" + heute(true) + ".pdf";
     speichern(new Blob([SB.arbeitsblattPdf(Z.satz, blattOpt())], { type: "application/pdf" }), name);
+  }
+  function dateiName(endung) { return "Satzbaukasten_" + (Z.satz.titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || "Satz") + "_" + heute(true) + "." + endung; }
+  function midiSpeichern() {                                              // wie beim Abspielen: Ablauf, eingeschaltete Stimmen, Instrumente, Begleitband
+    speichern(new Blob([SB.alsMidi(Z.satz, { pegel: player.pegel, spuren: player.spuren(), band: player.band() })], { type: "audio/midi" }), dateiName("mid"));
+  }
+  function wavSpeichern() {
+    var k = $("bl-wav"), text = k.textContent;
+    if (k.disabled) return;
+    k.disabled = true; k.textContent = "Die Audiodatei entsteht …";
+    var fertig = function () { k.disabled = false; k.textContent = text; };
+    player.rendern().then(function (r) { fertig(); speichern(new Blob([SB.wavAus(r.daten, r.rate)], { type: "audio/wav" }), dateiName("wav")); },
+      function () { fertig(); toast("Dieser Browser kann die Audiodatei nicht rechnen. Die MIDI-Datei lässt sich trotzdem speichern."); });
   }
   function blattAus() {
     $("bl-vorschau").innerHTML = SB.arbeitsblattSvg(Z.satz, blattOpt()).join("");
@@ -10480,7 +10885,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     while (n-- > 0) { if (rueck) schritt(); else vorwaerts(); }
   }
   var U = SB.UI = { Z: Z, $: $, alle: alle, at: at, dialog: dialog, toast: toast, knopf: knopf, wahlSetzen: wahlSetzen, kreisSvg: kreisSvg, sichern: sichern, heute: heute, kopieren: kopieren,
-    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, transDialog: transDialog,
+    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, transDialog: transDialog, bandDialog: bandDialog,
     tafel: tafel, zeichne: zeichne, zeige: zeige, zurueck: zurueck, vorhoeren: vorhoeren, player: player, keineKappen: keineKappen,
     // für den geführten Start
     akkordeLesen: akkordeLesen, folgeVersetzt: folgeVersetzt, begleitsatz: begleitsatz, uebernehmen: uebernehmen, rhythmusDazu: rhythmusDazu, rhythmusDialog: rhythmusDialog,
