@@ -8641,7 +8641,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var spur = folge.map(function (x) { return tnName(x.a) + ":" + (Math.round(x.b * 100) / 100); }).join(" ");
     var href = TONNETZ_URL + "#spur=" + encodeURIComponent(spur) + "&titel=" + encodeURIComponent(Z.satz.titel || "");
     box.innerHTML = '<p class="klein">Je mehr Röhren beim Wechsel weiterklingen, desto leichter ist der Wechsel für die Gruppen. In der Tonnetz-Werkstatt sind das Nachbarn im Netz.</p>' + zeilen.join("") +
-      '<p><a class="btn klein" id="tn-link" href="' + esc(href) + '" target="_blank" rel="noopener">Im Tonnetz ansehen</a></p><p class="klein">Die Akkordfolge wird dabei kopiert. Falls die Spur nicht gleich erscheint, in der Tonnetz-Werkstatt unter Spuren bei „Eigene Folge“ einfügen.</p>';
+      '<p><a class="btn klein" id="tn-link" href="' + esc(href) + '" target="_blank" rel="noopener">Im Tonnetz ansehen</a></p><p class="klein">Die Akkordfolge wird dabei kopiert. Falls die Spur nicht gleich erscheint, in der Tonnetz-Werkstatt unter Spuren bei „Eigene Lieder“ einfügen.</p>';
     var l = $("tn-link"); if (l) l.addEventListener("click", function () { try { if (navigator.clipboard) navigator.clipboard.writeText(spur).then(function () { toast("Akkordfolge kopiert: " + spur.slice(0, 60)); }, function () {}); } catch (e) {} });
   }
   function assistent(modus) {
