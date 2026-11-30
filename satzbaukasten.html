@@ -11798,7 +11798,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var rest = H - sec.firstChild.offsetHeight - hinwH - 6 * (sec.children.length - 1) - 2, andere = l.akkord || l.text || l.rollen || l.roehren;
     var rhH = !l.rhythmus ? 0 : andere ? Math.max(70, Math.min(130, H * 0.15)) : rest * 0.6;
     rest -= rhH;
-    var gw = { akkord: l.akkord ? (l.text || l.rollen ? 0.9 : 1) : 0, text: l.text ? 0.75 : 0, rollen: l.rollen ? 1.7 : 0, roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0 };
+    // viele Röhren (Bass mit Oktavkappen, 16 Zeilen) brauchen in den Rollen mehr Höhe
+    var gw = { akkord: l.akkord ? (l.text || l.rollen ? 0.9 : 1) : 0, text: l.text ? 0.75 : 0, rollen: l.rollen ? 1.7 * Math.min(1.8, Math.max(1, d.toene.length / 9)) : 0,
+      roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0 };
     var summe = gw.akkord + gw.text + gw.rollen + gw.roehren || 1, buH = rest * gw.akkord / summe, txH = rest * gw.text / summe, rlH = rest * gw.rollen / summe, roH = rest * gw.roehren / summe;
     mit.el = { W: W, roehren: [], rh: [], teil: $("mit-teil"), ort: $("mit-ort"), hinweis: $("mit-hinweis"), lagen: l };
     if (l.akkord) {

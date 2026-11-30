@@ -7262,6 +7262,25 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       [["Körper", [[8, 24, PATSCH_SCHNIPS], [24, 60, STAMPF_KLATSCH]]]]);
   }
 
+  function snowman() {                                                     // Form nach Ulis Notenseiten (30.11.2026): Wiederholung mit erstem und zweitem Schluss
+    var str = "Dm | Dm | G | G/D | C | C | Am | Am";                          // acht Takte, in der Strophe zweimal
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Snowman“", unter: "Akkordfolge und Ablauf des Songs von Sia, nach C-Dur versetzt", tempo: 70,
+      folge: "Intro, Strophe 1 2x, Prechorus 1, Refrain 1, Postchorus 1, Zwischenspiel, Strophe 2 2x, Prechorus 2, Refrain 2, Postchorus 2, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Gezählt wird in zwei Schlägen je Takt. Für E-Dur und E7 braucht der Satz ein Gis aus dem Ergänzungsset. Den letzten Akkord schlagen alle gemeinsam an. In Des-Dur, einen Halbton höher, braucht der Satz Des, Es, Ges, As und B." },
+      [{ name: "Intro", folge: "C | C | C | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: str, stufe: 1 },
+       { name: "Prechorus", folge: "E | Am | G G/H | C | E | Am | Fmaj7 | G7", stufe: 2 },
+       { name: "Refrain", folge: "C | E7 | Am | F | C | E | Am | F", stufe: 2 }, { name: "Postchorus", folge: "C | E | Am | F | C | E | Am | F6", stufe: 3 },
+       { name: "Zwischenspiel", folge: "C | C | C | C", stufe: 1, ohne: [2] }, { name: "Schluss", folge: "C | C | C | C", stufe: 1, ohne: [2] }], { zz: 6, art: 3, chrom: true });
+    var spt = SB.sptVon(6), t0 = (s.takte - 1) * spt;                    // letzter Takt: ein gemeinsamer Schlag auf der Eins
+    s.stimmen.forEach(function (st) {
+      var da = 0;
+      for (var f = t0; f < t0 + spt; f++) if (st.z[f]) { da = da || st.z[f]; st.z[f] = 0; }
+      if (da) st.z[t0] = da;
+    });
+    return mitRhythmus(s, [["Körper", [[4, 12, [[0, P], [3, SN]]], [12, 20, [[0, P], [3, K]]], [20, 28, [[0, S], [3, K]]], [28, 36, [[0, S], [2, P], [3, K], [5, P]]]]],
+      ["Tamburin", [[20, 36, [[3, TA]]]]]]);
+  }
+
   [
     { name: "Begleitsatz zu „Proud Mary“", text: "Strophe, Refrain und Solo mit ganzem Ablauf, nur Begleitung", bau: proudMary },
     { name: "Begleitsatz zu „Dance Monkey“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: danceMonkey },
@@ -7297,7 +7316,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Begleitsatz zu „Watermelon Sugar“", text: "Vier Gruppen mit je zwei Röhren, Körper mit Brust, ein B", bau: watermelonSugar },
     { name: "Begleitsatz zu „Major Tom“", text: "Strophe, Refrain und Coda mit ganzem Ablauf, ein Fis", bau: majorTom },
     { name: "Begleitsatz zu „Rock me Amadeus“", text: "Acht Takte für den ganzen Song, Rhythmus je Teil", bau: rockMeAmadeus },
-    { name: "Begleitsatz zu „Losing My Religion“", text: "Strophe und Refrain mit denselben Akkorden, das Grundset reicht", bau: losingMyReligion }
+    { name: "Begleitsatz zu „Losing My Religion“", text: "Strophe und Refrain mit denselben Akkorden, das Grundset reicht", bau: losingMyReligion },
+    { name: "Begleitsatz zu „Snowman“", text: "6/8-Takt, Strophe, Prechorus, Refrain und Postchorus, ein Gis", bau: snowman }
   ].forEach(function (b) { b.verlag = true; SB.BEISPIELE.push(b); });
   SB._bsp.ordne({
     "Begleitsatz zu „Proud Mary“": [2, "Pop Song Rock Oldie"], "Begleitsatz zu „Dance Monkey“": [2, "Pop Song Elektropop"], "Begleitsatz zu „7 Years“": [2, "Pop Song Soul"], "Begleitsatz zu „Anyone for You“": [3, "Pop Song Folk"],
@@ -7313,7 +7333,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Begleitsatz zu „Jein“": [2, "Pop Song HipHop Deutsch"], "Begleitsatz zu „I Will Survive“": [2, "Pop Song Disco Oldie"], "Begleitsatz zu „Zombie“": [1, "Pop Song Rock Ballade"],
     "Begleitsatz zu „All Apologies“": [1, "Pop Song Rock"], "Begleitsatz zu „Hey There Delilah“": [2, "Pop Song Folk"], "Begleitsatz zu „Alles nur geklaut“": [2, "Pop Song Deutsch"],
     "Begleitsatz zu „Watermelon Sugar“": [2, "Pop Song Soul"], "Begleitsatz zu „Major Tom“": [1, "Pop Song Deutsch Oldie"], "Begleitsatz zu „Rock me Amadeus“": [2, "Pop Song Deutsch Oldie"],
-    "Begleitsatz zu „Losing My Religion“": [2, "Pop Song Rock"]
+    "Begleitsatz zu „Losing My Religion“": [2, "Pop Song Rock"], "Begleitsatz zu „Snowman“": [2, "Pop Song Weihnachten Ballade"]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -12320,7 +12340,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var rest = H - sec.firstChild.offsetHeight - hinwH - 6 * (sec.children.length - 1) - 2, andere = l.akkord || l.text || l.rollen || l.roehren;
     var rhH = !l.rhythmus ? 0 : andere ? Math.max(70, Math.min(130, H * 0.15)) : rest * 0.6;
     rest -= rhH;
-    var gw = { akkord: l.akkord ? (l.text || l.rollen ? 0.9 : 1) : 0, text: l.text ? 0.75 : 0, rollen: l.rollen ? 1.7 : 0, roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0 };
+    // viele Röhren (Bass mit Oktavkappen, 16 Zeilen) brauchen in den Rollen mehr Höhe
+    var gw = { akkord: l.akkord ? (l.text || l.rollen ? 0.9 : 1) : 0, text: l.text ? 0.75 : 0, rollen: l.rollen ? 1.7 * Math.min(1.8, Math.max(1, d.toene.length / 9)) : 0,
+      roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0 };
     var summe = gw.akkord + gw.text + gw.rollen + gw.roehren || 1, buH = rest * gw.akkord / summe, txH = rest * gw.text / summe, rlH = rest * gw.rollen / summe, roH = rest * gw.roehren / summe;
     mit.el = { W: W, roehren: [], rh: [], teil: $("mit-teil"), ort: $("mit-ort"), hinweis: $("mit-hinweis"), lagen: l };
     if (l.akkord) {
