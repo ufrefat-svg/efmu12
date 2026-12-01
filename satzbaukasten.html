@@ -5297,9 +5297,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return b.bau();
     }
     if (!m) throw new Error("Das ist kein Satz-Code. Er beginnt mit SB1 oder SB2, ein Link enthält #satz= oder #bsp=.");
-    var k;
-    try { k = JSON.parse(m[1] === "2" ? entpacke(m[2]) : b64urlZurueck(m[2])); } catch (e) { throw new Error("Der Code ist unvollständig oder beschädigt."); }
-    if (!k || typeof k !== "object") throw new Error("Der Code ist unvollständig oder beschädigt.");
+    function lies(x) { var j = JSON.parse(x[1] === "2" ? entpacke(x[2]) : b64urlZurueck(x[2])); if (!j || typeof j !== "object") throw new Error("leer"); return j; }
+    var k, roh = String(code).match(/SB([12])\.([A-Za-z0-9_-]+)/);
+    // erst ohne Leerraum (ein Code, der in einer Mail umbrochen ist), dann so, wie er dasteht (ein Link mit Text dahinter in der nächsten Zeile)
+    try { k = lies(m); } catch (e) { try { k = roh && roh[2] !== m[2] ? lies(roh) : null; } catch (e2) { k = null; } }
+    if (!k) throw new Error("Der Code ist unvollständig oder beschädigt.");
     return SB.pruefeSatz({ v: 1, titel: k.t, unter: k.u, zz: k.zz, tempo: k.bpm, takte: k.n, akk: k.a, teil: k.f, ablauf: k.ab, folge: k.fo, be: !!k.be, klassen: k.kl, tx: k.tx,
       stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: typeof st.z === "string" ? rasterAusKurz(st.z, st.a === "r") : st.z, zkDuenn: st.k, ms: st.m, mw: st.mw, lt: st.lt }; }) });
   };
