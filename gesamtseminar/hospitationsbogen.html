@@ -635,7 +635,7 @@ function uebernehme(codes, ausLink) {
   S.sel = codes.slice(0, DATA.max_karten).sort((a, b) => KARTEN.findIndex(k => k.code === a) - KARTEN.findIndex(k => k.code === b));
   ['sk', 'ek'].forEach(p => { if (S.sel.includes(S.ganz[p])) S.ganz[p] = ''; });
   S.beispiel = false; warnung = ''; sichern(); alles();
-  if (m) m.textContent = (ausLink ? 'Aus dem Entwurfsspiegel übernommen: ' : 'Übernommen: ') + aufzaehlen(S.sel.map(c => c + ' ' + byCode[c].titel)) + '. Anlass: ' + anlass().titel + '.';
+  if (m) m.textContent = (ausLink ? 'Aus dem ' + (typeof ausLink === 'string' ? ausLink : 'Entwurfsspiegel') + ' übernommen: ' : 'Übernommen: ') + aufzaehlen(S.sel.map(c => c + ' ' + byCode[c].titel)) + '. Anlass: ' + anlass().titel + '.';
   if (d) d.open = true;
   return true;
 }
@@ -859,7 +859,9 @@ zeichneFest(); alles(); zeichneExport();
   const m = /(?:^#|&)schwerpunkte=([^&]*)/.exec(location.hash || '');
   if (!m) return;
   let roh = m[1]; try { roh = decodeURIComponent(m[1]); } catch (e) { /* roh behalten */ }
-  uebernehme(schwerpunkteAus(roh.replace(/,/g, ' ')), true);
+  const q = /(?:^#|&)quelle=([^&]*)/.exec(location.hash || '');   // Lernzielchecker und Kompetenzspiegel nennen sich selbst
+  const quelle = { lernzielchecker: 'Lernzielchecker', kompetenzspiegel: 'Kompetenzspiegel' }[q ? q[1] : ''] || 'Entwurfsspiegel';
+  uebernehme(schwerpunkteAus(roh.replace(/,/g, ' ')), quelle);
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
 })();
 </script>
