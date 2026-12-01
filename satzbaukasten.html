@@ -976,13 +976,46 @@ body.mitspiel .sichtzeile{margin-bottom:4px}
 body.vk .mit-wahl .btn.vorlage{background:#ffffff!important;box-shadow:none!important;border:2px dashed #8287AD!important}
 body.vk .mit-wahl .btn.vorlage:hover{border-color:#23264F!important}
 @media (prefers-reduced-motion:reduce){.mit-r.an .mit-rohr,.mit-g.an{animation:none}.mit-rohr,.mit-rz svg{transition:none}.mit-rz.an svg{transform:none}}
+/* Farbflächen (Beta 16): groß, was jetzt dran ist; blass, solange kein neuer Anschlag kommt; darunter, wer danach kommt */
+.mit-flaechen{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
+.mit-fjetzt{flex:1 1 auto;position:relative;display:flex;gap:10px;min-height:0;border-radius:18px;background:#F1F2FA!important;overflow:hidden}
+.mit-fl{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:3px solid #23264F!important;border-radius:18px;overflow:hidden}
+.mit-fl.klingt::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(255,255,255,.62)!important}
+.mit-fname{position:relative;z-index:1;background:#23264F!important;color:#ffffff!important;font-weight:800;border-radius:.28em;padding:.03em .3em;line-height:1.12;white-space:nowrap}
+.mit-fl.klingt .mit-fname{background:#ffffff!important;color:#23264F!important}
+.mit-fkappe{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;background:#23264F!important;color:#ffffff!important;font-weight:800;line-height:1}
+.mit-fleer{flex:1 1 auto;display:flex;align-items:center;justify-content:center;color:#5A5F86!important;font-weight:800;line-height:1}
+.mit-fleer.zahl{color:#23264F!important;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-weight:400}
+.mit-fmarke{position:absolute;left:12px;top:10px;z-index:3;background:#ffffff!important;color:#23264F!important;border:2px solid #23264F!important;border-radius:999px;padding:2px 12px;font-weight:800;font-size:18px;line-height:1.2}
+.mit-fdann{flex:none;display:flex;align-items:center;gap:12px;min-height:0;overflow:hidden;padding:0 2px}
+.mit-fdann[hidden]{display:none}
+.mit-fzeile{display:flex;align-items:stretch;gap:8px;height:100%;min-width:0;overflow:hidden;box-sizing:border-box;padding:4px 0}
+.mit-fs{display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:2px solid #23264F!important;border-radius:12px;padding:0 6px}
+.mit-fs.kappe{box-shadow:inset 0 -9px 0 #23264F!important}
+.mit-fsname{background:#ffffff!important;color:#23264F!important;font-weight:800;border-radius:.28em;padding:0 .3em;line-height:1.15;white-space:nowrap}
+.mit-fschluss{align-self:center;color:#5A5F86!important;font-weight:800}
+/* Ruhige Darstellung: nichts springt, keine gestrichelte Vorschau */
+body.mitruhig .mit-r.an .mit-rohr,body.mitruhig .mit-g.an{animation:none}
+body.mitruhig .mit-rohr,body.mitruhig .mit-rz svg{transition:none}
+body.mitruhig .mit-rz.an svg{transform:none}
+body.mitruhig .mit-r.bald .mit-rohr{opacity:.28;outline:none!important}
+body.mitruhig .mit-g.bald{outline:none!important}
+/* Satz weitergeben: Link und QR-Code (Beta 16) */
+.qr-kasten{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.qr-bild{flex:0 0 auto;width:min(440px,80vw);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#ffffff!important;border-radius:12px;box-shadow:0 0 0 2px #DCDFF0!important}
+.qr-bild svg{display:block;width:100%;height:100%}
+.qr-bild p{margin:0 16px;text-align:center}
+.qr-text{flex:1 1 260px;min-width:0}
+.qr-titel{margin:0 0 6px;font-weight:800;font-size:20px;color:#23264F!important}
+.dlg.qrgross{max-width:min(1180px,96vw)}
+.qr-kasten.gross .qr-bild{width:min(64vh,88vw)}
 
 </style>
 </head>
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 15</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 16</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1093,6 +1126,2730 @@ body.vk .mit-wahl .btn.vorlage:hover{border-color:#23264F!important}
 <div id="schicht"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+/* Entpacken der Satz-Codes SB2 aus Links und QR-Codes (seit Beta 16).
+   tiny-inflate 1.0.3 von Devon Govett, https://github.com/foliojs/tiny-inflate, unverändert bis auf die Hülle
+   (statt module.exports steht die Funktion unter SB_INFLATE) und zwei Schutzzeilen in tinf_inflate_block_data.
+
+MIT License
+
+Copyright (c) 2015-present Devon Govett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(function () {
+var TINF_OK = 0;
+var TINF_DATA_ERROR = -3;
+
+function Tree() {
+  this.table = new Uint16Array(16);   /* table of code length counts */
+  this.trans = new Uint16Array(288);  /* code -> symbol translation table */
+}
+
+function Data(source, dest) {
+  this.source = source;
+  this.sourceIndex = 0;
+  this.tag = 0;
+  this.bitcount = 0;
+  
+  this.dest = dest;
+  this.destLen = 0;
+  
+  this.ltree = new Tree();  /* dynamic length/symbol tree */
+  this.dtree = new Tree();  /* dynamic distance tree */
+}
+
+/* --------------------------------------------------- *
+ * -- uninitialized global data (static structures) -- *
+ * --------------------------------------------------- */
+
+var sltree = new Tree();
+var sdtree = new Tree();
+
+/* extra bits and base tables for length codes */
+var length_bits = new Uint8Array(30);
+var length_base = new Uint16Array(30);
+
+/* extra bits and base tables for distance codes */
+var dist_bits = new Uint8Array(30);
+var dist_base = new Uint16Array(30);
+
+/* special ordering of code length codes */
+var clcidx = new Uint8Array([
+  16, 17, 18, 0, 8, 7, 9, 6,
+  10, 5, 11, 4, 12, 3, 13, 2,
+  14, 1, 15
+]);
+
+/* used by tinf_decode_trees, avoids allocations every call */
+var code_tree = new Tree();
+var lengths = new Uint8Array(288 + 32);
+
+/* ----------------------- *
+ * -- utility functions -- *
+ * ----------------------- */
+
+/* build extra bits and base tables */
+function tinf_build_bits_base(bits, base, delta, first) {
+  var i, sum;
+
+  /* build bits table */
+  for (i = 0; i < delta; ++i) bits[i] = 0;
+  for (i = 0; i < 30 - delta; ++i) bits[i + delta] = i / delta | 0;
+
+  /* build base table */
+  for (sum = first, i = 0; i < 30; ++i) {
+    base[i] = sum;
+    sum += 1 << bits[i];
+  }
+}
+
+/* build the fixed huffman trees */
+function tinf_build_fixed_trees(lt, dt) {
+  var i;
+
+  /* build fixed length tree */
+  for (i = 0; i < 7; ++i) lt.table[i] = 0;
+
+  lt.table[7] = 24;
+  lt.table[8] = 152;
+  lt.table[9] = 112;
+
+  for (i = 0; i < 24; ++i) lt.trans[i] = 256 + i;
+  for (i = 0; i < 144; ++i) lt.trans[24 + i] = i;
+  for (i = 0; i < 8; ++i) lt.trans[24 + 144 + i] = 280 + i;
+  for (i = 0; i < 112; ++i) lt.trans[24 + 144 + 8 + i] = 144 + i;
+
+  /* build fixed distance tree */
+  for (i = 0; i < 5; ++i) dt.table[i] = 0;
+
+  dt.table[5] = 32;
+
+  for (i = 0; i < 32; ++i) dt.trans[i] = i;
+}
+
+/* given an array of code lengths, build a tree */
+var offs = new Uint16Array(16);
+
+function tinf_build_tree(t, lengths, off, num) {
+  var i, sum;
+
+  /* clear code length count table */
+  for (i = 0; i < 16; ++i) t.table[i] = 0;
+
+  /* scan symbol lengths, and sum code length counts */
+  for (i = 0; i < num; ++i) t.table[lengths[off + i]]++;
+
+  t.table[0] = 0;
+
+  /* compute offset table for distribution sort */
+  for (sum = 0, i = 0; i < 16; ++i) {
+    offs[i] = sum;
+    sum += t.table[i];
+  }
+
+  /* create code->symbol translation table (symbols sorted by code) */
+  for (i = 0; i < num; ++i) {
+    if (lengths[off + i]) t.trans[offs[lengths[off + i]]++] = i;
+  }
+}
+
+/* ---------------------- *
+ * -- decode functions -- *
+ * ---------------------- */
+
+/* get one bit from source stream */
+function tinf_getbit(d) {
+  /* check if tag is empty */
+  if (!d.bitcount--) {
+    /* load next tag */
+    d.tag = d.source[d.sourceIndex++];
+    d.bitcount = 7;
+  }
+
+  /* shift bit out of tag */
+  var bit = d.tag & 1;
+  d.tag >>>= 1;
+
+  return bit;
+}
+
+/* read a num bit value from a stream and add base */
+function tinf_read_bits(d, num, base) {
+  if (!num)
+    return base;
+
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+
+  var val = d.tag & (0xffff >>> (16 - num));
+  d.tag >>>= num;
+  d.bitcount -= num;
+  return val + base;
+}
+
+/* given a data stream and a tree, decode a symbol */
+function tinf_decode_symbol(d, t) {
+  while (d.bitcount < 24) {
+    d.tag |= d.source[d.sourceIndex++] << d.bitcount;
+    d.bitcount += 8;
+  }
+  
+  var sum = 0, cur = 0, len = 0;
+  var tag = d.tag;
+
+  /* get more bits while code value is above sum */
+  do {
+    cur = 2 * cur + (tag & 1);
+    tag >>>= 1;
+    ++len;
+
+    sum += t.table[len];
+    cur -= t.table[len];
+  } while (cur >= 0);
+  
+  d.tag = tag;
+  d.bitcount -= len;
+
+  return t.trans[sum + cur];
+}
+
+/* given a data stream, decode dynamic trees from it */
+function tinf_decode_trees(d, lt, dt) {
+  var hlit, hdist, hclen;
+  var i, num, length;
+
+  /* get 5 bits HLIT (257-286) */
+  hlit = tinf_read_bits(d, 5, 257);
+
+  /* get 5 bits HDIST (1-32) */
+  hdist = tinf_read_bits(d, 5, 1);
+
+  /* get 4 bits HCLEN (4-19) */
+  hclen = tinf_read_bits(d, 4, 4);
+
+  for (i = 0; i < 19; ++i) lengths[i] = 0;
+
+  /* read code lengths for code length alphabet */
+  for (i = 0; i < hclen; ++i) {
+    /* get 3 bits code length (0-7) */
+    var clen = tinf_read_bits(d, 3, 0);
+    lengths[clcidx[i]] = clen;
+  }
+
+  /* build code length tree */
+  tinf_build_tree(code_tree, lengths, 0, 19);
+
+  /* decode code lengths for the dynamic trees */
+  for (num = 0; num < hlit + hdist;) {
+    var sym = tinf_decode_symbol(d, code_tree);
+
+    switch (sym) {
+      case 16:
+        /* copy previous code length 3-6 times (read 2 bits) */
+        var prev = lengths[num - 1];
+        for (length = tinf_read_bits(d, 2, 3); length; --length) {
+          lengths[num++] = prev;
+        }
+        break;
+      case 17:
+        /* repeat code length 0 for 3-10 times (read 3 bits) */
+        for (length = tinf_read_bits(d, 3, 3); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      case 18:
+        /* repeat code length 0 for 11-138 times (read 7 bits) */
+        for (length = tinf_read_bits(d, 7, 11); length; --length) {
+          lengths[num++] = 0;
+        }
+        break;
+      default:
+        /* values 0-15 represent the actual code lengths */
+        lengths[num++] = sym;
+        break;
+    }
+  }
+
+  /* build dynamic trees */
+  tinf_build_tree(lt, lengths, 0, hlit);
+  tinf_build_tree(dt, lengths, hlit, hdist);
+}
+
+/* ----------------------------- *
+ * -- block inflate functions -- *
+ * ----------------------------- */
+
+/* given a stream and two trees, inflate a block of data */
+function tinf_inflate_block_data(d, lt, dt) {
+  while (1) {
+    /* Satzbaukasten: kaputte Daten, etwa ein abgeschnittener Link, beenden die Schleife mit einem Fehler */
+    if (d.destLen > d.dest.length || d.sourceIndex > d.source.length + 8) return TINF_DATA_ERROR;
+    var sym = tinf_decode_symbol(d, lt);
+    if (!(sym >= 0)) return TINF_DATA_ERROR;
+
+    /* check for end of block */
+    if (sym === 256) {
+      return TINF_OK;
+    }
+
+    if (sym < 256) {
+      d.dest[d.destLen++] = sym;
+    } else {
+      var length, dist, offs;
+      var i;
+
+      sym -= 257;
+
+      /* possibly get more bits from length code */
+      length = tinf_read_bits(d, length_bits[sym], length_base[sym]);
+
+      dist = tinf_decode_symbol(d, dt);
+
+      /* possibly get more bits from distance code */
+      offs = d.destLen - tinf_read_bits(d, dist_bits[dist], dist_base[dist]);
+
+      /* copy match */
+      for (i = offs; i < offs + length; ++i) {
+        d.dest[d.destLen++] = d.dest[i];
+      }
+    }
+  }
+}
+
+/* inflate an uncompressed block of data */
+function tinf_inflate_uncompressed_block(d) {
+  var length, invlength;
+  var i;
+  
+  /* unread from bitbuffer */
+  while (d.bitcount > 8) {
+    d.sourceIndex--;
+    d.bitcount -= 8;
+  }
+
+  /* get length */
+  length = d.source[d.sourceIndex + 1];
+  length = 256 * length + d.source[d.sourceIndex];
+
+  /* get one's complement of length */
+  invlength = d.source[d.sourceIndex + 3];
+  invlength = 256 * invlength + d.source[d.sourceIndex + 2];
+
+  /* check length */
+  if (length !== (~invlength & 0x0000ffff))
+    return TINF_DATA_ERROR;
+
+  d.sourceIndex += 4;
+
+  /* copy block */
+  for (i = length; i; --i)
+    d.dest[d.destLen++] = d.source[d.sourceIndex++];
+
+  /* make sure we start next block on a byte boundary */
+  d.bitcount = 0;
+
+  return TINF_OK;
+}
+
+/* inflate stream from source to dest */
+function tinf_uncompress(source, dest) {
+  var d = new Data(source, dest);
+  var bfinal, btype, res;
+
+  do {
+    /* read final block flag */
+    bfinal = tinf_getbit(d);
+
+    /* read block type (2 bits) */
+    btype = tinf_read_bits(d, 2, 0);
+
+    /* decompress block */
+    switch (btype) {
+      case 0:
+        /* decompress uncompressed block */
+        res = tinf_inflate_uncompressed_block(d);
+        break;
+      case 1:
+        /* decompress block with fixed huffman trees */
+        res = tinf_inflate_block_data(d, sltree, sdtree);
+        break;
+      case 2:
+        /* decompress block with dynamic huffman trees */
+        tinf_decode_trees(d, d.ltree, d.dtree);
+        res = tinf_inflate_block_data(d, d.ltree, d.dtree);
+        break;
+      default:
+        res = TINF_DATA_ERROR;
+    }
+
+    if (res !== TINF_OK)
+      throw new Error('Data error');
+
+  } while (!bfinal);
+
+  if (d.destLen < d.dest.length) {
+    if (typeof d.dest.slice === 'function')
+      return d.dest.slice(0, d.destLen);
+    else
+      return d.dest.subarray(0, d.destLen);
+  }
+  
+  return d.dest;
+}
+
+/* -------------------- *
+ * -- initialization -- *
+ * -------------------- */
+
+/* build fixed huffman trees */
+tinf_build_fixed_trees(sltree, sdtree);
+
+/* build extra bits and base tables */
+tinf_build_bits_base(length_bits, length_base, 4, 3);
+tinf_build_bits_base(dist_bits, dist_base, 2, 1);
+
+/* fix a special case */
+length_bits[28] = 0;
+length_base[28] = 258;
+
+(typeof window !== "undefined" ? window : globalThis).SB_INFLATE = tinf_uncompress;
+})();
+
+/* QR-Codes für Links zu Sätzen (seit Beta 16).
+   qrcode-generator 2.0.4 von Kazuhiko Arase, https://github.com/kazuhikoarase/qrcode-generator, unverändert bis auf die Hülle:
+   statt des Moduls am Ende steht die Funktion unter SB_QR. QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED.
+
+MIT License
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+(function () {
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+(typeof window !== "undefined" ? window : globalThis).SB_QR = qrcode;
+})();
+
 /* erzeugt von tools/prep.py · Notenzeichen aus der Schrift Emmentaler (LilyPond), GPL mit Schriftausnahme und SIL OFL */
 var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 1.280 -1.876C1.656 -2.312 2.000 -2.760 2.000 -3.332C2.000 -3.784 1.752 -4.428 1.468 -4.764C1.456 -4.776 1.444 -4.776 1.428 -4.776C1.416 -4.776 1.400 -4.772 1.388 -4.764C1.012 -4.492 0.792 -4.056 0.792 -3.596C0.792 -3.388 0.796 -3.184 0.820 -2.976C0.852 -2.716 0.924 -2.460 1.000 -2.212C0.532 -1.672 0.008 -1.156 0.008 -0.448C0.008 0.360 0.588 1.048 1.340 1.048C1.464 1.048 1.580 1.036 1.696 1.016C1.708 1.140 1.712 1.260 1.712 1.384C1.712 1.456 1.708 1.532 1.704 1.604C1.680 2.000 1.436 2.368 1.052 2.368C0.856 2.368 0.688 2.264 0.584 2.108C0.624 2.124 0.664 2.132 0.708 2.132C0.916 2.132 1.088 1.960 1.088 1.752C1.088 1.528 0.924 1.340 0.708 1.340C0.472 1.340 0.260 1.520 0.260 1.752C0.260 2.188 0.608 2.540 1.040 2.540C1.512 2.540 1.844 2.108 1.872 1.628C1.876 1.552 1.880 1.472 1.880 1.396C1.880 1.256 1.872 1.116 1.860 0.976C1.964 0.944 2.064 0.900 2.152 0.832C2.448 0.608 2.580 0.296 2.580 -0.008C2.580 -0.540 2.176 -1.052 1.556 -1.052C1.540 -1.052 1.520 -1.048 1.504 -1.048ZM1.844 0.812C1.788 0.320 1.700 -0.140 1.604 -0.604C2.032 -0.560 2.296 -0.204 2.296 0.156C2.296 0.432 2.116 0.716 1.844 0.812ZM0.296 -0.112C0.296 -0.752 0.720 -1.240 1.148 -1.724C1.216 -1.492 1.276 -1.256 1.332 -1.024C0.924 -0.932 0.692 -0.588 0.692 -0.236C0.692 0.044 0.840 0.332 1.160 0.504C1.172 0.508 1.184 0.512 1.196 0.512C1.244 0.512 1.284 0.468 1.284 0.424C1.284 0.404 1.276 0.384 1.256 0.364C1.032 0.236 0.932 0.048 0.932 -0.128C0.932 -0.360 1.112 -0.572 1.428 -0.604C1.532 -0.128 1.624 0.344 1.680 0.852C1.572 0.868 1.464 0.876 1.352 0.876C0.812 0.876 0.296 0.428 0.296 -0.112ZM1.632 -4.180C1.696 -3.980 1.712 -3.884 1.712 -3.664C1.712 -3.160 1.448 -2.756 1.128 -2.368C1.056 -2.612 0.984 -2.848 0.984 -3.144C0.984 -3.584 1.236 -3.988 1.632 -4.180Z","w":2.564},"r4":{"d":"M-0.092 0.464C-0.092 0.680 0.096 1.056 0.276 1.272C0.284 1.280 0.292 1.280 0.300 1.280C0.324 1.280 0.344 1.252 0.324 1.228C0.256 1.148 0.212 0.992 0.212 0.852C0.212 0.688 0.260 0.584 0.424 0.584C0.560 0.584 0.740 0.652 0.812 0.736C0.824 0.752 0.844 0.760 0.860 0.760C0.892 0.760 0.924 0.732 0.924 0.696C0.924 0.684 0.920 0.668 0.908 0.656L0.572 0.260C0.504 0.180 0.476 0.080 0.476 -0.016C0.476 -0.140 0.524 -0.260 0.624 -0.348C0.772 -0.480 0.972 -0.608 0.972 -0.744C0.972 -0.776 0.960 -0.808 0.932 -0.844L0.328 -1.564C0.316 -1.580 0.300 -1.584 0.284 -1.584C0.252 -1.584 0.216 -1.560 0.216 -1.524C0.216 -1.512 0.220 -1.496 0.232 -1.484L0.372 -1.316C0.440 -1.236 0.472 -1.136 0.472 -1.040C0.472 -0.916 0.424 -0.796 0.324 -0.708C0.176 -0.576 -0.024 -0.448 -0.024 -0.312C-0.024 -0.280 -0.012 -0.248 0.016 -0.212L0.544 0.420C0.380 0.348 0.200 0.296 0.068 0.296C-0.048 0.296 -0.092 0.352 -0.092 0.464Z","w":0.948},"r8":{"d":"M0.288 1.000C0.320 1.028 0.360 1.040 0.400 1.040C0.440 1.040 0.476 1.028 0.508 1.000L1.000 -0.680C0.980 -0.728 0.912 -0.728 0.888 -0.680C0.860 -0.620 0.708 -0.428 0.644 -0.428C0.528 -0.428 0.544 -0.552 0.504 -0.664C0.472 -0.760 0.380 -0.820 0.280 -0.820C0.120 -0.820 -0.012 -0.692 -0.012 -0.532C-0.012 -0.348 0.152 -0.216 0.336 -0.216C0.480 -0.216 0.620 -0.256 0.756 -0.304Z","w":1.0},"flagUp":{"d":"M0.000 1.000C0.284 1.300 0.660 1.720 0.660 2.132C0.660 2.396 0.596 2.656 0.492 2.900C0.480 2.964 0.532 3.008 0.584 3.008C0.612 3.008 0.644 2.992 0.664 2.960C0.768 2.696 0.828 2.416 0.828 2.132C0.828 1.344 0.000 0.788 0.000 0.000L-0.064 0.000L-0.064 1.500L0.000 1.500Z","w":0.828},"flagDown":{"d":"M0.000 -1.000L0.000 -1.500L-0.064 -1.500L-0.064 0.000L0.000 0.000C0.000 -0.812 1.068 -1.224 1.068 -2.036C1.068 -2.284 1.008 -2.528 0.908 -2.752C0.888 -2.784 0.856 -2.796 0.828 -2.796C0.776 -2.796 0.724 -2.752 0.736 -2.688C0.836 -2.484 0.896 -2.264 0.896 -2.036C0.896 -1.592 0.388 -1.236 0.000 -1.000Z","w":1.064},"sharp":{"d":"M0.000 -0.476L0.000 -0.236C0.000 -0.192 0.036 -0.156 0.080 -0.156C0.088 -0.156 0.100 -0.156 0.108 -0.160L0.236 -0.204L0.236 0.436L0.052 0.500C0.020 0.512 0.000 0.544 0.000 0.576L0.000 0.816C0.000 0.860 0.036 0.896 0.080 0.896C0.088 0.896 0.100 0.896 0.108 0.892L0.236 0.844L0.236 1.424C0.236 1.464 0.268 1.500 0.308 1.500C0.348 1.500 0.384 1.464 0.384 1.424L0.384 0.792L0.716 0.668L0.716 1.248C0.716 1.288 0.752 1.324 0.792 1.324C0.832 1.324 0.864 1.288 0.864 1.248L0.864 0.616L1.048 0.548C1.080 0.536 1.100 0.508 1.100 0.476L1.100 0.236C1.100 0.192 1.064 0.156 1.020 0.156C1.012 0.156 1.000 0.156 0.992 0.160L0.864 0.204L0.864 -0.436L1.048 -0.500C1.080 -0.512 1.100 -0.544 1.100 -0.576L1.100 -0.816C1.100 -0.860 1.064 -0.896 1.020 -0.896C1.012 -0.896 1.000 -0.896 0.992 -0.892L0.864 -0.844L0.864 -1.424C0.864 -1.464 0.832 -1.500 0.792 -1.500C0.752 -1.500 0.716 -1.464 0.716 -1.424L0.716 -0.792L0.384 -0.668L0.384 -1.248C0.384 -1.288 0.348 -1.324 0.308 -1.324C0.268 -1.324 0.236 -1.288 0.236 -1.248L0.236 -0.616L0.052 -0.548C0.020 -0.536 0.000 -0.508 0.000 -0.476ZM0.716 -0.380L0.716 0.260L0.384 0.380L0.384 -0.260Z","w":1.1},"flat":{"d":"M0.108 -0.164C0.112 -0.296 0.196 -0.416 0.320 -0.416C0.436 -0.416 0.492 -0.280 0.492 -0.148C0.492 0.088 0.300 0.256 0.120 0.408C0.108 0.320 0.104 0.232 0.104 0.144L0.104 0.100ZM-0.060 0.552C-0.060 0.608 -0.020 0.652 0.032 0.652C0.116 0.652 0.152 0.552 0.212 0.500C0.456 0.292 0.800 0.144 0.800 -0.176C0.800 -0.392 0.652 -0.584 0.444 -0.584C0.312 -0.584 0.180 -0.532 0.080 -0.448L0.108 -1.828C0.076 -1.848 0.036 -1.860 0.000 -1.860C-0.036 -1.860 -0.076 -1.848 -0.108 -1.828Z","w":0.8},"natural":{"d":"M-0.028 -1.500L0.000 0.780C0.000 0.820 0.032 0.848 0.072 0.848L0.084 0.848L0.508 0.768L0.500 1.500C0.532 1.516 0.564 1.528 0.596 1.528C0.628 1.528 0.664 1.516 0.696 1.500L0.668 -0.780C0.668 -0.820 0.636 -0.848 0.596 -0.848L0.584 -0.848L0.160 -0.768L0.168 -1.500C0.136 -1.516 0.104 -1.528 0.072 -1.528C0.040 -1.528 0.004 -1.516 -0.028 -1.500ZM0.524 -0.448L0.512 0.380L0.144 0.448L0.156 -0.380Z","w":0.664},"n4":{"d":"M0.816 -1.228C0.788 -1.208 0.784 -1.172 0.784 -1.140L0.784 -0.616L0.116 -0.616L1.252 -1.936C1.276 -1.964 1.248 -2.004 1.204 -2.004C1.196 -2.004 1.192 -2.004 1.184 -2.000C1.092 -1.972 0.996 -1.948 0.900 -1.948C0.804 -1.948 0.708 -1.972 0.616 -2.000L0.604 -2.000C0.576 -2.000 0.552 -1.972 0.552 -1.936C0.552 -1.444 0.320 -0.988 0.000 -0.616C-0.004 -0.612 -0.008 -0.604 -0.008 -0.592C-0.008 -0.556 0.024 -0.500 0.116 -0.500L0.784 -0.500L0.784 -0.468C0.784 -0.276 0.672 -0.092 0.492 -0.092C0.460 -0.092 0.444 -0.072 0.444 -0.048C0.444 -0.024 0.460 0.000 0.492 0.000C0.668 0.000 0.840 -0.052 1.016 -0.052C1.192 -0.052 1.364 0.000 1.540 0.000C1.572 0.000 1.588 -0.024 1.588 -0.048C1.588 -0.072 1.572 -0.092 1.540 -0.092C1.360 -0.092 1.252 -0.276 1.252 -0.468L1.252 -0.500L1.540 -0.500C1.580 -0.500 1.600 -0.532 1.600 -0.560C1.600 -0.588 1.580 -0.616 1.540 -0.616L1.252 -0.616L1.252 -1.596C1.252 -1.632 1.224 -1.652 1.200 -1.652C1.184 -1.652 1.172 -1.644 1.164 -1.628C1.132 -1.560 1.100 -1.488 1.056 -1.428C0.992 -1.344 0.904 -1.284 0.816 -1.228Z","w":1.6},"n3":{"d":"M0.600 -1.908C0.796 -1.908 0.868 -1.760 0.868 -1.544L0.868 -1.512C0.868 -1.288 0.864 -1.116 0.668 -1.116L0.348 -1.116C0.308 -1.116 0.292 -1.088 0.292 -1.060C0.292 -1.032 0.308 -1.000 0.348 -1.000L0.668 -1.000C0.860 -1.000 0.868 -0.840 0.868 -0.624L0.868 -0.560C0.868 -0.336 0.812 -0.092 0.616 -0.092C0.492 -0.092 0.364 -0.132 0.364 -0.240C0.364 -0.340 0.524 -0.352 0.524 -0.452C0.524 -0.596 0.408 -0.716 0.264 -0.716C0.120 -0.716 0.000 -0.596 0.000 -0.452C0.000 -0.168 0.300 0.000 0.616 0.000C1.016 0.000 1.332 -0.192 1.332 -0.560C1.332 -0.744 1.272 -0.896 1.108 -0.972C1.072 -0.988 1.052 -1.024 1.052 -1.060C1.052 -1.096 1.072 -1.128 1.108 -1.144C1.260 -1.216 1.276 -1.372 1.276 -1.544C1.276 -1.868 0.964 -2.000 0.600 -2.000C0.320 -2.000 0.052 -1.844 0.052 -1.588C0.052 -1.460 0.156 -1.356 0.284 -1.356C0.412 -1.356 0.512 -1.460 0.512 -1.588C0.512 -1.676 0.372 -1.688 0.372 -1.776C0.372 -1.872 0.488 -1.908 0.600 -1.908Z","w":1.332},"n2":{"d":"M0.408 -0.540C0.792 -0.784 1.392 -0.816 1.392 -1.420C1.392 -1.772 1.040 -2.000 0.660 -2.000C0.340 -2.000 0.052 -1.792 0.052 -1.488C0.052 -1.336 0.176 -1.212 0.328 -1.212C0.480 -1.212 0.604 -1.336 0.604 -1.488C0.604 -1.596 0.464 -1.652 0.464 -1.760C0.464 -1.852 0.560 -1.908 0.660 -1.908C0.864 -1.908 0.928 -1.656 0.928 -1.420C0.928 -0.708 0.000 -0.740 0.000 -0.044C0.000 -0.016 0.024 0.000 0.048 0.000C0.068 0.000 0.088 -0.016 0.092 -0.044C0.104 -0.184 0.220 -0.264 0.340 -0.264C0.408 -0.264 0.480 -0.240 0.532 -0.176C0.632 -0.056 0.772 0.000 0.916 0.000C1.108 0.000 1.468 -0.152 1.468 -0.420C1.468 -0.448 1.444 -0.468 1.420 -0.468C1.400 -0.468 1.384 -0.456 1.376 -0.432C1.356 -0.352 1.284 -0.316 1.200 -0.316C1.120 -0.316 1.020 -0.348 0.936 -0.408C0.796 -0.508 0.648 -0.552 0.516 -0.552C0.480 -0.552 0.444 -0.548 0.408 -0.540Z","w":1.464},"n6":{"d":"M0.680 -1.036C0.908 -1.036 0.924 -0.832 0.924 -0.564C0.924 -0.296 0.908 -0.092 0.680 -0.092C0.476 -0.092 0.468 -0.264 0.468 -0.492L0.468 -0.564L0.468 -0.636C0.468 -0.864 0.476 -1.036 0.680 -1.036ZM0.468 -1.064C0.468 -1.160 0.460 -1.256 0.460 -1.352C0.460 -1.648 0.496 -1.908 0.760 -1.908C0.848 -1.908 0.940 -1.864 0.940 -1.784C0.940 -1.688 0.780 -1.684 0.780 -1.588C0.780 -1.444 0.900 -1.324 1.044 -1.324C1.188 -1.324 1.304 -1.444 1.304 -1.588C1.304 -1.844 1.040 -2.000 0.760 -2.000C0.288 -2.000 0.000 -1.512 0.000 -1.000C0.000 -0.496 0.232 0.000 0.680 0.000C1.084 0.000 1.360 -0.184 1.360 -0.564C1.360 -0.944 1.084 -1.128 0.680 -1.128C0.600 -1.128 0.528 -1.104 0.468 -1.064Z","w":1.356},"n8":{"d":"M1.044 -1.148L0.596 -1.408C0.512 -1.456 0.472 -1.540 0.472 -1.624C0.472 -1.764 0.580 -1.908 0.764 -1.908C1.000 -1.908 1.220 -1.776 1.220 -1.560C1.220 -1.404 1.144 -1.268 1.044 -1.148ZM1.168 -1.076C1.292 -1.216 1.392 -1.376 1.392 -1.560C1.392 -1.844 1.084 -2.000 0.764 -2.000C0.308 -2.000 0.068 -1.736 0.068 -1.464C0.068 -1.316 0.140 -1.164 0.288 -1.052C0.144 -0.908 0.000 -0.760 0.000 -0.560C0.000 -0.216 0.356 0.000 0.732 0.000C1.224 0.000 1.488 -0.284 1.488 -0.576C1.488 -0.760 1.384 -0.952 1.168 -1.076ZM0.412 -0.976L0.936 -0.672C1.036 -0.616 1.076 -0.520 1.076 -0.424C1.076 -0.260 0.948 -0.092 0.732 -0.092C0.440 -0.092 0.176 -0.284 0.176 -0.560C0.176 -0.732 0.288 -0.856 0.412 -0.976Z","w":1.464},"fclef":{"d":"M2.228 0.500C2.228 0.612 2.320 0.704 2.432 0.704C2.544 0.704 2.636 0.612 2.636 0.500C2.636 0.388 2.544 0.296 2.432 0.296C2.320 0.296 2.228 0.388 2.228 0.500ZM2.228 -0.500C2.228 -0.388 2.320 -0.296 2.432 -0.296C2.544 -0.296 2.636 -0.388 2.636 -0.500C2.636 -0.612 2.544 -0.704 2.432 -0.704C2.320 -0.704 2.228 -0.612 2.228 -0.500ZM0.928 -1.052C0.408 -1.052 0.000 -0.608 0.000 -0.076C0.000 0.160 0.208 0.348 0.448 0.348C0.672 0.348 0.848 0.156 0.848 -0.076C0.848 -0.296 0.668 -0.476 0.448 -0.476C0.400 -0.476 0.356 -0.464 0.312 -0.444C0.412 -0.732 0.632 -0.948 0.928 -0.948C1.360 -0.948 1.612 -0.488 1.612 -0.008C1.612 0.904 0.772 1.492 -0.036 1.964C-0.048 1.976 -0.052 1.988 -0.052 2.000C-0.052 2.028 -0.028 2.052 0.000 2.052C0.012 2.052 0.024 2.048 0.036 2.036C1.048 1.608 2.100 1.004 2.100 -0.048C2.100 -0.700 1.616 -1.052 0.928 -1.052Z","w":2.68},"cclef":{"d":"M1.272 0.000C1.272 -0.132 1.300 -0.292 1.452 -0.292C1.568 -0.292 1.680 -0.168 1.804 -0.168C2.296 -0.168 2.720 -0.524 2.720 -1.000C2.720 -1.676 2.348 -2.000 1.660 -2.000C1.328 -2.000 1.052 -1.756 1.052 -1.432C1.052 -1.264 1.188 -1.124 1.356 -1.124C1.524 -1.124 1.660 -1.264 1.660 -1.432C1.660 -1.588 1.464 -1.580 1.464 -1.736C1.464 -1.828 1.560 -1.888 1.660 -1.888C2.124 -1.888 2.220 -1.528 2.220 -1.000C2.220 -0.576 2.172 -0.280 1.804 -0.280C1.516 -0.280 1.328 -0.564 1.328 -0.876C1.328 -0.912 1.300 -0.932 1.272 -0.932C1.244 -0.932 1.220 -0.912 1.220 -0.876C1.220 -0.572 1.096 -0.288 0.884 -0.076L0.884 -1.960C0.884 -1.984 0.868 -2.000 0.844 -2.000L0.760 -2.000C0.736 -2.000 0.720 -1.984 0.720 -1.960L0.720 1.960C0.720 1.984 0.736 2.000 0.760 2.000L0.844 2.000C0.868 2.000 0.884 1.984 0.884 1.960L0.884 0.076C1.096 0.288 1.220 0.572 1.220 0.876C1.220 0.912 1.244 0.932 1.272 0.932C1.300 0.932 1.328 0.912 1.328 0.876C1.328 0.564 1.516 0.280 1.804 0.280C2.172 0.280 2.220 0.576 2.220 1.000C2.220 1.528 2.124 1.888 1.660 1.888C1.560 1.888 1.464 1.828 1.464 1.736C1.464 1.580 1.660 1.588 1.660 1.432C1.660 1.264 1.524 1.124 1.356 1.124C1.188 1.124 1.052 1.264 1.052 1.432C1.052 1.756 1.328 2.000 1.660 2.000C2.348 2.000 2.720 1.676 2.720 1.000C2.720 0.524 2.296 0.168 1.804 0.168C1.680 0.168 1.568 0.292 1.452 0.292C1.300 0.292 1.272 0.132 1.272 0.000ZM0.516 2.000C0.540 2.000 0.556 1.984 0.556 1.960L0.556 -1.960C0.556 -1.984 0.540 -2.000 0.516 -2.000L0.040 -2.000C0.016 -2.000 0.000 -1.984 0.000 -1.960L0.000 1.960C0.000 1.984 0.016 2.000 0.040 2.000Z","w":2.72},"percclef":{"d":"M1.960 1.000C1.984 1.000 2.000 0.984 2.000 0.960L2.000 -0.960C2.000 -0.984 1.984 -1.000 1.960 -1.000L1.592 -1.000C1.568 -1.000 1.552 -0.984 1.552 -0.960L1.552 0.960C1.552 0.984 1.568 1.000 1.592 1.000ZM1.080 1.000C1.104 1.000 1.120 0.984 1.120 0.960L1.120 -0.960C1.120 -0.984 1.104 -1.000 1.080 -1.000L0.708 -1.000C0.684 -1.000 0.668 -0.984 0.668 -0.960L0.668 0.960C0.668 0.984 0.684 1.000 0.708 1.000Z","w":2.0},"tabclef":{"d":"M1.068 1.700C1.068 1.672 1.056 1.648 1.040 1.636C0.996 1.612 0.964 1.560 0.964 1.500C0.964 1.380 1.088 1.272 1.244 1.220C1.208 1.436 1.172 1.732 1.172 1.872L1.172 1.904C1.172 2.288 1.076 2.684 0.816 2.684C0.700 2.684 0.636 2.596 0.556 2.544C0.548 2.536 0.540 2.536 0.528 2.536C0.480 2.536 0.432 2.596 0.432 2.640C0.432 2.656 0.436 2.668 0.448 2.676C0.560 2.752 0.656 2.888 0.832 2.888C1.132 2.888 1.388 2.488 1.468 2.080C1.504 1.892 1.584 1.448 1.628 1.200C1.804 1.232 1.948 1.324 1.948 1.504C1.948 1.656 1.816 1.812 1.672 1.812C1.620 1.812 1.600 1.864 1.600 1.908C1.600 1.940 1.608 1.968 1.632 1.968C1.840 1.968 2.036 2.036 2.036 2.224C2.036 2.436 1.828 2.596 1.656 2.596C1.588 2.596 1.524 2.572 1.480 2.512C1.472 2.500 1.456 2.496 1.440 2.496C1.392 2.496 1.328 2.548 1.328 2.596C1.328 2.608 1.332 2.620 1.340 2.628C1.452 2.776 1.608 2.836 1.772 2.836C2.112 2.836 2.488 2.564 2.488 2.204C2.488 1.984 2.312 1.884 2.080 1.840C2.232 1.744 2.356 1.604 2.356 1.400C2.356 1.076 1.912 0.988 1.496 0.988C1.032 0.988 0.560 1.180 0.560 1.508C0.560 1.684 0.716 1.808 0.896 1.808C0.976 1.808 1.068 1.796 1.068 1.700ZM1.204 0.332C1.260 0.416 1.356 0.464 1.484 0.464C1.572 0.464 1.708 0.448 1.708 0.348C1.708 0.316 1.696 0.288 1.676 0.288C1.660 0.288 1.644 0.292 1.628 0.292C1.504 0.292 1.416 0.240 1.372 0.160C1.496 0.028 1.612 -0.104 1.720 -0.244C1.740 0.020 1.780 0.276 1.844 0.520C1.876 0.636 1.928 0.752 2.056 0.752C2.188 0.752 2.288 0.652 2.404 0.616C2.440 0.604 2.452 0.572 2.452 0.540C2.452 0.504 2.436 0.472 2.416 0.472L2.408 0.476C2.336 0.500 2.260 0.552 2.196 0.552C2.124 0.552 2.112 0.496 2.112 0.432L2.112 0.396C2.140 -0.072 2.160 -0.540 2.176 -1.004C2.180 -1.012 2.184 -1.020 2.184 -1.028C2.184 -1.092 2.072 -1.152 1.956 -1.152C1.860 -1.152 1.764 -1.112 1.728 -1.004C1.572 -0.536 1.272 -0.068 0.872 0.340C0.768 0.448 0.644 0.556 0.508 0.556C0.428 0.556 0.372 0.512 0.308 0.484C0.300 0.480 0.288 0.476 0.280 0.476C0.224 0.476 0.180 0.544 0.180 0.588C0.180 0.604 0.188 0.620 0.200 0.624C0.304 0.668 0.380 0.752 0.512 0.752C0.748 0.752 1.032 0.496 1.204 0.332ZM1.152 -2.160C1.152 -2.192 1.140 -2.220 1.120 -2.232C1.064 -2.260 1.024 -2.332 1.024 -2.404C1.024 -2.600 1.272 -2.684 1.476 -2.684C1.512 -2.684 1.556 -2.676 1.604 -2.664C1.568 -2.432 1.524 -2.012 1.516 -1.832C1.504 -1.540 1.400 -1.232 1.176 -1.232C1.048 -1.232 0.968 -1.356 0.876 -1.416C0.868 -1.420 0.856 -1.424 0.848 -1.424C0.804 -1.424 0.756 -1.364 0.756 -1.320C0.756 -1.304 0.760 -1.292 0.772 -1.284C0.908 -1.196 1.024 -1.028 1.232 -1.028C1.532 -1.028 1.796 -1.384 1.884 -1.768C1.920 -1.936 1.988 -2.304 2.024 -2.540C2.076 -2.524 2.140 -2.516 2.200 -2.516C2.412 -2.516 2.632 -2.620 2.792 -2.800C2.796 -2.804 2.800 -2.808 2.800 -2.816C2.800 -2.848 2.752 -2.892 2.708 -2.892C2.696 -2.892 2.684 -2.888 2.672 -2.880C2.540 -2.776 2.384 -2.716 2.232 -2.716C2.024 -2.716 1.744 -2.880 1.548 -2.880C1.120 -2.880 0.620 -2.780 0.620 -2.400C0.620 -2.208 0.788 -2.064 0.984 -2.064C1.060 -2.064 1.152 -2.068 1.152 -2.160Z","w":2.8},"h4":{"d":"M0.872 -0.544C0.708 -0.544 0.548 -0.492 0.408 -0.408C0.220 -0.296 0.000 -0.096 0.000 0.188C0.000 0.432 0.212 0.544 0.432 0.544C0.596 0.544 0.756 0.492 0.896 0.408C1.084 0.296 1.304 0.096 1.304 -0.188C1.304 -0.432 1.092 -0.544 0.872 -0.544Z","w":1.304},"h2":{"d":"M1.256 -0.260C1.256 -0.220 1.240 -0.180 1.212 -0.148C1.132 -0.048 0.944 0.068 0.796 0.164C0.648 0.260 0.464 0.384 0.340 0.420C0.324 0.424 0.308 0.424 0.292 0.424C0.208 0.424 0.124 0.356 0.124 0.260C0.124 0.220 0.136 0.180 0.164 0.148C0.244 0.048 0.432 -0.068 0.580 -0.164C0.728 -0.260 0.916 -0.384 1.040 -0.420C1.056 -0.424 1.072 -0.424 1.088 -0.424C1.172 -0.424 1.256 -0.356 1.256 -0.260ZM1.048 -0.544C0.752 -0.544 0.508 -0.488 0.296 -0.344C0.168 -0.256 0.092 -0.116 0.044 0.032C0.020 0.104 0.000 0.184 0.000 0.260C0.000 0.460 0.148 0.544 0.332 0.544C0.628 0.544 0.868 0.488 1.080 0.344C1.208 0.256 1.288 0.116 1.336 -0.032C1.360 -0.104 1.376 -0.184 1.376 -0.260C1.376 -0.460 1.232 -0.544 1.048 -0.544Z","w":1.376},"h1":{"d":"M0.852 -0.448C1.160 -0.448 1.388 -0.212 1.388 0.096C1.388 0.276 1.312 0.448 1.112 0.448C0.804 0.448 0.576 0.212 0.576 -0.096C0.576 -0.276 0.652 -0.448 0.852 -0.448ZM1.964 0.000C1.964 -0.172 1.828 -0.300 1.676 -0.384C1.464 -0.500 1.220 -0.544 0.980 -0.544C0.740 -0.544 0.500 -0.500 0.288 -0.384C0.136 -0.300 0.000 -0.172 0.000 0.000C0.000 0.172 0.136 0.300 0.288 0.384C0.500 0.500 0.740 0.544 0.980 0.544C1.220 0.544 1.464 0.500 1.676 0.384C1.828 0.300 1.964 0.172 1.964 0.000Z","w":1.96},"dot":{"d":"M0.000 0.000C0.000 0.124 0.100 0.224 0.224 0.224C0.348 0.224 0.448 0.124 0.448 0.000C0.448 -0.124 0.348 -0.224 0.224 -0.224C0.100 -0.224 0.000 -0.124 0.000 0.000Z","w":0.448},"r1":{"d":"M1.460 0.624C1.484 0.624 1.500 0.608 1.500 0.584L1.500 0.040C1.500 0.016 1.484 0.000 1.460 0.000L0.040 0.000C0.016 0.000 0.000 0.016 0.000 0.040L0.000 0.584C0.000 0.608 0.016 0.624 0.040 0.624Z","w":1.5},"r2":{"d":"M1.460 0.000C1.484 0.000 1.500 -0.016 1.500 -0.040L1.500 -0.584C1.500 -0.608 1.484 -0.624 1.460 -0.624L0.040 -0.624C0.016 -0.624 0.000 -0.608 0.000 -0.584L0.000 -0.040C0.000 -0.016 0.016 0.000 0.040 0.000Z","w":1.5}},"HELV":{"r":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"b":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]},"QR":["11111110111100111001101100100111101111111","10000010111001011100111110101010101000001","10111010011100010011011101111100101011101","10111010100010011011011010010001101011101","10111010011010100111010010011101001011101","10000010011011101101010011100001101000001","11111110101010101010101010101010101111111","00000000101101001110001110101100100000000","10110111011101110011000000000111101001011","01011001111110111001100111001011111110101","01001010100011010100011111101110001000110","10101000100011111011001011100000111100001","11011011000101100111000101110101100101111","00010101011100011100010100101110111000101","10101111100000011000001011011111101100011","11011000010001000011110010001000001111000","00111010110110111011111111111010100010010","11110000000001110100101110110000110101000","00010010111010100100110011111010110011100","00001000010100001000101001101110001101110","11100111010010101011101001110001001111111","11001100001001111111101101001001111010011","10110011111000010010001101001100011010110","01110100010001000011100011001010001110000","11001111101101111000001011110100000001100","11101000001010111011011010111001101001111","01000110100010000011100011001101101101011","10110001101101101001011100111011110101010","01000011111110110010011001011011100111000","00111000000001010011001011101001101101010","10111011100110111000110111011001011011100","00000100101111110110101010100111001111101","01001110110111101111010110001110111111101","00000000100100111001100100100111100010111","11111110100101000100011110100011101011010","10000010110011100010011011110100100010001","10111010001001001010011000000000111110100","10111010101001101111000010011100100010010","10111010111011001101000010001010000101011","10000010010111101011011110100011101011010","11111110110110111010011101000011111000010"],"PADLET":"https://padlet.com/Music_Teacher/satzbaukasten-beta-ruckmeldungen-s025rsxacahpepxpxo9p"};
 
@@ -2441,12 +5198,37 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     while (b.length % 4) b += "=";
     return typeof atob === "function" ? decodeURIComponent(escape(atob(b))) : Buffer.from(b, "base64").toString("utf8");
   }
-  SB.alsCode = function (satz) {
+  // Kurze Schrift der Felder für SB2: je Feld ein Zeichen, „.“ ist leer. Röhren: a bis y für die Töne 48 bis 72, zwei Töne als Großbuchstabe
+  // und Kleinbuchstabe (Ce heißt 50 und 52). Rhythmus: a bis z für die Bewegungen 1 bis 26. Passt etwas nicht, bleibt die Liste mit Feldnummern.
+  function rasterKurz(st) {
+    var out = "", i, x;
+    for (i = 0; i < st.z.length; i++) {
+      x = st.z[i];
+      if (!x || !x.length) { out += "."; continue; }
+      if (st.art === "r") { if (x.length !== 1 || !(x[0] >= 1 && x[0] <= 26)) return null; out += String.fromCharCode(96 + x[0]); continue; }
+      if (x.length > 2 || !(x[0] >= 48 && x[0] <= 72) || (x.length === 2 && !(x[1] >= 48 && x[1] <= 72))) return null;
+      out += x.length === 1 ? String.fromCharCode(49 + x[0]) : String.fromCharCode(17 + x[0]) + String.fromCharCode(49 + x[1]);
+    }
+    return out.replace(/\.+$/, "");
+  }
+  function rasterAusKurz(t, becher) {                                     // zurück zu { Feld: [Töne] }; Unsinn fängt pruefeSatz ab
+    var z = {}, i = 0, f = 0, c;
+    t = String(t).slice(0, 20000);
+    while (i < t.length) {
+      c = t.charCodeAt(i++);
+      if (c === 46) { f++; continue; }
+      if (becher) z[f++] = [c - 96];
+      else if (c >= 65 && c <= 89) z[f++] = [c - 17, t.charCodeAt(i++) - 49];
+      else z[f++] = [c - 49];
+    }
+    return z;
+  }
+  function codeJson(satz, kurz) {
     var k = { v: 1, t: satz.titel, u: satz.unter, zz: satz.zz, bpm: satz.tempo, n: satz.takte, a: satz.akk, f: satz.teil, ab: satz.ablauf, fo: satz.folge || "", be: satz.be ? 1 : 0, kl: satz.klassen || "",
       tx: (satz.tx || []).some(function (x) { return x; }) ? satz.tx : undefined,
       s: satz.stimmen.map(function (st) {
-        var z = {};
-        st.z.forEach(function (x, i) { if (x) z[i] = x; });
+        var z = kurz ? rasterKurz(st) : null;
+        if (z === null) { z = {}; st.z.forEach(function (x, i) { if (x) z[i] = x; }); }
         var k = { n: st.name, a: st.art, z: z };
         if (st.art === "r" && st.ms) k.m = st.ms;
         if (st.art === "r" && st.mw) k.mw = 1;                               // Wörter der Bewegungen als Merksatz
@@ -2454,15 +5236,72 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         if (zkGilt(st)) { k.k = {}; st.zk.forEach(function (x, i) { if (x && !zellenGleich(x, st.z[i])) k.k[i] = x; }); }
         return k;
       }) };
-    return "SB1." + b64url(JSON.stringify(k));
+    return JSON.stringify(k);
+  }
+  SB.alsCode = function (satz) { return "SB1." + b64url(codeJson(satz)); };
+  /* Seit Beta 16: SB2 ist derselbe Inhalt, mit Deflate gepackt, davor die Länge in Bytes (7 Bit je Byte). Packen kann der Browser
+     selbst (CompressionStream), Entpacken übernimmt tiny-inflate (lib_inflate.js), damit Links auch in älteren Browsern aufgehen.
+     Kann der Browser nicht packen, bleibt es bei SB1. */
+  function bytesB64url(b) {
+    var bin = "", i;
+    for (i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+    return (typeof btoa === "function" ? btoa(bin) : Buffer.from(bin, "binary").toString("base64")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlBytes(code) {
+    var b = code.replace(/-/g, "+").replace(/_/g, "/"), bin, out, i;
+    while (b.length % 4) b += "=";
+    bin = typeof atob === "function" ? atob(b) : Buffer.from(b, "base64").toString("binary");
+    out = new Uint8Array(bin.length);
+    for (i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function utf8(bytes) {
+    if (typeof TextDecoder === "function") return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    var bin = ""; for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return decodeURIComponent(escape(bin));
+  }
+  SB.kannPacken = function () { return typeof CompressionStream === "function" && typeof Response === "function"; };
+  SB.alsCodeKurz = function (satz) {                                     // Versprechen auf den Code SB2, ohne Packen auf SB1
+    if (!SB.kannPacken() || typeof TextEncoder !== "function") return Promise.resolve(SB.alsCode(satz));
+    var roh = new TextEncoder().encode(codeJson(satz, true)), cs, art = "deflate-raw";
+    try { cs = new CompressionStream(art); } catch (e) { art = "deflate"; try { cs = new CompressionStream(art); } catch (e2) { return Promise.resolve(SB.alsCode(satz)); } }
+    var w = cs.writable.getWriter();
+    w.write(roh); w.close();
+    return new Response(cs.readable).arrayBuffer().then(function (ab) {
+      var d = new Uint8Array(ab);
+      if (art === "deflate") d = d.subarray(2, d.length - 4);             // zlib: zwei Bytes Kopf und vier Bytes Prüfsumme ab
+      var kopf = [], n = roh.length;
+      while (n >= 128) { kopf.push((n & 127) | 128); n = Math.floor(n / 128); }
+      kopf.push(n);
+      var alles = new Uint8Array(kopf.length + d.length);
+      alles.set(kopf, 0); alles.set(d, kopf.length);
+      return "SB2." + bytesB64url(alles);
+    }, function () { return SB.alsCode(satz); });
   };
-  SB.ausCode = function (code) {
-    var m = String(code).replace(/\s+/g, "").match(/SB1\.([A-Za-z0-9_-]+)/);
-    if (!m) throw new Error("Das ist kein Satz-Code. Er beginnt mit SB1.");
+  function entpacke(code) {                                               // SB2 zurück zum Text des Satzes
+    var b = b64urlBytes(code), n = 0, f = 1, i = 0;
+    for (; i < 4 && i < b.length; i++) { n += (b[i] & 127) * f; f *= 128; if (!(b[i] & 128)) break; }
+    if (i >= 4 || i >= b.length || n < 2 || n > 2000000) throw new Error("Länge");
+    var aus = new Uint8Array(n), inflate = (typeof window !== "undefined" ? window : globalThis).SB_INFLATE;
+    if (typeof inflate !== "function") throw new Error("Entpacken fehlt");
+    var r = inflate(b.subarray(i + 1), aus);
+    if (r.length !== n) throw new Error("Länge");
+    return utf8(r);
+  }
+  SB.ausCode = function (code) {                                         // nimmt auch einen ganzen Link mit #satz=
+    var m = String(code).replace(/\s+/g, "").match(/SB([12])\.([A-Za-z0-9_-]+)/), bm = !m && String(code).match(/[#?&]bsp=([^&#\s]+)/), name, b;
+    if (bm) {                                                             // kurzer Link auf einen unveränderten Satz der Bibliothek
+      try { name = decodeURIComponent(bm[1]); } catch (e) { name = bm[1]; }
+      b = (SB.BEISPIELE || []).filter(function (x) { return x.name === name; })[0];
+      if (!b) throw new Error("Den Satz „" + name.slice(0, 80) + "“ gibt es in dieser Fassung der App nicht.");
+      return b.bau();
+    }
+    if (!m) throw new Error("Das ist kein Satz-Code. Er beginnt mit SB1 oder SB2, ein Link enthält #satz= oder #bsp=.");
     var k;
-    try { k = JSON.parse(b64urlZurueck(m[1])); } catch (e) { throw new Error("Der Code ist unvollständig oder beschädigt."); }
+    try { k = JSON.parse(m[1] === "2" ? entpacke(m[2]) : b64urlZurueck(m[2])); } catch (e) { throw new Error("Der Code ist unvollständig oder beschädigt."); }
+    if (!k || typeof k !== "object") throw new Error("Der Code ist unvollständig oder beschädigt.");
     return SB.pruefeSatz({ v: 1, titel: k.t, unter: k.u, zz: k.zz, tempo: k.bpm, takte: k.n, akk: k.a, teil: k.f, ablauf: k.ab, folge: k.fo, be: !!k.be, klassen: k.kl, tx: k.tx,
-      stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: st.z, zkDuenn: st.k, ms: st.m, mw: st.mw, lt: st.lt }; }) });
+      stimmen: (k.s || []).map(function (st) { return { name: st.n, art: st.a, zDuenn: typeof st.z === "string" ? rasterAusKurz(st.z, st.a === "r") : st.z, zkDuenn: st.k, ms: st.m, mw: st.mw, lt: st.lt }; }) });
   };
   SB.pruefeSatz = function (s) {                                         // fremde Daten in einen gültigen Satz überführen
     var zz = SB.TAKTE[s.zz] ? s.zz : 4, takte = Math.max(1, Math.min(64, parseInt(s.takte, 10) || 1)), n = takte * SB.sptVon(zz), i;
@@ -6500,6 +9339,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     });
     return aus;
   };
+  // Anlässe (Beta 16): Jahreszeit, Fest, Tageszeit oder Lebenswelt als weitere Kürzel bei den Rubriken, für die Zeile „Anlass“ der Bibliothek.
+  // Erst nach „ordne“ aufrufen; Sätze, die in einer Fassung fehlen, übergeht die Tabelle.
+  SB._bsp.anlass = function (tabelle) {
+    SB.BEISPIELE.forEach(function (b) {
+      var neu = tabelle[b.name];
+      if (!neu) return;
+      var w = String(b.rubriken || "").split(" ").filter(function (x) { return x; });
+      neu.split(" ").forEach(function (x) { if (x && w.indexOf(x) < 0) w.push(x); });
+      b.rubriken = w.join(" ");
+    });
+  };
   SB._bsp.ordne = function (tabelle) {
     SB.BEISPIELE.forEach(function (b) {
       if (!b.bau.geordnet) {                                               // seit Beta 12: der Bass steht unten
@@ -6761,6 +9611,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Der Kuckuck und der Esel": [2, "Lied Kinderlied Jahreszeiten Fruehling"], "Bunt sind schon die Wälder": [3, "Lied Jahreszeiten Herbst"],
     "Schneeflöckchen, Weißröckchen": [2, "Lied Kinderlied Jahreszeiten Winter"], "Leise rieselt der Schnee": [2, "Lied Weihnachten Jahreszeiten Winter"],
     "Alle Jahre wieder": [1, "Lied Weihnachten"], "Ihr Kinderlein, kommet": [2, "Lied Weihnachten"]
+  });
+  // Anlässe der öffentlichen Sätze (Beta 16); Frühling, Herbst und Winter der Jahreszeitenlieder stehen schon oben
+  SB._bsp.anlass({
+    "Ode an die Freude": "Feiern", "Jingle Bells": "Winter", "Morgen kommt der Weihnachtsmann": "Winter", "Lasst uns froh und munter sein": "Winter",
+    "Kling, Glöckchen": "Winter", "O Tannenbaum": "Winter", "Der Mond ist aufgegangen": "Abendlied", "Weißt du, wie viel Sternlein stehen": "Abendlied",
+    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst"
   });
   SB._bsp.liedtexte({
     "Alle meine Entchen": [[0], "Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh."],
@@ -7816,8 +10672,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Vielfalt als Gewinn.</b> Wer ein Instrument lernt, bringt eine eigene Stimme ein oder leitet eine Gruppe an.</li></ul>",
     tiefer: [["Zuweisen ohne Etikett", "<p>Gleichwertig mitzuwirken heißt nicht, dass alle dasselbe tun (Evelein 2015). Begründen Sie Stimmen mit der Musik und wechseln Sie sie. „Der Bordun hält uns zusammen, dafür brauche ich heute vier Verlässliche“ klingt anders als „Ihr nehmt die leichte Stimme“.</p>"],
       ["Wenn Lautstärke belastet", "<p>Manche Kinder reagieren empfindlich auf Lärm. Ein Platz am Rand, das Spiel auf den Oberschenkeln und klare Phasen der Stille helfen. Sprechen Sie mit der Klassenleitung oder der Förderlehrkraft ab, was im Einzelfall gilt.</p>"],
+      ["Ein ruhiger Bildschirm", "<p>Manche Kinder lassen sich von Bewegung auf dem Bildschirm leicht ablenken. Beim Mitspielen zeigt die Vorlage „Reizarm“ nur große Farbflächen für die Röhren, die jetzt dran sind, und darunter klein, wer danach kommt. Laufende Töne und gestrichelte Vorschau fallen weg. Jedes Kind achtet auf seine eigene Farbe. Was im Einzelfall hilft, klären Sie auch hier mit der Förderlehrkraft.</p>"],
       ["Ohne Noten beginnen", "<p>Pabst-Krueger verweist auf Konzepte für das Musizieren in Klasse und Band, die bei der Erarbeitung auf herkömmliche Notation verzichten, damit das Mitspielen ohne Vorkenntnisse gelingt. Einige davon richten sich ausdrücklich an inklusive Lerngruppen (Pabst-Krueger 2021, S. 168). Das Raster der App folgt demselben Gedanken.</p>"]],
-    tun: [["Thema Differenzieren öffnen", "thema:didaktik:differenzieren"], ["Thema Motivation und Teilhabe öffnen", "thema:didaktik:motivation"]],
+    tun: [["Thema Differenzieren öffnen", "thema:didaktik:differenzieren"], ["Thema Motivation und Teilhabe öffnen", "thema:didaktik:motivation"], ["Thema Mitspielen öffnen", "thema:anleitung:mitspielen"]],
     quellen: ["hb", "gr", "te", "ev", "pk"]
   };
 
@@ -8038,7 +10895,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     titel: "Ein Stück aus der Bibliothek", kurz: "Suchen, filtern, reinhören, öffnen",
     kern: "Die Bibliothek unter „Sätze“ zeigt jedes Stück als Karte mit Anspruch, Taktart und den Röhren, die es braucht.",
     html: "<ul><li><b>Suchen.</b> Das Feld findet Titel und Stichworte wie Kanon, Kinderlied, Frühling, 6/8 oder Becher.</li>" +
-      "<li><b>Filtern.</b> Die runden Marken grenzen ein: Rubrik, Anspruch, Taktart, mit Melodie oder nur Begleitung. Unter einer Rubrik wie Klassik oder Jahreszeiten erscheint eine zweite Reihe mit Stilen, etwa Romantik oder Frühling. Die kleine Zahl zeigt, wie viele Sätze passen. Ein zweiter Tipp nimmt den Filter zurück.</li>" +
+      "<li><b>Filtern.</b> Die runden Marken grenzen ein: Rubrik, Anlass, Anspruch, Taktart, mit Melodie oder nur Begleitung. Die Rubrik sagt, was für ein Stück es ist. Unter Klassik erscheint eine zweite Reihe mit Stilen, etwa Romantik. Der Anlass sagt, wann ein Stück passt: Jahreszeit, Weihnachten, Feiern oder Abendlied. Die kleine Zahl zeigt, wie viele Sätze passen. Ein zweiter Tipp nimmt den Filter zurück.</li>" +
       "<li><b>Reinhören.</b> Der Knopf spielt das Stück an, ohne Ihren aktuellen Satz zu ersetzen.</li>" +
       "<li><b>Öffnen.</b> Das Stück liegt danach im Raster. Rückgängig holt den vorigen Satz zurück.</li></ul>" +
       "<p>Der farbige Streifen und die Punkte auf der Karte zeigen die benötigten Röhren. So sehen Sie vor dem Öffnen, ob Ihr Bestand reicht.</p>",
@@ -8239,21 +11096,24 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tun: [["Tafelansicht öffnen", "tafel"], ["Thema Mitspielen", "thema:anleitung:mitspielen"], ["Thema Raum und Aufstellung (Didaktik)", "thema:didaktik:raum"]]
   };
   T.mitspielen = {
-    titel: "Mitspielen", kurz: "Akkord, Rollen, Röhren, Rhythmus und Text groß für die ganze Klasse",
-    kern: "Mitspielen zeigt bildschirmfüllend, was gerade dran ist. Unter „Ansicht wählen“ legen Sie fest, was die Klasse sieht: Akkord, Text, Rollen, Röhren und Rhythmus.",
+    titel: "Mitspielen", kurz: "Akkord, Rollen, Röhren, Farbflächen, Rhythmus und Text groß für die ganze Klasse",
+    kern: "Mitspielen zeigt bildschirmfüllend, was gerade dran ist. Unter „Ansicht wählen“ legen Sie fest, was die Klasse sieht: Akkord, Text, Rollen, Röhren, Farbflächen und Rhythmus.",
     html: "<ul><li><b>Öffnen.</b> Der Knopf „Mitspielen“ steht im Reiter Bauen neben „Tafelansicht“ und im Reiter Noten. Wenn möglich öffnet er das Vollbild. „Mitspielen schließen“ oder die Escape-Taste führt zurück.</li>" +
-      "<li><b>Ansicht wählen.</b> Der Knopf oben rechts schaltet die Ebenen ein und aus. Drei Vorlagen helfen beim Start: „Klassenmusizieren“ (Akkord, Rollen, Rhythmus), „Röhren groß“ (Akkord, Röhren, Rhythmus) und „Singen“ (Akkord, Text). Die Wahl bleibt gespeichert.</li>" +
+      "<li><b>Ansicht wählen.</b> Der Knopf oben rechts schaltet die Ebenen ein und aus. Vier Vorlagen helfen beim Start: „Klassenmusizieren“ (Akkord, Rollen, Rhythmus), „Röhren groß“ (Akkord, Röhren, Rhythmus), „Singen“ (Akkord, Text) und „Reizarm“ (Farbflächen und Rhythmus in ruhiger Darstellung). Die Wahl bleibt gespeichert.</li>" +
       "<li><b>Akkord.</b> Groß steht der Akkord, der gerade klingt, darunter ausgeschrieben, etwa „G-Dur mit Septime“. Unter „gleich“ steht der nächste. Darunter laufen die Schläge des Takts mit, beim Vorzählen steht die Zahl groß da. Ist der Platz knapp, entfallen zuerst die ausgeschriebenen Namen.</li>" +
       "<li><b>Rollen.</b> Jede Röhre hat eine Zeile, die hohen oben, links der Ton in seiner Farbe. Die Töne laufen von rechts zum Strich, dort wird angeschlagen. Zu sehen sind gut drei Takte mit den Akkorden darüber. Haben die Röhren länger Pause, steht da, ab welchem Takt sie wieder spielen.</li>" +
       "<li><b>Röhren.</b> Jeder Ton steht einmal da, die tiefen links. Die Länge entspricht der Röhre in der Hand, eine Röhre mit Oktavkappe trägt unten einen dunklen Rand. Was gerade angeschlagen wird, leuchtet mit Ring. Gestrichelt sind die Röhren, die im nächsten Schlag dran sind. Blasse Röhren haben Pause.</li>" +
+      "<li><b>Farbflächen.</b> Große Felder in den Farben der Röhren zeigen, wer jetzt anschlägt, mit dem Tonnamen in der Mitte. Bis zum nächsten Anschlag werden sie blass, nach einem Takt ohne Anschlag steht „Pause“ da. Darunter steht klein, welche Röhren danach dran sind. Nichts bewegt sich, das hilft Lernenden, die sich leicht ablenken lassen.</li>" +
       "<li><b>Rhythmus.</b> Körper, Becher, Schulsachen und Percussion stehen als Karten darunter, mit dem Merkwort zum Mitsprechen, etwa „stampf“ oder „klatsch“.</li>" +
       "<li><b>Text.</b> Bei Liedern mit gemeinfreiem Text steht die Zeile groß da, die gerade gesungen wird. Beim Abspielen ist die Silbe hervorgehoben, darunter steht die nächste Zeile. Text, den Sie selbst unter die Takte schreiben, erscheint ebenso.</li>" +
       "<li><b>Grundton.</b> Leuchtet die Röhre mit dem Grundton des Akkords, steht „Grundton“ an ihr, in den Rollen links vom Strich. Unter „Ansicht wählen“ lässt sich das abschalten.</li>" +
+      "<li><b>Ruhige Darstellung.</b> Unter „Ansicht wählen“ schalten Sie Sprünge und die gestrichelte Vorschau ab. Die Rollen laufen weiter, am ruhigsten sind die Farbflächen.</li>" +
       "<li><b>Instrumente.</b> Es gilt die Wahl unter „Instrumente“. Singt die Klasse die Melodie, blenden Sie die Melodie aus, dann fehlen auch ihre Röhren. Der Text bleibt stehen.</li>" +
       "<li><b>App spielt mit.</b> Ausgeschaltet schweigen Röhren und Rhythmus der Klasse. Begleitband, Gitarre, Ukulele und Klaviatur klingen weiter, so spielt die Klasse zum Playback.</li>" +
+      "<li><b>QR-Code.</b> Der Knopf oben zeigt den QR-Code zum Satz groß. Wer ihn mit Tablet oder Handy scannt, hat den Satz zum Üben dabei.</li>" +
       "<li><b>Tastatur.</b> Die Leertaste spielt und hält an.</li></ul>" +
       "<p>Steht im Satz kein Akkord, zeigt die große Schrift den Formteil.</p>",
-    tiefer: [["Im Unterricht", "<p>Zum Einstudieren spielt die App die Röhren mit, später nur noch die Begleitband. In den Rollen sehen die Gruppen ihren Einsatz kommen, das hilft beim Einstudieren. Sitzt der Satz, reicht „Röhren groß“ oder der Akkord allein. „Schritt“ geht Anschlag für Anschlag weiter, ohne Tempo. „Schleife“ beginnt am Ende wieder von vorn, nach einem Tipp in der Ablaufzeile ab diesem Formteil. Die Gruppen sehen, wann sie dran sind, und die Lehrkraft hat die Hände frei zum Dirigieren.</p>"]],
+    tiefer: [["Im Unterricht", "<p>Zum Einstudieren spielt die App die Röhren mit, später nur noch die Begleitband. In den Rollen sehen die Gruppen ihren Einsatz kommen, das hilft beim Einstudieren. Sitzt der Satz, reicht „Röhren groß“ oder der Akkord allein. In Förderschule und inklusiven Klassen beginnen Sie mit „Reizarm“: Jedes Kind achtet auf seine Farbe, nichts läuft über den Bildschirm. „Schritt“ geht Anschlag für Anschlag weiter, ohne Tempo. „Schleife“ beginnt am Ende wieder von vorn, nach einem Tipp in der Ablaufzeile ab diesem Formteil. Die Gruppen sehen, wann sie dran sind, und die Lehrkraft hat die Hände frei zum Dirigieren.</p>"]],
     tun: [["Mitspielen öffnen", "mitspielen"], ["Thema Instrumente ein- und ausschalten", "thema:anleitung:zeigen"], ["Thema Mit Playback und Original spielen (Didaktik)", "thema:didaktik:kontext"]]
   };
   T.zeigen = {
@@ -8363,20 +11223,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   T.roehren = {
     titel: "Röhren und Bestand", kurz: "Reichen die Sets für alle Kinder?",
     kern: "Im Reiter Röhren tragen Sie Kinderzahl und Bestand ein. Die App verteilt die Kinder so auf die Gruppen, dass die Röhren reichen.",
-    html: "<ul><li><b>Kinder in der Klasse</b> und <b>Röhren pro Kind</b>, eine oder zwei.</li><li><b>Bestand.</b> Diatonische Sets, Oktavkappen und chromatische Ergänzungssets. Voreingestellt sind 14 Sets und 32 Oktavkappen. Gibt es an Ihrer Schule keine Oktavkappen, tragen Sie 0 ein. Die App richtet dann jeden Satz ohne Kappen ein. Tragen Sie später wieder Kappen ein, bleibt ein umgestellter Satz, wie er ist. Ein Knopf im Reiter Röhren holt seine tiefen Töne zurück, solange die Gruppe seither unverändert ist.</li>" +
+    html: "<ul><li><b>Kinder in der Klasse</b> und <b>Röhren pro Kind</b>, eine oder zwei.</li><li><b>Lage.</b> „Mit Oktavkappen“ spielt jeden Satz so, wie er gesetzt ist. „Ohne Kappen, C bis C′“ legt alle Töne in den Umfang eines diatonischen Sets, tiefe Töne rücken dafür eine Oktave höher. Die Wahl gilt für den offenen Satz und für jeden, den Sie danach öffnen. Zurück auf „Mit Oktavkappen“ holt die tiefen Töne wieder, solange die Gruppe seither unverändert ist.</li><li><b>Bestand.</b> Diatonische Sets, Oktavkappen und chromatische Ergänzungssets. Voreingestellt sind 14 Sets und 32 Oktavkappen. Gibt es an Ihrer Schule keine Oktavkappen, tragen Sie 0 ein. Die App richtet dann jeden Satz ohne Kappen ein. Tragen Sie später wieder Kappen ein, bleibt ein umgestellter Satz, wie er ist. Ein Knopf im Reiter Röhren holt seine tiefen Töne zurück, solange die Gruppe seither unverändert ist.</li>" +
       "<li><b>Ergebnis.</b> Für jede Gruppe stehen die Zahl der Kinder und die Röhren je Ton da. Die Tabelle vergleicht Bedarf und Bestand.</li>" +
       "<li><b>Engpass.</b> Reicht der Bestand nicht für alle, nennt die App die knappen Töne. Die übrigen Kinder klatschen mit, spielen Becher oder wechseln sich ab.</li></ul>",
     tiefer: [["Kleinste Besetzung", "<p>Sie nennt, was der Satz mindestens braucht: jede Röhre jeder Gruppe einmal. Ein diatonisches Set hat acht Röhren von C bis zum hohen C.</p>"]],
     tun: [["Reiter Röhren", "reiter:roehren"], ["Thema Röhren austeilen (Didaktik)", "thema:didaktik:material"]]
   };
   T.merken = {
-    titel: "Merken, weitergeben, rückmelden", kurz: "Sätze sichern und als Code teilen",
-    kern: "Die App speichert nur auf Ihrem Gerät. Zum Weitergeben dient ein Code, der den ganzen Satz enthält.",
+    titel: "Merken, weitergeben, rückmelden", kurz: "Sätze sichern, als Link, QR-Code oder Code teilen",
+    kern: "Die App speichert nur auf Ihrem Gerät. Zum Weitergeben dienen ein Link, ein QR-Code oder ein Code. Alle drei enthalten den ganzen Satz.",
     html: "<ul><li><b>Merken.</b> Unter „Sätze“, „Meine Sätze“ legt „Aktuellen Satz merken“ bis zu 40 Sätze in diesem Browser ab.</li>" +
-      "<li><b>Code.</b> Im Reiter Arbeitsblatt steht unten der Code des Satzes. Er beginnt mit SB1. Kopieren Sie ihn in eine Nachricht, ein Dokument oder ins Padlet.</li>" +
-      "<li><b>Öffnen.</b> Wer den Code unter „Meine Sätze“ einfügt, öffnet denselben Satz.</li>" +
+      "<li><b>Link.</b> Im Reiter Arbeitsblatt kopiert „Link kopieren“ unter „Satz weitergeben“ einen Link. Er öffnet den Satz im Browser, ohne Anmeldung, auch auf Tablet und Handy. Ein unveränderter Satz aus der Bibliothek bekommt einen kurzen Link, ein eigener oder geänderter Satz einen langen.</li>" +
+      "<li><b>QR-Code.</b> „QR-Code zeigen“ macht aus dem Link ein Bild zum Scannen. Beim Mitspielen steht oben der Knopf „QR-Code“, dann erscheint er groß an der Tafel. „Als Bild speichern“ legt ihn als PNG ab, etwa für ein Arbeitsblatt oder das Padlet.</li>" +
+      "<li><b>Code.</b> Darunter steht der Code des Satzes. Er beginnt mit SB1. Kopieren Sie ihn in eine Nachricht, ein Dokument oder ins Padlet.</li>" +
+      "<li><b>Öffnen.</b> Wer den Link öffnet oder Code oder Link unter „Meine Sätze“ einfügt, öffnet denselben Satz. Den vorigen Satz holt „Rückgängig“ zurück.</li>" +
       "<li><b>Rückmelden.</b> Der Reiter Feedback führt zum Padlet des Seminars.</li></ul>",
-    tiefer: [["Wenn der Speicher gesperrt ist", "<p>Manche Browser löschen den Speicher beim Schließen oder sperren ihn in privaten Fenstern. Die App läuft dann weiter, merkt sich aber nichts. Sichern Sie wichtige Sätze immer auch als Code.</p>"]],
+    tiefer: [["Wenn der Speicher gesperrt ist", "<p>Manche Browser löschen den Speicher beim Schließen oder sperren ihn in privaten Fenstern. Die App läuft dann weiter, merkt sich aber nichts. Sichern Sie wichtige Sätze immer auch als Link oder Code.</p>"],
+      ["QR-Code im Unterricht", "<p>Je mehr ein Satz enthält, desto dichter wird der QR-Code. Ein Satz aus der Bibliothek ergibt einen groben Code, der sich auch von hinten im Raum scannen lässt. Bei einem eigenen Satz gehen die Lernenden näher heran oder scannen ihn vom Blatt. Der Link führt immer zur Fassung auf GitHub, auf die auch die Padlets zeigen.</p>"]],
     tun: [["Meine Sätze", "meine"], ["Reiter Feedback", "reiter:feedback"]]
   };
 
@@ -8422,7 +11285,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     kern: "Der Satzbaukasten ist eine Beta-Fassung mit klaren Grenzen. Wer sie kennt, plant sicherer.",
     html: "<ul><li><b>Rhythmus.</b> Kleinster Wert ist die Achtel. Sechzehntel nur mit verdoppelten Notenwerten, keine Triolen, keine Taktwechsel.</li>" +
       "<li><b>Noten lesen.</b> MusicXML ja, PDF, Fotos und Audiodateien nein.</li><li><b>Klang.</b> Künstlich erzeugt, keine Aufnahmen echter Röhren. Die Lautstärke einzelner Gruppen lässt sich nicht regeln, nur stumm schalten. Die Begleitband hat einen eigenen Regler.</li>" +
-      "<li><b>Umfang.</b> Zwei Oktaven vom tiefen C mit Kappe bis zum hohen C, 64 Takte, acht Zeilen.</li><li><b>Gemeinsames Arbeiten.</b> Kein Konto, keine Ablage im Netz. Sätze wandern als Code.</li>" +
+      "<li><b>Umfang.</b> Zwei Oktaven vom tiefen C mit Kappe bis zum hohen C, 64 Takte, acht Zeilen.</li><li><b>Gemeinsames Arbeiten.</b> Kein Konto, keine Ablage im Netz. Sätze wandern als Link, QR-Code oder Code.</li>" +
       "<li><b>Urteil.</b> Der Assistent baut nach Regeln. Er weiß nicht, wie Ihre Klasse spielt.</li></ul>",
     tiefer: [["Was als Nächstes kommen kann", "<p>Sechzehntel und Haltebögen, ein Aufstellungsplan und Aufnahmen echter Röhren stehen auf der Liste der Ideen. Was davon gebaut wird, entscheidet die Rückmeldung aus der Erprobung.</p>"]],
     tun: [["Reiter Feedback", "reiter:feedback"]]
@@ -8431,10 +11294,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     titel: "Über diese App", kurz: "Herkunft, Daten, Rechte",
     kern: "Beta-Fassung für das Fachseminar Musik, mit Hilfe von KI erstellt und noch nicht durchgehend geprüft.",
     html: "<ul><li><b>Zweck.</b> Der Satzbaukasten hilft Lehrkräften im Vorbereitungsdienst, Sätze für das Musizieren mit der ganzen Klasse zu bauen, zu zeigen und zu drucken.</li>" +
-      "<li><b>Daten.</b> Die App überträgt nichts. Sätze und Einstellungen liegen nur im Browser Ihres Geräts.</li>" +
+      "<li><b>Daten.</b> Die App überträgt nichts. Sätze und Einstellungen liegen nur im Browser Ihres Geräts. Ein Link oder QR-Code trägt den Satz in sich, im Teil nach dem Zeichen #. Diesen Teil schickt der Browser nicht an den Server.</li>" +
       "<li><b>Stücke.</b> Melodien stammen aus gemeinfreien Werken. Begleitungen baut der Assistent. Für Kopien geschützter Lieder gelten die Regeln für den Unterricht.</li>" +
       "<li><b>Schriften.</b> Notenzeichen aus der Schrift Emmentaler des Projekts LilyPond, Textschrift Nunito, Titelschrift Lilita One, alle drei unter der SIL Open Font License.</li>" +
-      "<li><b>Marke.</b> Boomwhackers ist ein Markenname. Die App ist kein Produkt des Herstellers.</li>" +
+      "<li><b>Programmteile.</b> QR-Codes erzeugt qrcode-generator von Kazuhiko Arase, Links entpackt tiny-inflate von Devon Govett, beide unter der MIT-Lizenz. Der Lizenztext steht im Quelltext der App.</li>" +
+      "<li><b>Marken.</b> Boomwhackers ist ein Markenname. Die App ist kein Produkt des Herstellers. QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED.</li>" +
       "<li><b>Fehler.</b> Texte und Sätze können Fehler enthalten. Hinweise bitte über den Reiter Feedback.</li></ul>" +
       "<p>Fachseminar Musik / Doppelfach Musik, Ulrich Frefat (Fachleiter). Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien.</p>",
     tun: [["Reiter Feedback", "reiter:feedback"], ["Alle Quellen der Didaktik", "thema:didaktik:quellen"]]
@@ -9208,7 +12072,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Bibliothek */
   // Anspruch (1 Einstieg, 2 mittel, 3 anspruchsvoll) und Rubriken stehen bei den Beispielen selbst
-  var ANSPRUCH = ["", "Einstieg", "mittel", "anspruchsvoll"], RUBRIKEN = ["Lied", "Kinderlied", "Kanon", "Klassik", "Akkordfolge", "Pop", "Jahreszeiten", "Weihnachten", "Rhythmus"], kartei = null;
+  // Seit Beta 16 trennt die Bibliothek die Art eines Satzes (Rubrik) vom Anlass, zu dem er passt (Jahreszeit, Fest, Tageszeit, Lebenswelt).
+  // Die Kürzel stehen wie die Rubriken in der Einordnung der Beispiele; eine Marke erscheint nur, wenn es Sätze dazu gibt.
+  var ANSPRUCH = ["", "Einstieg", "mittel", "anspruchsvoll"], RUBRIKEN = ["Lied", "Kinderlied", "Kanon", "Klassik", "Akkordfolge", "Pop", "Rhythmus"], kartei = null;
+  var ANLAESSE = [["Fruehling", "Frühling"], ["Sommer", "Sommer"], ["Herbst", "Herbst"], ["Winter", "Winter"], ["Weihnachten", "Weihnachten"], ["Fasching", "Fasching"],
+    ["Feiern", "Feiern"], ["Abendlied", "Abendlied"], ["Spiele", "Spiele & Handy"]];
+  SB.ANLAESSE = ANLAESSE;
+  function anlaesseVon(rub) { var w = String(rub || "").split(" "); return ANLAESSE.filter(function (a) { return w.indexOf(a[0]) >= 0; }).map(function (a) { return a[1]; }); }
   U.kartei = function () { return karteiBauen(); };                       // für den geführten Start
   function karteiBauen() {
     if (kartei) return kartei;
@@ -9217,11 +12087,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       s.stimmen.forEach(function (st) { SB.roehrenDerStimme(st).forEach(function (p) { set[SB.roehre(p)] = 1; if (SB.hatKappe(p)) kappen++; }); });
       var roehren = Object.keys(set).map(Number).sort(function (a, b2) { return a - b2; }), gruppen = s.stimmen.filter(function (st) { return SB.hatToene(st); }).length, bewegungen = {};
       s.stimmen.forEach(function (st) { if (st.art === "r") st.z.forEach(function (z) { if (z) bewegungen[z[0]] = 1; }); });
-      var mel = s.stimmen.some(function (st) { return st.art === "m"; }), stile = SB.stileVon(ord[1]), lied = s.stimmen.some(function (st) { return st.art === "m" && st.lt; });
+      var mel = s.stimmen.some(function (st) { return st.art === "m"; }), lied = s.stimmen.some(function (st) { return st.art === "m" && st.lt; }), anlass = anlaesseVon(ord[1]);
+      var stile = SB.stileVon(ord[1]).filter(function (x) { return x.rubrik !== "Jahreszeiten"; });   // die Jahreszeit steht beim Anlass
       var ra = SB.rhythmusArt(s.stimmen);                                  // womit die Rhythmusstimmen spielen, für Suche und Karte
       return { i: i, b: b, becher: Object.keys(bewegungen).map(Number), womit: ra.becher ? "mit Bechern" : ra.schulsachen.length ? "mit Schulsachen" : ra.instrumente.length ? "mit Instrumenten" : "mit dem Körper", mitBecher: ra.becher, zz: s.zz, takte: s.takte, tempo: s.tempo, gruppen: gruppen, roehren: roehren, kappen: kappen, zwischen: roehren.some(function (r) { return !SB.istStammton(r); }), mel: mel, lied: lied,
-        anspruch: ord[0], rubriken: ord[1].split(" ").filter(function (x) { return x; }), stile: stile.map(function (x) { return x.name; }), form: SB.ablauf(s).benannt,
-        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (ra.becher ? " Cup Cupsong Becher" : "") + (ra.schulsachen.length ? " Schulsachen Schultasche Brotdose " + ra.schulsachen.join(" ") : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "")).toLowerCase() };
+        anspruch: ord[0], rubriken: ord[1].split(" ").filter(function (x) { return x; }), stile: stile.map(function (x) { return x.name; }), anlass: anlass, form: SB.ablauf(s).benannt,
+        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + anlass.join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (ra.becher ? " Cup Cupsong Becher" : "") + (ra.schulsachen.length ? " Schulsachen Schultasche Brotdose " + ra.schulsachen.join(" ") : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "")).toLowerCase() };
     });
     return kartei;
   }
@@ -9237,13 +12108,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       (k.roehren.length ? k.roehren.length + " verschiedene Röhren" : k.becher.length + " Bewegungen") + '">' +
       (k.roehren.length ? k.roehren.map(function (r) { return U.kreisSvg(r, 26); }) : k.becher.map(feld)).join("") + "</span></div>" +
       '<div class="innen"><h4>' + esc(k.b.name) + '</h4><p class="was">' + esc(k.b.text) + "</p>" +
-      "<p class=\"marken\"><span class=\"marke\">" + ANSPRUCH[k.anspruch] + "</span>" + '<span class="marke">' + (k.mel ? "mit Melodie" : k.becher.length && !k.roehren.length ? (k.mitBecher ? "Becherstimme" : "nur Rhythmus") : "nur Begleitung") + "</span>" + (k.stile.length ? '<span class="marke">' + esc(k.stile.join(", ")) + "</span>" : "") + '<span class="marke">Kl. ' + SB.klassenstufen(k.rubriken.join(" "), k.anspruch).join("–") + "</span></p>" +
+      "<p class=\"marken\"><span class=\"marke\">" + ANSPRUCH[k.anspruch] + "</span>" + '<span class="marke">' + (k.mel ? "mit Melodie" : k.becher.length && !k.roehren.length ? (k.mitBecher ? "Becherstimme" : "nur Rhythmus") : "nur Begleitung") + "</span>" + (k.stile.length ? '<span class="marke">' + esc(k.stile.join(", ")) + "</span>" : "") + (k.anlass.length ? '<span class="marke anlass">' + esc(k.anlass.join(", ")) + "</span>" : "") + '<span class="marke">Kl. ' + SB.klassenstufen(k.rubriken.join(" "), k.anspruch).join("–") + "</span></p>" +
       '<p class="meta takt">' + SB.takt(k.zz).name + "-Takt, " + k.takte + " Takte, " + k.gruppen + (k.gruppen === 1 ? " Gruppe" : " Gruppen") + (k.form ? ", mit Ablauf" : "") + "</p>" +
       (zusatz ? '<p class="meta zusatz">' + zusatz + "</p>" : "") +
       '<div class="kn"><button type="button" class="btn klein stark" data-b="' + k.i + '">Öffnen</button><button type="button" class="btn klein" data-h="' + k.i + '" aria-pressed="false">Reinhören</button></div></div></div>';
   }
-  var filter = { q: "", art: "", zz: 0, anspruch: 0, rubrik: "", stil: "" };
+  var filter = { q: "", art: "", zz: 0, anspruch: 0, rubrik: "", stil: "", anlass: "" };
   U.bibliothek = function (reiter, vor) {                                 // vor: Filter, mit denen die Bibliothek öffnet, etwa aus dem geführten Start
+    if (vor && vor.rubrik === "Weihnachten") { vor.rubrik = ""; vor.anlass = "Weihnachten"; }   // seit Beta 16 Anlässe statt Rubriken
+    if (vor && vor.rubrik === "Jahreszeiten") { vor.rubrik = "Lied"; vor.anlass = ""; }
     if (vor) Object.keys(filter).forEach(function (f) { if (vor[f] !== undefined) filter[f] = vor[f]; });
     var K = karteiBauen(), takte = [4, 3, 2, 6].filter(function (z) { return K.some(function (k) { return k.zz === z; }); });
     // Jede Marke zeigt, wie viele Sätze mit ihr passen würden. Die übrigen Filter zählen dabei mit.
@@ -9254,13 +12127,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div id="bib-bib"><div class="suche"><label for="bib-q" class="klein">Suchen</label><input type="search" id="bib-q" autocomplete="off" placeholder="Titel, Rock, 6/8, Weihnachten"></div>' +
       '<div class="filter" role="group" aria-label="Rubrik">' + lbl("Rubrik") + chips("rubrik", RUBRIKEN.filter(function (r) { return K.some(function (k) { return k.rubriken.indexOf(r) >= 0; }); }).map(function (r) { return [r, r]; })) + "</div>" +
       '<div class="filter" id="bib-stil" role="group" aria-label="Stil" hidden></div>' +
+      '<div class="filter" role="group" aria-label="Anlass">' + lbl("Anlass") + chips("anlass", ANLAESSE.filter(function (a) { return K.some(function (k) { return k.rubriken.indexOf(a[0]) >= 0; }); })) + "</div>" +
       '<div class="filter">' + lbl("Anspruch") + chips("anspruch", [[1, "Einstieg"], [2, "mittel"], [3, "anspruchsvoll"]]) + lbl("Takt") + chips("zz", takte.map(function (z) { return [z, SB.takt(z).name]; })) +
       lbl("Satz") + chips("art", [["m", "mit Melodie"], ["b", "nur Begleitung"]]) + "</div>" +
       '<p class="klein" id="bib-zahl" role="status"></p><div class="karten" id="bib-karten"></div>' +
       U.tippHtml("bibliothek") +
       '<p class="klein">Anspruch, Stil und Klassenstufen sind eine grobe Orientierung. Stücke mit Melodie sind gemeinfrei, die Begleitung ist neu gebaut.' + (K.some(function (k) { return k.b.verlag; }) ? "" : "") + "</p></div>" +
       '<div id="bib-meine" hidden><p class="klein">Gemerkt wird nur in diesem Browser auf diesem Gerät. Zum Weitergeben dient der Code im Reiter Arbeitsblatt.</p><div class="zeile">' + knopf("sz-merken", "Aktuellen Satz merken", "stark") + '</div><div class="liste" id="sz-meine"></div>' +
-      '<h3>Satz aus Code öffnen</h3><label for="sz-code">Code, der mit SB1. beginnt</label><textarea id="sz-code" spellcheck="false" autocapitalize="off"></textarea><div class="aktionen">' + knopf("sz-code-auf", "Code öffnen") + "</div></div>" +
+      '<h3>Satz aus Code öffnen</h3><label for="sz-code">Code oder Link zum Satz</label><textarea id="sz-code" spellcheck="false" autocapitalize="off"></textarea><div class="aktionen">' + knopf("sz-code-auf", "Code öffnen") + "</div></div>" +
       '<div id="bib-neu" hidden><h3>Leeres Raster</h3><p class="klein">Zwei Zeilen und vier Takte. Die obere Zeile ist als Melodie angelegt.</p><div class="zeile">' + knopf("sz-44", "4/4-Takt") + knopf("sz-34", "3/4-Takt") + knopf("sz-24", "2/4-Takt") + knopf("sz-68", "6/8-Takt") + "</div>" +
       "<h3>Aus Noten</h3><p class=\"klein\">Eine MusicXML-Datei aus dem Notenprogramm einlesen. Das ersetzt das Abtippen.</p><div class=\"zeile\">" + knopf("sz-xml", "MusicXML einlesen", "stark") + "</div>" +
       "<h3>Becher-Rhythmus</h3><p class=\"klein\">Zwei Takte mit einer leeren Becherstimme. Eine leere Vorlage zum Ausdrucken gibt es im Reiter Arbeitsblatt.</p><div class=\"zeile\">" + knopf("sz-becher", "Becherstimme beginnen") + "</div>" +
@@ -9283,7 +12157,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function zeichneKarten() {
       var worte = filter.q.trim().toLowerCase().split(/\s+/).filter(function (x) { return x; });
       function passt(k, ohne) {                                           // alle Filter außer „ohne“; ohne Rubrik zählt auch der Stil nicht
-        return worte.every(function (w) { return k.text.indexOf(w) >= 0; }) && ["art", "zz", "anspruch", "rubrik", "stil"].every(function (f) {
+        return worte.every(function (w) { return k.text.indexOf(w) >= 0; }) && ["art", "zz", "anspruch", "rubrik", "stil", "anlass"].every(function (f) {
           return f === ohne || (f === "stil" && ohne === "rubrik") || !filter[f] || trifft(k, f, String(filter[f]));
         });
       }
@@ -9308,7 +12182,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (at(b, "data-r")) reiterZeigen(at(b, "data-r"));
       else if (at(b, "data-f")) {
         var f = at(b, "data-f"), w = at(b, "data-w");
-        filter[f] = String(filter[f]) === w ? (f === "art" || f === "rubrik" || f === "stil" ? "" : 0) : w;
+        filter[f] = String(filter[f]) === w ? (f === "art" || f === "rubrik" || f === "stil" || f === "anlass" ? "" : 0) : w;
         if (f === "rubrik") { filter.stil = ""; stilReihe(); }
         zeichneKarten();
       }
@@ -9370,7 +12244,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           st.roehren.length + (st.roehren.length === 1 ? " Röhre" : " Röhren") + '</span><span class="wahl schmal" data-art="' + st.id + '"><button type="button" data-a="m" aria-pressed="' + (st.art === "m") + '">Melodie</button><button type="button" data-a="b" aria-pressed="' + (st.art !== "m") + '">Begleitung</button></span></div>';
       }).join("") + "</div>";
       h += '<label class="check"><input type="checkbox" id="im-doppelt"' + (o.doppelt ? " checked" : "") + "> Notenwerte verdoppeln, damit Sechzehntel ins Raster passen</label>" +
-        (keineK ? '<p class="klein">Im Bestand stehen keine Oktavkappen (Reiter Röhren). Die Stimmen bleiben deshalb in der oberen Oktave.</p>'
+        (keineK ? '<p class="klein">Ohne Oktavkappen (Reiter Röhren) bleiben die Stimmen in der oberen Oktave.</p>'
           : '<label class="check"><input type="checkbox" id="im-kappen"' + (o.kappen ? " checked" : "") + "> Oktavkappen sind vorhanden</label>");
       if (erg.takteDatei > 4) h += '<div class="zeile"><label for="im-von" style="margin:0">Lesen ab Takt</label><input type="number" id="im-von" class="zahl" min="1" max="' + erg.takteDatei + '" value="' + (o.von + 1) + '" inputmode="numeric"></div>';
       if (erg.hinweise.length) h += '<div class="hinweis"><ul>' + erg.hinweise.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
@@ -9653,7 +12527,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           var k = erg.k;
           return fertigHtml({
             info: "<p>" + esc(kurzInfo(Z.satz)) + "." + (k.lied ? " Der Liedtext steht unter den Noten." : "") + (!k.mel && k.roehren.length ? " Die Klasse singt die Melodie, die Röhren begleiten." : "") +
-              (k.kappen && U.keineKappen() ? " Weil im Bestand keine Oktavkappen stehen, liegen tiefe Töne eine Oktave höher." : "") + "</p>",
+              (k.kappen && U.keineKappen() ? " Ohne Oktavkappen liegen tiefe Töne eine Oktave höher." : "") + "</p>",
             tun: [["wg-spiel", "Abspielen", "stark", true], ["wg-blatt", "Blätter und PDF"]],
             mehr: [["wg-raster", "Im Raster ansehen"], ["wg-stunde", "Stunde mit diesem Satz planen"]],
             auch: { text: "Gitarre, Ukulele und Klaviatur spielen auf Wunsch mit, mit Griffbildern und einer eigenen Stimme im Rhythmus der Begleitung.", knopf: "Gitarre dazunehmen" } });
@@ -9886,15 +12760,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         var x = [{ w: "offen", titel: "Der offene Satz „" + Z.satz.titel + "“", text: kurzInfo(Z.satz) }];
         if (Z.meine.length) x.push({ w: "gemerkt", titel: "Ein gemerkter Satz", text: zahl(Z.meine.length, "Satz", "Sätze") + " auf diesem Gerät" });
         x.push({ w: "sammlung", titel: "Ein Satz aus der Sammlung", text: zahl(U.kartei().length, "Satz", "Sätze") + ", Lieder, Songs, Klassik und Rhythmus" });
-        x.push({ w: "code", titel: "Ein Code, den Sie bekommen haben", text: "er beginnt mit SB1." });
+        x.push({ w: "code", titel: "Ein Code oder Link, den Sie bekommen haben", text: "der Code beginnt mit SB1, der Link enthält #satz= oder #bsp=" });
         return x;
       } }];
     if (a.welcher === "gemerkt" && Z.meine.length) l.push({ id: "gemerkt", art: "wahl", frage: "Welcher gemerkte Satz?", einspaltig: true,
       antworten: function () { return Z.meine.map(function (m, i) { return { w: i, titel: m.name, text: m.zeit || "" }; }); } });
     if (a.welcher === "sammlung") l.push(suchSchritt("sammlung", "Welcher Satz aus der Sammlung?", "", function () { return U.kartei(); }));
-    if (a.welcher === "code") l.push({ id: "code", art: "frei", frage: "Fügen Sie den Code ein", hilfe: "Den Code gibt es im Reiter Arbeitsblatt unter „Satz weitergeben“.",
+    if (a.welcher === "code") l.push({ id: "code", art: "frei", frage: "Fügen Sie den Code oder Link ein", hilfe: "Code und Link gibt es im Reiter Arbeitsblatt unter „Satz weitergeben“.",
       ok: function (a) { try { SB.ausCode(a.code || ""); return true; } catch (e) { return false; } },
-      html: function (a) { return '<label for="wg-code">Code des Satzes</label><textarea id="wg-code" class="wg-feld" spellcheck="false" autocapitalize="off" autocomplete="off">' + esc(a.code || "") + '</textarea><div id="wg-cpruef" role="status"></div>'; },
+      html: function (a) { return '<label for="wg-code">Code oder Link</label><textarea id="wg-code" class="wg-feld" spellcheck="false" autocapitalize="off" autocomplete="off">' + esc(a.code || "") + '</textarea><div id="wg-cpruef" role="status"></div>'; },
       binden: function (a, erg, pruef) {
         function lies() {
           var t = "";
@@ -10179,7 +13053,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   var Z = {
     satz: null, ansicht: "bauen", ton: 60, kappe: false, radieren: false, chrom: false, vergangen: [], zukunft: [], meine: [],
-    opt: { lage: "auto", hilfe: 1, kinder: 24, proKind: 2, sets: 14, kappen: 32, zusatz: 0, hand: false, raster: true, noten: true, roehren: true, sw: false,
+    opt: { lage: "auto", hilfe: 1, kinder: 24, proKind: 2, sets: 14, kappen: 32, zusatz: 0, ohneKappen: false, hand: false, raster: true, noten: true, roehren: true, sw: false,
       dfrh: false, dfda: false, dfhi: false, dfst: false, dfex: false, dfse: false,   // Differenzierung und Selbsteinschätzung der Stimmenauszüge
       ebenen: "alles", klangrest: true, lauf: "zeilen", druck: "partitur", checkliste: true, cktext: "", einfach: true, wliste: false, werkzeuge: false,   // werkzeuge: „Alle Werkzeuge“ auf der Startseite aufgeklappt
       mit: "", raus: "", leicht: false,                                   // seit Beta 13: Akkordinstrumente, die mitspielen; ausgeschaltete Arten von Rhythmus; leichte Griffe
@@ -10187,6 +13061,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       orch: "", orchq: "", orchstufe: 1,                                  // seit Beta 15: Instrumente für Stimmen, gewählte Quellen (instr=quelle), Stufe 1 Anfang oder 2 Fortgeschritten
       mitklang: true,                                                     // seit Beta 15: beim Mitspielen klingen Röhren und Rhythmus der Klasse aus der App mit
       mitlagen: "akkord,roehren,rhythmus", mitgrund: true,                // Nachtrag zu Beta 15: Ebenen beim Mitspielen, Grundton markieren
+      mitruhig: false,                                                    // seit Beta 16: Ruhige Darstellung beim Mitspielen (ohne Bewegung und ohne gestrichelte Vorschau)
       // Fachbegriffe auf dem Blatt (begriffe.js): bgwahl "" folgt dem Vorschlag zum Satz, "-" heißt keine
       bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgmehr: false, bgformen: "auswahl,speicher", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
       bgselbst: false, bgschreib: false, bgdreh: false, bgloes: false, bggross: false, bgseed: 0 },
@@ -10220,7 +13095,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (BANDLAUT.indexOf(Z.opt.bandlaut) < 0) Z.opt.bandlaut = 1;
       if (Z.opt.lauf !== "band") Z.opt.lauf = "zeilen";
       if (["partitur", "stimmen", "auszuege", "lehrkraft", "instrumente"].indexOf(Z.opt.druck) < 0) Z.opt.druck = "partitur";
-      Z.opt.mitlagen = liste(Z.opt.mitlagen).filter(function (x, i, a) { return ["akkord", "text", "rollen", "roehren", "rhythmus"].indexOf(x) >= 0 && a.indexOf(x) === i; }).join(",") || "akkord,roehren,rhythmus";
+      Z.opt.ohneKappen = Z.opt.ohneKappen === true;                       // Lage-Schalter im Reiter Röhren (Beta 16)
+      Z.opt.mitlagen = liste(Z.opt.mitlagen).filter(function (x, i, a) { return ["akkord", "text", "rollen", "roehren", "flaechen", "rhythmus"].indexOf(x) >= 0 && a.indexOf(x) === i; }).join(",") || "akkord,roehren,rhythmus";
       Z.opt.orch = liste(Z.opt.orch).filter(function (x) { return SB.ORCH && SB.ORCH[x]; }).join(",");
       Z.opt.orchq = String(Z.opt.orchq || "").slice(0, 800);
       if ([1, 2].indexOf(Z.opt.orchstufe) < 0) Z.opt.orchstufe = 1;
@@ -10321,7 +13197,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     SB.tonkreis(g, px / 2, px / 2, px * 0.39, p, { be: Z.satz.be });
     return g.html(px, px, ' aria-hidden="true"' + (klasse ? ' class="' + klasse + '"' : ""));
   }
-  function keineKappen() { return Z.opt.kappen === 0; }                   // Bestand ohne Oktavkappen: kein Satz soll welche verlangen
+  // Bestand ohne Oktavkappen oder im Reiter Röhren „Ohne Kappen“ gewählt (Beta 16, nach dem Lage-Schalter bei bimbadi): kein Satz soll Kappen verlangen
+  function keineKappen() { return Z.opt.kappen === 0 || Z.opt.ohneKappen === true; }
+  function ohneGrund() { return Z.opt.kappen === 0 ? "Im Bestand stehen keine Oktavkappen." : "Im Reiter Röhren ist „Ohne Kappen“ gewählt."; }
   function ohneKappenEinrichten() {                                       // aktuellen Satz umstellen, wenn er Kappen braucht; liefert die Zahl der Melodietöne, die dabei springen, sonst -1
     if (!keineKappen() || !SB.kappenImSatz(Z.satz)) return -1;
     var n = SB.versetze(Z.satz, 0, true).spruenge;
@@ -10527,6 +13405,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     alle(".reiter button").forEach(function (b) { b.setAttribute("aria-selected", String(at(b, "data-v") === Z.ansicht)); });
     var mitspiel = mitAn();
     document.body.classList.toggle("mitspiel", mitspiel);
+    document.body.classList.toggle("mitruhig", mitspiel && Z.opt.mitruhig === true);
     ANSICHTEN.forEach(function (v) { $("v-" + v).hidden = v !== Z.ansicht || mitspiel; });
     $("v-mit").hidden = !mitspiel;
     if (!mitspiel && mit.el) { $("v-mit").innerHTML = ""; $("v-mit").style.height = ""; mit.el = null; }
@@ -10823,7 +13702,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var el = $("ohnekappen");
     if (!keineKappen() || Z.khZu) { el.innerHTML = ""; return; }
     if (SB.kappenImSatz(Z.satz)) {                                         // etwa nach Rückgängig: der Satz steht wieder mit Kappen da
-      el.innerHTML = '<div class="hinweis warn"><button type="button" class="btn klein zu" id="ok-zu">Schließen</button><p><b>Dieser Satz braucht Oktavkappen.</b> Im Bestand stehen keine.</p>' +
+      el.innerHTML = '<div class="hinweis warn"><button type="button" class="btn klein zu" id="ok-zu">Schließen</button><p><b>Dieser Satz braucht Oktavkappen.</b> ' + ohneGrund() + '</p>' +
         '<p class="tun"><button type="button" class="btn klein" id="ok-ohne">Ohne Kappen einrichten</button></p></div>';
       return;
     }
@@ -10882,8 +13761,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!sec.firstChild) {
       sec.innerHTML = '<div class="zeile"><label for="r-kinder">Kinder in der Klasse</label><input type="number" id="r-kinder" class="zahl" min="1" max="60" inputmode="numeric">' +
         '<span>Röhren pro Kind</span><div class="wahl" id="r-pro"><button type="button" data-n="1">eine</button><button type="button" data-n="2">zwei</button></div></div>' +
+        '<div class="zeile"><b>Lage</b><div class="wahl" id="r-lage" role="group" aria-label="Lage der Röhren"><button type="button" data-l="kappen">Mit Oktavkappen</button><button type="button" data-l="acht">Ohne Kappen, C bis C\u2032</button></div></div>' +
+        '<p class="klein" id="r-lagetext"></p>' +
         '<div class="zeile"><b>Bestand</b>' + zahl("r-sets", "Sets", 60) + zahl("r-kappen", "Oktavkappen", 200) + zahl("r-zusatz", "Ergänzungssets", 30) + "</div>" +
-        '<p class="klein">Keine Oktavkappen an der Schule? Tragen Sie 0 ein. Die App richtet dann jeden Satz ohne Kappen ein und setzt tiefe Töne eine Oktave höher.</p><div id="r-zurueck"></div><div id="r-aus"></div>';
+        '<div id="r-zurueck"></div><div id="r-aus"></div>';
+      $("r-lage").addEventListener("click", function (e) {
+        var l = at(e.target, "data-l");
+        if (!l || (l === "acht") === keineKappen()) return;
+        if (l === "kappen" && Z.opt.kappen === 0) { toast("Im Bestand stehen 0 Oktavkappen. Tragen Sie unter Bestand ein, wie viele es gibt."); return; }
+        Z.opt.ohneKappen = l === "acht"; sichern();
+        if (l === "acht") {
+          var um = ohneKappenEinrichten();
+          if (um >= 0) { geaendert(); toast("Ohne Kappen: Tiefe Töne stehen jetzt eine Oktave höher. Rückgängig im Reiter Bauen holt die Fassung mit Kappen zurück."); }
+          else { zeichneRoehren(); toast("Ohne Kappen: Sätze öffnen ab jetzt ohne Oktavkappen. Dieser Satz braucht keine."); }
+        } else if (SB.gemerkt(Z.satz)) {
+          merke(); Z.satz = SB.mitKappen(Z.satz); Z.cursor = null; geaendert(); toast("Mit Oktavkappen: Die tiefen Töne stehen wieder da.");
+        } else { zeichneRoehren(); toast("Mit Oktavkappen: Sätze öffnen ab jetzt so, wie sie gesetzt sind."); }
+      });
       $("r-zurueck").addEventListener("click", function (e) {
         if (e.target.id !== "r-tief") return;
         merke(); Z.satz = SB.mitKappen(Z.satz); Z.cursor = null; geaendert();
@@ -10907,6 +13801,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function bestand() { return { sets: Z.opt.sets, kappen: Z.opt.kappen, zusatz: Z.opt.zusatz }; }
   function roehrenAus() {
     wahlSetzen($("r-pro"), "data-n", Z.opt.proKind);
+    wahlSetzen($("r-lage"), "data-l", keineKappen() ? "acht" : "kappen");
+    var kn = SB.kappenImSatz(Z.satz) ? SB.spielbarkeit(Z.satz).kappen : 0;
+    $("r-lagetext").textContent = keineKappen() ? (Z.opt.kappen === 0 ? "Im Bestand stehen keine Oktavkappen. " : "") + "Alle Töne liegen zwischen C und hohem C, tiefe Töne eine Oktave höher. Kein Satz braucht dann Oktavkappen." :
+      kn ? "Dieser Satz braucht " + kn + (kn === 1 ? " Ton" : " Töne") + " mit Oktavkappe. Mit „Ohne Kappen“ rücken sie eine Oktave höher." : "Sätze mit tiefen Tönen spielen diese mit Oktavkappen. Dieser Satz braucht keine.";
     $("r-zurueck").innerHTML = !keineKappen() && SB.gemerkt(Z.satz)        // mit Kappen im Bestand: die tiefen Töne eines umgestellten Satzes anbieten
       ? '<p class="hinweis">Dieser Satz ist ohne Oktavkappen eingerichtet. <button type="button" class="btn klein" id="r-tief">Tiefe Töne zurückholen</button></p>' : "";
     var ts = SB.teilSatz(Z.satz, sichtIdx()), aus = ts.stimmen.length < Z.satz.stimmen.length;   // ausgeschaltete Ebenen zählen nicht mit
@@ -11112,7 +14010,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<h3>Zum Hören und Weiterarbeiten</h3><p class="klein">Beide Dateien klingen wie beim Abspielen, also im Tempo und Ablauf des Satzes und mit den eingeschalteten Stimmen, Instrumenten und der Begleitband. ' +
         "Die MIDI-Datei öffnet sich in Notenprogrammen und in GarageBand. Jede Gruppe liegt dort auf einer eigenen Spur, ein Liedtext steht als Silben dabei. Die Audiodatei spielt jedes Gerät ab, etwa als Playback zum Üben.</p>" +
         '<div class="zeile">' + knopf("bl-midi", "MIDI-Datei speichern") + knopf("bl-wav", "Audiodatei (WAV) speichern") + "</div>" +
-        '<h3>Satz weitergeben</h3><p class="klein">Der Code enthält den ganzen Satz. Wer ihn unter „Sätze“ bei „Meine Sätze“ einfügt, öffnet denselben Satz. So lässt sich ein Satz auch im Padlet zeigen.</p>' +
+        '<h3>Satz weitergeben</h3><p class="klein">Ein Link öffnet den Satz in jedem Browser, ohne Anmeldung. Der QR-Code macht daraus ein Bild zum Scannen, auch groß für die Tafel. ' +
+        "Beide enthalten den ganzen Satz mit Ihren Änderungen, so lässt er sich auch im Padlet oder per Mail teilen.</p>" +
+        '<div class="zeile">' + knopf("bl-link", "Link kopieren") + knopf("bl-qr", "QR-Code zeigen") + (navigator.share ? knopf("bl-teilen", "Teilen") : "") + "</div>" +
+        '<p class="klein">Der Code darunter enthält den Satz ebenso. Wer ihn unter „Sätze“ bei „Meine Sätze“ einfügt, öffnet denselben Satz.</p>' +
         '<textarea class="code" id="bl-code" readonly aria-label="Code des Satzes"></textarea><div class="zeile">' + knopf("bl-kopieren", "Code kopieren") + "</div>";
       sec.addEventListener("change", function (e) { var o = at(e.target, "data-o"); if (o) { Z.opt[o] = e.target.checked; sichern(); zeichneBlatt(); } });
       $("bl-hilfe").addEventListener("click", function (e) { var h = +at(e.target, "data-h"); if (h) { Z.opt.hilfe = h; sichern(); zeichneBlatt(); } });
@@ -11168,6 +14069,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $("bl-omidi").addEventListener("click", orchMidi);
       $("bl-pdf").addEventListener("click", pdfSpeichern);
       $("bl-kopieren").addEventListener("click", function () { kopieren($("bl-code").value, "Code kopiert."); });
+      $("bl-link").addEventListener("click", function () { kopieren(satzLink(Z.satz), "Link kopiert."); });
+      $("bl-qr").addEventListener("click", function () { linkDialog(false); });
+      if ($("bl-teilen")) $("bl-teilen").addEventListener("click", teilen);
       $("bl-midi").addEventListener("click", midiSpeichern);
       $("bl-wav").addEventListener("click", wavSpeichern);
       $("bl-becher").addEventListener("click", function () { speichern(new Blob([SB.becherVorlagePdf({ sw: Z.opt.sw, datum: heute(false) })], { type: "application/pdf" }), "Satzbaukasten_Becher-Vorlage.pdf"); });
@@ -11211,6 +14115,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function blattAus() {
     $("bl-vorschau").innerHTML = SB.arbeitsblattSvg(Z.satz, blattOpt()).join("");
     $("bl-code").value = SB.alsCode(Z.satz);
+    linkPacken(Z.satz);                                                   // der kurze Link liegt bereit, bevor jemand auf „Link kopieren“ tippt
   }
   function speichern(blob, name) {
     if (Z.imArtefakt || (window.claude && typeof window.claude.use === "function")) {
@@ -11240,6 +14145,88 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       toast(ok ? meldung : "Kopieren ist hier gesperrt. Bitte den Text von Hand markieren.");
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(meldung); }, alt); else alt();
+  }
+
+  /* ---------------------------------------------------------------- Link und QR-Code (seit Beta 16)
+     Links zeigen auf die Fassung auf GitHub, auf die auch die Padlets zeigen. Der Satz steht im Teil nach #, den der Browser nicht an den Server schickt.
+     Ein unveränderter Satz der Bibliothek bekommt einen kurzen Link mit seinem Namen (#bsp=), sonst trägt der Link den gepackten Code (#satz=SB2…). */
+  var LINK_BASIS = "https://ufrefat-svg.github.io/efmu12/satzbaukasten.html", gepackt = { lang: "", kurz: "" };
+  function bspVon(satz) {                                                 // der Eintrag der Bibliothek, wenn der Satz unverändert ist und auch öffentlich vorliegt
+    var b = SB.BEISPIELE.filter(function (x) { return x.name === satz.titel && !x.verlag; })[0];
+    return b && SB.alsCode(b.bau()) === SB.alsCode(satz) ? b : null;
+  }
+  function satzLink(satz) {                                               // sofort: mit gepacktem Code, wenn er schon bereitliegt, sonst mit SB1
+    var b = bspVon(satz), lang;
+    if (b) return LINK_BASIS + "#bsp=" + encodeURIComponent(b.name);
+    lang = SB.alsCode(satz);
+    return LINK_BASIS + "#satz=" + (gepackt.lang === lang && gepackt.kurz ? gepackt.kurz : lang);
+  }
+  function linkPacken(satz) {                                             // Versprechen auf den Link mit gepacktem Code
+    var lang = SB.alsCode(satz);
+    if (bspVon(satz) || (gepackt.lang === lang && gepackt.kurz)) return Promise.resolve(satzLink(satz));
+    return SB.alsCodeKurz(satz).then(function (k) { gepackt = { lang: lang, kurz: k }; return satzLink(satz); }, function () { return satzLink(satz); });
+  }
+  function teilen() {                                                     // Teilen des Geräts (iPad, Handy), sonst kopieren
+    var link = satzLink(Z.satz);
+    if (!navigator.share) { kopieren(link, "Link kopiert."); return; }
+    navigator.share({ title: Z.satz.titel, text: "Satz für Boomwhackers: „" + Z.satz.titel + "“", url: link }).then(function () {}, function () {});
+  }
+  function qrBau(text) {                                                  // QR-Code mit der kleinsten passenden Größe; null, wenn der Text zu lang ist
+    try { var q = window.SB_QR(0, "L"); q.addData(text, "Byte"); q.make(); return q; } catch (e) { return null; }
+  }
+  function qrSvg(q) {                                                     // schwarz auf weiß mit Ruhezone von vier Modulen
+    var n = q.getModuleCount(), w = n + 8, d = "", r, c, von;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+      if (!q.isDark(r, c)) continue;
+      von = c; while (c + 1 < n && q.isDark(r, c + 1)) c++;
+      d += "M" + (von + 4) + " " + (r + 4) + "h" + (c - von + 1) + "v1h-" + (c - von + 1) + "z";
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + w + '" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Satz"><rect width="' + w + '" height="' + w + '" fill="#ffffff"/><path fill="#000000" d="' + d + '"/></svg>';
+  }
+  function qrBild(q, titel) {                                             // als Bild speichern: acht Pixel je Modul, darunter der Titel
+    var n = q.getModuleCount(), m = 8, rand = 4, seite = (n + 2 * rand) * m, cv = document.createElement("canvas"), g, r, c;
+    cv.width = seite; cv.height = seite + 56; g = cv.getContext("2d");
+    if (!g || !cv.toBlob) { toast("Dieser Browser kann das Bild nicht speichern."); return; }
+    g.fillStyle = "#ffffff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#000000";
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + rand) * m, (r + rand) * m, m, m);
+    g.fillStyle = "#23264F"; g.textAlign = "center"; g.font = "800 26px Nunito, system-ui, sans-serif";
+    var t = titel.length > 46 ? titel.slice(0, 45) + "…" : titel;
+    g.fillText(t, seite / 2, seite + 30, seite - 24);
+    cv.toBlob(function (b) { if (b) speichern(b, dateiName("png").replace(/\.png$/, "_QR-Code.png")); else toast("Das Bild ließ sich nicht erzeugen."); }, "image/png");
+  }
+  function linkDialog(tafelGross) {                                       // tafelGross: aus dem Mitspielen, der QR-Code so groß wie möglich
+    var satz = Z.satz, b = bspVon(satz);
+    var dl = dialog("Satz weitergeben", '<div class="qr-kasten' + (tafelGross ? " gross" : "") + '"><div class="qr-bild" id="qr-bild"><p class="klein">Der Link wird vorbereitet.</p></div>' +
+      '<div class="qr-text"><p class="qr-titel">„' + esc(satz.titel) + '“</p><p class="klein" id="qr-info"></p>' +
+      '<div class="zeile">' + knopf("qr-link", "Link kopieren") + (navigator.share ? knopf("qr-teilen", "Teilen") : "") + knopf("qr-png", "Als Bild speichern", "klein") + "</div>" +
+      '<p class="klein">Der Link öffnet den Satz im Satzbaukasten im Browser, ohne Anmeldung. Der Satz steckt im Link selbst, die App schickt ihn nirgends hin. ' +
+      "Wer den Link öffnet, hat den Satz danach in seinem eigenen Browser.</p></div></div>", tafelGross ? "breit qrgross" : "breit");
+    var q = null;
+    linkPacken(satz).then(function (link) {
+      if (!document.body.contains(dl.el)) return;                          // das Fenster ist schon wieder zu
+      q = qrBau(link);
+      var n = q ? q.getModuleCount() : 0, info = b ? "Kurzer Link auf den Satz aus der Bibliothek." : "Der Link enthält den ganzen Satz mit Ihren Änderungen.";
+      if (!q) info += " Für einen QR-Code ist der Satz zu lang. Teilen Sie den Link, etwa im Padlet oder per Mail.";
+      else if (n > 97) info += " Der QR-Code ist dicht. Er lässt sich am besten aus der Nähe scannen, etwa vom Blatt oder vom Tablet.";
+      $("qr-bild").innerHTML = q ? qrSvg(q) : '<p class="klein">Kein QR-Code, der Satz ist zu lang.</p>';
+      $("qr-bild").setAttribute("data-module", String(n));
+      $("qr-info").textContent = info;
+      $("qr-png").disabled = !q;
+    });
+    dl.el.addEventListener("click", function (e) {
+      var k = e.target.closest ? e.target.closest("button") : null;
+      if (!k) return;
+      if (k.id === "qr-link") kopieren(satzLink(satz), "Link kopiert.");
+      else if (k.id === "qr-teilen") teilen();
+      else if (k.id === "qr-png" && q) qrBild(q, satz.titel);
+    });
+  }
+  function ausLink(h) {                                                   // #satz=… oder #bsp=… beim Öffnen der App: den Satz öffnen
+    if (!/^(satz|bsp)=/.test(h)) return false;
+    var s;
+    try { s = SB.ausCode("#" + h); } catch (e) { toast("Der Link ließ sich nicht öffnen. " + e.message); return true; }
+    oeffne(s, "Satz aus dem Link geöffnet." + (Z.neu ? "" : " Rückgängig holt Ihren vorigen Satz zurück."));
+    return true;
   }
 
   function fusszeile() {
@@ -11283,7 +14270,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if ($("st-toene")) $("st-toene").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null, p = b ? +at(b, "data-p") : NaN;
       if (isNaN(p)) return;
-      if (keineKappen()) { toast("Im Bestand stehen keine Oktavkappen. Das ändern Sie im Reiter Röhren."); return; }
+      if (keineKappen()) { toast(ohneGrund() + " Das ändern Sie im Reiter Röhren."); return; }
       if (p >= 72) { toast("Das hohe C klingt mit Kappe wie das tiefe C. Dafür gibt es die lange Röhre."); return; }
       tun(function () { var q = p < 60 ? p + 12 : p - 12; st.z.forEach(function (z) { if (z) for (var k = 0; k < z.length; k++) if (z[k] === p) z[k] = q; if (z) z.sort(function (a, b) { return a - b; }); }); });
     });
@@ -11346,7 +14333,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     for (t = 6; t >= -5; t--) liste.push(t);
     var ohne = keineKappen(), mel = Z.satz.stimmen.some(function (st) { return st.art === "m" && SB.roehrenDerStimme(st).length; });
     var html = "<p>Der ganze Satz rückt um Halbtöne, die Akkorde rücken mit. Fällt eine Gruppe aus dem Röhrenumfang, wandert sie eine Oktave. " +
-      (ohne ? "Weil im Bestand keine Oktavkappen stehen, rücken tiefe Töne eine Oktave nach oben. " + (mel ? "Bei jeder Lage steht, ob die Melodie dabei ihre Linie behält. " : "") : "") +
+      (ohne ? "Ohne Oktavkappen rücken tiefe Töne eine Oktave nach oben. " + (mel ? "Bei jeder Lage steht, ob die Melodie dabei ihre Linie behält. " : "") : "") +
       "Markiert sind die Lagen, die mit dem diatonischen Set auskommen.</p>" +
       '<div class="liste">' + liste.map(function (t) {
         var v = SB.versetze(Z.satz, t, ohne), s = v.satz, sp = SB.spielbarkeit(s), akk = s.akk.filter(function (a) { return a; })[0];
@@ -11551,7 +14538,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div id="as-tzeile"><label id="as-tkl">Spieltechnik</label><div class="wahl" id="as-technik" role="group" aria-labelledby="as-tkl"><button type="button" data-n="1">eine Röhre</button><button type="button" data-n="2">zwei im Wechsel</button><button type="button" data-n="3">zwei zugleich</button><button type="button" data-n="4">schnelle Wechsel</button></div><p class="klein" id="as-ttext"></p></div>' +
       '<label id="as-sl">Rhythmus-Stufe</label><div class="wahl" id="as-stufe" role="group" aria-labelledby="as-sl"><button type="button" data-n="1">1, nur Viertel</button><button type="button" data-n="2">2, mit Achteln</button><button type="button" data-n="3">3, mit Synkopen</button></div>' +
       '<label class="check"' + (keineK ? " hidden" : "") + '><input type="checkbox" id="as-kappen"> Oktavkappen sind vorhanden</label>' +
-      (keineK ? '<p class="klein">Im Bestand stehen keine Oktavkappen (Reiter Röhren). Der Assistent baut deshalb ohne tiefe Töne.</p>' : "") +
+      (keineK ? '<p class="klein">Ohne Oktavkappen (Reiter Röhren) baut der Assistent ohne tiefe Töne.</p>' : "") +
       '<label class="check"><input type="checkbox" id="as-chrom"> Das chromatische Ergänzungsset ist vorhanden</label>' +
       '<div class="aktionen">' + knopf("as-los", "Satz bauen", "akzent") + "</div>" + U.tippHtml("assistent");
     var d = dialog(mitBlatt ? "Liedtext mit Akkorden" : "Begleitsatz aus Akkorden", html, "", { wieder: function () { assistent(modus); } }), ta = $("as-text"), folge = null, deutsch = false;
@@ -11750,13 +14737,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function mitWorte(codes) { return codes.map(function (c) { return (SB.BECHER[c] || {}).w || ""; }).filter(function (w) { return w; }).join(" "); }
   // Ebenen beim Mitspielen (Nachtrag zu Beta 15, nach der Ansichtswahl der Tonnetz-Werkstatt). Am Beamer passt nicht alles groß auf eine Fläche,
   // die Vorlagen wählen eine Mischung, die lesbar bleibt. Rollen zeigen je Röhre eine Zeile, die Töne wandern von rechts zum Spielstrich.
-  var MITLAGEN = [["akkord", "Akkord"], ["text", "Text"], ["rollen", "Rollen"], ["roehren", "Röhren"], ["rhythmus", "Rhythmus"]];
-  var MITVORLAGEN = [["Klassenmusizieren", "akkord,rollen,rhythmus"], ["Röhren groß", "akkord,roehren,rhythmus"], ["Singen", "akkord,text"]];
+  var MITLAGEN = [["akkord", "Akkord"], ["text", "Text"], ["rollen", "Rollen"], ["roehren", "Röhren"], ["flaechen", "Farbflächen"], ["rhythmus", "Rhythmus"]];
+  // Vorlagen: Name, Ebenen, schaltet die Ruhige Darstellung ein
+  var MITVORLAGEN = [["Klassenmusizieren", "akkord,rollen,rhythmus"], ["Röhren groß", "akkord,roehren,rhythmus"], ["Singen", "akkord,text"], ["Reizarm", "flaechen,rhythmus", true]];
   function mitLage(k) { return liste(Z.opt.mitlagen).indexOf(k) >= 0; }
   function mitSichtbar(d) {                                               // was dieser Satz zeigen kann; ohne passende Ebene bleibt der Akkord
     var l = { akkord: mitLage("akkord"), text: mitLage("text") && d.hatText, rollen: mitLage("rollen") && d.toene.length > 0,
-      roehren: mitLage("roehren") && d.toene.length > 0, rhythmus: mitLage("rhythmus") && d.rhythmus.length > 0 };
-    if (!l.akkord && !l.text && !l.rollen && !l.roehren && !l.rhythmus) l.akkord = true;
+      roehren: mitLage("roehren") && d.toene.length > 0, flaechen: mitLage("flaechen") && d.toene.length > 0, rhythmus: mitLage("rhythmus") && d.rhythmus.length > 0 };
+    if (!l.akkord && !l.text && !l.rollen && !l.roehren && !l.flaechen && !l.rhythmus) l.akkord = true;
     return l;
   }
   function mitFuellung(p) { var f = SB.farben(p); return f.length > 1 ? "url(#mrg-" + p + ")" : f[0]; }
@@ -11765,6 +14753,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     for (var z = 1; z <= d.schlaege; z++) zahlen += "<span>" + z + "</span>";
     html = '<div class="mit-kopf"><span class="mit-teil" id="mit-teil" hidden></span><span class="mit-ort" id="mit-ort"></span><span class="luecke"></span>' +
       '<button type="button" class="btn klein" id="mit-ansicht"><span>Ansicht<span class="mit-breit"> wählen</span></span></button>' +
+      '<button type="button" class="btn klein" id="mit-qr" title="QR-Code zum Satz, zum Scannen mit Tablet oder Handy"><span>QR<span class="mit-breit">-Code</span></span></button>' +
       (klasse ? '<button type="button" class="btn klein" id="mit-klang" aria-pressed="' + (Z.opt.mitklang !== false) + '" title="Aus heißt: Die Klasse spielt allein. Begleitband, Gitarre, Ukulele und Klaviatur klingen weiter.">App spielt mit</button>' : "") + "</div>";
     if (l.akkord) html += '<div class="mit-buehne"><div class="mit-jetzt"><span class="mit-lbl" id="mit-lbl"></span><span class="mit-name" id="mit-akk"></span><span class="mit-lang" id="mit-lang"></span>' +
       '<span class="mit-zaehl" id="mit-zaehl">' + zahlen + "</span></div>" +
@@ -11784,6 +14773,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return '<div class="mit-r" data-p="' + p + '" title="' + esc(tonText(p)) + '"><span class="mit-gtag">Grundton</span><div class="mit-rohr" style="background:' + GLANZ + "," + bg + '">' +
         (SB.hatKappe(p) ? '<span class="mit-kappe"></span>' : "") + '</div><span class="mit-rname">' + esc(SB.tonname(p, s.be)) + "</span></div>";
     }).join("") + "</div>";
+    if (l.flaechen) html += '<div class="mit-flaechen" id="mit-flaechen" aria-hidden="true"><div class="mit-fjetzt" id="mit-fjetzt"></div>' +
+      '<div class="mit-fdann" id="mit-fdannbox"><span class="mit-lbl" id="mit-flbl"></span><div class="mit-fzeile" id="mit-fdann"></div></div></div>';
     if (l.rhythmus) html += '<div class="mit-rhythmus" id="mit-rhythmus">' + d.rhythmus.map(function (si) {
       return '<div class="mit-g" data-si="' + si + '"><span class="mit-gname">' + esc(s.stimmen[si].name || "Rhythmus") + '</span><span class="mit-gwort"> </span></div>';
     }).join("") + "</div>";
@@ -11795,13 +14786,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     sec.style.height = H + "px";
     var hinwH = W < 760 ? 40 : 22;                                        // am Handy hat der Hinweis zwei Zeilen
     $("mit-hinweis").style.height = hinwH + "px";
-    var rest = H - sec.firstChild.offsetHeight - hinwH - 6 * (sec.children.length - 1) - 2, andere = l.akkord || l.text || l.rollen || l.roehren;
+    var rest = H - sec.firstChild.offsetHeight - hinwH - 6 * (sec.children.length - 1) - 2, andere = l.akkord || l.text || l.rollen || l.roehren || l.flaechen;
     var rhH = !l.rhythmus ? 0 : andere ? Math.max(70, Math.min(130, H * 0.15)) : rest * 0.6;
     rest -= rhH;
     // viele Röhren (Bass mit Oktavkappen, 16 Zeilen) brauchen in den Rollen mehr Höhe
     var gw = { akkord: l.akkord ? (l.text || l.rollen ? 0.9 : 1) : 0, text: l.text ? 0.75 : 0, rollen: l.rollen ? 1.7 * Math.min(1.8, Math.max(1, d.toene.length / 9)) : 0,
-      roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0 };
-    var summe = gw.akkord + gw.text + gw.rollen + gw.roehren || 1, buH = rest * gw.akkord / summe, txH = rest * gw.text / summe, rlH = rest * gw.rollen / summe, roH = rest * gw.roehren / summe;
+      roehren: l.roehren ? (l.rollen ? 1 : 1.5) : 0, flaechen: l.flaechen ? (l.rollen || l.roehren ? 1.2 : 1.8) : 0 };
+    var summe = gw.akkord + gw.text + gw.rollen + gw.roehren + gw.flaechen || 1, buH = rest * gw.akkord / summe, txH = rest * gw.text / summe, rlH = rest * gw.rollen / summe, roH = rest * gw.roehren / summe;
+    var flH = rest * gw.flaechen / summe;
     mit.el = { W: W, roehren: [], rh: [], teil: $("mit-teil"), ort: $("mit-ort"), hinweis: $("mit-hinweis"), lagen: l };
     if (l.akkord) {
       // die Bühne bekommt ihre Höhe fest; wird es eng, fallen zuerst der ausgeschriebene Name, dann die Schlagzahlen weg
@@ -11833,6 +14825,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         el.lastChild.style.fontSize = lf + "px"; el.lastChild.style.padding = zelle < 46 ? "1px 3px" : "1px 8px";
         mit.el.roehren.push({ p: p, el: el });
       });
+    }
+    if (l.flaechen) {
+      var dannH = flH >= 170 ? Math.round(Math.max(44, Math.min(120, flH * 0.22))) : 0;   // ist es eng, entfällt die Zeile „gleich“
+      $("mit-flaechen").style.height = flH + "px"; $("mit-fdannbox").style.height = dannH + "px"; $("mit-fdannbox").hidden = !dannH;
+      mit.el.fl = { jetzt: $("mit-fjetzt"), dann: $("mit-fdann"), lbl: $("mit-flbl"), W: W, H: Math.max(30, flH - (dannH ? dannH + 8 : 0)), dH: dannH, key: null, dkey: null };
     }
     if (l.rhythmus) {
       var wf = Math.max(18, Math.min(andere ? 40 : 84, rhH * 0.34));
@@ -12051,6 +15048,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       mitRollenStand(p, modus === "spiel", grund);
     }
     if (e.tjetzt) mitTextSetze(d, modus, p);
+    if (e.fl) mitFlaechenSetze(d, modus, p, zahl);
     var t = Math.floor(ort / d.spt), akk = d.akk[ort] || "", gross, dann, dObj = null;
     if (e.akk) {
       var lang = "";
@@ -12071,30 +15069,86 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     e.teil.hidden = !teil; e.teil.textContent = teil;
     e.ort.textContent = !e.akk && modus === "vor" ? "Vorzählen " + zahl : "Takt " + (t + 1);
-    var l = e.lagen;
+    var l = e.lagen, ruhigAn = Z.opt.mitruhig === true;
     e.hinweis.textContent = modus !== "ruhe" ? "" : "Abspielen startet " + (player.einzaehlen ? "mit dem Vorzählen" : "sofort") + "." +
-      (l.roehren ? " Leuchtende Röhren sind dran, gestrichelte kommen im nächsten Schlag." : l.rollen ? " In den Rollen laufen die Töne zum Strich, dort wird gespielt." :
-        l.rhythmus ? " Leuchtende Gruppen sind dran, gestrichelte kommen im nächsten Schlag." : "");
+      (l.roehren ? " Leuchtende Röhren sind dran" + (ruhigAn ? "." : ", gestrichelte kommen im nächsten Schlag.") :
+        l.flaechen ? " Die Farbflächen zeigen, wer dran ist. Darunter steht, wer danach kommt." :
+        l.rollen ? " In den Rollen laufen die Töne zum Strich, dort wird gespielt." :
+        l.rhythmus ? " Leuchtende Gruppen sind dran" + (ruhigAn ? "." : ", gestrichelte kommen im nächsten Schlag.") : "");
+  }
+  /* Farbflächen (seit Beta 16): große Felder in den Farben der Röhren, die gerade angeschlagen werden. Ohne neuen Anschlag werden sie blass,
+     nach einem Takt ohne Anschlag steht „Pause“ da. Darunter steht, welche Röhren als Nächstes dran sind. Nichts bewegt sich. */
+  function mitAnschlag(d, q) {                                            // Töne, die am Platz q der Reihenfolge angeschlagen werden, jeder einmal, tiefe zuerst
+    var a = d.anschlag || (d.anschlag = []);
+    if (!a[q]) {
+      var set = {};
+      mitFeld(d, d.folge[q]).toene.forEach(function (x) { set[x] = 1; });
+      a[q] = Object.keys(set).map(Number).sort(function (x, y) { return x - y; });
+    }
+    return a[q];
+  }
+  function mitNaechsterAnschlag(d, p) {                                   // [Platz, Abstand] des nächsten Anschlags nach p, sonst null
+    for (var k = 1; k <= d.folge.length; k++) { var q = mitWeiter(d, p, k); if (q < 0) return null; if (mitAnschlag(d, q).length) return [q, k]; }
+    return null;
+  }
+  function mitFarbe(p) { var f = SB.farben(p); return f.length > 1 ? "linear-gradient(90deg," + f[0] + " 0 50%," + f[1] + " 50% 100%)" : f[0]; }
+  function mitFlFeld(p, klasse, b, h) {                                   // ein großes Farbfeld, b und h in Pixeln
+    var name = SB.tonname(p, Z.satz.be), fs = Math.round(Math.max(14, Math.min(h * 0.34, b * 0.82 / (0.62 * Math.max(1, name.length) + 0.7), 150))), kh = Math.round(h < 80 ? 6 : Math.max(10, h * 0.14));
+    return '<div class="mit-fl ' + klasse + '" style="background:' + mitFarbe(p) + '"><span class="mit-fname" style="font-size:' + fs + 'px">' + esc(name) + "</span>" +
+      (SB.hatKappe(p) ? '<span class="mit-fkappe" style="height:' + kh + "px;font-size:" + Math.round(kh * 0.6) + 'px">' + (kh >= 22 && b >= 90 ? "Kappe" : "") + "</span>" : "") + "</div>";
+  }
+  function mitFlaechenSetze(d, modus, p, zahl) {
+    var e = mit.el.fl, jetzt = [], zustand = "", text = "", marke = "", k, n = mitNaechsterAnschlag(d, p);
+    if (modus === "spiel") {
+      for (k = 0; k < d.spt && p - k >= 0; k++) if (mitAnschlag(d, p - k).length) { jetzt = mitAnschlag(d, p - k); zustand = k ? "klingt" : "an"; break; }
+      if (!jetzt.length) text = "Pause";
+    } else if (modus === "vor") text = String(zahl);
+    else if (n) { jetzt = mitAnschlag(d, n[0]); zustand = "klingt"; marke = "zuerst"; n = mitNaechsterAnschlag(d, n[0]); }   // vor dem Start: der erste Einsatz
+    var key = zustand + "|" + jetzt.join() + "|" + text + "|" + marke;
+    if (key !== e.key) {
+      e.key = key;
+      var b = (e.W - 10 * Math.max(0, jetzt.length - 1)) / Math.max(1, jetzt.length);
+      e.jetzt.innerHTML = jetzt.length ? jetzt.map(function (x) { return mitFlFeld(x, zustand, b, e.H); }).join("") + (marke ? '<span class="mit-fmarke">' + marke + "</span>" : "") :
+        '<div class="mit-fleer' + (modus === "vor" ? " zahl" : "") + '" style="font-size:' + Math.round(modus === "vor" ? Math.min(e.H * 0.7, 260) : Math.max(20, Math.min(e.H * 0.3, 90))) + 'px">' + esc(text) + "</div>";
+    }
+    if (!e.dH) return;
+    var lbl = !n ? "" : n[1] > d.spt ? "ab Takt " + (Math.floor(d.folge[n[0]] / d.spt) + 1) : modus === "ruhe" ? "danach" : "gleich";
+    var dkey = lbl + "|" + (n ? mitAnschlag(d, n[0]).join() : modus === "spiel" && !player.schleife ? "Schluss" : "");
+    if (dkey === e.dkey) return;
+    e.dkey = dkey;
+    var sh = e.dH - 8, sfs = Math.round(Math.max(13, Math.min(sh * 0.42, 40)));
+    e.lbl.textContent = lbl; e.lbl.style.fontSize = Math.round(Math.max(14, Math.min(22, sh * 0.32))) + "px";
+    e.dann.innerHTML = n ? mitAnschlag(d, n[0]).map(function (x) {
+      return '<span class="mit-fs' + (SB.hatKappe(x) ? " kappe" : "") + '" style="background:' + mitFarbe(x) + ";min-width:" + Math.round(sh * 1.25) + 'px"><span class="mit-fsname" style="font-size:' + sfs + 'px">' + esc(SB.tonname(x, Z.satz.be)) + "</span></span>";
+    }).join("") : dkey.slice(-7) === "Schluss" ? '<span class="mit-fschluss" style="font-size:' + sfs + 'px">Schluss</span>' : "";
   }
   function mitAnsichtDialog() {
     var d = mitDaten();
-    function fehlt(k) { return k === "text" ? !d.hatText : k === "rollen" || k === "roehren" ? !d.toene.length : k === "rhythmus" ? !d.rhythmus.length : false; }
+    function fehlt(k) { return k === "text" ? !d.hatText : k === "rollen" || k === "roehren" || k === "flaechen" ? !d.toene.length : k === "rhythmus" ? !d.rhythmus.length : false; }
     var html = "<p>Am Beamer passt nicht alles groß auf eine Fläche. Wählen Sie, was die Klasse sehen soll, oder nehmen Sie eine Vorlage.</p>" +
       '<div class="mit-wahl" id="mw-lagen">' + MITLAGEN.map(function (x) {
         return '<button type="button" class="btn" data-ml="' + x[0] + '" aria-pressed="' + mitLage(x[0]) + '"' + (fehlt(x[0]) ? ' aria-disabled="true"' : "") + ">" + x[1] + "</button>";
       }).join("") + "</div>" +
       (d.hatText ? "" : '<p class="klein">Text gibt es nur bei Liedern mit gemeinfreiem Text, zum Beispiel Alle meine Entchen oder Stille Nacht.</p>') +
-      '<h3>Vorlagen</h3><div class="mit-wahl" id="mw-vorlagen">' + MITVORLAGEN.map(function (v) { return '<button type="button" class="btn vorlage" data-mv="' + v[1] + '">' + v[0] + "</button>"; }).join("") + "</div>" +
-      '<p class="klein">Klassenmusizieren: Akkord, Rollen und Rhythmus. Röhren groß: Akkord, Röhren und Rhythmus. Singen: Akkord und Text.</p>' +
+      '<h3>Vorlagen</h3><div class="mit-wahl" id="mw-vorlagen">' + MITVORLAGEN.map(function (v) {
+        return '<button type="button" class="btn vorlage" data-mv="' + v[1] + '"' + (v[2] ? ' data-ruhig="1"' : "") + ">" + v[0] + "</button>";
+      }).join("") + "</div>" +
+      '<p class="klein">Klassenmusizieren: Akkord, Rollen und Rhythmus. Röhren groß: Akkord, Röhren und Rhythmus. Singen: Akkord und Text. Reizarm: Farbflächen und Rhythmus in ruhiger Darstellung.</p>' +
+      '<h3>Darstellung</h3><div class="mit-wahl"><button type="button" class="btn" id="mw-ruhig" aria-pressed="' + (Z.opt.mitruhig === true) + '">Ruhige Darstellung</button></div>' +
+      '<p class="klein">Ohne Bewegung und ohne gestrichelte Vorschau. Das hilft Lernenden, die sich leicht ablenken lassen. Die Rollen laufen weiter, am ruhigsten sind die Farbflächen.</p>' +
       '<h3>Akkordtöne</h3><div class="mit-wahl"><button type="button" class="btn" id="mw-grund" aria-pressed="' + (Z.opt.mitgrund !== false) + '">Grundton markieren</button></div>' +
-      '<p class="klein">Leuchtet die Röhre mit dem Grundton des Akkords, steht „Grundton“ an ihr.</p>';
+      '<p class="klein">Leuchtet in Röhren oder Rollen die Röhre mit dem Grundton des Akkords, steht „Grundton“ an ihr.</p>';
     var dl = dialog("Ansicht wählen", html, "");
-    function zeigeWahl() { alle("#mw-lagen [data-ml]", dl.el).forEach(function (b) { b.setAttribute("aria-pressed", String(mitLage(at(b, "data-ml")))); }); }
+    function zeigeWahl() {
+      alle("#mw-lagen [data-ml]", dl.el).forEach(function (b) { b.setAttribute("aria-pressed", String(mitLage(at(b, "data-ml")))); });
+      $("mw-ruhig").setAttribute("aria-pressed", String(Z.opt.mitruhig === true));
+    }
     dl.el.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) return;
       if (b.id === "mw-grund") { Z.opt.mitgrund = Z.opt.mitgrund === false; b.setAttribute("aria-pressed", String(Z.opt.mitgrund)); sichern(); zeichne(); return; }
-      if (b.hasAttribute("data-mv")) { Z.opt.mitlagen = at(b, "data-mv"); sichern(); zeichneWahl(); return; }
+      if (b.id === "mw-ruhig") { Z.opt.mitruhig = Z.opt.mitruhig !== true; sichern(); zeichneWahl(); return; }
+      if (b.hasAttribute("data-mv")) { Z.opt.mitlagen = at(b, "data-mv"); if (b.hasAttribute("data-ruhig")) Z.opt.mitruhig = true; sichern(); zeichneWahl(); return; }
       var k = at(b, "data-ml");
       if (!k) return;
       if (fehlt(k)) { toast(k === "text" ? "Dieser Satz hat keinen gemeinfreien Liedtext." : k === "rhythmus" ? "Dieser Satz hat keine Rhythmusgruppe, die eingeschaltet ist." : "Dieser Satz hat keine Röhren, die eingeschaltet sind."); return; }
@@ -12242,6 +15296,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("c-rest").addEventListener("change", function () { Z.opt.klangrest = this.checked; sichern(); });
     window.addEventListener("hashchange", function () {
       var h = String(window.location.hash || "").slice(1);
+      if (ausLink(h)) { linkWeg(); return; }
       if (ANSICHTEN.indexOf(h) >= 0 && h !== Z.ansicht) zeige(h);
     });
     $("b-assistent").addEventListener("click", assistent);
@@ -12278,6 +15333,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("b-mit-n").addEventListener("click", function () { mitspielen(true); });
     $("v-mit").addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("#mit-ansicht")) { mitAnsichtDialog(); return; }
+      if (e.target.closest && e.target.closest("#mit-qr")) { linkDialog(true); return; }
       if (e.target.id !== "mit-klang") return;
       Z.opt.mitklang = Z.opt.mitklang === false; sichern(); e.target.setAttribute("aria-pressed", String(Z.opt.mitklang));
       toast(Z.opt.mitklang ? "Die App spielt Röhren und Rhythmus wieder mit." : "Die Klasse spielt allein." + (Z.opt.bandan || liste(Z.opt.mit).length ? " Die Begleitung klingt weiter." : " Unter Instrumente lässt sich die Begleitband dazuschalten."));
@@ -12357,7 +15413,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var rs = null;
     window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(zeichne, 150); });
     zeichne();
-    if (ohneKappenEinrichten() >= 0) { geaendert(); toast("Im Bestand stehen keine Oktavkappen. Der Satz ist jetzt ohne sie eingerichtet."); }
+    if (ohneKappenEinrichten() >= 0) { geaendert(); toast(ohneGrund() + " Der Satz ist jetzt ohne sie eingerichtet."); }
+    if (ausLink(String(window.location.hash || "").slice(1))) linkWeg();   // ein Link mit #satz= oder #bsp= öffnet den Satz
+  }
+  function linkWeg() {                                                    // den Satz aus der Adresse nehmen, damit Neuladen ihn nicht noch einmal öffnet
+    try { history.replaceState(history.state, "", window.location.pathname + window.location.search); } catch (e) { /* in manchen Rahmen gesperrt */ }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.SBK = { zustand: Z, zeichne: zeichne, ui: U };
