@@ -4192,6 +4192,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   // Ablauf aus satz.folge, zum Beispiel "Intro 2x, Strophe 1 4x, Refrain 2x". Jeder Eintrag nennt einen Formteil,
   // dahinter darf eine Nummer stehen (Strophe 2) und eine Zahl der Durchgänge (4x). Ohne Eintrag läuft der Satz von vorn bis hinten.
+  // Ein Formteil in Klammern leiht seine Takte (Nachtrag zu Beta 16): „Outro (B) 2x“ spielt B zweimal und zeigt „Outro (B)“ an.
   SB.ablauf = function (satz) {
     var teile = SB.teile(satz), text = String(satz.folge || "").trim(), schritte = [], fehler = [], reihe = [];
     function finde(name) {
@@ -4207,6 +4208,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       x = Math.max(1, Math.min(32, x || 1));
       var teil = finde(tok);
       if (!teil && (m = tok.match(/^(.*\S)\s+\d+$/))) teil = finde(m[1]);
+      if (!teil && (m = tok.match(/^.*\S\s*\(\s*([^()]*[^()\s])\s*\)$/))) teil = finde(m[1]);
       if (!teil) { fehler.push(tok); return; }
       schritte.push({ name: teil.name, anzeige: tok, von: teil.von, bis: teil.bis, x: x });
     });
@@ -4227,6 +4229,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return String(folge).split(/([,;\n|]+|\s[–-]\s)/).map(function (stueck, i) {
       if (i % 2) return stueck;
       var m = stueck.match(/^(\s*(?:\d+\s*[x×]\s+)?)([\s\S]*)$/i), rumpf = m[2];
+      // „Outro (B) 2x“ nennt den Teil B. Umbenannt wird nur der Name in Klammern, der Name davor ist frei gewählt.
+      var z = rumpf.match(/^([\s\S]*?)(\s*\(?\s*(?:\d+\s*[x×]|[x×]\s*\d+)\s*\)?\s*)$/i), kern = z ? z[1] : rumpf, hinten = z ? z[2] : "";
+      var g = kern.match(/^(.*\S\s*\(\s*)([^()]*[^()\s])(\s*\)\s*)$/);
+      if (g) return g[2].toLowerCase() === k ? m[1] + g[1] + neu + g[3] + hinten : stueck;
       if (rumpf.toLowerCase().indexOf(k) !== 0) return stueck;
       var rest = rumpf.slice(alt.length);
       if (!/^\s*(\d+)?\s*(\(?\s*(\d+\s*[x×]|[x×]\s*\d+)\s*\)?)?\s*$/i.test(rest)) return stueck;
@@ -11023,7 +11029,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Abspielen.</b> Die App folgt dem Ablauf. Ohne Ablauf läuft der Satz einmal von vorn bis hinten.</li>" +
       "<li><b>Springen.</b> Ein Tipp auf eine Station in der Ablaufzeile oder auf die farbige Marke im Raster spielt ab dort.</li></ul>" +
       "<p>Die Ablaufzeile bleibt beim Blättern oben stehen. In beiden Ansichten, Zeilen und Streifen, sehen Sie so immer, welcher Teil gerade läuft.</p>",
-    tiefer: [["Schreibweisen", "<p>Die Zahl vor dem x nennt die Durchgänge. Eine Nummer hinter dem Namen zählt Strophen, „Strophe 2“ spielt also den Teil Strophe. Benennen Sie einen Formteil um, zieht der Ablauf mit. Das Arbeitsblatt druckt die Ablaufzeile.</p>"]],
+    tiefer: [["Schreibweisen", "<p>Die Zahl vor dem x nennt die Durchgänge. Eine Nummer hinter dem Namen zählt Strophen, „Strophe 2“ spielt also den Teil Strophe. Klingen mehrere Formteile gleich, steht der gespielte Teil in Klammern dahinter. „Refrain (B)“ und „Outro (B)“ spielen beide die Takte von B, so bleibt der Satz kurz. Benennen Sie einen Formteil um, zieht der Ablauf mit. Das Arbeitsblatt druckt die Ablaufzeile.</p>"]],
     tun: [["Ablauf einrichten", "ablauf"], ["Beispiel mit ganzem Ablauf", "bsp:Four-Chord-Song"], ["Thema Formteile und Ablauf (Didaktik)", "thema:didaktik:formlehre"]]
   };
   T.tonart = {
@@ -14410,7 +14416,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var html = '<p>Ein Formteil beginnt an dem Takt, der einen Namen trägt, und reicht bis zum nächsten Namen. Den Namen vergeben Sie im Raster über die Zeile „Takt …“.</p>' +
       '<div id="ab-teile"></div>' +
       '<label for="ab-folge">Reihenfolge der Formteile</label><textarea id="ab-folge" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="400">' + esc(s.folge || "") + "</textarea>" +
-      '<p class="klein">Beispiel: Intro 2x, Strophe 1 4x, Refrain 2x. Die Zahl vor dem x nennt die Durchgänge, eine Nummer hinter dem Namen zählt Strophen. Bleibt das Feld leer, läuft der Satz einmal von vorn bis hinten.</p>' +
+      '<p class="klein">Beispiel: Intro 2x, Strophe 1 4x, Refrain 2x. Die Zahl vor dem x nennt die Durchgänge, eine Nummer hinter dem Namen zählt Strophen. Steht ein Formteil in Klammern, spielt der Eintrag dessen Takte, etwa Outro (B). Bleibt das Feld leer, läuft der Satz einmal von vorn bis hinten.</p>' +
       '<div id="ab-vorschau"></div>' +
       '<label for="ab-hinweis">Hinweis für das Arbeitsblatt</label><textarea id="ab-hinweis" maxlength="300">' + esc(s.ablauf || "") + "</textarea>" +
       '<div class="aktionen">' + knopf("ab-leer", "Reihenfolge leeren") + knopf("ab-ok", "Fertig", "akzent") + "</div>";
