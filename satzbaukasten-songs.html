@@ -150,6 +150,8 @@ body.tafel .tafeltitel{display:block;position:relative;z-index:6}   /* über dem
 .zahl{width:86px;border:1px solid #5A5F86!important;border-radius:6px;padding:8px 10px;background:#ffffff!important}
 .summe{font-size:16px;font-weight:700;margin:14px 0 4px}
 .blaetter{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.blaetter .bl-teil{flex:0 0 100%;margin:8px 0 -4px;font-size:14px;color:#3A3F7A!important}
+.blaetter .bl-teil b{color:#23264F!important}
 .blatt{background:#ffffff!important;border:1px solid #DCDFF0!important;box-shadow:0 2px 10px rgba(35,38,79,.12)!important;width:100%;max-width:420px;height:auto}
 .code{width:100%;min-height:70px;border:1px solid #5A5F86!important;border-radius:6px;padding:8px 10px;font-size:12px;word-break:break-all;background:#ffffff!important}
 .spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
@@ -1015,7 +1017,7 @@ body.mitruhig .mit-g.bald{outline:none!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 17</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 18</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -4139,6 +4141,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return out;
   };
   SB.klon = function (o) { return JSON.parse(JSON.stringify(o)); };
+  SB.aufzaehlung = function (l) { return l.length < 2 ? (l[0] || "") : l.slice(0, -1).join(", ") + " und " + l[l.length - 1]; };   // „Klarinette, Trompete und Horn“
 
   SB.setzeTon = function (stimme, schritt, p) {                        // Antippen: Ton ein- oder ausschalten, höchstens zwei
     var z = stimme.z[schritt];
@@ -4243,6 +4246,44 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var a = SB.ablauf(satz);
     if (!a.benannt) return "";
     return a.schritte.map(function (s) { return (s.anzeige || "Anfang") + " (" + s.takte + " T.)"; }).join(" – ");
+  };
+  // Der Satz in der Reihenfolge des Ablaufs, Takt für Takt ausgeschrieben (seit Beta 18, für die Mitlesepartitur). Jeder Durchgang
+  // eines Formteils trägt seinen Namen aus dem Ablauf, etwa „Strophe 2“ oder „Outro (B)“, ab dem zweiten Durchgang mit „2. Mal“.
+  // Der Liedtext einer Melodie läuft mit, er wiederholt sich mit den Takten. Ohne Ablauf bleibt der Satz, wie er ist.
+  // Liefert einen neuen Satz ohne Ablauf; .aus nennt je Takt den Takt der Vorlage (ab 0), .durchgang den Durchgang (ab 1).
+  SB.ausgeschrieben = function (satz) {
+    var ab = SB.ablauf(satz), spt = SB.spt(satz), reihe = ab.reihe, n = reihe.length, i;
+    var neu = { titel: satz.titel, unter: satz.unter, zz: satz.zz, tempo: satz.tempo, takte: n, akk: [], teil: [], tx: [], stimmen: [], ablauf: satz.ablauf || "",
+      folge: "", be: !!satz.be, klassen: satz.klassen || "", aus: reihe.slice(), durchgang: [] };
+    for (i = 0; i < n; i++) { neu.akk.push(satz.akk[reihe[i]] || ""); neu.tx.push((satz.tx && satz.tx[reihe[i]]) || ""); neu.teil.push(""); neu.durchgang.push(1); }
+    ab.schritte.forEach(function (s) {
+      var len = s.bis - s.von;
+      for (var k = 0; k < s.x; k++) {
+        var t0 = s.start + k * len, name = String(s.anzeige || s.name || "");
+        if (ab.gesetzt) { if (t0 < n) neu.teil[t0] = name ? name + (k ? ", " + (k + 1) + ". Mal" : "") : (k ? (k + 1) + ". Mal" : ""); }
+        else for (var t = s.von; t < s.bis; t++) neu.teil[s.start + t - s.von] = satz.teil[t] || "";   // ohne Ablauf: die Namen, wie sie im Satz stehen
+        for (var j = 0; j < len && t0 + j < n; j++) neu.durchgang[t0 + j] = k + 1;
+      }
+    });
+    satz.stimmen.forEach(function (st) {
+      var z = [], kopie = { name: st.name, art: st.art, z: z, stumm: !!st.stumm };
+      reihe.forEach(function (t) { for (var q = 0; q < spt; q++) { var f = st.z[t * spt + q]; z.push(f ? f.slice() : 0); } });
+      if (st.art === "r") kopie.ms = st.ms || "";
+      if (st.art === "m" && st.lt) {                                      // Silben je Ton der Vorlage, neu aufgereiht in der Reihenfolge des Ablaufs
+        var silben = SB.liedSilbenListe(st.lt), jeFeld = {}, k = 0, text = "", offen = false;
+        st.z.forEach(function (f, q) { if (f) { jeFeld[q] = k < silben.length ? silben[k] : "_"; k++; } });
+        reihe.forEach(function (t) {
+          for (var q = 0; q < spt; q++) {
+            var s = jeFeld[t * spt + q];
+            if (s === undefined) continue;
+            text += (text && !offen ? " " : "") + s; offen = /-$/.test(s);
+          }
+        });
+        kopie.lt = text.replace(/-$/, "");
+      }
+      neu.stimmen.push(kopie);
+    });
+    return neu;
   };
 
   /* ------------------------------------------------------------------ Kurzschrift für Beispiele */
@@ -5776,11 +5817,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Schreibweise eines Tons in einer Tonart: Stamm 0 bis 6 (c bis h), Oktave (c' = 4), Vorzeichen -1 bis 1, diat (Stammtöne ab C0).
   // Leitereigene Töne nach der Tonart. Fremde Töne nach ihrer Stufe über dem Grundton: erhöhte 1, 4 und 5, erniedrigte 3 und 7.
   var FREMD = { 1: [0, 1], 3: [2, -1], 6: [3, 1], 8: [4, 1], 10: [6, -1] };
-  SB.schreibweise = function (p, k) {
+  var FREMD_BE = { 1: [1, -1], 3: [2, -1], 6: [4, -1], 8: [5, -1], 10: [6, -1] };   // Satz mit b-Namen (satz.be): leiterfremde Töne erniedrigt, etwa Des statt Cis in F-Dur
+  SB.schreibweise = function (p, k, be) {                                 // be (seit Beta 18): der Satz nennt seine Zwischentöne mit b
     var v = vorzeichen(k), c = pc(p), s, akz = 0;
     for (s = 0; s < 7; s++) if (pc(NAT[s] + v[s]) === c) { akz = v[s]; break; }
     if (s === 7) {
-      var ton = pc(7 * k), g = 0, f = FREMD[pc(c - ton)];
+      var ton = pc(7 * k), g = 0, f = (be ? FREMD_BE : FREMD)[pc(c - ton)];
       for (g = 0; g < 7; g++) if (pc(NAT[g] + v[g]) === ton) break;
       s = (g + f[0]) % 7; akz = v[s] + f[1];
     }
@@ -5984,7 +6026,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     kx = kx || SB.orchKontext(satz, stufe);
     stufe = stufe === 2 ? 2 : 1;
     var q = kx.quellen.filter(function (x) { return x.k === quelle; })[0] || { k: quelle, name: quelle };
-    var teil = { key: key, name: ins.name, kurz: ins.kurz, quelle: quelle, quelleName: q.name, stufe: stufe, transp: ins.transp || 0, tonartKlingend: kx.tonart,
+    var teil = { key: key, name: ins.name, kurz: ins.kurz, quelle: quelle, quelleName: q.name, stufe: stufe, transp: ins.transp || 0, tonartKlingend: kx.tonart, be: !!satz.be,
       tonart: SB.tonartNotiert(kx.tonart, ins.transp || 0), systeme: [], hinweise: [], zz: satz.zz, takte: satz.takte, teil: satz.teil, akk: null, aussen: 0, versetzt: 0, unspielbar: 0 };
     if (key === "cajon") {
       teil.tonart = 0;
@@ -6886,7 +6928,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.KOPF = 0.46; SB.GROSS = 1.5;
   SB.notenBreite = function (S, takte, taktW) { return 3.6 * S + 3.5 * S + 2.3 * S + takte * taktW; };   // Breite einer Zeile mit allen Takten (für das Band)
   SB.bloeckeNoten = function (satz, o) {
-    var liste = (o.nur || satz.stimmen.map(function (st, i) { return i; })).map(function (i) { return { st: satz.stimmen[i], i: i }; }).filter(function (e) { return e.st.art !== "r"; });   // Becherstimmen stehen nur im Raster
+    var liste = (o.nur || satz.stimmen.map(function (st, i) { return i; })).map(function (i) { return { st: satz.stimmen[i], i: i }; }).filter(function (e) { return o.rhythmus || e.st.art !== "r"; });   // Rhythmusstimmen stehen sonst nur im Raster, mit o.rhythmus auf einer Linie (Mitlesepartitur)
     if (!liste.length) return [];
     var S = o.S, B = o.B, tpz = o.tpz, spt = SB.spt(satz), tk = SB.takt(satz.zz), ns = liste.length;
     var labelW = 3.6 * S, clefW = 3.5 * S, padL = 1.1 * S, padR = 0.7 * S;
@@ -6895,11 +6937,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (o.lage === "roehre") return false;
       return !e.st.z.some(function (z) { return z && z.some(function (p) { return p < 55; }); });
     });
-    var hand = liste.map(function (e) { return o.hand ? SB.hand(e.st) : null; });
-    var lied = liste.map(function (e) { return e.st.art === "m" && e.st.lt ? SB.liedSilben(e.st) : null; });   // Liedtext unter dem System
+    var hand = liste.map(function (e) { return o.hand && e.st.art !== "r" ? SB.hand(e.st) : null; });
+    var lied = liste.map(function (e) {                                   // Liedtext unter dem System, bei Rhythmusstimmen die Silben des Merksatzes
+      if (e.st.art === "r") { var ms = SB.becherSilben(e.st); return Object.keys(ms).length ? ms : null; }
+      return e.st.art === "m" && e.st.lt ? SB.liedSilben(e.st) : null;
+    });
     var hilfe = o.hilfe || 1, r = SB.KOPF * S, T = hilfe === 1 ? S / SB.GROSS : S;   // T: Maß für Schrift, bleibt bei großen Systemen gleich
     var kopfzeile = 2.4 * T + (hilfe === 1 ? 0.6 * S : 0), bloecke = [], namen = hilfe === 3 ? 2.1 * S : 0, laeuft = teilJeTakt(satz);
     var raum = liste.map(function (e, si) {                               // Platz unter und über dem System je Stimme
+      if (e.st.art === "r") return { oben: 1.6 * S, unten: 1.0 * S + (lied[si] ? 2.3 * T : 0) };   // eine Linie in der Mitte, Hälse nach oben, Zeichen darunter
       var min = 0, max = 8;
       e.st.z.forEach(function (z) { if (z) z.forEach(function (p) { var l = notenlage(p, satz.be, klingt[si]).pos; if (l < min) min = l; if (l > max) max = l; }); });
       return { oben: 2.3 * S, unten: Math.max(2.3, -min * 0.5 + 1.2) * S + namen + (lied[si] ? 2.3 * T : 0) + (hand[si] ? 1.7 * S : 0) };
@@ -6914,11 +6960,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         g.text(xs0, y0 + kopfzeile - 0.5 * T, String(z * tpz + 1), { size: 1.25 * T, fill: GT2 });
         liste.forEach(function (e, si) {
           var st = e.st, yL0 = y + raum[si].oben + 4 * S;                  // unterste Linie
-          if (yErste === null) yErste = yL0 - 4 * S;
-          yLetzte = yL0;
-          for (i = 0; i < 5; i++) g.line(xs0, yL0 - i * S, xEnde, yL0 - i * S, { stroke: DARK, w: 0.11 * S });
+          var rhy = st.art === "r", yO = rhy ? yL0 - 3 * S : yL0 - 4 * S, yU = rhy ? yL0 - S : yL0;   // Rhythmus: nur die mittlere Linie, kurze Taktstriche
+          if (yErste === null) yErste = yO;
+          yLetzte = yU;
+          for (i = 0; i < 5; i++) if (!rhy || i === 2) g.line(xs0, yL0 - i * S, xEnde, yL0 - i * S, { stroke: DARK, w: 0.11 * S });
           marke(g, x0, yL0 - 2 * S - 1.2 * T, 2.4 * T, 2.4 * T, String(e.i + 1), {});
-          g.glyph("clef", xs0 + 0.5 * S, yL0 - S, S, DARK);
+          if (rhy) { g.rect(xs0 + 1.0 * S, yL0 - 3 * S, 0.34 * S, 2 * S, { fill: DARK }); g.rect(xs0 + 1.66 * S, yL0 - 3 * S, 0.34 * S, 2 * S, { fill: DARK }); }   // Schlagzeugschlüssel
+          else g.glyph("clef", xs0 + 0.5 * S, yL0 - S, S, DARK);
           if (z === 0) {
             var xZ = xs0 + clefW + 0.9 * S;                                 // beide Ziffern stehen mittig übereinander
             g.glyph(tk.oben, xZ - A.GLYPHS[tk.oben].w * S / 2, yL0 - 2 * S, S, DARK);
@@ -6927,8 +6975,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           for (j = 0; j < tpz && z * tpz + j < satz.takte; j++) {
             t = z * tpz + j;
             var xT = xs0 + clefW + timeW + j * taktW, ende = t === satz.takte - 1;
-            if (ende) { g.line(xT + taktW - 0.75 * S, yL0, xT + taktW - 0.75 * S, yL0 - 4 * S, { stroke: DARK, w: 0.16 * S }); g.rect(xT + taktW - 0.45 * S, yL0 - 4 * S, 0.45 * S, 4 * S, { fill: DARK }); }
-            else g.line(xT + taktW, yL0, xT + taktW, yL0 - 4 * S, { stroke: DARK, w: 0.16 * S });
+            if (ende) { g.line(xT + taktW - 0.75 * S, yU, xT + taktW - 0.75 * S, yO, { stroke: DARK, w: 0.16 * S }); g.rect(xT + taktW - 0.45 * S, yO, 0.45 * S, yU - yO, { fill: DARK }); }
+            else g.line(xT + taktW, yU, xT + taktW, yO, { stroke: DARK, w: 0.16 * S });
             var xKopf = xT + padL;
             if (si === 0 && satz.teil[t]) {                                 // Formteil, der hier beginnt
               var fsT = 1.15 * T, twT = SB.textBreite(satz.teil[t], fsT, true) * 1.12 + fsT * 0.9, yT = y0 + kopfzeile - 2.1 * T;
@@ -6981,11 +7029,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var spt = SB.spt(satz), er = SB.rhythmus(st, t, satz.zz), gruppen = SB.balken(er, satz.zz), inBalken = {}, gesetzt = {};
     function yPos(pos) { return yL0 - pos * 0.5 * S; }
     function xSlot(i) { return x0 + (i + 0.5) * slotW; }
-    function lagen(e) { return e.toene.map(function (p) { var l = notenlage(p, satz.be, klingend); l.p = p; return l; }).sort(function (a, b) { return a.pos - b.pos; }); }
+    var rhy = st.art === "r";                                              // Rhythmusstimme: alle Köpfe auf der mittleren Linie, Hälse nach oben, das Zeichen darunter
+    function lagen(e) {
+      if (rhy) return [{ pos: 4, akz: 0, p: e.toene[0] }];
+      return e.toene.map(function (p) { var l = notenlage(p, satz.be, klingend); l.p = p; return l; }).sort(function (a, b) { return a.pos - b.pos; });
+    }
     gruppen.forEach(function (grp, gi) {
       var alle = [];
       grp.forEach(function (i) { lagen(er[i]).forEach(function (l) { alle.push(l.pos); }); });
-      var mittel = alle.reduce(function (a, b) { return a + b; }, 0) / alle.length, auf = mittel < 4;
+      var mittel = alle.reduce(function (a, b) { return a + b; }, 0) / alle.length, auf = rhy || mittel < 4;
       var yEnde = auf ? yPos(Math.max.apply(null, alle)) - 3.3 * S : yPos(Math.min.apply(null, alle)) + 3.3 * S;
       grp.forEach(function (i) { inBalken[i] = { auf: auf, yEnde: yEnde }; });
       var xa = xSlot(er[grp[0]].pos) + (auf ? r * 0.9 : -r * 0.9), xb = xSlot(er[grp[grp.length - 1]].pos) + (auf ? r * 0.9 : -r * 0.9);
@@ -6994,7 +7046,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     er.forEach(function (e, i) {
       var x = xSlot(e.pos);
       if (e.typ === "p") {
-        if (e.ganz) g.rect(x0 + spt * slotW / 2 - 0.7 * S, yL0 - 3 * S, 1.4 * S, 0.5 * S, { fill: DARK });
+        if (e.ganz) g.rect(x0 + spt * slotW / 2 - 0.7 * S, yL0 - (rhy ? 2 : 3) * S, 1.4 * S, 0.5 * S, { fill: DARK });   // die ganze Pause hängt an der Linie
         else if (e.dauer === 4) g.rect(x - 0.65 * S, yL0 - 2.5 * S, 1.3 * S, 0.5 * S, { fill: DARK });
         else if (e.dauer === 2 || e.dauer === 3) {
           g.glyph("r4", x - 0.45 * S, yL0 - 2 * S, S, DARK);
@@ -7004,7 +7056,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         return;
       }
       var ls = lagen(e), tief = ls[0].pos, hoch = ls[ls.length - 1].pos, b = inBalken[i];
-      var auf = b ? b.auf : (tief + hoch) / 2 < 4, hohl = e.dauer === 4 || e.dauer === 6 || e.dauer === 8;
+      var auf = b ? b.auf : rhy || (tief + hoch) / 2 < 4, hohl = e.dauer === 4 || e.dauer === 6 || e.dauer === 8;
       var sekunde = ls.length === 2 && hoch - tief === 1;
       var xHals = x + (auf ? r * 0.9 : -r * 0.9);
       // Hilfslinien
@@ -7025,10 +7077,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           g.glyph(name, kx - r - (A.GLYPHS[name].w + 0.25) * S - (sekunde ? 1.8 * r : 0), yPos(l.pos), S, DARK);
           gesetzt[l.pos] = l.akz;
         }
-        kopf(g, kx, yPos(l.pos), r, l.p, hohl, o, satz.be);
+        if (rhy) {
+          var rr = r * 0.82, zg = Math.min(1.9 * (o.hilfe === 1 || !o.hilfe ? S / SB.GROSS : S), slotW * 0.96);
+          if (hohl) g.circle(kx, yPos(4), rr * 0.83, { fill: WEISS, stroke: DARK, w: rr * 0.34 }); else g.circle(kx, yPos(4), rr, { fill: DARK });
+          SB.becherFeld(g, kx, yL0 - 0.35 * S, zg, l.p);
+        }
+        else kopf(g, kx, yPos(l.pos), r, l.p, hohl, o, satz.be);
         if (e.dauer === 3 || e.dauer === 6) g.circle(kx + r + 0.5 * S, yPos(l.pos % 2 === 0 ? l.pos + 1 : l.pos), 0.2 * S, { fill: DARK });
       });
-      if (yName) g.text(x, yName, ls.map(function (l) { return SB.tonname(l.p, satz.be); }).join(" "), { size: 1.4 * S, fill: DARK, anchor: "middle" });
+      if (yName && !rhy) g.text(x, yName, ls.map(function (l) { return SB.tonname(l.p, satz.be); }).join(" "), { size: 1.4 * S, fill: DARK, anchor: "middle" });
       if (hand) g.text(x, yHand, ls.map(function (l) { return hand[l.p]; }).join(""), { size: 1.2 * (o.hilfe === 1 || !o.hilfe ? S / SB.GROSS : S), bold: true, fill: GT, anchor: "middle" });
     });
   }
@@ -7135,7 +7192,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // untereinander) oder "auszuege" (ein Blatt je Gruppe, auf Wunsch mit Übe-Checkliste)
   SB.arbeitsblatt = function (satz, opt, neueLeinwand) {
     opt = Object.assign({}, opt);                                          // Stufen der Differenzierung ändern Raster, Noten und Hilfe je Blatt
-    var B = 595.28, H = 841.89, rand = 42, breite = B - 2 * rand, seiten = [], g, y, nr = 0, stufeText = "";
+    var B = 595.28, H = 841.89, rand = 42, breite = B - 2 * rand, seiten = [], g, y, nr = opt.seiteAb || 0, stufeText = "";   // seiteAb: mehrere Blattarten in einem PDF zählen durch
     var datum = opt.datum || "", sw = opt.sw, AKZ = sw ? "#000000" : LEAD, sicht = SB.sicht(satz, opt.zeige, opt.raus);
     // Gitarre, Ukulele und Klaviatur (seit Beta 13): nur mit Akkorden oder Tönen, aus denen sich Akkorde erkennen lassen
     var instrMit = (opt.mit || []).filter(function (i) { return SB.INSTR_NAME && SB.INSTR_NAME[i]; }), instrAkk = instrMit.length && SB.akkordeDesSatzes ? SB.akkordeDesSatzes(satz) : null;
@@ -7200,6 +7257,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       g.text(rand + 8, y + 12, text, { size: 10.5, bold: true, fill: WEISS });
       y += 25;
     }
+    // Notenzeilen etwas kleiner setzen, wenn das Seiten spart (höchstens 14 Prozent). baue(S) liefert die Blöcke, die Höhe wächst mit S.
+    function notenPassend(baue, S0) {
+      var nb = baue(S0), L = nb.length;
+      if (L < 2) return nb;
+      var h0 = Math.max.apply(null, nb.map(function (b) { return b.h; })), a1 = H - 48 - y - 18, aF = H - 48 - rand - 16;
+      function seitenBei(S) { var h = h0 * S / S0, n1 = Math.max(0, Math.floor(a1 / h)), nF = Math.max(1, Math.floor(aF / h)); return L <= n1 ? 1 : 1 + Math.ceil((L - n1) / nF); }
+      var beste = S0, sB = seitenBei(S0);
+      [a1 / ((Math.floor(a1 / h0) + 1) * h0), aF / ((Math.floor(aF / h0) + 1) * h0)].forEach(function (f) {
+        var S = S0 * f * 0.995, n = f >= 0.86 && f < 1 ? seitenBei(S) : sB;
+        if (n < sB || (n === sB && beste !== S0 && S > beste)) { beste = S; sB = n; }
+      });
+      return beste === S0 ? nb : baue(beste);
+    }
     function inhalt(idx) {
       if (opt.raster || !opt.noten) {
         var rb = SB.bloeckeRaster(satz, { B: breite, tpz: SB.spt(satz) <= 4 ? 4 : 2, sw: sw, labelW: 22, maxCh: 30, hand: opt.hand, nur: idx });
@@ -7208,10 +7278,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         if (idx.some(function (i) { return satz.stimmen[i].art === "r"; })) legende(idx);
         y += 6;
       }
-      if (opt.noten && idx.some(function (i) { return satz.stimmen[i].art !== "r"; })) {
-        var hilfe = opt.hilfe || 1, nb = SB.bloeckeNoten(satz, { B: breite, S: hilfe === 1 ? 6 * SB.GROSS : 6, tpz: 4, sw: sw, lage: opt.lage, hilfe: hilfe, hand: opt.hand, nur: idx });
-        titel(hilfe === 4 || (hilfe === 2 && sw) ? "Notenschrift" : hilfe === 3 ? "Notenschrift mit Tonnamen" : sw ? "Notenschrift mit beschrifteten Köpfen" : "Notenschrift mit farbigen Köpfen", nb.length ? nb[0].h : 0);
+      // Ohne Raster stehen auch die Rhythmusstimmen in Noten, auf einer Linie mit dem Zeichen unter der Note (seit Beta 18). Sonst fehlten sie auf dem Blatt.
+      var mitTon = idx.some(function (i) { return satz.stimmen[i].art !== "r"; }), rhyNoten = !opt.raster && idx.some(function (i) { return satz.stimmen[i].art === "r"; });
+      if (opt.noten && (mitTon || rhyNoten)) {
+        var hilfe = opt.hilfe || 1, baueN = function (S) { return SB.bloeckeNoten(satz, { B: breite, S: S, tpz: 4, sw: sw, lage: opt.lage, hilfe: hilfe, hand: opt.hand, nur: idx, rhythmus: rhyNoten }); };
+        var nb = rhyNoten ? notenPassend(baueN, hilfe === 1 ? 6 * SB.GROSS : 6) : baueN(hilfe === 1 ? 6 * SB.GROSS : 6);   // mit der Rhythmuslinie wird die Zeile höher
+        titel(!mitTon || hilfe === 4 || (hilfe === 2 && sw) ? "Notenschrift" : hilfe === 3 ? "Notenschrift mit Tonnamen" : sw ? "Notenschrift mit beschrifteten Köpfen" : "Notenschrift mit farbigen Köpfen", nb.length ? nb[0].h : 0);
         nb.forEach(function (b) { platz(b.h); b.draw(g, rand, y); y += b.h; });
+        if (rhyNoten) legende(idx);
         y += 6;
       }
     }
@@ -7323,7 +7397,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function besetzung(teile, cfg) {
       titel("Besetzung und Stimmen");
       var stufe = cfg.stufe === 2 ? 2 : 1, kl = SB.tonartVon(satz);
-      var intro = teile.length ? ["Jede Stimme steht auf einer eigenen Seite. Für transponierende Instrumente ist sie schon in die notierte Lage und Tonart gebracht.",
+      var mitP = cfg.partitur !== false, mitE = cfg.einzeln !== false;
+      var intro = teile.length ? [(mitP ? "Nach dieser Seite folgt die Partitur mit allen Stimmen untereinander" + (cfg.roehren !== false ? ", oben die Röhren und der Rhythmus der Klasse" : "") + ". " : "") +
+        (mitE ? (mitP ? "Danach steht jede Stimme" : "Jede Stimme steht") + " auf einer eigenen Seite. Für transponierende Instrumente ist sie schon in die notierte Lage und Tonart gebracht." : "Die Einzelstimmen sind abgewählt."),
         "Vorzeichen des Satzes, klingend: " + SB.vorzeichenText(kl) + ".",
         "Stufe: " + SB.STUFE_NAME[stufe] + ". Die Tonumfänge sind Richtwerte für " + (stufe === 1 ? "das erste Lernjahr" : "Fortgeschrittene") + ". Grau gedruckte Töne liegen außerhalb, einzelne Töne sind dafür um eine Oktave versetzt.",
         "Bei Stimmen aus den Akkorden hält Stufe 1 die Akkordtöne aus. Stufe 2 spielt im Rhythmus der Begleitung, der Bass im Stil der Begleitband."]
@@ -7350,6 +7426,114 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       y += 8;
       SB.umbrechen("„versetzt“ heißt, dass Töne eine Oktave verlegt sind. „grau“ heißt, dass Töne außerhalb des Umfangs der gewählten Stufe liegen, gut für Fortgeschrittene in der Gruppe. Gitarre und Ukulele stehen wie bisher unter „Stimmenauszüge“.", 8.5, false, breite)
         .forEach(function (z) { g.text(rand, y + 8, z, { size: 8.5, fill: GT }); y += 11; });
+    }
+    // Partitur für die Leitung (seit Beta 18): oben die Röhren und der Rhythmus der Klasse, darunter die Instrumente nach Familien.
+    // cfg.klingend: transponierende Instrumente klingend statt wie in ihren Stimmen, cfg.roehren === false: ohne Röhren und Rhythmus.
+    function gesamtpartitur(teile, cfg) {
+      var klingend = !!cfg.klingend, kT = SB.tonartVon(satz), systeme = [], gruppen = [], ringe = false, grau = false, transp = [], oktav = [], a = 0, spt = SB.spt(satz);
+      function gruppe() { if (systeme.length > a) gruppen.push([a, systeme.length - 1]); a = systeme.length; }
+      function mitte(z) { var l = []; z.forEach(function (f) { if (f) f.forEach(function (q) { l.push(q); }); }); l.sort(function (x, w) { return x - w; }); return l.length ? l[Math.floor(l.length / 2)] : 60; }
+      if (cfg.roehren !== false) {
+        sicht.forEach(function (i) {
+          var st = satz.stimmen[i];
+          if (!SB.hatToene(st)) return;
+          if (st.art === "r") { systeme.push({ schl: "perc", art: "b", einlinig: true, zeichen: true, name: st.name || "Rhythmus", z: st.z }); return; }
+          var tief = st.z.some(function (f) { return f && f.some(function (q) { return q < 55; }); });   // wie in der Notenschrift der Röhren: klingend, solange zwei Hilfslinien reichen
+          var anStelle = opt.lage === "roehre" || (opt.lage !== "klingend" && tief);
+          if (anStelle && st.z.some(function (f) { return f && f.some(function (q) { return q < 60; }); })) ringe = true;
+          systeme.push({ schl: "g", art: st.art, roehre: anStelle, tonart: kT, name: st.name || "Gruppe " + (i + 1), z: st.z });
+        });
+        gruppe();
+      }
+      SB.ORCH_FAMILIEN.forEach(function (f) {
+        teile.forEach(function (tl) {
+          if (SB.ORCH[tl.key].familie !== f[0]) return;
+          if (tl.transp % 12) transp.push(tl.kurz); else if (tl.transp) oktav.push(tl.kurz);
+          if (tl.aussen) grau = true;
+          tl.systeme.forEach(function (sys, j) {
+            if (sys.schl === "tab") return;                                // die Griffschrift bleibt in der Einzelstimme
+            var s = { schl: sys.schl, art: sys.art, z: sys.z, raus: sys.raus, tonart: tl.tonart, name: j ? "" : tl.kurz };
+            if (klingend && sys.klingend && tl.transp % 12) { s.z = sys.klingend; s.tonart = tl.tonartKlingend; s.schl = sys.schl === "c" ? "c" : mitte(sys.klingend) < 55 ? "f" : "g"; }
+            systeme.push(s);
+          });
+        });
+        gruppe();
+      });
+      var teilP = { zz: satz.zz, takte: satz.takte, teil: satz.teil, akk: satz.akk, tonart: kT, be: !!satz.be, systeme: systeme, gruppen: gruppen, rand: true };
+      titel("Partitur mit " + systeme.length + (systeme.length === 1 ? " System" : " Systemen") + (transp.length ? (klingend ? ", klingend notiert" : ", notiert wie in den Stimmen") : ""));
+      var hAb = SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw });
+      if (hAb) y += hAb + 8;
+      // Erklärungen stehen vor den Systemen, unter Überschrift und Ablauf. So bleibt am Ende keine Seite, auf der nur die Erklärungen stehen.
+      var zeilen = [];
+      if (ringe) zeilen.push("Ein Ring um den Ton bedeutet eine Röhre mit Oktavkappe, sie klingt eine Oktave tiefer.");
+      if (transp.length) zeilen.push(klingend ? "Alle Stimmen stehen klingend. In den Einzelstimmen sind " + SB.aufzaehlung(transp) + " transponiert notiert."
+        : SB.aufzaehlung(transp) + (transp.length === 1 ? " steht" : " stehen") + " transponiert, wie in der Einzelstimme. Die Vorzeichen können sich deshalb von System zu System unterscheiden.");
+      if (oktav.length) zeilen.push(SB.aufzaehlung(oktav) + (oktav.length === 1 ? " klingt" : " klingen") + " eine Oktave tiefer als notiert.");
+      if (grau) zeilen.push("Grau gedruckte Töne liegen außerhalb des Tonumfangs der gewählten Stufe.");
+      function zeile(tx) { SB.umbrechen(tx, 8, false, breite).forEach(function (z) { platz(11); g.text(rand, y + 8, z, { size: 8, fill: GT }); y += 11; }); }
+      function erklaerungen() {
+        zeilen.forEach(zeile);
+        if (cfg.roehren !== false && sicht.some(function (i) { return satz.stimmen[i].art === "r" && SB.hatToene(satz.stimmen[i]); })) { y += 4; legende(sicht); }
+      }
+      // Größe der Systeme: so groß wie möglich, aber zwei oder drei Zeilen je Seite, wenn sie dabei lesbar bleiben.
+      // Bei sehr vielen Stimmen werden die Systeme kleiner, die Schrift bleibt lesbar (tMin). Nichts läuft über den Seitenrand.
+      var hE = messen(erklaerungen), tpzP = spt <= 4 ? 6 : 4, hoch = H - 48 - rand - 16, erste = H - 48 - y - hE - 26, S = 0, bl = null, vorn = false, hinten = false, TMIN = 4, SMIN = 2.2;   // erste: Platz unter den Erklärungen, mit Reserve für zwei Hinweiszeilen
+      function bau(s) {
+        var fsN = 1.3 * Math.max(0.95 * s, TMIN), lw = Math.min(88, Math.max(30, Math.max.apply(null, systeme.map(function (x) { return SB.textBreite(x.name || "", fsN, true); })) + 1.6 * s));
+        return SB.bloeckeStimme(teilP, { B: breite, S: s, tpz: tpzP, sw: sw, labelW: lw, tMin: TMIN });
+      }
+      function hoechste(probe) { return Math.max.apply(null, probe.map(function (b) { return b.h; })); }
+      function suche(von, bis, n, mitErster) {                            // größte Größe zwischen von und bis, bei der n Zeilen auf eine Seite passen
+        for (var s = von; s >= bis - 0.001; s -= 0.2) {
+          var probe = bau(s);
+          if (hoechste(probe) * Math.min(n, probe.length) <= hoch && (!mitErster || probe[0].h <= erste)) return { s: s, bl: probe };
+        }
+        return null;
+      }
+      var fund = suche(5.4, 4.6, 3, true) || suche(5.4, 4.6, 2, true) || suche(5.4, 3, 1, true) || suche(2.8, SMIN, 1, true);   // lieber etwas kleiner als eine fast leere Seite
+      if (!fund) {                                                         // sehr viele Stimmen: die Erklärungen wandern hinter die letzte Zeile, wenn dort Platz ist
+        erste += hE;
+        var ohne = suche(2.8, SMIN, 1, true);
+        if (ohne && ohne.bl.length > 1 && hoechste(ohne.bl) + hE + 8 <= hoch) { fund = ohne; hinten = true; }
+      }
+      if (!fund) {                                                         // sonst beginnt die Partitur auf der nächsten Seite
+        var voll = suche(5.4, SMIN, 1, false);
+        if (!voll) { var p0 = bau(SMIN), sFit = SMIN * hoch / hoechste(p0) * 0.98; voll = { s: sFit, bl: bau(sFit) }; }
+        fund = voll; vorn = true;
+      }
+      S = fund.s; bl = fund.bl;
+      if (!hinten) erklaerungen();
+      if (S < 3) zeile("Bei so vielen Stimmen sind die Systeme klein. Größer wird die Partitur mit weniger Instrumenten oder ohne die Röhren der Klasse.");
+      if (vorn) zeile("Die Partitur beginnt auf der nächsten Seite, weil eine Zeile mit allen Stimmen eine ganze Seite braucht.");
+      y += 4;
+      bl.forEach(function (b) { platz(b.h); b.draw(g, rand, y); y += b.h; });
+      if (hinten) { y += 4; erklaerungen(); }
+    }
+    // Mitlesepartitur (seit Beta 18): der ganze Ablauf Takt für Takt, jede Wiederholung ausgeschrieben, alle Stimmen klein untereinander.
+    // opt.mlform: "noten" zeichnet Noten (Rhythmusstimmen auf einer Linie), sonst das Raster.
+    function mitlesen() {
+      var vorlage = satz, lin = SB.ausgeschrieben(satz), spt = SB.spt(satz), mitRhy = sicht.some(function (i) { return satz.stimmen[i].art === "r"; });
+      var noten = opt.mlform === "noten", n = lin.takte, mehr = n !== satz.takte;
+      var hAb = SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw });
+      if (hAb) y += hAb + 8;
+      SB.umbrechen((n === 1 ? "Ein Takt" : n + " Takte") + " in der Reihenfolge des Ablaufs" + (mehr ? ", jede Wiederholung ist ausgeschrieben" : "") + ". Niemand muss springen. Die Zahl über jedem Takt zählt durch.", 9, false, breite)
+        .forEach(function (z) { g.text(rand, y + 7, z, { size: 9, fill: GT }); y += 12; });
+      y += 4;
+      satz = lin;
+      try {
+        if (noten) {
+          var hilfe = opt.hilfe || 1, S0 = hilfe === 1 ? 5 * SB.GROSS : 5;
+          var nb = notenPassend(function (S) { return SB.bloeckeNoten(satz, { B: breite, S: S, tpz: spt <= 4 ? 6 : 4, sw: sw, lage: opt.lage, hilfe: hilfe, nur: sicht, rhythmus: true }); }, S0);
+          titel("Der ganze Ablauf in Noten", nb.length ? nb[0].h : 0);
+          nb.forEach(function (b) { platz(b.h); b.draw(g, rand, y); y += b.h; });
+          if (mitRhy) legende(sicht);                                       // Rhythmusstimmen stehen auf einer Linie, das Zeichen unter der Note
+        } else {
+          var rb = SB.bloeckeRaster(satz, { B: breite, tpz: spt <= 4 ? 8 : spt === 6 ? 6 : 4, sw: sw, labelW: 18, maxCh: 17, nur: sicht });
+          titel("Der ganze Ablauf im Raster: ein Feld ist eine Achtel", rb.length ? rb[0].h : 0);
+          rb.forEach(function (b) { platz(b.h); b.draw(g, rand, y); y += b.h; });
+          if (mitRhy) legende(sicht);
+        }
+      } finally { satz = vorlage; }
     }
     function stimmeBlatt(tl) {                                              // ein Blatt für ein Instrument
       var ins = SB.ORCH[tl.key];
@@ -7885,10 +8069,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       try { auszug(si); } finally { satz = vorSatz; opt.raster = vor.raster; opt.noten = vor.noten; opt.hilfe = vor.hilfe; stufeText = ""; }
     }
     if (opt.druck === "instrumente") {                                     // seit Beta 15: je Instrument eine Seite, davor die Besetzung für die Lehrkraft
-      var teile = SB.orchTeile ? SB.orchTeile(satz, opt.orch || {}) : [];
+      var cfgO = opt.orch || {}, teile = SB.orchTeile ? SB.orchTeile(satz, cfgO) : [];
       seite(true, "Für die Lehrkraft");
-      besetzung(teile, opt.orch || {});
-      teile.forEach(function (tl) { seite(true); stimmeBlatt(tl); });
+      besetzung(teile, cfgO);
+      if (cfgO.partitur !== false && teile.length) { seite(true, "Partitur"); gesamtpartitur(teile, cfgO); }   // seit Beta 18
+      if (cfgO.einzeln !== false) teile.forEach(function (tl) { seite(true); stimmeBlatt(tl); });
+      return { seiten: seiten, B: B, H: H };
+    }
+    if (opt.druck === "mitlesen") {                                        // seit Beta 18: der ganze Ablauf zum Mitlesen
+      seite(true, "Mitlesepartitur");
+      mitlesen();
       return { seiten: seiten, B: B, H: H };
     }
     if (opt.druck === "lehrkraft") {
@@ -7922,6 +8112,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       });
       return { seiten: seiten, B: B, H: H };
     }
+    if (opt.druck === "auszuege" && opt.neben && !(mit.length || instrMit.length)) return { seiten: [], B: B, H: H };   // neben anderen Blattarten kein Ersatzblatt, das der Partitur gleicht
     if (opt.druck === "auszuege" && (mit.length || instrMit.length)) {
       mit.forEach(function (si) { stufenVon(si).forEach(function (v) { seite(true); auszugInStufe(si, v); }); });
       instrMit.forEach(function (i) { seite(true); instrumentAuszug(i); });
@@ -7941,9 +8132,31 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     bgAnhang();
     return { seiten: seiten, B: B, H: H };
   };
+  // Blattarten in der Reihenfolge, in der sie im PDF stehen. opt.druck nennt eine Art oder mehrere, durch Komma getrennt (seit Beta 18).
+  SB.BLATTARTEN = [["partitur", "Partitur"], ["stimmen", "Melodie und Begleitung getrennt"], ["mitlesen", "Mitlesepartitur"], ["auszuege", "Stimmenauszüge je Gruppe"],
+    ["lehrkraft", "Blatt für die Lehrkraft"], ["instrumente", "Für Instrumente"]];
+  SB.blattarten = function (druck) {
+    var gew = String(druck || "").split(","), l = SB.BLATTARTEN.map(function (x) { return x[0]; }).filter(function (k) { return gew.indexOf(k) >= 0; });
+    return l.length ? l : ["partitur"];
+  };
+  // Alle gewählten Blattarten hintereinander. Die Seiten zählen durch. Röhrenliste und Fachbegriffe stehen nur beim ersten Blatt, zu dem sie gehören.
+  SB.arbeitsblattAlle = function (satz, opt, neueLeinwand) {
+    var seiten = [], B = 0, H = 0, teile = [], roehrenDa = false, bgDa = false;
+    var arten = SB.blattarten(opt.druck);
+    arten.forEach(function (d) {
+      var o = Object.assign({}, opt, { druck: d, seiteAb: (opt.seiteAb || 0) + seiten.length, neben: arten.length > 1 });
+      if (d === "partitur" || d === "stimmen") { if (roehrenDa) o.roehren = false; roehrenDa = true; }
+      if (d === "partitur" || d === "stimmen" || d === "auszuege") { if (bgDa) o.bg = false; if (o.bg) bgDa = true; }
+      var r = SB.arbeitsblatt(satz, o, neueLeinwand);
+      if (!r.seiten.length) return;
+      teile.push({ art: d, von: seiten.length, seiten: r.seiten.length });
+      seiten = seiten.concat(r.seiten); B = r.B; H = r.H;
+    });
+    return { seiten: seiten, B: B, H: H, teile: teile };
+  };
   SB.arbeitsblattPdf = function (satz, opt) {
     var pdf = new Pdf(595.28, 841.89), erste = true;
-    SB.arbeitsblatt(satz, opt, function () { if (!erste) pdf.neueSeite(); erste = false; return pdf; });
+    SB.arbeitsblattAlle(satz, opt, function () { if (!erste) pdf.neueSeite(); erste = false; return pdf; });
     return pdf.bytes(satz.titel);
   };
   SB.becherVorlagePdf = function (opt) {                                 // ein Blatt mit leerem Raster, Zeichen und Arbeitsschritten
@@ -7952,8 +8165,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return SB.arbeitsblattPdf(s, { vorlage: true, sw: !!(opt && opt.sw), datum: opt && opt.datum });
   };
   SB.arbeitsblattSvg = function (satz, opt) {
-    var r = SB.arbeitsblatt(satz, opt, function () { return new Svg("Helvetica, Arial, sans-serif"); });
-    return r.seiten.map(function (g) { return g.html(r.B, r.H, ' class="blatt"'); });
+    var r = SB.arbeitsblattAlle(satz, opt, function () { return new Svg("Helvetica, Arial, sans-serif"); });
+    var aus = r.seiten.map(function (g) { return g.html(r.B, r.H, ' class="blatt"'); });
+    aus.teile = r.teile;                                                  // welche Seiten zu welcher Blattart gehören, für die Vorschau
+    return aus;
   };
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -8110,7 +8325,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
 /* Satzbaukasten · Notenschrift für Stimmen von Instrumenten (seit Beta 15): Violin-, Bass- und Altschlüssel, Schlagzeugschlüssel für die Cajon,
    Griffschrift für den E-Bass, Tonartvorzeichen und Versetzungszeichen, schwarze Notenköpfe. Wie draw.js: eine Beschreibung für Bildschirm (SVG)
-   und Arbeitsblatt (PDF). Die Notenwerte kommen aus SB.rhythmus, die Balken aus SB.balken, wie bei den Röhren. */
+   und Arbeitsblatt (PDF). Die Notenwerte kommen aus SB.rhythmus, die Balken aus SB.balken, wie bei den Röhren.
+   Seit Beta 18 auch als Partitur: viele Systeme untereinander, je System ein Name links, eine eigene Tonart (transponierende Instrumente),
+   Taktstriche je Gruppe, Röhren mit Oktavkappe an der Röhrenstelle mit Ring, Rhythmusstimmen auf einer Linie mit ihren Zeichen. */
 (function (root) {
   "use strict";
   var SB = root.SB, A = root.SB_ASSETS, FW = SB.FARBWELT, DARK = FW.DARK, GT = FW.GT, GT2 = FW.GT2, LEAD = FW.LEAD, WEISS = "#FFFFFF", GRAU = "#9A9EC0";
@@ -8123,9 +8340,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   function gw(name) { return A.GLYPHS[name].w; }
   // Lage eines Tons im System: pos (0 unterste Linie, 2 die nächste), diat (für Versetzungszeichen im Takt), akz, s (Stamm)
-  function lage(p, schl, k) {
+  function lage(p, schl, k, be) {
     if (schl === "perc") return { pos: KLAPPE[p] === undefined ? 4 : KLAPPE[p], akz: 0, diat: 0, s: 0, perc: true };
-    var w = SB.schreibweise(p, k);
+    var w = SB.schreibweise(p, k, be);
     return { pos: w.diat - BASIS[schl], akz: w.akz, diat: w.diat, s: w.s };
   }
   function vorzeichenBreite(k, S) { return k ? Math.abs(k) * 1.0 * S + 0.5 * S : 0; }
@@ -8134,42 +8351,55 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     saiten.forEach(function (o, i) { var b = q - o; if (b >= 0 && b <= 15 && (!beste || b < beste.b)) beste = { s: i, b: b }; });
     return beste;
   }
-  function systemRaum(sys, von, bis, spt, k, S) {                           // Platz über und unter einem System für Hilfslinien und Hälse
+  function stelle(sys, p) { return sys.roehre && typeof p === "number" && p < 60 ? p + 12 : p; }   // Röhre mit Oktavkappe: notiert, wo die Röhre ohne Kappe steht
+  function zeichenGroesse(S, T) { return Math.max(1.14 * S, Math.min(1.2 * T, 1.9 * S)); }   // Kürzel unter der Rhythmuslinie: lesbar auch in kleinen Partituren
+  function systemRaum(sys, von, bis, spt, k, S, be, T) {                    // Platz über und unter einem System für Hilfslinien und Hälse
     if (sys.schl === "tab") return { oben: 1.4 * S, unten: 1.2 * S, hoehe: 3 * TABABSTAND * S };
+    if (sys.einlinig) return { oben: 1.9 * S, unten: 0.5 * S + (zeichenGroesse(S, T || 0.95 * S) - 1.14 * S) * 0.75, hoehe: 4 * S };   // Rhythmus auf einer Linie, darunter die Zeichen
     var min = 0, max = 8;
-    for (var i = von * spt; i < bis * spt; i++) { var f = sys.z[i]; if (f) f.forEach(function (p) { var l = lage(p, sys.schl, k).pos; if (l < min) min = l; if (l > max) max = l; }); }
+    for (var i = von * spt; i < bis * spt; i++) { var f = sys.z[i]; if (f) f.forEach(function (p) { var l = lage(stelle(sys, p), sys.schl, k, be).pos; if (l < min) min = l; if (l > max) max = l; }); }
     return { oben: Math.max(2.2, (max - 8) * 0.5 + 3.4) * S, unten: Math.max(2.2, -min * 0.5 + 3.2) * S, hoehe: 4 * S };
   }
 
   // Liefert Blöcke { h, draw(g, x0, y0) }, je Block eine Zeile mit allen Systemen der Stimme (Klavier zwei, E-Bass Noten und Griffschrift).
-  // o: { B (Breite), S (Zwischenraum), tpz (Takte je Zeile), sw }
+  // o: { B (Breite), S (Zwischenraum), tpz (Takte je Zeile), sw, labelW (Spalte links für die Namen der Systeme, in der Partitur) }
+  // Je System möglich: name, tonart (sonst die der Stimme), roehre (Töne mit Kappe an der Röhrenstelle, mit Ring), einlinig und zeichen (Rhythmus).
+  // teil.gruppen: [[erstes, letztes System], …] verbindet die Taktstriche je Gruppe, teil.rand zieht links eine Linie über alle Systeme.
   SB.bloeckeStimme = function (teil, o) {
     o = o || {};
     var S = o.S || 6, B = o.B, zz = teil.zz, spt = SB.sptVon(zz), tk = SB.takt(zz), tpz = o.tpz || (spt <= 4 ? 6 : 4), k = teil.tonart || 0, sw = !!o.sw;
-    var T = S * 0.95, tinte = sw ? "#000000" : DARK, akzent = sw ? "#000000" : LEAD, bloecke = [];
+    var T = Math.max(S * 0.95, o.tMin || 0), tinte = sw ? "#000000" : DARK, akzent = sw ? "#000000" : LEAD, bloecke = [], labelW = o.labelW || 0;
+    function kVon(sys) { return sys.schl === "perc" ? 0 : sys.tonart !== undefined ? sys.tonart : k; }
+    var kMax = teil.systeme.reduce(function (m, sys) { return Math.max(m, Math.abs(kVon(sys))); }, 0);
     var mitAkk = !!teil.akk && teil.akk.some(function (x) { return x && x.trim(); });
     var clefW = 3.3 * S, padL = 1.0 * S, padR = 0.6 * S;
     for (var zeile = 0; zeile * tpz < teil.takte; zeile++) (function (zeile) {
       var von = zeile * tpz, bis = Math.min(teil.takte, von + tpz);
-      var raum = teil.systeme.map(function (sys) { return systemRaum(sys, von, bis, spt, k, S); });
+      var raum = teil.systeme.map(function (sys) { return systemRaum(sys, von, bis, spt, kVon(sys), S, teil.be, T); });
       var mitTeil = !!teil.teil && teil.teil.slice(von, bis).some(Boolean);
       var kopf = 1.2 * T + (mitAkk ? 1.9 * T : 0) + (mitTeil ? 2.2 * T : 0);   // über dem ersten System: Formteile, darunter Akkorde
       var hoehe = kopf + raum.reduce(function (s, r) { return s + r.oben + r.hoehe + r.unten; }, 0) + 0.6 * S;
-      bloecke.push({ h: hoehe, takt: von, draw: function (g, x0, y0) {
-        var ksW = vorzeichenBreite(k, S), timeW = zeile === 0 ? 2.4 * S : 0.4 * S, xNoten = x0 + clefW + ksW + timeW, taktW = (B - (xNoten - x0)) / tpz, slotW = (taktW - padL - padR) / spt;
+      bloecke.push({ h: hoehe, takt: von, draw: function (g, xBlatt, y0) {
+        var x0 = xBlatt + labelW;                                          // hier beginnen die Systeme, davor stehen in der Partitur die Namen
+        var ksW = vorzeichenBreite(kMax, S), timeW = zeile === 0 ? 2.4 * S : 0.4 * S, xNoten = x0 + clefW + ksW + timeW, taktW = (B - (xNoten - xBlatt)) / tpz, slotW = (taktW - padL - padR) / spt;
         var xEnde = xNoten + (bis - von) * taktW, y = y0 + kopf, oben = [], unten = [];
         var yAkk = y0 + kopf - 0.3 * T, yTeil = y0 + kopf - (mitAkk ? 1.9 * T : 0) - 1.95 * T;
         g.text(x0, yAkk, String(von + 1), { size: 1.2 * T, fill: GT2 });
         teil.systeme.forEach(function (sys, si) {
           var r = raum[si], yTop = y + r.oben, yL0 = yTop + r.hoehe;
-          oben.push(yTop); unten.push(yL0);
+          oben.push(sys.einlinig ? yTop + S : yTop); unten.push(sys.einlinig ? yL0 - S : yL0);
           if (sys.schl === "tab") zeichneTab(g, sys, yTop, yL0); else zeichneSystem(g, sys, si, yL0);
+          if (labelW && sys.name) {                                        // Name links vor dem System, notfalls kleiner
+            var fsN = 1.3 * T, bN = SB.textBreite(sys.name, fsN, true);
+            if (bN > labelW - 1.2 * S) fsN *= (labelW - 1.2 * S) / bN;
+            g.text(x0 - 1.0 * S, yL0 - 2 * S + 0.36 * fsN, sys.name, { size: fsN, bold: true, fill: tinte, anchor: "end" });
+          }
           y = yL0 + r.unten;
         });
         // Taktstriche über alle Systeme (Klavier) oder je System, am Ende der Stimme der Schlussstrich
         for (var j = 0; j < bis - von; j++) {
           var xT = xNoten + (j + 1) * taktW, ende = von + j === teil.takte - 1;
-          var gruppen = teil.klammer ? [[0, teil.systeme.length - 1]] : teil.systeme.map(function (s, i) { return [i, i]; });
+          var gruppen = teil.gruppen || (teil.klammer ? [[0, teil.systeme.length - 1]] : teil.systeme.map(function (s, i) { return [i, i]; }));
           gruppen.forEach(function (gp) {
             var ya = oben[gp[0]], yb = unten[gp[1]];
             if (ende) { g.line(xT - 0.75 * S, ya, xT - 0.75 * S, yb, { stroke: tinte, w: 0.16 * S }); g.rect(xT - 0.45 * S, ya, 0.45 * S, yb - ya, { fill: tinte }); }
@@ -8177,18 +8407,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           });
         }
         if (teil.klammer) { g.line(x0, oben[0], x0, unten[unten.length - 1], { stroke: tinte, w: 0.16 * S }); g.rect(x0 - 0.75 * S, oben[0] - 0.1 * S, 0.42 * S, unten[unten.length - 1] - oben[0] + 0.2 * S, { fill: tinte }); }
+        if (teil.rand) {                                                   // Partitur: Linie über alle Systeme, je Gruppe ein Balken davor
+          g.line(x0, oben[0], x0, unten[unten.length - 1], { stroke: tinte, w: 0.16 * S });
+          (teil.gruppen || []).forEach(function (gp) { if (gp[1] > gp[0]) g.rect(x0 - 0.62 * S, oben[gp[0]] - 0.1 * S, 0.32 * S, unten[gp[1]] - oben[gp[0]] + 0.2 * S, { fill: tinte }); });
+        }
 
         function zeichneSystem(g, sys, si, yL0) {
           function yPos(pos) { return yL0 - pos * 0.5 * S; }
-          for (var i = 0; i < 5; i++) g.line(x0, yL0 - i * S, xEnde, yL0 - i * S, { stroke: tinte, w: 0.11 * S });
+          var kS = kVon(sys);
+          for (var i = 0; i < 5; i++) if (!sys.einlinig || i === 2) g.line(x0, yL0 - i * S, xEnde, yL0 - i * S, { stroke: tinte, w: 0.11 * S });
           var sc = SCHLUESSEL[sys.schl];
           g.glyph(sc[0], x0 + (sys.schl === "perc" ? 0.9 : 0.4) * S, yPos(sc[1]), S, tinte);
-          if (sys.schl !== "perc") for (i = 0; i < Math.abs(k); i++) {        // Tonartvorzeichen
-            var name = k > 0 ? "sharp" : "flat", pos = (k > 0 ? KREUZ_POS : BE_POS)[sys.schl][i];
+          if (sys.schl !== "perc") for (i = 0; i < Math.abs(kS); i++) {       // Tonartvorzeichen
+            var name = kS > 0 ? "sharp" : "flat", pos = (kS > 0 ? KREUZ_POS : BE_POS)[sys.schl][i];
             g.glyph(name, x0 + clefW + i * 1.0 * S, yPos(pos), S, tinte);
           }
           if (zeile === 0) {
-            var xZ = x0 + clefW + ksW + 1.1 * S;
+            var xZ = x0 + clefW + ksW + 1.1 * S;                             // die Taktart steht in allen Systemen untereinander
             g.glyph(tk.oben, xZ - gw(tk.oben) * S / 2, yL0 - 2 * S, S, tinte);
             g.glyph(tk.unten, xZ - gw(tk.unten) * S / 2, yL0, S, tinte);
           }
@@ -8206,13 +8441,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           }
         }
         function zeichneTakt(g, sys, t, xA, yL0, yPos) {
-          var stimme = { art: sys.art, z: sys.z }, er = SB.rhythmus(stimme, t, zz), balken = SB.balken(er, zz), inB = {}, stand = {}, vz = SB.vorzeichenJeStamm(k);
+          var kS = kVon(sys), stimme = { art: sys.art, z: sys.z }, er = SB.rhythmus(stimme, t, zz), balken = SB.balken(er, zz), inB = {}, stand = {}, vz = SB.vorzeichenJeStamm(kS);
           function xSlot(i) { return xA + (i + 0.5) * slotW; }
-          function lagenVon(e) { return e.toene.map(function (p) { var l = lage(p, sys.schl, k); l.p = p; return l; }).sort(function (a, b) { return a.pos - b.pos; }); }
+          function lagenVon(e) {
+            return e.toene.map(function (p) { var l = lage(stelle(sys, p), sys.schl, kS, teil.be); l.p = p; l.ring = !!sys.roehre && typeof p === "number" && p < 60; return l; }).sort(function (a, b) { return a.pos - b.pos; });
+          }
           balken.forEach(function (grp) {
             var alle = [];
             grp.forEach(function (i) { lagenVon(er[i]).forEach(function (l) { alle.push(l.pos); }); });
-            var mittel = alle.reduce(function (a, b) { return a + b; }, 0) / alle.length, auf = mittel < 4;
+            var mittel = alle.reduce(function (a, b) { return a + b; }, 0) / alle.length, auf = !!sys.einlinig || mittel < 4;
             var yE = auf ? yPos(Math.max.apply(null, alle)) - 3.3 * S : yPos(Math.min.apply(null, alle)) + 3.3 * S;
             if (auf) yE = Math.min(yE, yPos(4)); else yE = Math.max(yE, yPos(4));
             grp.forEach(function (i) { inB[i] = { auf: auf, yE: yE }; });
@@ -8222,7 +8459,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           er.forEach(function (e, i) {
             var x = xSlot(e.pos);
             if (e.typ === "p") {
-              if (e.ganz) g.glyph("r1", xA + spt * slotW / 2 - 0.75 * S, yPos(6), S, tinte);
+              if (e.ganz) g.glyph("r1", xA + spt * slotW / 2 - 0.75 * S, yPos(sys.einlinig ? 4 : 6), S, tinte);
               else if (e.dauer === 4) g.glyph("r2", x - 0.75 * S, yPos(4), S, tinte);
               else if (e.dauer === 2 || e.dauer === 3) {
                 g.glyph("r4", x - 0.45 * S, yPos(4), S, tinte);
@@ -8231,7 +8468,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
               return;
             }
             var ls = lagenVon(e), tief = ls[0].pos, hoch = ls[ls.length - 1].pos, b = inB[i];
-            var auf = b ? b.auf : (tief + hoch) / 2 < 4, kn = e.dauer === 8 ? "h1" : e.dauer >= 4 ? "h2" : "h4", hw = gw(kn) * S / 2;
+            var auf = b ? b.auf : !!sys.einlinig || (tief + hoch) / 2 < 4, kn = e.dauer === 8 ? "h1" : e.dauer >= 4 ? "h2" : "h4", hw = gw(kn) * S / 2;
+            if (sys.zeichen && SB.BECHER[e.toene[0]]) {
+              var fsZ = zeichenGroesse(S, T);
+              g.text(x, yPos(4) + 1.85 * S + (fsZ - 1.14 * S) * 0.75, SB.BECHER[e.toene[0]].k, { size: fsZ, bold: true, fill: tinte, anchor: "middle" });
+            }
             var grau = sys.raus && sys.raus[t * spt + e.pos];
             var farbe = grau ? GRAU : tinte;
             var hl;                                                        // Hilfslinien unter und über dem System
@@ -8255,6 +8496,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
                 }
               }
               g.glyph(kn, kx, yPos(l.pos), S, farbe);
+              if (l.ring) g.circle(kx + hw, yPos(l.pos), 0.86 * S, { stroke: farbe, w: 0.13 * S });   // Ring: Röhre mit Oktavkappe, klingt eine Oktave tiefer
               if (e.dauer === 3 || e.dauer === 6) g.circle(x + hw + 0.55 * S + (sekunde && auf ? 2 * hw : 0), yPos(l.pos % 2 === 0 ? l.pos + 1 : l.pos), 0.2 * S, { fill: farbe });
             });
           });
@@ -11821,7 +12063,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Merksatz.</b> Die Nummer links öffnet die Zeile. Dort wählen Sie die Wörter der Bewegungen als Merksatz, etwa „Tisch tipp klatsch“, oder tragen einen eigenen Satz mit einer Silbe je Schlag ein. Die Silben stehen dann unter den Zeichen. Die Wörter der Bewegungen passen auch, wenn das Muster zwischen den Formteilen wechselt.</li></ul>" +
       "<p>In der Bibliothek zeigen das Becherspiel und das Rhythmus-Rondo mit Schulsachen, wie Rhythmusstimmen aussehen. Die Rubrik Rhythmus sammelt diese Sätze.</p>",
     tiefer: [
-      ["Drucken", "<p>Rhythmuszeilen stehen im Raster des Arbeitsblatts, mit einer Zeile, die die verwendeten Zeichen erklärt. In der Notenschrift fehlen sie. Der Knopf „Leere Becher-Vorlage als PDF“ im Reiter Arbeitsblatt liefert ein Blatt zum Erfinden eigener Rhythmen.</p>"],
+      ["Drucken", "<p>Rhythmuszeilen stehen im Raster des Arbeitsblatts, mit einer Zeile, die die verwendeten Zeichen erklärt. Ist das Raster abgewählt, stehen sie in Noten auf einer Linie, das Zeichen unter der Note. Im Reiter Noten fehlen sie. Der Knopf „Leere Becher-Vorlage als PDF“ im Reiter Arbeitsblatt liefert ein Blatt zum Erfinden eigener Rhythmen.</p>"],
       ["Rhythmus und Röhren zusammen", "<p>Liegt eine Rhythmusstimme im Raster, fügt der Assistent eine Begleitung mit Röhren hinzu. So hat ein Satz eine Rhythmusgruppe, auch wenn die Röhren nicht für alle reichen. Im Reiter Röhren zählen die Kinder der Rhythmusstimmen nicht mit.</p>"],
       ["Schritt für Schritt", "<p>Eine Klasse kann mit der Rhythmusebene beginnen und die Röhren später dazunehmen, oder umgekehrt. Unter „Instrumente“ blenden Sie aus, was noch nicht dran ist. Blatt, Tafel und Materialliste folgen dieser Wahl.</p>"],
       ["Einstudieren mit Bechern und Schulsachen", "<p>Ein paar Erfahrungen aus der Praxis: Lassen Sie die Klasse vor dem Einstudieren eine Minute frei ausprobieren, wie Becher oder Schulsachen klingen, und beenden Sie das mit einem klaren Stoppsignal. Üben Sie zuerst das Muster, das alle tragen, etwa Brotdose und Blatt, und nehmen Sie die schwereren Stimmen danach dazu. Ein Vor- und Nachmachen im Kreis wärmt auf. Eine Unterlage wie ein dicker Ordner dämpft den Becher. Für die Arbeit zu zweit gibt es im Reiter Arbeitsblatt eine Vorlage der Übe-Checkliste, die bis zum Vorspielen führt, und auf Wunsch den Kasten „Was kann ich? Was können wir?“.</p>"]
@@ -11910,20 +12152,22 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<p>Töne einer Melodiestimme klingen bis zum nächsten Ton. Töne einer Begleitstimme sind kurz, dazwischen stehen Pausen.</p>",
     tiefer: [
       ["Töne mit Oktavkappe", "<p>Unter „Mehr Funktionen“ wählen Sie, wo tiefe Töne stehen. Klingend zeigt die echte Tonhöhe mit Hilfslinien. An der Röhrenstelle steht der Ton dort, wo die Röhre ohne Kappe läge, und trägt einen Ring. Automatisch nimmt die klingende Schreibweise, solange zwei Hilfslinien reichen.</p>"],
-      ["Grenzen der Notenschrift", "<p>Die App schreibt Achtel, Viertel, Halbe, Ganze und die punktierten Werte dazwischen. Haltebögen über den Taktstrich, Triolen und Sechzehntel fehlen. Becherstimmen stehen nur im Raster.</p>"]
+      ["Grenzen der Notenschrift", "<p>Die App schreibt Achtel, Viertel, Halbe, Ganze und die punktierten Werte dazwischen. Haltebögen über den Taktstrich, Triolen und Sechzehntel fehlen. Rhythmusstimmen fehlen im Reiter Noten. Auf dem Arbeitsblatt stehen sie im Raster oder, ohne Raster und in der Mitlesepartitur, in Noten auf einer Linie.</p>"]
     ],
     tun: [["Reiter Noten", "reiter:noten"], ["Thema Von der Farbe zur Note (Didaktik)", "thema:didaktik:noten"]]
   };
   T.blatt = {
     titel: "Arbeitsblatt, Partitur, Stimmenauszüge", kurz: "PDF für die Tafel, die Klasse oder jede Gruppe",
-    kern: "Der Reiter Arbeitsblatt speichert ein PDF für die Klasse in drei Formen: als Partitur, mit Melodie und Begleitung getrennt oder als Stimmenauszug je Gruppe. Dazu kommt ein Blatt für die Lehrkraft.",
-    html: "<ul><li><b>Partitur.</b> Alle gewählten Stimmen stehen zusammen untereinander.</li>" +
+    kern: "Der Reiter Arbeitsblatt speichert sechs Arten von Blättern als PDF, von der Partitur über die Mitlesepartitur und die Stimmenauszüge bis zum Blatt für die Lehrkraft und den Stimmen für Instrumente. Mehrere Blattarten lassen sich zugleich wählen und landen in einem PDF.",
+    html: "<ul><li><b>Blätter wählen.</b> Ein Tipp nimmt eine Blattart dazu oder weg, „Alle“ wählt alle. Vorschau und PDF zeigen die gewählten Blätter hintereinander, die Seiten zählen durch. Die Schalter darunter gelten für die Blätter, die sie betreffen.</li>" +
+      "<li><b>Partitur.</b> Alle gewählten Stimmen stehen zusammen untereinander, jeder Takt einmal.</li>" +
       "<li><b>Melodie und Begleitung getrennt.</b> Erst die Melodie, darunter die Begleitung, jede mit eigenem Raster und eigenen Noten.</li>" +
+      "<li><b>Mitlesepartitur.</b> Der ganze Ablauf Takt für Takt, jede Wiederholung ausgeschrieben, alle Stimmen klein untereinander, als Raster oder in Noten. Rhythmusstimmen stehen in Noten auf einer Linie, das Zeichen unter der Note. Niemand muss springen, die Takte zählen durch. Geeignet zum Mitlesen beim Hören der Aufnahme und beim Spielen mit Playback.</li>" +
       "<li><b>Stimmenauszüge je Gruppe.</b> Ein Blatt für jede Gruppe mit Platz für die Namen, ihren Röhren, dem Ablauf, ihrer Stimme und auf Wunsch einer Übe-Checkliste.</li>" +
       "<li><b>Differenzierung.</b> Für heterogene Gruppen lassen sich die Stimmenauszüge in Stufen drucken: im Rhythmus (nur die Eins, Grundschlag, wie notiert), in der Darstellung (Raster, farbige Noten, Noten) oder beides zusammen von leicht bis schwer. Dazu kommen gestufte Hilfen zum Umknicken, Sterne für den Anspruch jeder Stimme und Aufgaben für Gruppen, die schon sicher spielen. Alle Stufen klingen zusammen, weil die Töne gleich bleiben.</li>" +
-      "<li><b>Inhalt wählen.</b> Raster, Noten, Röhrenliste, Schwarz-Weiß und die Hilfe in den Noten. Die Vorschau zeigt jede Seite.</li>" +
+      "<li><b>Inhalt wählen.</b> Raster, Noten, Röhrenliste, Schwarz-Weiß und die Hilfe in den Noten. Ohne Raster stehen auch die Rhythmusstimmen in Noten, auf einer Linie. Die Vorschau zeigt die Seiten, bei sehr vielen die ersten jeder Blattart.</li>" +
       "<li><b>Fachbegriffe.</b> Ausgewählte Begriffe als Liste mit Erklärung, als Text, als Lückentext oder zum Zuordnen, mit Hilfen in Stufen.</li>" +
-      "<li><b>Für Instrumente.</b> Stimmen für Bläser, Streicher, Band und Stabspiele, schon transponiert. Das zeigt das Thema Stimmen für Instrumente.</li>" +
+      "<li><b>Für Instrumente.</b> Partitur und Stimmen für Bläser, Streicher, Band und Stabspiele, schon transponiert. Das zeigt das Thema Stimmen für Instrumente.</li>" +
       "<li><b>Zum Hören.</b> Unter dem Blatt speichert die App den Satz als MIDI-Datei und als Audiodatei (WAV), so wie er beim Abspielen klingt, auf Wunsch mit Begleitband. Die MIDI-Datei hat je Gruppe eine Spur für Notenprogramme und GarageBand, die Audiodatei dient als Playback zum Üben.</li></ul>",
     tiefer: [
       ["Die Übe-Checkliste", "<p>Sie führt eine Gruppe in Schritten durch das selbstständige Einstudieren: Ziel, Röhren klären, Rhythmus sprechen, langsam spielen, die schwere Stelle, Varianten, Zieltempo. Vor dem Weitergehen steht ein Stopp, an dem die Gruppe vorspielt. Unter „Text der Übe-Checkliste ändern“ schreiben Sie eigene Schritte. Eine Zeile ist ein Schritt. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor, {tempo} setzt das Tempo des Satzes ein.</p>"],
@@ -11934,15 +12178,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   T.orchester = {
     titel: "Stimmen für Instrumente", kurz: "Bläserklasse, Band, Streicher und Stabspiele spielen mit",
-    kern: "Im Reiter Arbeitsblatt schreibt „Für Instrumente“ aus dem Satz Stimmen für Bläserklasse, Band, Streicher und Stabspiele, für jedes Instrument schon umgeschrieben.",
+    kern: "Im Reiter Arbeitsblatt schreibt „Für Instrumente“ aus dem Satz eine Partitur und Stimmen für Bläserklasse, Band, Streicher und Stabspiele, für jedes Instrument schon umgeschrieben.",
     html: "<ul><li><b>Besetzung wählen.</b> Die Instrumente stehen nach Familien. Ein Tipp nimmt ein Instrument dazu oder heraus, der Knopf je Familie wählt alle oder keine.</li>" +
       "<li><b>Wer was spielt.</b> Die App schlägt für jedes Instrument eine Quelle vor: eine Gruppe der Röhren, die Melodie, eine Akkordstimme oben, in der Mitte oder unten, den Bass oder bei der Cajon einen Rhythmus. Die Auswahl neben dem Instrument ändert das, „Vorschlag der App“ stellt alles zurück.</li>" +
       "<li><b>Transponiert.</b> Klarinette, Trompete und Tenorsaxofon stehen in B, Alt- und Baritonsaxofon in Es, das Horn in F, mit den passenden Vorzeichen. Die Bratsche liest im Altschlüssel, der E-Bass bekommt eine Tabulatur dazu.</li>" +
       "<li><b>Anfang oder Fortgeschritten.</b> Die Stufe legt den Tonumfang fest. Passt ein einzelner Ton nicht, steht er eine Oktave versetzt, sonst grau gedruckt. Die Seite für die Lehrkraft nennt, wo das vorkommt.</li>" +
-      "<li><b>PDF.</b> Zuerst die Besetzung für die Lehrkraft, dann je Instrument eine Seite mit Platz für Namen, Ablauf und Hinweisen in einfacher Sprache.</li>" +
+      "<li><b>Partitur.</b> Für die Leitung stehen alle Stimmen untereinander: oben die Röhren und der Rhythmus der Klasse, darunter die Instrumente nach Familien. Transponierende Instrumente stehen wie in ihrer Stimme oder, mit „klingend“, in der Tonart des Satzes. Töne mit Oktavkappe tragen einen Ring, Rhythmusstimmen stehen auf einer Linie mit ihren Zeichen. Die Haken „Partitur“ und „Einzelstimmen“ wählen, was ins PDF kommt.</li>" +
+      "<li><b>PDF.</b> Zuerst die Besetzung für die Lehrkraft, dann die Partitur, dann je Instrument eine Seite mit Platz für Namen, Ablauf und Hinweisen in einfacher Sprache.</li>" +
       "<li><b>MIDI-Datei.</b> „MIDI-Datei mit diesen Stimmen“ speichert alle Stimmen klingend, je Instrument eine Spur.</li></ul>" +
       "<p>Das Klavier steht im Klaviersystem mit zwei Zeilen. Die Stabspiele sind im Tonraum c' bis a'' notiert, Sopraninstrumente klingen höher.</p>",
-    tiefer: [["Grenzen", "<p>Die Stimmen sind ein Vorschlag aus Tönen und Akkorden des Satzes. Artikulation, Dynamik und Atemzeichen fehlen, die Tonumfänge sind Richtwerte. Prüfen Sie Lage und Griffe vor der Probe mit Blick auf Ihre Gruppe.</p>"]],
+    tiefer: [["Grenzen", "<p>Die Stimmen sind ein Vorschlag aus Tönen und Akkorden des Satzes. Artikulation, Dynamik und Atemzeichen fehlen, die Tonumfänge sind Richtwerte. Prüfen Sie Lage und Griffe vor der Probe mit Blick auf Ihre Gruppe. In der Partitur stehen alle Köpfe schwarz, die Farben der Röhren zeigen die Partitur der Klasse und das Raster. Bei sehr vielen Stimmen werden die Systeme klein.</p>"]],
     tun: [["Reiter Arbeitsblatt", "reiter:blatt"], ["Thema Arbeitsblatt, Partitur, Stimmenauszüge", "thema:anleitung:blatt"]]
   };
   T.fachwoerter = {
@@ -11954,7 +12199,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Hilfen zuschalten.</b> Falsche Wörter, Anfangsbuchstaben, Artikel, Erklärungen, Schreibauftrag, Lösung zum Umdrehen, Lösungsseite und große Schrift.</li>" +
       "<li><b>Speichern.</b> Die Vorschau zeigt jede Seite. Das PDF enthält den Block am Ende des Blatts.</li></ol>",
     tiefer: [
-      ["Wo der Block steht", "<p>In der Partitur und bei getrennten Stimmen steht er nach der Röhrenliste, bei Stimmenauszügen auf jedem Blatt. Passt er nicht mehr auf die Seite, beginnt er auf einer neuen. Die drei Stufen und die Lösungsseite für die Lehrkraft stehen auf eigenen Seiten am Ende.</p>"],
+      ["Wo der Block steht", "<p>In der Partitur und bei getrennten Stimmen steht er nach der Röhrenliste, bei Stimmenauszügen auf jedem Blatt. Passt er nicht mehr auf die Seite, beginnt er auf einer neuen. Die drei Stufen und die Lösungsseite für die Lehrkraft stehen auf eigenen Seiten am Ende. Sind mehrere Blattarten gewählt, steht der Block einmal im PDF, beim ersten Blatt, das ihn tragen kann.</p>"],
       ["Die Sätze", "<p>Die Sätze beziehen sich auf den geöffneten Satz, etwa auf Taktart, Tempo, den ersten Akkord oder die Formteile. Solange Sie nichts ändern, folgt die Auswahl dem Vorschlag zum Satz. Haben Sie selbst gewählt, bleibt Ihre Auswahl, bis Sie „Vorschlag zum Satz“ tippen.</p>"],
       ["Eigene Wörter", "<p>Unter „Eigene Begriffe und Sätze“ ergibt eine Zeile „Wort: Erklärung“ einen neuen Begriff. Ein Satz mit Sternchen um ein Wort wird zur Lücke. „Falsch: Tonart, Klang“ ergänzt falsche Wörter. Ein Wort aus der Liste der App wählt diesen Begriff.</p>"],
       ["Blatt für die Lehrkraft", "<p>Sind Fachbegriffe gewählt, steht unter den Tipps des Blatts für die Lehrkraft zuerst die Karte „Fachbegriffe einführen“, mit der Zahl der Begriffe und dem Hinweis auf den Wortspeicher an der Tafel.</p>"]
@@ -12699,7 +12944,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (code === "geraetetest") { U.zeige("feedback"); U.gotoSection("gt-kopf"); }
     else if (code === "lehrkraft") { U.Z.opt.druck = "lehrkraft"; U.sichern(); U.zeige("blatt"); }
     else if (code === "begriffe") {                                       // Fachbegriffe im Reiter Arbeitsblatt einschalten und zeigen
-      U.Z.opt.bg = true; if (U.Z.opt.druck === "lehrkraft") U.Z.opt.druck = "partitur";
+      U.Z.opt.bg = true; if (!/partitur|stimmen|auszuege/.test(U.Z.opt.druck)) U.Z.opt.druck = SB.blattarten(U.Z.opt.druck + ",partitur").join(",");   // Fachbegriffe stehen nur auf diesen Blättern, die übrige Wahl bleibt
       U.sichern(); U.zeige("blatt"); U.gotoSection("bl-bgp");
     }
     else if ((m = code.match(/^reiter:(\w+)$/))) U.zeige(m[1]);
@@ -13098,7 +13343,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { id: "stueck", nr: 1, titel: "Ein fertiges Stück für meine Klasse", text: "Klassenstufe und Anlass wählen, dann drei passende Sätze reinhören.", schritte: "4 Schritte", bild: bildRoehren, weg: stueckWeg },
     { id: "begleitung", nr: 2, titel: "Eine Begleitung zu einem Lied oder Song", text: "Aus einem Akkordblatt oder einer Akkordfolge baut die App die Stimmen für die Röhren.", schritte: "4 Schritte", bild: function () { return U.startBild.blatt(); }, weg: begleitungWeg },
     { id: "rhythmus", nr: 3, titel: "Rhythmus ohne Röhren", text: "Mit Körper, Bechern, Schulsachen oder kleiner Percussion, zu einem Lied oder für sich.", schritte: "2 bis 3 Schritte", bild: bildRhythmus, weg: rhythmusWeg },
-    { id: "blaetter", nr: 4, titel: "Blätter für einen Satz, den ich schon habe", text: "Partitur, Stimmenauszüge oder das Blatt für die Lehrkraft als PDF.", schritte: "2 bis 4 Schritte", bild: function () { return SB.bild("blatt", 60); }, weg: blaetterWeg },
+    { id: "blaetter", nr: 4, titel: "Blätter für einen Satz, den ich schon habe", text: "Partitur, Mitlesepartitur, Stimmenauszüge oder das Blatt für die Lehrkraft als PDF.", schritte: "2 bis 4 Schritte", bild: function () { return SB.bild("blatt", 60); }, weg: blaetterWeg },
     { id: "stunde", nr: 5, titel: "Eine Stunde mit dem Satz planen", text: "Kinderzahl und Röhren eingeben. Die App verteilt die Röhren und schlägt einen Ablauf für 45 Minuten vor.", schritte: "3 bis 4 Schritte", bild: function () { return SB.bild("plan", 60); }, weg: stundeWeg,
       vorbereiten: function (a) { a.kinder = Z.opt.kinder; a.proKind = Z.opt.proKind; a.sets = Z.opt.sets; a.kappen = Z.opt.kappen; a.zusatz = Z.opt.zusatz; } }
   ];
@@ -13563,9 +13808,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         return [{ w: "partitur", titel: "Partitur für alle", text: "alle Gruppen untereinander, zum Zeigen oder Austeilen" },
           { w: "auszuege", titel: "Stimmenauszüge je Gruppe", text: "jede Gruppe ihr eigenes Blatt, mit Übe-Checkliste" },
           { w: "lehrkraft", titel: "Blatt für die Lehrkraft", text: "Röhren, Gruppen, Ablauf und Tipps auf einer Seite" }]
-          .concat(SB.begriffeAufgabe ? [{ w: "begriffe", titel: "Partitur mit Fachbegriffen", text: "dazu Übungen zu Begriffen aus dem Satz, etwa Takt und Pause" }] : []);
+          .concat(SB.begriffeAufgabe ? [{ w: "begriffe", titel: "Partitur mit Fachbegriffen", text: "dazu Übungen zu Begriffen aus dem Satz, etwa Takt und Pause" }] : [])
+          .concat([{ w: "mitlesen", titel: "Mitlesepartitur", text: "der ganze Ablauf Takt für Takt im Raster, zum Mitlesen ohne Springen" }]);   // seit Beta 18
       } });
-    if (a.was !== "lehrkraft" && hatRoehren(s)) l.push({ id: "hilfe", art: "wahl", frage: "Wie viel Hilfe sollen die Noten geben?", hilfe: "Später lässt sich die Hilfe Schritt für Schritt abbauen.",
+    if (a.was !== "lehrkraft" && a.was !== "mitlesen" && hatRoehren(s)) l.push({ id: "hilfe", art: "wahl", frage: "Wie viel Hilfe sollen die Noten geben?", hilfe: "Später lässt sich die Hilfe Schritt für Schritt abbauen.",
       antworten: function () {
         return [{ w: 1, titel: "Farbig mit Buchstaben", text: "Notenköpfe in der Farbe der Röhre, mit Buchstaben, die meiste Hilfe" }, { w: 2, titel: "Farbig", text: "Notenköpfe in der Farbe der Röhre" },
           { w: 3, titel: "Schwarz mit Namen", text: "wie im Notenheft, der Name steht dabei" }, { w: 4, titel: "Schwarz", text: "wie im Notenheft, ohne Hilfe" }];
@@ -13574,11 +13820,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       anwenden: function (a) {
         gewaehltOeffnen(a);
         Z.opt.druck = a.was === "begriffe" ? "partitur" : a.was; Z.opt.bg = a.was === "begriffe";
+        if (a.was === "mitlesen") Z.opt.mlform = "raster";
         if (a.hilfe) Z.opt.hilfe = a.hilfe;
         U.sichern();
         return {};
       },
-      frage: function (a) { return a.was === "lehrkraft" ? "Das Blatt für die Lehrkraft ist bereit." : a.was === "auszuege" ? "Die Stimmenauszüge sind bereit." : "Das Blatt ist bereit."; },
+      frage: function (a) { return a.was === "lehrkraft" ? "Das Blatt für die Lehrkraft ist bereit." : a.was === "auszuege" ? "Die Stimmenauszüge sind bereit." : a.was === "mitlesen" ? "Die Mitlesepartitur ist bereit." : "Das Blatt ist bereit."; },
       html: function (a) {
         var seiten = SB.arbeitsblattSvg(Z.satz, U.blattOpt());
         return '<div class="wg-blatt"><div class="wg-blattvor" aria-hidden="true">' + seiten[0] + '</div><div class="wg-blatttext">' +
@@ -13834,6 +14081,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       mit: "", raus: "", leicht: false,                                   // seit Beta 13: Akkordinstrumente, die mitspielen; ausgeschaltete Arten von Rhythmus; leichte Griffe
       bandan: false, band: "", bandlaut: 1,                               // seit Beta 14: Begleitband an oder aus, gewählter Stil (leer: der übliche der Taktart), Lautstärke (1 = Grundeinstellung)
       orch: "", orchq: "", orchstufe: 1,                                  // seit Beta 15: Instrumente für Stimmen, gewählte Quellen (instr=quelle), Stufe 1 Anfang oder 2 Fortgeschritten
+      orchpart: true, orcheinz: true, orchroe: true, orchkling: false,    // seit Beta 18: Partitur und Einzelstimmen, Röhren in der Partitur, klingend statt transponiert
+      mlform: "raster",                                                   // seit Beta 18: Mitlesepartitur als Raster oder in Noten; druck nennt seitdem eine oder mehrere Blattarten
       mitklang: true,                                                     // seit Beta 15: beim Mitspielen klingen Röhren und Rhythmus der Klasse aus der App mit
       mitlagen: "akkord,roehren,rhythmus", mitgrund: true,                // Nachtrag zu Beta 15: Ebenen beim Mitspielen, Grundton markieren
       mitruhig: false,                                                    // seit Beta 16: Ruhige Darstellung beim Mitspielen (ohne Bewegung und ohne gestrichelte Vorschau)
@@ -13869,7 +14118,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (Z.opt.band && !(SB.BANDSTILE && SB.BANDSTILE[Z.opt.band])) Z.opt.band = "";
       if (BANDLAUT.indexOf(Z.opt.bandlaut) < 0) Z.opt.bandlaut = 1;
       if (Z.opt.lauf !== "band") Z.opt.lauf = "zeilen";
-      if (["partitur", "stimmen", "auszuege", "lehrkraft", "instrumente"].indexOf(Z.opt.druck) < 0) Z.opt.druck = "partitur";
+      Z.opt.druck = SB.blattarten(Z.opt.druck).join(",");                 // seit Beta 18 eine oder mehrere Blattarten
+      if (Z.opt.mlform !== "noten") Z.opt.mlform = "raster";
       Z.opt.ohneKappen = Z.opt.ohneKappen === true;                       // Lage-Schalter im Reiter Röhren (Beta 16)
       Z.opt.mitlagen = liste(Z.opt.mitlagen).filter(function (x, i, a) { return ["akkord", "text", "rollen", "roehren", "flaechen", "rhythmus"].indexOf(x) >= 0 && a.indexOf(x) === i; }).join(",") || "akkord,roehren,rhythmus";
       Z.opt.orch = liste(Z.opt.orch).filter(function (x) { return SB.ORCH && SB.ORCH[x]; }).join(",");
@@ -14643,13 +14893,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function blattOpt() {
     return { raster: Z.opt.raster, noten: Z.opt.noten, roehren: Z.opt.roehren, sw: Z.opt.sw, lage: Z.opt.lage, hilfe: Z.opt.hilfe, kinder: Z.opt.kinder, proKind: Z.opt.proKind, bestand: bestand(), hand: Z.opt.hand, datum: heute(false),
       zeige: Z.opt.ebenen, raus: Z.opt.raus, mit: liste(Z.opt.mit), leicht: Z.opt.leicht, druck: Z.opt.druck, checkliste: Z.opt.checkliste, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt(),
-      diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex, selbst: Z.opt.dfse }, orch: orchCfg() };
+      diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex, selbst: Z.opt.dfse }, orch: orchCfg(), mlform: Z.opt.mlform };
   }
   // Stimmen für Instrumente (seit Beta 15): Besetzung, Quelle je Instrument, Stufe
   function orchCfg() {
     var q = {};
     String(Z.opt.orchq || "").split(",").forEach(function (x) { var t = x.split("="); if (t.length === 2 && SB.ORCH && SB.ORCH[t[0]]) q[t[0]] = t[1]; });
-    return { instr: liste(Z.opt.orch), quelle: q, stufe: Z.opt.orchstufe, band: Z.opt.band };
+    return { instr: liste(Z.opt.orch), quelle: q, stufe: Z.opt.orchstufe, band: Z.opt.band,
+      partitur: Z.opt.orchpart || !Z.opt.orcheinz, einzeln: Z.opt.orcheinz, roehren: Z.opt.orchroe, klingend: Z.opt.orchkling };   // eines von beiden bleibt: ohne Einzelstimmen die Partitur
   }
   function orchAus() {                                                     // Bedienfeld im Reiter Arbeitsblatt neu zeichnen
     var gew = liste(Z.opt.orch), teile = SB.orchTeile(Z.satz, orchCfg()), kx = SB.orchKontext(Z.satz, Z.opt.orchstufe);
@@ -14669,7 +14920,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("bl-otext").textContent = !gew.length ? "Noch kein Instrument gewählt. Antippen nimmt ein Instrument dazu." :
       (teile.length === 1 ? "Eine Stimme" : teile.length + " Stimmen") + ", Vorzeichen des Satzes: " + SB.vorzeichenText(kx.tonart) + "." +
       (mitHinweis ? " Bei " + (mitHinweis === 1 ? "einer Stimme" : mitHinweis + " Stimmen") + " sind Töne versetzt oder liegen außerhalb des Umfangs, Näheres auf der ersten Seite." : "") +
-      (teile.length < gew.length ? " Für Instrumente mit Tönen braucht der Satz Töne oder Akkorde." : "");
+      (teile.length < gew.length ? " Für Instrumente mit Tönen braucht der Satz Töne oder Akkorde." : "") + vieleSysteme(teile);
+  }
+  function vieleSysteme(teile) {                                           // Hinweis, wenn die Partitur sehr viele Systeme bekommt
+    if (!teile.length || !(Z.opt.orchpart || !Z.opt.orcheinz)) return "";
+    var n = teile.reduce(function (m, tl) { return m + tl.systeme.filter(function (y) { return y.schl !== "tab"; }).length; }, 0);
+    if (Z.opt.orchroe) n += SB.sicht(Z.satz, Z.opt.ebenen, Z.opt.raus).filter(function (i) { return SB.hatToene(Z.satz.stimmen[i]); }).length;
+    return n > 16 ? " Die Partitur hat " + n + " Systeme, die Noten werden entsprechend klein." : "";
   }
   function orchKlick(e) {
     var b = e.target.closest ? e.target.closest("button") : null;
@@ -14680,6 +14937,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var f = SB.ORCH_FAMILIEN.filter(function (x) { return x[0] === fam; })[0], alleDa = f[2].every(function (x) { return gew.indexOf(x) >= 0; });
       gew = gew.filter(function (x) { return f[2].indexOf(x) < 0; }).concat(alleDa ? [] : f[2]); fokus = '[data-ofam="' + fam + '"]';
     } else if (os) { Z.opt.orchstufe = +os; fokus = '[data-os="' + os + '"]'; }
+    else if (at(b, "data-ok") !== null) { Z.opt.orchkling = at(b, "data-ok") === "1"; fokus = '[data-ok="' + at(b, "data-ok") + '"]'; }
     else return;
     Z.opt.orch = gew.join(","); sichern(); zeichneBlatt();
     var neu = fokus && document.querySelector("#bl-orch " + fokus); if (neu) neu.focus();
@@ -14711,7 +14969,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["bgloes", "Lösungsseite für die Lehrkraft", "auswahl speicher offen zuordnen stufen"], ["bggross", "Große Schrift", "liste text auswahl speicher offen zuordnen stufen"]];
   function bgPanelHtml() {
     return '<div class="bgpanel" id="bl-bgp" tabindex="-1"><h3>Fachbegriffe auf dem Blatt</h3>' +
-      '<p class="klein">Wählen Sie die Begriffe, die Ihre Klasse heute verwenden soll. Ein Punkt markiert, was dieser Satz besonders zeigt, etwa seine Formteile oder Akkorde. Die Sätze auf dem Blatt beziehen sich auf den geöffneten Satz.</p>' +
+      '<p class="klein">Wählen Sie die Begriffe, die Ihre Klasse heute verwenden soll. Ein Punkt markiert, was dieser Satz besonders zeigt, etwa seine Formteile oder Akkorde. Die Sätze auf dem Blatt beziehen sich auf den geöffneten Satz.</p><p class="klein" id="bl-bgwo" role="status"></p>' +
       '<div id="bl-bgchips"></div><div class="zeile">' + knopf("bl-bgvor", "Vorschlag zum Satz", "klein") + knopf("bl-bgkeine", "Keine", "klein") + '<span class="klein" id="bl-bgzahl" aria-live="polite"></span></div>' +
       '<details class="klein" id="bl-bgeigd"><summary>Eigene Begriffe und Sätze</summary><p>Eine Zeile „Wort: Erklärung“ ergibt einen Begriff mit Erklärung. Ein Satz mit einem Wort zwischen Sternchen ergibt eine Lücke, zum Beispiel „Unser Lied beginnt mit einem *Auftakt*.“ Eine Zeile „Falsch: Tonart, Klang“ ergänzt falsche Wörter für den Wortspeicher.</p>' +
       '<textarea id="bl-bgeigen" class="code" style="min-height:110px;font-size:13px;word-break:normal" aria-label="Eigene Begriffe und Sätze"></textarea><p class="klein" id="bl-bgohne"></p></details>' +
@@ -14724,9 +14982,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div class="zeile" id="bl-bghilfen">' + BGHILFEN.map(function (h) { return '<label class="check" id="bl-bgl-' + h[0] + '"><input type="checkbox" id="bl-' + h[0] + '" data-o="' + h[0] + '"> ' + h[1] + "</label>"; }).join("") + "</div>" +
       '<div class="zeile">' + knopf("bl-bgmisch", "Neu mischen", "klein") + knopf("bl-bgdid", "Tipps zum Einführen der Begriffe", "klein") + "</div></div>";
   }
-  function bgIds() { return SB.begriffeIds(Z.satz, Object.assign(bgOpt(), { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: Z.opt.druck })); }
+  function druckArten() { return SB.blattarten(Z.opt.druck); }            // gewählte Blattarten in der Reihenfolge des PDF
+  function bgDruck() { return druckArten().filter(function (d) { return d === "partitur" || d === "stimmen" || d === "auszuege"; })[0] || "partitur"; }   // das erste Blatt, das Fachbegriffe trägt
+  function bgIds() { return SB.begriffeIds(Z.satz, Object.assign(bgOpt(), { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: bgDruck() })); }
   function bgAus() {                                                       // Auswahl und sichtbare Hilfen auf den Stand bringen
-    var ctx = { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: Z.opt.druck }, gew = bgIds(), passt = SB.begriffePassen(Z.satz, ctx), f = Z.opt.bgform;
+    var ctx = { raster: Z.opt.raster || !Z.opt.noten, noten: Z.opt.noten, druck: bgDruck() }, gew = bgIds(), passt = SB.begriffePassen(Z.satz, ctx), f = Z.opt.bgform;
     var formen = Z.opt.bgmehr ? Z.opt.bgformen.split(",") : [f];            // die Hilfen gelten, sobald sie zu einer der gewählten Formen passen
     function inEiner(liste) { return formen.some(function (x) { return liste.indexOf(x) >= 0; }); }
     $("bl-bgchips").innerHTML = SB.BEGRIFF_GRUPPEN.map(function (gr) {
@@ -14755,20 +15015,20 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     partitur: "Alle gewählten Stimmen stehen zusammen untereinander, wie in einer Partitur.",
     stimmen: "Erst die Melodie, darunter die Begleitung. Jeder Teil hat sein eigenes Raster und seine eigenen Noten.",
     auszuege: "Ein Blatt je Gruppe mit ihren Röhren und ihrer Stimme, auf Wunsch mit Übe-Checkliste für das selbstständige Einstudieren.",
-    instrumente: "Je Instrument eine Seite mit seiner Stimme, für transponierende Instrumente schon umgeschrieben, davor eine Übersicht der Besetzung für die Lehrkraft. Für Bläserklasse, Band, Streicher und Stabspiele.",
+    mitlesen: "Der ganze Ablauf Takt für Takt, jede Wiederholung ausgeschrieben, alle Stimmen klein untereinander. Zum Mitlesen beim Hören und Spielen, ohne Springen.",
+    instrumente: "Zuerst eine Übersicht der Besetzung, dann die Partitur mit den Röhren der Klasse und allen Instrumenten untereinander, dann je Instrument eine Seite mit seiner Stimme, für transponierende Instrumente schon umgeschrieben. Für Bläserklasse, Band, Streicher und Stabspiele.",
     lehrkraft: "Diese Seite bleibt bei Ihnen. Sie zeigt den Satz auf einen Blick, eine Liste für die Vorbereitung, einen Vorschlag für 45 Minuten und Tipps aus der Didaktik, die zu diesem Satz passen. Kinderzahl und Bestand kommen aus dem Reiter Röhren."
   };
   var blattTimer = null;
   function zeichneBlatt() {
     var sec = $("v-blatt");
     if (!sec.firstChild) {
-      sec.innerHTML = '<div class="zeile"><span id="bl-dl">Blatt</span><div class="wahl" id="bl-druck" role="group" aria-labelledby="bl-dl"><button type="button" data-d="partitur">Partitur</button><button type="button" data-d="stimmen">Melodie und Begleitung getrennt</button><button type="button" data-d="auszuege">Stimmenauszüge je Gruppe</button><button type="button" data-d="lehrkraft">Blatt für die Lehrkraft</button><button type="button" data-d="instrumente">Für Instrumente</button></div></div>' +
+      sec.innerHTML = '<div class="zeile"><span id="bl-dl">Blätter</span><div class="wahl" id="bl-druck" role="group" aria-labelledby="bl-dl">' +
+        SB.BLATTARTEN.map(function (x) { return '<button type="button" data-d="' + x[0] + '" aria-pressed="false">' + x[1] + "</button>"; }).join("") + "</div>" +
+        knopf("bl-alle", "Alle", "klein") + '</div>' +
         '<p class="klein" id="bl-dtext"></p>' +
-        '<div id="bl-orch" hidden><p class="klein"><b>Besetzung.</b> Antippen nimmt ein Instrument dazu oder weg. Je Instrument entsteht eine Seite. Was es spielt, steht in der Liste darunter.</p>' +
-        '<div id="bl-ofam"></div><div class="zeile"><span id="bl-osl">Stufe</span><div class="wahl schmal" id="bl-ostufe" role="group" aria-labelledby="bl-osl">' +
-        '<button type="button" data-os="1">Anfang</button><button type="button" data-os="2">Fortgeschritten</button></div></div>' +
-        '<div class="orch-liste" id="bl-oliste"></div><p class="klein" id="bl-otext" role="status"></p>' +
-        '<div class="zeile">' + knopf("bl-ovor", "Vorschlag der App", "klein") + knopf("bl-omidi", "MIDI-Datei mit diesen Stimmen", "klein") + "</div></div>" +
+        '<div class="zeile" id="bl-mlz"><span id="bl-mll">Mitlesepartitur</span><div class="wahl" id="bl-mlform" role="group" aria-labelledby="bl-mll">' +
+        '<button type="button" data-ml="raster">als Raster</button><button type="button" data-ml="noten">in Noten</button></div></div>' +
         '<div class="zeile" id="bl-zz"><span id="bl-zl">Instrumente</span><div class="ebenen" id="bl-zeige" role="group" aria-labelledby="bl-zl"></div></div>' +
         '<div class="zeile">' + [["raster", "Raster"], ["noten", "Noten"], ["roehren", "Röhrenliste"], ["checkliste", "Übe-Checkliste"], ["bg", "Fachbegriffe"], ["sw", "Schwarz-Weiß"]].map(function (x) {
           return '<label class="check" id="bl-l-' + x[0] + '"><input type="checkbox" id="bl-' + x[0] + '" data-o="' + x[0] + '"> ' + x[1] + "</label>";
@@ -14780,6 +15040,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         }).join("") + '</div><p class="klein" id="bl-difftext" role="status"></p></div>' +
         '<details class="klein" id="bl-ckd"><summary>Text der Übe-Checkliste ändern</summary><p>Eine Zeile ist ein Schritt zum Abhaken. „Ziel:“, „Stopp:“ und „Bonus:“ am Zeilenanfang heben eine Zeile hervor. {tempo} setzt das Tempo des Satzes ein. Für Rhythmusstimmen nutzt die App eigene Fassungen, solange Sie den Text nicht ändern. Die Vorlage für Partnerarbeit führt zu zweit bis zum Vorspielen.</p>' +
         '<textarea id="bl-cktext" class="code" style="min-height:200px;font-size:13px;word-break:normal" aria-label="Text der Übe-Checkliste"></textarea><div class="zeile">' + knopf("bl-ckpartner", "Vorlage für Partnerarbeit", "klein") + knopf("bl-ckstd", "Vorschlag der App wiederherstellen", "klein") + "</div></details>" +
+        '<div id="bl-orch" hidden><p class="klein"><b>Besetzung.</b> Antippen nimmt ein Instrument dazu oder weg. Was es spielt, steht in der Liste darunter. Das PDF enthält die Partitur mit allen Stimmen und je Instrument eine Seite.</p>' +
+        '<div id="bl-ofam"></div><div class="zeile"><span id="bl-osl">Stufe</span><div class="wahl schmal" id="bl-ostufe" role="group" aria-labelledby="bl-osl">' +
+        '<button type="button" data-os="1">Anfang</button><button type="button" data-os="2">Fortgeschritten</button></div></div>' +
+        '<div class="orch-liste" id="bl-oliste"></div><p class="klein" id="bl-otext" role="status"></p>' +
+        '<div class="zeile"><label class="check"><input type="checkbox" id="bl-orchpart" data-o="orchpart"> Partitur</label><label class="check"><input type="checkbox" id="bl-orcheinz" data-o="orcheinz"> Einzelstimmen</label>' +
+        '<label class="check" id="bl-l-orchroe"><input type="checkbox" id="bl-orchroe" data-o="orchroe"> Röhren und Rhythmus der Klasse in der Partitur</label></div>' +
+        '<div class="zeile" id="bl-okz"><span id="bl-okl">Partitur</span><div class="wahl" id="bl-oklang" role="group" aria-labelledby="bl-okl">' +
+        '<button type="button" data-ok="0">notiert wie in den Stimmen</button><button type="button" data-ok="1">klingend</button></div></div>' +
+        '<div class="zeile">' + knopf("bl-ovor", "Vorschlag der App", "klein") + knopf("bl-omidi", "MIDI-Datei mit diesen Stimmen", "klein") + "</div></div>" +
         bgPanelHtml() +
         '<div class="zeile">' + knopf("bl-pdf", "Arbeitsblatt als PDF speichern", "akzent") + knopf("bl-becher", "Leere Becher-Vorlage als PDF", "klein") + '</div><div class="blaetter" id="bl-vorschau"></div>' +
         '<h3>Zum Hören und Weiterarbeiten</h3><p class="klein">Beide Dateien klingen wie beim Abspielen, also im Tempo und Ablauf des Satzes und mit den eingeschalteten Stimmen, Instrumenten und der Begleitband. ' +
@@ -14790,9 +15059,28 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<div class="zeile">' + knopf("bl-link", "Link kopieren") + knopf("bl-qr", "QR-Code zeigen") + (navigator.share ? knopf("bl-teilen", "Teilen") : "") + "</div>" +
         '<p class="klein">Der Code darunter enthält den Satz ebenso. Wer ihn unter „Sätze“ bei „Meine Sätze“ einfügt, öffnet denselben Satz.</p>' +
         '<textarea class="code" id="bl-code" readonly aria-label="Code des Satzes"></textarea><div class="zeile">' + knopf("bl-kopieren", "Code kopieren") + "</div>";
-      sec.addEventListener("change", function (e) { var o = at(e.target, "data-o"); if (o) { Z.opt[o] = e.target.checked; sichern(); zeichneBlatt(); } });
+      sec.addEventListener("change", function (e) {
+        var o = at(e.target, "data-o");
+        if (!o) return;
+        Z.opt[o] = e.target.checked;
+        if ((o === "orchpart" || o === "orcheinz") && !Z.opt.orchpart && !Z.opt.orcheinz) { Z.opt[o] = true; toast("Eines von beiden bleibt gewählt, Partitur oder Einzelstimmen."); }
+        sichern(); zeichneBlatt();
+      });
       $("bl-hilfe").addEventListener("click", function (e) { var h = +at(e.target, "data-h"); if (h) { Z.opt.hilfe = h; sichern(); zeichneBlatt(); } });
-      $("bl-druck").addEventListener("click", function (e) { var d = at(e.target, "data-d"); if (d) { Z.opt.druck = d; sichern(); zeichneBlatt(); } });
+      $("bl-druck").addEventListener("click", function (e) {             // seit Beta 18 Mehrfachwahl: Antippen nimmt eine Blattart dazu oder weg
+        var d = at(e.target, "data-d"), l = druckArten(), k = l.indexOf(d);
+        if (!d) return;
+        if (k >= 0 && l.length === 1) { toast("Ein Blatt bleibt immer gewählt."); return; }
+        if (k >= 0) l.splice(k, 1); else l.push(d);
+        Z.opt.druck = SB.blattarten(l.join(",")).join(","); sichern(); zeichneBlatt();
+        var neu = document.querySelector('#bl-druck [data-d="' + d + '"]'); if (neu) neu.focus();
+      });
+      $("bl-alle").addEventListener("click", function () {
+        var alleDa = druckArten().length === SB.BLATTARTEN.length;
+        Z.opt.druck = alleDa ? "partitur" : SB.BLATTARTEN.map(function (x) { return x[0]; }).join(","); sichern(); zeichneBlatt();
+        toast(alleDa ? "Nur die Partitur ist gewählt." : "Alle Blattarten sind gewählt. Das PDF enthält sie hintereinander.");
+      });
+      $("bl-mlform").addEventListener("click", function (e) { var m = at(e.target, "data-ml"); if (m) { Z.opt.mlform = m; sichern(); zeichneBlatt(); } });
       $("bl-zeige").addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("button") : null;
         if (sichtKlick(b)) zeichneBlatt();
@@ -14851,27 +15139,45 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       $("bl-wav").addEventListener("click", wavSpeichern);
       $("bl-becher").addEventListener("click", function () { speichern(new Blob([SB.becherVorlagePdf({ sw: Z.opt.sw, datum: heute(false) })], { type: "application/pdf" }), "Satzbaukasten_Becher-Vorlage.pdf"); });
     }
-    var beides = SB.hatBeides(Z.satz), aus = Z.opt.druck === "auszuege", lk = Z.opt.druck === "lehrkraft", ins = Z.opt.druck === "instrumente";
-    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex", "dfse"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    // Seit Beta 18 sind mehrere Blattarten zugleich gewählt. Jeder Schalter steht da, sobald eine gewählte Blattart ihn nutzt.
+    var arten = druckArten(), hat = function (d) { return arten.indexOf(d) >= 0; }, eins = arten.length === 1;
+    var beides = SB.hatBeides(Z.satz), par = hat("partitur") || hat("stimmen"), aus = hat("auszuege"), lk = hat("lehrkraft"), ins = hat("instrumente"), ml = hat("mitlesen");
+    var bgDa = (par || aus) && !!SB.begriffeAufgabe, mlNoten = ml && Z.opt.mlform === "noten";
+    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex", "dfse", "orchpart", "orcheinz", "orchroe"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
     $("bl-diff").hidden = !aus; $("bl-difftext").textContent = diffText();
-    $("bl-l-bg").hidden = lk || !SB.begriffeAufgabe; $("bl-bgp").hidden = lk || !Z.opt.bg || !SB.begriffeAufgabe;
+    $("bl-l-bg").hidden = !bgDa; $("bl-bgp").hidden = !bgDa || !Z.opt.bg;
     if (!$("bl-bgp").hidden) bgAus();
-    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = aus || lk; $("bl-ckd").hidden = !aus || !Z.opt.checkliste; $("bl-zz").hidden = false;
-    $("bl-l-raster").hidden = lk; $("bl-l-noten").hidden = lk; $("bl-hz").hidden = lk;      // das Blatt für die Lehrkraft hat keine Noten und kein Raster
-    if (ins) {                                                             // Stimmen für Instrumente: eigene Wahl, die Einstellungen der Röhren ruhen
-      ["raster", "noten", "roehren", "checkliste", "bg"].forEach(function (k) { $("bl-l-" + k).hidden = true; });
-      $("bl-hz").hidden = true; $("bl-zz").hidden = true; $("bl-bgp").hidden = true; $("bl-ckd").hidden = true;
-    }
+    var bgArten = arten.filter(function (d) { return d === "partitur" || d === "stimmen" || d === "auszuege"; });   // bei mehreren Blattarten stehen die Fachbegriffe einmal
+    $("bl-bgwo").textContent = bgArten.length > 1 ? "Bei mehreren Blattarten stehen die Fachbegriffe einmal im PDF, nach " + (bgArten[0] === "partitur" ? "der Partitur" : "dem Blatt „Melodie und Begleitung getrennt“") + "." : "";
+    $("bl-bgwo").hidden = bgArten.length < 2;
+    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = !par; $("bl-ckd").hidden = !aus || !Z.opt.checkliste;
+    $("bl-l-raster").hidden = !(par || aus); $("bl-l-noten").hidden = !(par || aus);   // Lehrkraft, Instrumente und Mitlesepartitur haben eigene Schalter
+    $("bl-hz").hidden = !(((par || aus) && Z.opt.noten) || mlNoten);
+    $("bl-zz").hidden = eins && ins && !((Z.opt.orchpart || !Z.opt.orcheinz) && Z.opt.orchroe);   // die Stimmen der Klasse zählen auch für die Partitur der Instrumente, solange sie dort stehen
+    $("bl-mlz").hidden = !ml; wahlSetzen($("bl-mlform"), "data-ml", Z.opt.mlform);
     $("bl-orch").hidden = !ins;
-    if (ins) orchAus();
-    $("bl-pdf").textContent = lk ? "Blatt für die Lehrkraft als PDF speichern" : ins ? "Stimmen als PDF speichern" : "Arbeitsblatt als PDF speichern";
-    $("bl-dtext").textContent = DRUCKTEXT[Z.opt.druck] + (Z.opt.druck === "stimmen" && !beides ? " Dieser Satz hat nur eine der beiden Arten, das Blatt gleicht deshalb der Partitur." : "");
+    if (ins) {
+      orchAus();
+      $("bl-orchpart").checked = Z.opt.orchpart || !Z.opt.orcheinz;       // eines von beiden bleibt gewählt
+      $("bl-l-orchroe").hidden = !$("bl-orchpart").checked; $("bl-okz").hidden = !$("bl-orchpart").checked;
+      wahlSetzen($("bl-oklang"), "data-ok", Z.opt.orchkling ? "1" : "0");
+    }
+    $("bl-pdf").textContent = !eins ? arten.length + " Blattarten als ein PDF speichern" : lk ? "Blatt für die Lehrkraft als PDF speichern" : ins ? (!Z.opt.orcheinz ? "Partitur" : Z.opt.orchpart ? "Partitur und Stimmen" : "Stimmen") + " als PDF speichern" :
+      ml ? "Mitlesepartitur als PDF speichern" : "Arbeitsblatt als PDF speichern";
+    $("bl-dtext").textContent = eins ? DRUCKTEXT[arten[0]] + (arten[0] === "stimmen" && !beides ? " Dieser Satz hat nur eine der beiden Arten, das Blatt gleicht deshalb der Partitur." : "") + " Weitere Blattarten lassen sich dazuwählen, sie kommen ins selbe PDF."
+      : "Gewählt: " + SB.aufzaehlung(arten.map(function (d) { return SB.BLATTARTEN.filter(function (x) { return x[0] === d; })[0][1]; })) + ". Vorschau und PDF zeigen die Blätter in dieser Reihenfolge, die Seiten zählen durch. Antippen nimmt eine Blattart dazu oder weg.";
     if (document.activeElement !== $("bl-cktext")) $("bl-cktext").value = Z.opt.cktext || SB.CHECKLISTE;
-    wahlSetzen($("bl-hilfe"), "data-h", Z.opt.hilfe); wahlSetzen($("bl-druck"), "data-d", Z.opt.druck); $("bl-zeige").innerHTML = ebenenKnoepfe(SB.ebenenIm(Z.satz), false);
+    wahlSetzen($("bl-hilfe"), "data-h", Z.opt.hilfe); $("bl-zeige").innerHTML = ebenenKnoepfe(SB.ebenenIm(Z.satz), false);
+    alle("#bl-druck button").forEach(function (b) { b.setAttribute("aria-pressed", String(hat(at(b, "data-d")))); });
+    $("bl-alle").textContent = arten.length === SB.BLATTARTEN.length ? "Nur Partitur" : "Alle";
     blattAus();
   }
-  function pdfSpeichern() {                                               // das Blatt so, wie es im Reiter Arbeitsblatt eingestellt ist
-    var art = Z.opt.druck === "auszuege" ? "_Stimmenauszuege" : Z.opt.druck === "stimmen" ? "_Stimmen" : Z.opt.druck === "lehrkraft" ? "_Lehrkraft" : Z.opt.druck === "instrumente" ? "_Instrumente" : "";
+  function blattWahl(arten) {                                             // genau diese Blattarten wählen und das Arbeitsblatt zeigen, etwa aus einer Karte der Anleitung
+    Z.opt.druck = SB.blattarten(arten).join(","); sichern();
+    if (Z.ansicht === "blatt") zeichneBlatt(); else zeige("blatt");
+  }
+  function pdfSpeichern() {                                               // die Blätter so, wie sie im Reiter Arbeitsblatt eingestellt sind
+    var arten = druckArten(), art = arten.length > 1 ? "_Blaetter" : { auszuege: "_Stimmenauszuege", stimmen: "_Stimmen", lehrkraft: "_Lehrkraft", instrumente: "_Instrumente", mitlesen: "_Mitlesepartitur" }[arten[0]] || "";
     var name = "Satzbaukasten_" + (Z.satz.titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || "Satz") + art + "_" + heute(true) + ".pdf";
     speichern(new Blob([SB.arbeitsblattPdf(Z.satz, blattOpt())], { type: "application/pdf" }), name);
   }
@@ -14888,7 +15194,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       function () { fertig(); toast("Dieser Browser kann die Audiodatei nicht rechnen. Die MIDI-Datei lässt sich trotzdem speichern."); });
   }
   function blattAus() {
-    $("bl-vorschau").innerHTML = SB.arbeitsblattSvg(Z.satz, blattOpt()).join("");
+    var seiten = SB.arbeitsblattSvg(Z.satz, blattOpt()), teile = seiten.teile || [], knapp = seiten.length > 24 && teile.length > 1;
+    $("bl-vorschau").innerHTML = teile.length < 2 ? seiten.join("") : teile.map(function (tl) {
+      var name = SB.BLATTARTEN.filter(function (x) { return x[0] === tl.art; })[0][1], n = knapp ? Math.min(3, tl.seiten) : tl.seiten;
+      return '<p class="bl-teil"><b>' + esc(name) + "</b> " + (tl.seiten === 1 ? "1 Seite" : tl.seiten + " Seiten") + ", ab Seite " + (tl.von + 1) +
+        (n < tl.seiten ? ". Die Vorschau zeigt die ersten " + n + ", das PDF enthält alle." : "") + "</p>" + seiten.slice(tl.von, tl.von + n).join("");
+    }).join("");
+    $("bl-vorschau").setAttribute("data-seiten", String(seiten.length));
     $("bl-code").value = SB.alsCode(Z.satz);
     linkPacken(Z.satz);                                                   // der kurze Link liegt bereit, bevor jemand auf „Link kopieren“ tippt
   }
@@ -15017,7 +15329,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var html = '<label for="st-name">Name der Gruppe</label><input type="text" id="st-name" maxlength="24" value="' + esc(st.name) + '">' +
       (st.art === "r" ? '<label class="check"><input type="checkbox" id="st-mw"' + (st.mw ? " checked" : "") + '> Wörter der Bewegungen als Merksatz, zum Beispiel „Tisch tipp klatsch“</label>' +
         '<label for="st-ms">Eigener Merksatz: eine Silbe je Schlag, getrennt durch Leerzeichen oder Bindestrich</label><input type="text" id="st-ms" maxlength="200" value="' + esc(st.ms || "") + '" placeholder="klatsch klatsch Tisch Tisch Tisch" autocapitalize="off"' + (st.mw ? " disabled" : "") + '>' +
-        '<p class="klein">Die Silben stehen im Raster unter den Zeichen. Ein eigener Merksatz beginnt nach der letzten Silbe von vorn, die Wörter der Bewegungen passen auch dann, wenn das Muster wechselt. Die Rhythmusstimme steht nur im Raster, in der Notenschrift fehlt sie.</p>'
+        '<p class="klein">Die Silben stehen im Raster unter den Zeichen. Ein eigener Merksatz beginnt nach der letzten Silbe von vorn, die Wörter der Bewegungen passen auch dann, wenn das Muster wechselt. Im Reiter Noten fehlt die Rhythmusstimme. Auf dem Arbeitsblatt steht sie im Raster oder, ohne Raster, in Noten auf einer Linie.</p>'
         : '<label id="st-artl">Notenwerte in der Notenschrift</label><div class="wahl" id="st-art" role="group" aria-labelledby="st-artl"><button type="button" data-a="b">Begleitung, kurze Töne</button><button type="button" data-a="m">Melodie, Töne klingen aus</button></div>' +
           '<div id="st-liedb"' + (st.art === "m" ? "" : " hidden") + '><label for="st-lied">Liedtext unter der Melodie</label><textarea id="st-lied" maxlength="' + SB.LIEDTEXT_MAX + '" spellcheck="true" placeholder="Bru-der Ja-kob, Bru-der Ja-kob, schläfst du noch?">' + esc(st.lt || "") + "</textarea>" +
           '<p class="klein">Eine Silbe je Ton. Ein Bindestrich trennt die Silben eines Worts, ein Unterstrich _ hält einen Ton ohne neue Silbe. Bei geschützten Songs gehört der Text nicht in die App. <span id="st-liedz" role="status"></span></p></div>');
@@ -16020,7 +16332,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tafel: tafel, mitspielen: mitspielen, zeichne: zeichne, zeige: zeige, zurueck: zurueck, vorhoeren: vorhoeren, player: player, keineKappen: keineKappen,
     // für den geführten Start
     akkordeLesen: akkordeLesen, folgeVersetzt: folgeVersetzt, begleitsatz: begleitsatz, uebernehmen: uebernehmen, rhythmusDazu: rhythmusDazu, rhythmusDialog: rhythmusDialog,
-    pdfSpeichern: pdfSpeichern, ohneKappenEinrichten: ohneKappenEinrichten, geaendert: geaendert, wegBetreten: wegBetreten, wegVerlassen: wegVerlassen };
+    pdfSpeichern: pdfSpeichern, blattWahl: blattWahl, ohneKappenEinrichten: ohneKappenEinrichten, geaendert: geaendert, wegBetreten: wegBetreten, wegVerlassen: wegVerlassen };
   (SB.MODULE || []).forEach(function (m) { m(U); });
 
   /* ---------------------------------------------------------------- Ereignisse */
