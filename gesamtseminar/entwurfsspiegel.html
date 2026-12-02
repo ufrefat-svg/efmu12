@@ -31,6 +31,11 @@ li { margin-bottom: 4px; }
 .band .lab { color:#4B347A !important; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
 .band h1 { color:#2A1F45 !important; font-size: 34px; font-weight: 600; margin-bottom: 8px; }
 .band p { color:#2A1F45 !important; font-size: 15px; font-weight: 500; margin: 0; max-width: 560px; }
+.band .kopflinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.band .kopflinks a { display: inline-block; color:#2A1F45 !important; background:transparent !important; border:1px solid #6A4C9C !important; border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 500; text-decoration: none; line-height: 1.35; }
+.band .kopflinks a:hover { background:#CDBDEA !important; }
+.band .kopflinks a:focus-visible { outline:3px solid #6A4C9C !important; outline-offset: 2px; }
+@media print { .band .kopflinks { display: none; } }
 .badge { width: 92px; height: 92px; border-radius: 50%; background:#6A4C9C !important; color:#FFFFFF !important; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; line-height: 1.25; font-weight: 600; padding: 10px; flex: 0 0 auto; }
 
 /* Kästen */
@@ -195,6 +200,7 @@ select { border:2px solid #C9CDD4 !important; border-radius: 6px; padding: 7px 1
       <div class="lab">Gesamtseminar · Staatliches Studienseminar für Lehrerausbildung Thüringen</div>
       <h1>Entwurfsspiegel</h1>
       <p>Rückmeldung zu Ihrem schriftlichen Unterrichtsentwurf, kapitelweise überarbeitbar und geordnet nach den 14 Kernkarten.</p>
+      <p class="kopflinks"><a href="https://padlet.com/Music_Teacher/apps-des-allgemeinen-seminars-ruckmeldungen-s02602joku0g68ggiger" target="_blank" rel="noopener noreferrer" title="Feedback-Padlet zu den Apps des Allgemeinen Seminars, öffnet in neuem Tab">Rückmeldung geben<span aria-hidden="true"> ↗</span></a> <a href="https://claude.ai/artifact/WBqzyP2J8EbCF3bqw4kysi" target="_blank" rel="noopener noreferrer" title="KI-Fassung auf claude.ai, braucht ein eigenes Claude-Konto, öffnet in neuem Tab">Mit KI (Claude-Konto)<span aria-hidden="true"> ↗</span></a></p>
     </div>
     <div class="badge" aria-hidden="true">Kern&shy;karten</div>
   </div>

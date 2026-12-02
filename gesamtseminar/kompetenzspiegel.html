@@ -61,6 +61,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pille{display:inline-block;background:#FFFFFF !important;color:#4B347A !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.35rem .85rem;white-space:nowrap}
 .kopf .infoknopf{background:transparent !important;color:#2A1F45 !important;border:1px solid #6A4C9C !important;border-radius:999px !important;font-size:.8rem !important;font-weight:500 !important;padding:.3rem .85rem !important}
 .kopf .infoknopf:hover{background:#CDBDEA !important}
+.kopf a.infoknopf{display:inline-block !important;text-decoration:none !important;line-height:1.35 !important}
+.kopf a.infoknopf:focus-visible{outline:3px solid #6A4C9C !important;outline-offset:2px !important}
 
 /* Leiste */
 .nav{background:#232B35 !important;padding-block:.5rem;position:sticky;top:0;z-index:6}
@@ -254,6 +256,8 @@ footer p{font-size:.8rem !important;color:#6B7280 !important;margin:0 0 .35rem !
         <span class="pille">Nur für Sie</span>
         <span class="pille">Eingaben bleiben im Browser</span>
         <button type="button" class="infoknopf" data-act="info" aria-controls="v-info">So arbeitet der Spiegel</button>
+        <a class="infoknopf" href="https://padlet.com/Music_Teacher/apps-des-allgemeinen-seminars-ruckmeldungen-s02602joku0g68ggiger" target="_blank" rel="noopener noreferrer" title="Feedback-Padlet zu den Apps des Allgemeinen Seminars, öffnet in neuem Tab">Rückmeldung geben<span aria-hidden="true"> ↗</span></a>
+        <a class="infoknopf" href="https://claude.ai/artifact/9ZDmbX2u3bqQNqc84Jw3qf" target="_blank" rel="noopener noreferrer" title="KI-Fassung auf claude.ai, braucht ein eigenes Claude-Konto, öffnet in neuem Tab">Mit KI (Claude-Konto)<span aria-hidden="true"> ↗</span></a>
       </div>
     </div>
   </div>
@@ -287,7 +291,7 @@ var KK = {"titel": "Kernkarten", "untertitel": "14 Kompetenzkarten für alle Leh
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   function H(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var STAND = '1. Dezember 2026';
+  var STAND = '2. Dezember 2026';
   var SEMINAR = 'Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt)';
   var URL = {
     hospitationsbogen: 'https://ufrefat-svg.github.io/efmu12/gesamtseminar/hospitationsbogen.html',
@@ -617,6 +621,7 @@ var KK = {"titel": "Kernkarten", "untertitel": "14 Kompetenzkarten für alle Leh
       '<p class="lead">' + (S.anlass ? 'Anlass: ' + H(S.anlass) + '. ' : '') + (S.datum ? 'Begonnen am ' + H(datumText(S.datum)) + '. ' : '') + def.length + ' von ' + N + ' Karten eingeordnet, ' + nGepr + ' an den Anzeichen geprüft.</p>';
     if (!def.length) {
       $('v-auswertung').innerHTML = h + '<div class="kasten"><p>Noch keine Einordnung. Beginnen Sie mit Schritt 1.</p><div class="zeile-knoepfe"><button type="button" class="haupt" data-ansicht="einordnen">Zum Einordnen</button></div></div>';
+      if (typeof KI_HAKEN === 'function') KI_HAKEN('auswertung', $('v-auswertung'), null);
       return;
     }
     h += '<div class="netz-rahmen">' + netzSvg({ offen: r.offen, spontan: r.spontan, geprueft: r.geprueft, vgl: r.vgl }) + '<p class="legende"><span><i class="strich"></i>nach der Prüfung</span><span><i class="strich spontan"></i>erste Einordnung</span>' + (r.vgl ? '<span><i class="strich vgl"></i>früher</span>' : '') + '</p></div>' +
@@ -641,6 +646,15 @@ var KK = {"titel": "Kernkarten", "untertitel": "14 Kompetenzkarten für alle Leh
       (hosp.length ? '<button type="button" data-act="hosp" data-codes="' + H(hosp.join(',')) + '">Hospitationsbogen mit ' + H(hosp.join(' und ')) + ' öffnen</button>' : '') +
       '<button type="button" data-ansicht="wegweiser">Zum Wegweiser</button></div><p class="notiz nicht-drucken" id="speicher-stand" role="status"></p>';
     $('v-auswertung').innerHTML = h;
+    if (typeof KI_HAKEN === 'function') KI_HAKEN('auswertung', $('v-auswertung'), {   // nur in der KI-Fassung belegt
+      karten: KARTEN.map(function (k) {
+        var v = wertGeprueft(k.code), s0 = stufeNr(S.k[k.code].s0);
+        return { code: k.code, titel: k.titel, stufe: v === null ? null : STUFEN[Math.min(2, Math.floor(v))], erste: s0 === null ? null : STUFEN[s0],
+          anzeichen: anzeichen(k.code).n, schritt: k.schritt, beleg: S.k[k.code].beleg || '' };
+      }),
+      staerken: staerken, entw: entw, abw: abw, wechsel: wechsel, offen: offen,
+      stolper: stolper.map(function (s) { return s[0] + ' ' + s[1]; }), skala: KK.skala, stufen: STUFEN
+    });
   }
 
   /* ---------- Wegweiser ---------- */

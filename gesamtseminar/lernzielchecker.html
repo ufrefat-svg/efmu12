@@ -61,6 +61,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pille{display:inline-block;background:#FFFFFF !important;color:#4B347A !important;font-size:.7rem !important;font-weight:700 !important;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:.35rem .85rem;white-space:nowrap}
 .kopf .infoknopf{background:transparent !important;color:#2A1F45 !important;border:1px solid #6A4C9C !important;border-radius:999px !important;font-size:.8rem !important;font-weight:500 !important;padding:.3rem .85rem !important}
 .kopf .infoknopf:hover{background:#CDBDEA !important}
+.kopf a.infoknopf{display:inline-block !important;text-decoration:none !important;line-height:1.35 !important}
+.kopf a.infoknopf:focus-visible{outline:3px solid #6A4C9C !important;outline-offset:2px !important}
 
 /* Leiste */
 .nav{background:#232B35 !important;padding-block:.5rem;position:sticky;top:0;z-index:6}
@@ -246,6 +248,8 @@ mark.m-fehl{background:#FBE7E0 !important;box-shadow:inset 0 -2px 0 #A8421F}
         <span class="pille">Ohne KI</span>
         <span class="pille">Eingaben bleiben im Browser</span>
         <button type="button" class="infoknopf" data-act="info" aria-controls="v-info">So arbeitet der Checker</button>
+        <a class="infoknopf" href="https://padlet.com/Music_Teacher/apps-des-allgemeinen-seminars-ruckmeldungen-s02602joku0g68ggiger" target="_blank" rel="noopener noreferrer" title="Feedback-Padlet zu den Apps des Allgemeinen Seminars, öffnet in neuem Tab">Rückmeldung geben<span aria-hidden="true"> ↗</span></a>
+        <a class="infoknopf" href="https://claude.ai/artifact/K3CzBSfHSPGTJZeX3rD1V6" target="_blank" rel="noopener noreferrer" title="KI-Fassung auf claude.ai, braucht ein eigenes Claude-Konto, öffnet in neuem Tab">Mit KI (Claude-Konto)<span aria-hidden="true"> ↗</span></a>
       </div>
     </div>
   </div>
@@ -274,7 +278,7 @@ mark.m-fehl{background:#FBE7E0 !important;box-shadow:inset 0 -2px 0 #A8421F}
    Unterrichtsentwurf“ (Stand 22.10.2026, Kap. 2.1), Kernkarten Gesamtseminar (Entwurf, Stand 14.11.2026, v4),
    Entwurfsspiegel Gesamtseminar (Wortlisten 2.1). Musikbezogene Beispiele sind für alle Fächer gefasst. */
 var LZ = {};
-LZ.STAND = '1. Dezember 2026';
+LZ.STAND = '2. Dezember 2026';
 LZ.SEMINAR = 'Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt)';
 
 /* Operatoren und fachpraktische Handlungsverben aus allen Fächern (Grundstock wie im Entwurfsspiegel Gesamtseminar). */
@@ -1000,7 +1004,7 @@ var LZE = (function () {
   }
   function pruefeEingabe(fokus) {
     var ziele = LZE.zerlege(S.eingabe), out = $('ergebnis');
-    if (!ziele.length) { out.innerHTML = '<div class="kasten"><p>Noch kein Ziel eingetragen.</p></div>'; return; }
+    if (!ziele.length) { out.innerHTML = '<div class="kasten"><p>Noch kein Ziel eingetragen.</p></div>'; if (typeof KI_HAKEN === 'function') KI_HAKEN('ziel', out, { rs: [], fachliste: S.fach }); return; }
     var rs = ziele.map(function (z) { return LZE.pruefe(z.text, z.art); });
     var h = '<h3 class="sr" tabindex="-1" id="erg-titel">Ergebnis</h3>' + LEG;
     rs.forEach(function (r, i) { h += zielKarte(r, rs.length > 1 ? 'Entwurf ' + (i + 1) : '', String(i + 1)); });
@@ -1021,6 +1025,7 @@ var LZE = (function () {
     h += '<div class="zeile-knoepfe nicht-drucken"><button type="button" data-act="drucken">Drucken</button></div>';
     out.innerHTML = h;
     out._rs = rs;
+    if (typeof KI_HAKEN === 'function') KI_HAKEN('ziel', out, { rs: rs, fachliste: S.fach });   // nur in der KI-Fassung belegt
     if (fokus) { var t = $('erg-titel'); if (t) { t.focus({ preventScroll: true }); gotoSection('erg-titel'); } }
   }
 

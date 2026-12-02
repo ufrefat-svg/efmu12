@@ -32,6 +32,8 @@ Werkzeuge zum Vorschlag „Beraten und beurteilen in einer Sprache“ (14 fachne
 
 Alle vier Werkzeuge des Gesamtseminars (Entwurfsspiegel, Hospitationsbogen, Lernzielchecker, Kompetenzspiegel) tragen ein helles Lila und setzen sich so von den Materialien der Fachdidaktik ab. Die Farben der Kartenbereiche bleiben wie auf den Kernkarten.
 
+Seit 2.12.2026 haben alle vier im Kopf den Link „Rückmeldung geben“ zum Feedback-Padlet (https://padlet.com/Music_Teacher/apps-des-allgemeinen-seminars-ruckmeldungen-s02602joku0g68ggiger) und einen Link auf ihre KI-Fassung als Claude-Artefakt. Die KI-Fassungen laufen über das Claude-Konto der Person, die sie öffnet, und senden nur nach ausdrücklicher Zustimmung etwas an Claude: Rückfragen zum Lernziel (Lernzielchecker), Rückfragen zur eigenen Auswertung (Kompetenzspiegel), Tiefenprüfung eines Kapitels (Entwurfsspiegel), Impulse fürs Gespräch aus Kreuzen und Notizen ohne die Angaben im Kopf des Bogens (Hospitationsbogen).
+
 Die Apps laufen im Browser ohne Anmeldung und senden keine Eingaben an einen Server.
 
 Die KI-Funktionen von Anno Musica, Kompetenz Fußball, Suno Studio, Entwurfsspiegel und Vierklang gibt es nur in den Fassungen als Claude-Artefakt (Claude-Konto nötig). In den Web-Fassungen hier zeigt jeweils ein Hinweis mit Link auf das Artefakt:
@@ -40,5 +42,9 @@ Die KI-Funktionen von Anno Musica, Kompetenz Fußball, Suno Studio, Entwurfsspie
 - Suno Studio: https://claude.ai/artifact/PYk8vokCz4wqz6kr9GNBFN
 - Entwurfsspiegel (Tiefenprüfung mit Claude): https://claude.ai/artifact/6jbQcKoVKRx7YvmJqVwbKq
 - Vierklang (Paketassistent mit Claude, Handys koppeln): https://claude.ai/artifact/GM9iukuEChBFwdNDaV8LQq
+- Lernzielchecker, Gesamtseminar (Rückfragen zum Ziel): https://claude.ai/artifact/K3CzBSfHSPGTJZeX3rD1V6
+- Kompetenzspiegel, Gesamtseminar (Rückfragen zur Auswertung): https://claude.ai/artifact/9ZDmbX2u3bqQNqc84Jw3qf
+- Entwurfsspiegel, Gesamtseminar (Tiefenprüfung mit Claude): https://claude.ai/artifact/WBqzyP2J8EbCF3bqw4kysi
+- Hospitationsbogen, Gesamtseminar (Impulse fürs Gespräch): https://claude.ai/artifact/WxsCdtxv63FLjiwnafoWju
 
 Gebaut mit Claude (Anthropic). Lernziele und Spielregeln: Ulrich Frefat.

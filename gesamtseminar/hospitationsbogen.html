@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .kopf .infoknopf{background:transparent !important;color:#2A1F45 !important;border:1px solid #6A4C9C !important;border-radius:999px !important;font-size:.8rem !important;font-weight:500 !important;padding:.3rem .85rem !important}
 .kopf .infoknopf:hover{background:#CDBDEA !important}
 .kopf .infoknopf:focus-visible{outline-color:#6A4C9C !important}
+.kopf a.infoknopf{display:inline-block !important;text-decoration:none !important;line-height:1.35 !important}
 .fuehrung{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;background:#FFFFFF !important;border-top:2px solid #6A4C9C;box-shadow:0 -8px 12px -10px rgba(35,43,53,.45);margin-top:1.2rem;padding:.65rem 0 max(.65rem,env(safe-area-inset-bottom,0px))}
 .fuehrung p{margin:0 !important;font-weight:500 !important;color:#232B35 !important;font-size:.95rem !important}
 .fuehrung p.warn{color:#A8421F !important}
@@ -261,6 +262,7 @@ footer p{font-size:.8rem !important;color:#5F6673 !important;margin:0 0 .3rem !i
   .innen{max-width:none !important;padding:0 !important}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}}
+
 </style>
 
 </head>
@@ -273,6 +275,8 @@ footer p{font-size:.8rem !important;color:#5F6673 !important;margin:0 0 .3rem !i
     <div class="kopfrechts">
       <span class="pille">Nur zur Beratung</span>
       <button type="button" class="infoknopf" data-act="ansicht" data-id="info">Hinweise und Grundlagen</button>
+      <a class="infoknopf" href="https://padlet.com/Music_Teacher/apps-des-allgemeinen-seminars-ruckmeldungen-s02602joku0g68ggiger" target="_blank" rel="noopener noreferrer" title="Feedback-Padlet zu den Apps des Allgemeinen Seminars, öffnet in neuem Tab">Rückmeldung geben<span aria-hidden="true"> ↗</span></a>
+      <a class="infoknopf" href="https://claude.ai/artifact/WxsCdtxv63FLjiwnafoWju" target="_blank" rel="noopener noreferrer" title="KI-Fassung auf claude.ai, braucht ein eigenes Claude-Konto, öffnet in neuem Tab">Mit KI (Claude-Konto)<span aria-hidden="true"> ↗</span></a>
     </div>
   </div>
 </div></header>
@@ -603,6 +607,7 @@ function zeichneBogen() {
   $('bogenhinweis').textContent = DATA.bogen_hinweis;
   $('bogen').innerHTML = `<div class="bogen">${bogenMarkup(false)}</div>`;
   $('bogen').querySelectorAll('textarea').forEach(wachse);
+  if (typeof KI_HAKEN === 'function') KI_HAKEN('bogen', $('bogen'));   // nur in der KI-Fassung belegt
   $('opt-leitfaden').checked = !!S.leitfaden;
   $('opt-leitfaden').disabled = !istBesuch();
 }
@@ -864,6 +869,7 @@ zeichneFest(); alles(); zeichneExport();
   uebernehme(schwerpunkteAus(roh.replace(/,/g, ' ')), quelle);
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
 })();
+
 </script>
 </body>
 </html>
