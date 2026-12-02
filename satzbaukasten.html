@@ -1015,7 +1015,7 @@ body.mitruhig .mit-g.bald{outline:none!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 16</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 17</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -6571,8 +6571,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.esc = esc;
 
   /* ------------------------------------------------------------------ Textbreite (Helvetica-Maße) */
-  var WIN = { 8364: 128, 8218: 130, 8222: 132, 8230: 133, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151 };
-  function winCode(c) { var k = c.charCodeAt(0); if (k < 256) return k; return WIN[k] || 63; }
+  var WIN = { 8364: 128, 8218: 130, 8222: 132, 8230: 133, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151,
+              352: 138, 353: 154, 381: 142, 382: 158, 338: 140, 339: 156, 376: 159 };   // Š, š, Ž, ž, Œ, œ, Ÿ
+  // Zeichen außerhalb von WinAnsi (seit Beta 17): Ein Buchstabe mit fremdem Akzent steht im PDF ohne Akzent (ř als r), alles andere als Fragezeichen.
+  function winCode(c) {
+    var k = c.charCodeAt(0);
+    if (k < 256) return k;
+    if (WIN[k]) return WIN[k];
+    var g = c.normalize ? c.normalize("NFD").charCodeAt(0) : 63;
+    return g < 256 && g !== k ? g : 63;
+  }
   SB.textBreite = function (t, size, bold) {
     var w = 0, tab = bold ? A.HELV.b : A.HELV.r;
     for (var i = 0; i < t.length; i++) { var k = winCode(t.charAt(i)); w += k >= 32 ? tab[k - 32] : 0; }
@@ -9343,7 +9351,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.stileVon = function (rubriken) {
     var w = String(rubriken || "").split(" "), aus = [];
     Object.keys(SB.STILE).forEach(function (r) {
-      if (w.indexOf(r) >= 0) SB.STILE[r].forEach(function (s) { if (w.indexOf(s[0]) >= 0) aus.push({ rubrik: r, kurz: s[0], name: s[1] }); });
+      if (w.indexOf(r) >= 0) SB.STILE[r].forEach(function (s) {             // jeder Stil nur einmal, auch wenn zwei Rubriken ihn führen (Sprache bei Lied und Kinderlied)
+        if (w.indexOf(s[0]) >= 0 && !aus.some(function (x) { return x.kurz === s[0]; })) aus.push({ rubrik: r, kurz: s[0], name: s[1] });
+      });
     });
     return aus;
   };
@@ -9397,7 +9407,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* Satzbaukasten · Kinder-, Volks- und Jahreszeitenlieder (Beta 13).
+/* Satzbaukasten · Kinder-, Volks- und Jahreszeitenlieder (Beta 13), Lieder aus England, den USA und Frankreich (Beta 17).
    Melodien und Texte sind gemeinfrei. Quellen, Abweichungen und weggelassene Lieder stehen in QUELLEN_NOTIZEN.md.
    Ein Takt ist eine Zeichenkette mit einem Zeichen je Achtel, „.“ heißt kein neuer Ton. Im Liedtext hält „_“ einen Ton ohne neue Silbe. */
 (function (root) {
@@ -9585,6 +9595,70 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "- | C | C | G7 | C | C | C | G7 | C | G | G7 | C | F | C | C | G7 | C");
   }
 
+  /* ---------------------------------------------------------------- Lieder aus England, den USA und Frankreich, dazu ein Thema (Beta 17)
+     Gesucht waren Stücke, die Lücken füllen: Einstieg mit drei bis fünf Röhren, Lieder für Englisch und Französisch, ein Lied zum Feiern,
+     ein Thema der Romantik mit vier Tönen. Alle Melodien und Texte sind gemeinfrei, Quellen und Fristen stehen in QUELLEN_NOTIZEN.md. */
+  function hotCrossBuns() {
+    var a = ["E . . . D . . .", "C . . . . . . ."];
+    return lied({ titel: "Hot Cross Buns", unter: "Kinderlied aus England, überliefert, Notenwerte verdoppelt", zz: 4, tempo: 132,
+      ablauf: "Drei Röhren genügen für die Melodie: E, D und C. Die erste Zeile steht dreimal, dazwischen laufen Viertel auf C und D. Gut als erstes Stück, auch für Englisch." },
+      a.concat(a, ["C . C . C . C .", "D . D . D . D ."], a), "C G | C | C G | C | C | G | C G | C");
+  }
+
+  function maryLamb() {
+    return lied({ titel: "Mary Had a Little Lamb", unter: "Kinderlied aus den USA, Text Sarah Josepha Hale (1830)", zz: 4, tempo: 108,
+      ablauf: "Die Melodie braucht vier Röhren, C, D, E und G. Sie bewegt sich fast nur in Schritten, das G kommt zweimal im vierten Takt." },
+      ["E . D . C . D .", "E . E . E . . .", "D . D . D . . .", "E . G . G . . .", "E . D . C . D .", "E . E . E . E .", "D . D . E . D .", "C . . . . . . ."],
+      "C | C | G | C | C | C | G | C");
+  }
+
+  function oldMacDonald() {
+    var a = ["F . F . F . C .", "D . D . C . . .", "A . A . G . G ."];
+    return lied({ titel: "Old MacDonald Had a Farm", unter: "Kinderlied, überliefert, in F-Dur", zz: 4, tempo: 112, teil: { 0: "A", 8: "B", 12: "A" },
+      ablauf: "Fünf Röhren für die Melodie: C, D, F, G und A. Im Teil B bleibt sie auf dem F, dort zählt der Rhythmus. Für ein anderes Tier wechselt nur der Laut. In F-Dur ohne B, das Grundset reicht." },
+      a.concat(["F . . . . . C ."], a, ["F . . . . . C C", "F . F . F . C C", "F . F . F . . .", "F F F . F F F .", "F F F F F . F ."], a, ["F . . . . . . ."]),
+      "F | Dm F | F C | F | F | Dm F | F C | F | F | F | F | F | F | Dm F | F C | F");
+  }
+
+  function saints() {
+    var auf = ". . C . E . F .", lang = "G . . . . . . .";
+    return lied({ titel: "When the Saints Go Marching In", unter: "Spiritual aus den USA, überliefert", zz: 4, tempo: 120,
+      ablauf: "Auftakt aus drei Vierteln. Die Melodie braucht fünf Röhren von C bis G. Die ersten vier Töne kommen dreimal, beim dritten Mal führen sie weiter." },
+      [auf, lang, auf, lang, auf, "G . . . E . . .", "C . . . E . . .", "D . . . . . . .", ". . E . E . D .", "C . . . . . C .", "E . . . G . G .", "G . . . F . . .",
+        ". . . . E . F .", "G . . . E . . .", "C . . . D . . .", "C . . . . . . ."],
+      "- | C | C | C | C | C | C | G7 | G7 | C | C | F | F | C | C G7 | C");
+  }
+
+  function happyBirthday() {
+    return lied({ titel: "Happy Birthday to You", unter: "Melodie Mildred J. Hill, 1893 als „Good Morning to All“ erschienen", zz: 3, tempo: 108,
+      ablauf: "Auftakt aus zwei Achteln, im Original punktiert. Die Melodie reicht vom tiefen G bis zum G, die drei tiefen Töne tragen eine Oktavkappe. Statt „friend“ singt die Klasse den Namen." },
+      [". . . . G, G,", "A, . G, . C .", "H, . . . G, G,", "A, . G, . D .", "C . . . G, G,", "G . E . C .", "H, . A, . F F", "E . C . D .", "C . . . . ."],
+      "- | C | G7 | G7 | C | C | F | C G7 | C");
+  }
+
+  function clairDeLaLune() {
+    var a = ["F . F . F . G .", "A . . . G . . .", "F . A . G . G .", "F . . . . . . ."];
+    return lied({ titel: "Au clair de la lune", unter: "Kinderlied aus Frankreich, 18. Jahrhundert, in F-Dur", zz: 4, tempo: 100, teil: { 0: "A", 4: "A", 8: "B", 12: "A" },
+      ablauf: "Liedform A, A, B, A. Der Teil A braucht nur F, G und A, der Teil B führt über D hinab zum C. In F-Dur kommt die Melodie ohne B und ohne Oktavkappen aus." },
+      a.concat(a, ["G . G . G . G .", "D . . . D . . .", "G . F . E . D .", "C . . . . . . ."], a),
+      "F | F C | F C | F | F | F C | F C | F | C | G | C | C | F | F C | F C | F");
+  }
+
+  function pontAvignon() {
+    var a = ["C C C .", "D D D .", "E F G C"];
+    return lied({ titel: "Sur le pont d’Avignon", unter: "Tanzlied aus Frankreich, überliefert, Refrain", zz: 2, tempo: 96,
+      ablauf: "Nur der Refrain. Zwischen zwei Durchgängen zeigt die Klasse eine Bewegung, wie es das Tanzlied vorsieht. Das tiefe H und das tiefe G tragen eine Oktavkappe." },
+      a.concat(["H, C D G,"], a, ["D H, C ."]), "C | G7 | C | G7 | C | G7 | C | G7 C");
+  }
+
+  function dvorakLargo() {
+    var a = ["E . . G G . . .", "E . . D C . . ."];
+    return lied({ titel: "Dvořák: Largo aus der 9. Sinfonie", unter: "Antonín Dvořák, Thema aus dem 2. Satz der 9. Sinfonie (1893), nach C-Dur versetzt", zz: 4, tempo: 60,
+      teil: { 0: "Vordersatz", 4: "Nachsatz" },
+      ablauf: "Vier Röhren genügen für die Melodie: C, D, E und G. Der punktierte Rhythmus kehrt in fast jedem Takt wieder. Im Original spielt das Englischhorn das Thema in Des-Dur. Tempo 60 ist ein Vorschlag." },
+      a.concat(["D . . E G . . E", "D . . . . . . ."], a, ["D . . E D . . C", "C . . . . . . ."]), "C | C | G | G | C | C | G | C");
+  }
+
   [
     { name: "Alle meine Entchen", text: "Melodie aus sechs Tönen, ohne Sprung", bau: entchen, melodie: true },
     { name: "Hänschen klein", text: "Form A, B, A, Melodie aus fünf Tönen", bau: haenschen, melodie: true },
@@ -9605,11 +9679,22 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Schneeflöckchen, Weißröckchen", text: "Winterlied im 3/4-Takt mit Auftakt", bau: schneefloeckchen, melodie: true },
     { name: "Leise rieselt der Schnee", text: "3/4-Takt in G-Dur mit Fis und Gis", bau: leiseRieselt, melodie: true },
     { name: "Alle Jahre wieder", text: "Adventslied, Melodie über eine Oktave", bau: alleJahre, melodie: true },
-    { name: "Ihr Kinderlein, kommet", text: "2/4-Takt mit Auftakt und einer Oktavkappe", bau: kinderleinKommet, melodie: true }
+    { name: "Ihr Kinderlein, kommet", text: "2/4-Takt mit Auftakt und einer Oktavkappe", bau: kinderleinKommet, melodie: true },
+    { name: "Hot Cross Buns", text: "Melodie aus drei Tönen, zum Einstieg", bau: hotCrossBuns, melodie: true },
+    { name: "Mary Had a Little Lamb", text: "Melodie aus vier Tönen, fast nur Schritte", bau: maryLamb, melodie: true },
+    { name: "Old MacDonald Had a Farm", text: "Form A, B, A in F-Dur, Melodie aus fünf Tönen", bau: oldMacDonald, melodie: true },
+    { name: "When the Saints Go Marching In", text: "Spiritual mit Auftakt, Melodie aus fünf Tönen", bau: saints, melodie: true },
+    { name: "Happy Birthday to You", text: "3/4-Takt mit Auftakt, drei Oktavkappen", bau: happyBirthday, melodie: true },
+    { name: "Au clair de la lune", text: "Form A, A, B, A in F-Dur, sechs Röhren", bau: clairDeLaLune, melodie: true },
+    { name: "Sur le pont d’Avignon", text: "Refrain im 2/4-Takt, zwei Oktavkappen", bau: pontAvignon, melodie: true },
+    { name: "Dvořák: Largo aus der 9. Sinfonie", text: "Thema aus vier Tönen im punktierten Rhythmus", bau: dvorakLargo, melodie: true }
   ].forEach(function (b) { SB.BEISPIELE.push(b); });
 
   // Jahreszeiten als Stile, damit die Bibliothek unter der Rubrik eine zweite Filterreihe zeigt (ein Sommerlied fehlt bisher)
   SB.STILE.Jahreszeiten = [["Fruehling", "Frühling"], ["Herbst", "Herbst"], ["Winter", "Winter"]];
+  // Sprache der Lieder (Beta 17): zweite Filterreihe unter der Rubrik Lied, gedacht für Englisch und Französisch
+  SB.STILE.Lied = [["Englisch", "Englisch"], ["Franzoesisch", "Französisch"]];
+  SB.STILE.Kinderlied = SB.STILE.Lied;
   SB._bsp.ordne({
     "Alle meine Entchen": [1, "Lied Kinderlied"], "Hänschen klein": [1, "Lied Kinderlied"], "Summ, summ, summ": [1, "Lied Kinderlied"],
     "Fuchs, du hast die Gans gestohlen": [1, "Lied Kinderlied"], "Kommt ein Vogel geflogen": [2, "Lied Kinderlied"], "Kuckuck, Kuckuck": [1, "Lied Kinderlied Jahreszeiten Fruehling"],
@@ -9618,13 +9703,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Winter ade": [1, "Lied Kinderlied Jahreszeiten Fruehling"], "Komm, lieber Mai": [3, "Lied Jahreszeiten Fruehling Klassik Wiener-Klassik"],
     "Der Kuckuck und der Esel": [2, "Lied Kinderlied Jahreszeiten Fruehling"], "Bunt sind schon die Wälder": [3, "Lied Jahreszeiten Herbst"],
     "Schneeflöckchen, Weißröckchen": [2, "Lied Kinderlied Jahreszeiten Winter"], "Leise rieselt der Schnee": [2, "Lied Weihnachten Jahreszeiten Winter"],
-    "Alle Jahre wieder": [1, "Lied Weihnachten"], "Ihr Kinderlein, kommet": [2, "Lied Weihnachten"]
+    "Alle Jahre wieder": [1, "Lied Weihnachten"], "Ihr Kinderlein, kommet": [2, "Lied Weihnachten"],
+    "Hot Cross Buns": [1, "Lied Kinderlied Englisch"], "Mary Had a Little Lamb": [1, "Lied Kinderlied Englisch"], "Old MacDonald Had a Farm": [2, "Lied Kinderlied Englisch"],
+    "When the Saints Go Marching In": [2, "Lied Englisch"], "Happy Birthday to You": [2, "Lied Englisch"], "Au clair de la lune": [1, "Lied Kinderlied Franzoesisch"],
+    "Sur le pont d’Avignon": [2, "Lied Kinderlied Franzoesisch"], "Dvořák: Largo aus der 9. Sinfonie": [1, "Klassik Romantik"]
+  });
+  // Sprache für die englischen Lieder aus examples.js
+  ["Jingle Bells", "Oh! Susanna", "Amazing Grace", "Row, Row, Row Your Boat"].forEach(function (n) {
+    var b = SB.BEISPIELE.filter(function (x) { return x.name === n; })[0];
+    if (b && b.rubriken && b.rubriken.indexOf("Englisch") < 0) b.rubriken += " Englisch";
   });
   // Anlässe der öffentlichen Sätze (Beta 16); Frühling, Herbst und Winter der Jahreszeitenlieder stehen schon oben
   SB._bsp.anlass({
     "Ode an die Freude": "Feiern", "Jingle Bells": "Winter", "Morgen kommt der Weihnachtsmann": "Winter", "Lasst uns froh und munter sein": "Winter",
     "Kling, Glöckchen": "Winter", "O Tannenbaum": "Winter", "Der Mond ist aufgegangen": "Abendlied", "Weißt du, wie viel Sternlein stehen": "Abendlied",
-    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst"
+    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst", "Happy Birthday to You": "Feiern"
   });
   SB._bsp.liedtexte({
     "Alle meine Entchen": [[0], "Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh."],
@@ -9655,7 +9748,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Leise rieselt der Schnee": [[0], "Lei-se rie-selt der Schnee, still und starr ruht der See, weih-nacht-lich glän-zet der Wald. Freu-e dich, Christ-kind kommt bald!"],
     "Alle Jahre wieder": [[0], "Al-le Jah-re wie-der kommt das _ Chris-tus-kind auf die Er-de nie-der, _ wo wir _ Men-schen sind."],
     "Ihr Kinderlein, kommet": [[0], "Ihr Kin-der-lein, kom-met, o kom-met doch all! Zur Krip-pe her kom-met in Beth-le-hems Stall " +
-      "und seht, was in die-ser hoch-hei-li-gen Nacht der Va-ter im Him-mel für Freu-de uns macht."]
+      "und seht, was in die-ser hoch-hei-li-gen Nacht der Va-ter im Him-mel für Freu-de uns macht."],
+    "Hot Cross Buns": [[0], "Hot cross buns, hot cross buns, one a pen-ny, two a pen-ny, hot cross buns."],
+    "Mary Had a Little Lamb": [[0], "Ma-ry had a lit-tle lamb, lit-tle lamb, lit-tle lamb, Ma-ry had a lit-tle lamb, its fleece was white as snow."],
+    "Old MacDonald Had a Farm": [[0], "Old Mac-Do-nald had a farm, E-I-E-I-O. And on that farm he had a cow, E-I-E-I-O. With a moo moo here and a moo moo there, " +
+      "here a moo, there a moo, ev’-ry-where a moo moo. Old Mac-Do-nald had a farm, E-I-E-I-O."],
+    "When the Saints Go Marching In": [[0], "Oh when the saints go mar-ching in, oh when the saints go mar-ching in, oh Lord, I want to be in that num-ber, when the saints go mar-ching in."],
+    "Happy Birthday to You": [[0], "Hap-py birth-day to you, hap-py birth-day to you, hap-py birth-day, dear friend, _ hap-py birth-day to you."],
+    "Au clair de la lune": [[0], "Au clair de la lu-ne, mon a-mi Pier-rot, prê-te-moi ta plu-me pour é-crire un mot. Ma chan-delle est mor-te, je n’ai plus de feu. " +
+      "Ou-vre-moi ta por-te pour l’a-mour de Dieu."],
+    "Sur le pont d’Avignon": [[0], "Sur le pont d’A-vi-gnon, l’on y dan-se, l’on y dan-se, sur le pont d’A-vi-gnon l’on y dan-se tous en rond."]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -10903,7 +11005,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     titel: "Ein Stück aus der Bibliothek", kurz: "Suchen, filtern, reinhören, öffnen",
     kern: "Die Bibliothek unter „Sätze“ zeigt jedes Stück als Karte mit Anspruch, Taktart und den Röhren, die es braucht.",
     html: "<ul><li><b>Suchen.</b> Das Feld findet Titel und Stichworte wie Kanon, Kinderlied, Frühling, 6/8 oder Becher.</li>" +
-      "<li><b>Filtern.</b> Die runden Marken grenzen ein: Rubrik, Anlass, Anspruch, Taktart, mit Melodie oder nur Begleitung. Die Rubrik sagt, was für ein Stück es ist. Unter Klassik erscheint eine zweite Reihe mit Stilen, etwa Romantik. Der Anlass sagt, wann ein Stück passt: Jahreszeit, Weihnachten, Feiern oder Abendlied. Die kleine Zahl zeigt, wie viele Sätze passen. Ein zweiter Tipp nimmt den Filter zurück.</li>" +
+      "<li><b>Filtern.</b> Die runden Marken grenzen ein: Rubrik, Anlass, Anspruch, Taktart, mit Melodie oder nur Begleitung. Die Rubrik sagt, was für ein Stück es ist. Unter Klassik erscheint eine zweite Reihe mit Stilen, etwa Romantik. Unter Lied und Kinderlied wählt die zweite Reihe die Sprache, Englisch oder Französisch. Der Anlass sagt, wann ein Stück passt: Jahreszeit, Weihnachten, Feiern oder Abendlied. Die kleine Zahl zeigt, wie viele Sätze passen. Ein zweiter Tipp nimmt den Filter zurück.</li>" +
       "<li><b>Reinhören.</b> Der Knopf spielt das Stück an, ohne Ihren aktuellen Satz zu ersetzen.</li>" +
       "<li><b>Öffnen.</b> Das Stück liegt danach im Raster. Rückgängig holt den vorigen Satz zurück.</li></ul>" +
       "<p>Der farbige Streifen und die Punkte auf der Karte zeigen die benötigten Röhren. So sehen Sie vor dem Öffnen, ob Ihr Bestand reicht.</p>",
@@ -11245,9 +11347,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>QR-Code.</b> „QR-Code zeigen“ macht aus dem Link ein Bild zum Scannen. Beim Mitspielen steht oben der Knopf „QR-Code“, dann erscheint er groß an der Tafel. „Als Bild speichern“ legt ihn als PNG ab, etwa für ein Arbeitsblatt oder das Padlet.</li>" +
       "<li><b>Code.</b> Darunter steht der Code des Satzes. Er beginnt mit SB1. Kopieren Sie ihn in eine Nachricht, ein Dokument oder ins Padlet.</li>" +
       "<li><b>Öffnen.</b> Wer den Link öffnet oder Code oder Link unter „Meine Sätze“ einfügt, öffnet denselben Satz. Den vorigen Satz holt „Rückgängig“ zurück.</li>" +
-      "<li><b>Rückmelden.</b> Der Reiter Feedback führt zum Padlet des Seminars.</li></ul>",
+      "<li><b>Rückmelden.</b> " +  "Der Reiter Feedback führt zum Padlet des Seminars."   + "</li></ul>",
     tiefer: [["Wenn der Speicher gesperrt ist", "<p>Manche Browser löschen den Speicher beim Schließen oder sperren ihn in privaten Fenstern. Die App läuft dann weiter, merkt sich aber nichts. Sichern Sie wichtige Sätze immer auch als Link oder Code.</p>"],
-      ["QR-Code im Unterricht", "<p>Je mehr ein Satz enthält, desto dichter wird der QR-Code. Ein Satz aus der Bibliothek ergibt einen groben Code, der sich auch von hinten im Raum scannen lässt. Bei einem eigenen Satz gehen die Lernenden näher heran oder scannen ihn vom Blatt. Der Link führt immer zur Fassung auf GitHub, auf die auch die Padlets zeigen.</p>"]],
+      ["QR-Code im Unterricht", "<p>Je mehr ein Satz enthält, desto dichter wird der QR-Code. Ein Satz aus der Bibliothek ergibt einen groben Code, der sich auch von hinten im Raum scannen lässt. Bei einem eigenen Satz gehen die Lernenden näher heran oder scannen ihn vom Blatt. " +  "Der Link führt immer zur Fassung auf GitHub, auf die auch die Padlets zeigen."   + "</p>"]],
     tun: [["Meine Sätze", "meine"], ["Reiter Feedback", "reiter:feedback"]]
   };
 
@@ -11283,8 +11385,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     titel: "Gerät prüfen", kurz: "Zwei Minuten Test vor der ersten Stunde",
     kern: "Der Gerätetest im Reiter Feedback zeigt, ob Ton, Lauflicht, Speichern und Vollbild auf Ihrem Gerät funktionieren.",
     html: "<p>Geprüft ist die App am Computer im Browser Chrome. Auf Tablets, Telefonen und digitalen Tafeln verhalten sich Browser verschieden. Deshalb gehört ein kurzer Test im Musikraum vor die erste Stunde.</p>" +
-      "<ul><li>Der Test prüft selbst, was sich messen lässt, etwa Speicher, Tonausgabe und Bildrate.</li><li>Sechs Fragen beantworten Sie: Ton gehört, Lauflicht im Takt, Felder treffbar, PDF geöffnet, Tafel lesbar, Farben richtig.</li>" +
-      "<li>Den Bericht können Sie kopieren und ins Padlet stellen. Er enthält keine Namen und keine Sätze.</li></ul>",
+      "<ul><li>Der Test prüft selbst, was sich messen lässt, etwa Speicher, Tonausgabe und Bildrate.</li><li>Sieben Fragen beantworten Sie: Ton gehört, Lauflicht im Takt, Felder treffbar, PDF geöffnet, Tafel lesbar, Mitspielen erkennbar, Farben richtig.</li>" +
+      "<li>Den Bericht können Sie kopieren und " +  "ins Padlet stellen"   + ". Er enthält keine Namen und keine Sätze.</li></ul>",
     tiefer: [["Typische Stolperstellen", "<ul><li><b>Kein Ton.</b> Stummschalter, Lautstärke, ein zweiter Tipp auf Start.</li><li><b>Ton kommt verspätet.</b> Funklautsprecher verzögern. Ein Kabel hilft.</li><li><b>Kein Vollbild.</b> Auf dem iPhone bleibt die Tafelansicht im Fenster.</li><li><b>PDF fehlt.</b> In manchen Umgebungen ist das Speichern gesperrt. Am Computer im Browser klappt es.</li></ul>"]],
     tun: [["Gerätetest öffnen", "geraetetest"], ["Thema Digitale Hilfen (Didaktik)", "thema:didaktik:digital"]]
   };
@@ -11300,15 +11402,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   T.ueber = {
     titel: "Über diese App", kurz: "Herkunft, Daten, Rechte",
-    kern: "Beta-Fassung für das Fachseminar Musik, mit Hilfe von KI erstellt und noch nicht durchgehend geprüft.",
-    html: "<ul><li><b>Zweck.</b> Der Satzbaukasten hilft Lehrkräften im Vorbereitungsdienst, Sätze für das Musizieren mit der ganzen Klasse zu bauen, zu zeigen und zu drucken.</li>" +
+    kern: "Beta-Fassung für " +  "das Fachseminar Musik"   + ", mit Hilfe von KI erstellt und noch nicht durchgehend geprüft.",
+    html: "<ul><li><b>Zweck.</b> Der Satzbaukasten hilft " +  "Lehrkräften im Vorbereitungsdienst"   + ", Sätze für das Musizieren mit der ganzen Klasse zu bauen, zu zeigen und zu drucken.</li>" +
       "<li><b>Daten.</b> Die App überträgt nichts. Sätze und Einstellungen liegen nur im Browser Ihres Geräts. Ein Link oder QR-Code trägt den Satz in sich, im Teil nach dem Zeichen #. Diesen Teil schickt der Browser nicht an den Server.</li>" +
       "<li><b>Stücke.</b> Melodien stammen aus gemeinfreien Werken. Begleitungen baut der Assistent. Für Kopien geschützter Lieder gelten die Regeln für den Unterricht.</li>" +
       "<li><b>Schriften.</b> Notenzeichen aus der Schrift Emmentaler des Projekts LilyPond, Textschrift Nunito, Titelschrift Lilita One, alle drei unter der SIL Open Font License.</li>" +
       "<li><b>Programmteile.</b> QR-Codes erzeugt qrcode-generator von Kazuhiko Arase, Links entpackt tiny-inflate von Devon Govett, beide unter der MIT-Lizenz. Der Lizenztext steht im Quelltext der App.</li>" +
       "<li><b>Marken.</b> Boomwhackers ist ein Markenname. Die App ist kein Produkt des Herstellers. QR Code ist eine eingetragene Marke der DENSO WAVE INCORPORATED.</li>" +
       "<li><b>Fehler.</b> Texte und Sätze können Fehler enthalten. Hinweise bitte über den Reiter Feedback.</li></ul>" +
-      "<p>Fachseminar Musik / Doppelfach Musik, Ulrich Frefat (Fachleiter). Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien.</p>",
+       "<p>Fachseminar Musik / Doppelfach Musik, Ulrich Frefat (Fachleiter). Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien.</p>" 
+      ,
     tun: [["Reiter Feedback", "reiter:feedback"], ["Alle Quellen der Didaktik", "thema:didaktik:quellen"]]
   };
 })(typeof window !== "undefined" ? window : globalThis);
@@ -11574,7 +11677,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     /* ---- Eine Stunde mit diesem Satz (nach der Karte „Eine Stunde bauen“) */
     var t0 = ab.schritte[0], teil = ab.benannt && t0 && t0.name ? "den Formteil " + gans(t0.anzeige || t0.name) + " (Takt " + (t0.von + 1) + (t0.bis > t0.von + 1 ? " bis " + t0.bis : "") + ")" : satz.takte <= 8 ? "den ganzen Satz" : "die ersten vier Takte";
     out.stundeTitel = "Eine Stunde mit diesem Satz";
-    out.stundeUnter = "Vorschlag des Fachseminars für 45 Minuten, anzupassen an Stück und Lerngruppe.";
+    out.stundeUnter = "Vorschlag" +  " des Fachseminars" +  " für 45 Minuten, anzupassen an Stück und Lerngruppe.";
     out.phasen.push({ zeit: "5 Min.", titel: "Ankommen" + (ding ? " ohne " + ding : ""), text: "Echospiel mit Klatschen und Patschen, gern schon mit Rhythmen aus dem Satz." });
     out.phasen.push({ zeit: "10 Min.", titel: "Erarbeiten im Plenum", text: (schul.length ? "Eine Minute frei ausprobieren, wie die Schulsachen klingen, dann Stoppsignal. " : "") +
       (nurBecher ? "Rhythmus mit dem Merksatz sprechen und patschen. " + (ra.becher ? "Becher austeilen" : schul.length ? "Schulsachen bereitlegen" : ra.instrumente.length ? "Instrumente austeilen" : "Bewegungen vormachen") : "Rhythmus sprechen und patschen. Röhren Gruppe für Gruppe austeilen") + ", wer wartet, patscht leise weiter. Dann " + teil +
@@ -11616,7 +11719,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (mel.length && folge.length > mel.length) out.hakt.push({ lage: "Der Zusammenbau zerfällt.", griff: "Zurück zum Rhythmus ohne Röhren. Dann erst die Begleitung, danach die Melodie (Beidinger 2023)." });
     out.hakt.push({ lage: "Der Schluss klappert.", griff: "Den Schluss nach kurzer Pause gleich wiederholen (Terhag 2021, S. 180)." });
     out.schluss = "Die Karten im Reiter Didaktik führen die Tipps aus und nennen die Quellen. " + (nurBecher ? "" : "Für die erste Begegnung einer Klasse mit Röhren gibt es dort die Karte „Die erste Stunde mit Röhren“. ") +
-      "Das Blatt ist eine Arbeitshilfe des Fachseminars und ersetzt keine eigene Planung.";
+      "Das Blatt ist eine Arbeitshilfe" +  " des Fachseminars" +  " und ersetzt keine eigene Planung.";
     if (satz !== ganz) out.gruppen.forEach(function (g) { g.i = sichtbar[g.i]; });   // Nummern wie im Raster
     return out;
   };
@@ -12030,7 +12133,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (wege) html += '<section class="st-lernen" aria-labelledby="st-lh"><div class="st-titel"><h3 id="st-lh">Anleitung und Didaktik</h3><p>Vier Wege für den Anfang. Jeder führt in wenigen Karten durch ein Thema.</p></div>' +
       '<div class="st-wegreihe">' + wege + '</div><div class="zeile">' + knopf("st-anl", "Ganze Anleitung") + knopf("st-did", "Alle Didaktik-Karten") + '<button type="button" class="btn zieh" id="st-zieh">' + SB.bild("karten", 20) + "<span>Karte ziehen</span></button></div></section>";
     html += "</div>";
-    html += '<section class="st-fuss"><p>Beta-Fassung für das Fachseminar Musik. Sätze bleiben auf diesem Gerät, die App überträgt keine Daten. Ihre Rückmeldung hilft beim Weiterbauen.</p><div class="zeile">' +
+    html += '<section class="st-fuss"><p>' +  "Beta-Fassung für das Fachseminar Musik. Sätze bleiben auf diesem Gerät, die App überträgt keine Daten. Ihre Rückmeldung hilft beim Weiterbauen." 
+       + '</p><div class="zeile">' +
       knopf("st-fb", "Rückmeldung geben") + knopf("st-gt", "Gerätetest", "klein") + "</div></section>" + U.fusszeile() + "</div>";
     sec.innerHTML = html;
     function still() { U.vorhoeren(null); }
@@ -12155,11 +12259,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (r !== "bib") U.vorhoeren(null);
     }
     // Unter einer Rubrik mit Stilen (Pop, Klassik) erscheint eine zweite Reihe. Sie zeigt nur Stile, zu denen es Sätze gibt.
+    // Unter Lied und Kinderlied wählt sie die Sprache (seit Beta 17) und heißt dann auch so.
     function stilReihe() {
       var liste = (SB.STILE[filter.rubrik] || []).filter(function (s) { return K.some(function (k) { return k.rubriken.indexOf(filter.rubrik) >= 0 && k.rubriken.indexOf(s[0]) >= 0; }); });
       if (!liste.some(function (s) { return s[0] === filter.stil; })) filter.stil = "";
       $("bib-stil").hidden = !liste.length;
-      $("bib-stil").innerHTML = liste.length ? lbl("Stil") + chips("stil", liste) : "";
+      var name = SB.STILE[filter.rubrik] === SB.STILE.Lied ? "Sprache" : "Stil";
+      $("bib-stil").setAttribute("aria-label", name);
+      $("bib-stil").innerHTML = liste.length ? lbl(name) + chips("stil", liste) : "";
     }
     function trifft(k, f, w) { return f === "art" ? (w === "m") === k.mel : f === "zz" || f === "anspruch" ? k[f] === +w : k.rubriken.indexOf(w) >= 0; }
     function zeichneKarten() {
@@ -12934,23 +13041,29 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Was würden Sie beim nächsten Mal anders machen?"
   ];
   var lauf = { zeilen: [], antwort: {}, gelaufen: false };
+  /* Rückmeldungen gehen im Seminar ins Padlet. Die Fassung für den BMU (seit Beta 17) nennt stattdessen eine Adresse für E-Mails,
+     Padlet-Link und QR-Code zum Padlet fehlen dort ganz. Was zwischen den Marken seminar und bmu steht, wählt build.py je Fassung aus. */
+  
 
   U.zeichneFeedback = function () {
     var sec = $("v-feedback");
     if (sec.firstChild) return;
-    var g = new SB.Svg(); SB.zeichneQR(g, 8, 8, 148);
-    sec.innerHTML = "<h2>Rückmeldung zur Beta</h2><p>Der Satzbaukasten ist eine Beta-Fassung. Ihre Rückmeldung entscheidet, was als Nächstes gebaut wird. Bitte kurz und konkret, gern mit Gerät und Browser.</p>" +
+     var g = new SB.Svg(); SB.zeichneQR(g, 8, 8, 148); 
+    sec.innerHTML = "<h2>Rückmeldung zur Beta</h2><p>Der Satzbaukasten ist eine Beta-Fassung. " +  "Ihre Rückmeldung entscheidet, was als Nächstes gebaut wird." 
+       + " Bitte kurz und konkret, gern mit Gerät und Browser.</p>" +
       '<div class="spalten">' + [["Das funktioniert", "Was ging leicht von der Hand?"], ["Hier hakt es", "Wo sind Sie hängen geblieben, was war unklar oder falsch?"],
         ["Das fehlt mir für den Unterricht", "Was brauchen Sie für Ihre Lerngruppe?"], ["Mein Satz zum Zeigen", "Code aus dem Reiter Arbeitsblatt einfügen, dazu Klasse und Idee."]].map(function (x) {
         return '<div class="spalte"><b>' + x[0] + "</b>" + x[1] + "</div>";
-      }).join("") + '</div><div class="qr">' + g.html(164, 164, ' role="img" aria-label="QR-Code zum Padlet"') +
+      }).join("") + '</div><div class="qr">' +  g.html(164, 164, ' role="img" aria-label="QR-Code zum Padlet"') +
       '<div><a class="btn akzent" href="' + esc(A.PADLET) + '" target="_blank" rel="noopener">Padlet öffnen</a><p class="adresse">' + esc(A.PADLET) +
-      '</p><p class="klein">Das Padlet hat vier Spalten mit denselben Überschriften. Ein Konto ist nicht nötig.</p></div></div>' +
-      '<h2 id="gt-kopf" tabindex="-1">Gerätetest</h2><p style="max-width:78ch">Geprüft ist die App am Computer im Browser Chrome. Ob sie auf Ihrem iPad, Ihrem Telefon oder an der Tafel im Musikraum läuft, zeigt nur ein Test vor Ort. Er dauert etwa zwei Minuten. Den Bericht können Sie kopieren und im Padlet einfügen.</p>' +
+      '</p><p class="klein">Das Padlet hat vier Spalten mit denselben Überschriften. Ein Konto ist nicht nötig.</p></div></div>' + 
+      
+      '<h2 id="gt-kopf" tabindex="-1">Gerätetest</h2><p style="max-width:78ch">Geprüft ist die App am Computer im Browser Chrome. Ob sie auf Ihrem iPad, Ihrem Telefon oder an der Tafel im Musikraum läuft, zeigt nur ein Test vor Ort. Er dauert etwa zwei Minuten. Den Bericht können Sie kopieren und ' +  "im Padlet einfügen"   + ".</p>" +
       '<div class="zeile">' + knopf("gt-los", "Test starten", "stark") + '</div><div id="gt-aus"></div>' +
-      '<h2>Erprobung im Unterricht</h2><p style="max-width:78ch">Wenn Sie einen Satz mit einer Klasse ausprobieren, helfen diese Fragen beim Beobachten. Kopieren Sie die Fragen, antworten Sie in Stichworten und stellen Sie den Text ins Padlet.</p>' +
+      '<h2>Erprobung im Unterricht</h2><p style="max-width:78ch">Wenn Sie einen Satz mit einer Klasse ausprobieren, helfen diese Fragen beim Beobachten. Kopieren Sie die Fragen, antworten Sie in Stichworten und ' +  "stellen Sie den Text ins Padlet"   + ".</p>" +
       '<ol style="max-width:78ch">' + ERPROBUNG.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + '</ol><div class="zeile">' + knopf("ep-kopieren", "Fragen kopieren") + "</div>" + U.fusszeile();
     $("gt-los").addEventListener("click", testen);
+    
     $("ep-kopieren").addEventListener("click", function () {
       U.kopieren("Erprobung Satzbaukasten (" + U.heute(false) + ")\n\n" + ERPROBUNG.map(function (f, i) { return (i + 1) + ". " + f + "\n   \n"; }).join(""), "Fragen kopiert.");
     });
@@ -13014,7 +13127,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var el = $("gt-aus");
     if (!el || !lauf.gelaufen) return;
     var html = '<ul class="pruef">' + lauf.zeilen.map(function (z) { return '<li class="' + z.stufe + '"><span class="p" aria-hidden="true"></span><b>' + esc(z.name) + "</b><span>" + (WORT[z.stufe] ? "<b>" + WORT[z.stufe] + ".</b> " : "") + esc(z.text) + "</span></li>"; }).join("") + "</ul>" +
-      "<h3>Sechs Fragen, die nur Sie beantworten können</h3>" + FRAGEN.map(function (f) {
+      "<h3>Sieben Fragen, die nur Sie beantworten können</h3>" + FRAGEN.map(function (f) {
         var a = lauf.antwort[f[0]] || "";
         return '<div class="frage"><p><b>' + esc(f[1]) + "</b>" + (f[2] ? " " + esc(f[2]) : "") + '</p><div class="zeile">' +
           (f[0] === "ton" ? knopf("gt-ton", "Dreiklang spielen", "klein") : f[0] === "takt" ? knopf("gt-takt", "Probe starten", "klein") + '<span class="probe" id="gt-probe" aria-hidden="true">' + "<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>" : f[0] === "pdf" ? knopf("gt-pdf", "Test-PDF speichern", "klein") : "") +
@@ -13023,7 +13136,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           }).join("") + "</span></div></div>";
       }).join("") +
       '<h3>Bericht</h3><textarea class="bericht" id="gt-bericht" readonly aria-label="Bericht des Gerätetests"></textarea><div class="zeile">' + knopf("gt-kopieren", "Bericht kopieren", "stark") +
-      '<a class="btn" href="' + esc(A.PADLET) + '" target="_blank" rel="noopener">Padlet öffnen</a></div><p class="klein">Der Bericht enthält nur, was hier zu sehen ist: Gerät, Browser, Fenstergröße und die Ergebnisse. Namen oder Sätze stehen nicht darin.</p>';
+       '<a class="btn" href="' + esc(A.PADLET) + '" target="_blank" rel="noopener">Padlet öffnen</a>' + 
+      
+      '</div><p class="klein">Der Bericht enthält nur, was hier zu sehen ist: Gerät, Browser, Fenstergröße und die Ergebnisse. Namen oder Sätze stehen nicht darin.</p>';
     el.innerHTML = html;
     bericht();
   }
@@ -13035,6 +13150,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     el.value = "Gerätetest Satzbaukasten " + (pille ? pille.textContent.trim() : "Beta") + ", " + U.heute(false) + "\n" +
       lauf.zeilen.map(function (z) { return z.name + ": " + (WORT[z.stufe] ? WORT[z.stufe] + ". " : "") + z.text; }).join("\n") + "\n" +
       FRAGEN.map(function (f) { return f[1] + " " + (A2[lauf.antwort[f[0]]] || "ohne Antwort"); }).join("\n") + "\nWas mir sonst auffiel: ";
+    
   }
   var probeLaeuft = false;
   function probe() {                                                       // acht Klicks, zu jedem leuchtet ein Feld: prüft, ob Bild und Ton zusammenlaufen
@@ -14157,8 +14273,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Link und QR-Code (seit Beta 16)
      Links zeigen auf die Fassung auf GitHub, auf die auch die Padlets zeigen. Der Satz steht im Teil nach #, den der Browser nicht an den Server schickt.
+     Die Fassung für den BMU (seit Beta 17) nimmt die Adresse, unter der sie selbst im Netz liegt, damit ein Link wieder dieselbe Fassung öffnet.
      Ein unveränderter Satz der Bibliothek bekommt einen kurzen Link mit seinem Namen (#bsp=), sonst trägt der Link den gepackten Code (#satz=SB2…). */
-  var LINK_BASIS = "https://ufrefat-svg.github.io/efmu12/satzbaukasten.html", gepackt = { lang: "", kurz: "" };
+  var LINK_BASIS =  "https://ufrefat-svg.github.io/efmu12/satzbaukasten.html"  , gepackt = { lang: "", kurz: "" };
   function bspVon(satz) {                                                 // der Eintrag der Bibliothek, wenn der Satz unverändert ist und auch öffentlich vorliegt
     var b = SB.BEISPIELE.filter(function (x) { return x.name === satz.titel && !x.verlag; })[0];
     return b && SB.alsCode(b.bau()) === SB.alsCode(satz) ? b : null;
@@ -14182,14 +14299,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function qrBau(text) {                                                  // QR-Code mit der kleinsten passenden Größe; null, wenn der Text zu lang ist
     try { var q = window.SB_QR(0, "L"); q.addData(text, "Byte"); q.make(); return q; } catch (e) { return null; }
   }
-  function qrSvg(q) {                                                     // schwarz auf weiß mit Ruhezone von vier Modulen
+  function qrSvg(q, name) {                                               // schwarz auf weiß mit Ruhezone von vier Modulen; name: Beschriftung für Vorleseprogramme
     var n = q.getModuleCount(), w = n + 8, d = "", r, c, von;
     for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
       if (!q.isDark(r, c)) continue;
       von = c; while (c + 1 < n && q.isDark(r, c + 1)) c++;
       d += "M" + (von + 4) + " " + (r + 4) + "h" + (c - von + 1) + "v1h-" + (c - von + 1) + "z";
     }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + w + '" shape-rendering="crispEdges" role="img" aria-label="QR-Code zum Satz"><rect width="' + w + '" height="' + w + '" fill="#ffffff"/><path fill="#000000" d="' + d + '"/></svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + " " + w + '" shape-rendering="crispEdges" role="img" aria-label="' + esc(name || "QR-Code zum Satz") + '"><rect width="' + w + '" height="' + w + '" fill="#ffffff"/><path fill="#000000" d="' + d + '"/></svg>';
   }
   function qrBild(q, titel) {                                             // als Bild speichern: acht Pixel je Modul, darunter der Titel
     var n = q.getModuleCount(), m = 8, rand = 4, seite = (n + 2 * rand) * m, cv = document.createElement("canvas"), g, r, c;
@@ -14238,7 +14355,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
 
   function fusszeile() {
-    return '<p class="fuss">Fachseminar Musik / Doppelfach Musik, Ulrich Frefat (Fachleiter). Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien. ' +
+    return '<p class="fuss">' +  "Fachseminar Musik / Doppelfach Musik, Ulrich Frefat (Fachleiter). Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien. " 
+       +
       "Beta-Fassung, mit Hilfe von KI (Claude) erstellt und noch nicht durchgehend geprüft.</p>";
   }
 
@@ -15247,7 +15365,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     while (n-- > 0) { if (rueck) schritt(); else vorwaerts(); }
   }
   var U = SB.UI = { Z: Z, $: $, alle: alle, at: at, dialog: dialog, toast: toast, knopf: knopf, wahlSetzen: wahlSetzen, kreisSvg: kreisSvg, sichern: sichern, heute: heute, kopieren: kopieren,
-    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, transDialog: transDialog, bandDialog: bandDialog,
+    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, qrBau: qrBau, qrSvg: qrSvg, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, transDialog: transDialog, bandDialog: bandDialog,
     tafel: tafel, mitspielen: mitspielen, zeichne: zeichne, zeige: zeige, zurueck: zurueck, vorhoeren: vorhoeren, player: player, keineKappen: keineKappen,
     // für den geführten Start
     akkordeLesen: akkordeLesen, folgeVersetzt: folgeVersetzt, begleitsatz: begleitsatz, uebernehmen: uebernehmen, rhythmusDazu: rhythmusDazu, rhythmusDialog: rhythmusDialog,
