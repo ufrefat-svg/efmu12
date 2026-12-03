@@ -437,6 +437,7 @@ body.tafel .legende{font-size:18px}
 /* Ebenen: fehlende Ebene zum Ergänzen oder gekennzeichnet (seit Beta 12) */
 .wahl button.ebneu{border-style:dashed;background:transparent!important;color:#23264F!important}
 .wahl button.ebfehlt{border-style:dashed;background:transparent!important;color:#5A5F86!important;cursor:help}
+.ebenen .wahl{flex-wrap:wrap;max-width:100%}
 
 /* Satzbaukasten · Gestaltung „Vierklang“. Seit Beta 6 die einzige, der body trägt fest die Klasse vk.
    Übernommen aus Vierklang: Seite #F4F6FB, Fläche #FFFFFF, Tinte #23264F, gedämpft #5A5F86, Linie #DCDFF0, weiche Fläche #EEF0FA.
@@ -1022,7 +1023,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 19</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 20</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1047,7 +1048,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
   <p class="tafeltitel" id="tafeltitel"></p>
   <div class="ablaufzeile" id="ablaufzeile" hidden></div>
   <div class="sichtzeile" id="sichtzeile" hidden>
-    <span class="teil" id="s-zeige"><span class="lbl" id="w-zeigel">Instrumente</span>
+    <span class="teil" id="s-zeige"><span class="lbl" id="w-zeigel">Spielt mit</span>
       <span class="ebenen" id="w-zeige" role="group" aria-labelledby="w-zeigel"></span>
       <label class="check" id="s-rest"><input type="checkbox" id="c-rest"> Ausgeschaltetes klingt leise mit</label></span>
     <span class="teil" id="s-lauf"><span class="lbl" id="w-laufl">Ansicht</span>
@@ -1074,6 +1075,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
     <div id="raster" tabindex="0" aria-label="Raster. Pfeiltasten bewegen die Marke, die Leertaste setzt den gewählten Ton."></div>
     <div id="legende" class="legende" hidden></div>
     <div id="griffe" class="griffe" hidden></div>
+    <div id="o-stimmen" class="griffe" hidden></div>
     <div class="werkzeug unten nurbauen">
       <button type="button" class="btn" id="b-takt">Takt anhängen</button>
       <button type="button" class="btn erw" id="b-doppelt">Alle Takte verdoppeln</button>
@@ -1102,6 +1104,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
       </div>
     </div>
     <div id="noten"></div>
+    <div id="n-ostimmen" class="griffe" hidden></div>
     <div id="n-griffe" class="griffe" hidden></div>
     <p class="klein nurbauen">Die Hilfe lässt sich stufenweise abbauen: erst ohne Buchstaben, dann schwarz mit Namen darunter, zuletzt schwarz. Die Notenschrift entsteht aus dem Raster. Töne einer Melodiestimme klingen bis zum nächsten Ton, Töne einer Begleitstimme sind kurz. Die Art einer Stimme lässt sich im Raster über die Nummer links ändern. Automatisch heißt: klingend notiert, solange zwei Hilfslinien reichen. Sonst steht der Ton an der Stelle seiner Röhre und trägt einen Ring.</p>
   </section>
@@ -6099,6 +6102,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return SB.orchStimme(satz, k, q, stufe, kx);
     }).filter(Boolean);
   };
+  // Wiedergabe (seit Beta 20): je Instrument die Einsätze nach Feld des Satzes, klingend. ort zählt wie im Raster, dauer in Achteln.
+  SB.orchSpuren = function (satz, teile) {
+    var spt = SB.spt(satz);
+    return teile.map(function (tl) {
+      var z = {}, perc = tl.key === "cajon";
+      tl.systeme.forEach(function (sys) {
+        if (sys.schl === "tab") return;
+        var stimme = { art: sys.art, z: perc ? sys.z : sys.klingend };
+        for (var tak = 0; tak < satz.takte; tak++) SB.rhythmus(stimme, tak, satz.zz).forEach(function (e) {
+          if (e.typ !== "n") return;
+          var ort = tak * spt + e.pos;
+          (z[ort] = z[ort] || []).push({ toene: e.toene, dauer: e.dauer });
+        });
+      });
+      return { key: tl.key, z: z };
+    });
+  };
   SB._orch = { einpassen: einpassen, dreiTone: dreiTone, naechsteLage: naechsteLage };
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -9063,6 +9083,52 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       o.connect(og); og.connect(lp); o.start(t); o.stop(t + d + 0.12);
     });
   };
+  // Instrumente (seit Beta 20): einfache Annäherungen an Flöte, Rohrblatt, Blech, Streicher und Stabspiel. Sie sollen unterscheidbar sein, nicht echt klingen.
+  var ORCHART = { floete: "floete", klarinette: "rohr", altsax: "sax", tenorsax: "sax", barisax: "sax", trompete: "blech", horn: "horn", posaune: "blech", euphonium: "horn", tuba: "horn",
+    violine: "streich", viola: "streich", cello: "streich", kontrabass: "streich", stabspiele: "stab" };
+  var HALTEN = {                                                          // osc: Kurvenform, Vielfaches der Frequenz, Anteil; f0 und f1: Filter bei Anschlag und danach, als Vielfaches der Frequenz
+    floete: { osc: [["sine", 1, 1], ["triangle", 2, 0.15]], att: 0.05, rel: 0.09, f0: 5, f1: 5, laut: 0.08 },
+    rohr: { osc: [["square", 1, 0.8]], att: 0.04, rel: 0.07, f0: 3, f1: 4.5, laut: 0.07 },
+    sax: { osc: [["sawtooth", 1, 0.8]], att: 0.04, rel: 0.07, f0: 3, f1: 5, laut: 0.12 },
+    blech: { osc: [["sawtooth", 1, 0.8]], att: 0.07, rel: 0.08, f0: 2, f1: 6, q: 1, laut: 0.14 },
+    horn: { osc: [["sawtooth", 1, 0.8]], att: 0.09, rel: 0.1, f0: 1.5, f1: 3.5, laut: 0.12 },
+    streich: { osc: [["sawtooth", 1, 0.7], ["sawtooth", 1.004, 0.5]], att: 0.08, rel: 0.1, f0: 3, f1: 5, laut: 0.16, vib: 5.5 }
+  };
+  Player.prototype.halteTon = function (art, p, t, dauer, laut) {
+    var ctx = this.ctx, f = SB.frequenz(p), P = HALTEN[art], d = Math.max(0.12, Math.min(6, dauer)), self = this;
+    if (art === "stab") {                                                  // angeschlagen: Grundton mit einem hohen Oberton, der schneller verklingt
+      [[1, 1, 1.1], [3.9, 0.22, 0.35]].forEach(function (x) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f * x[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut * 0.3 * x[1], t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + x[2]);
+        o.connect(g); g.connect(self.master); o.start(t); o.stop(t + x[2] + 0.05);
+      });
+      return;
+    }
+    var g = ctx.createGain(), lp = ctx.createBiquadFilter(), ende = Math.max(t + P.att + 0.02, t + d - 0.03);
+    lp.type = "lowpass"; lp.Q.value = P.q || 0.5;
+    lp.frequency.setValueAtTime(Math.min(9000, f * P.f0), t); lp.frequency.linearRampToValueAtTime(Math.min(9000, f * P.f1), t + P.att + 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut * P.laut, t + P.att);
+    g.gain.setValueAtTime(laut * P.laut * 0.85, ende); g.gain.exponentialRampToValueAtTime(0.0001, ende + P.rel);
+    lp.connect(g); g.connect(this.master);
+    var lfo = null, lg = null;
+    if (P.vib) { lfo = ctx.createOscillator(); lg = ctx.createGain(); lfo.frequency.value = P.vib; lg.gain.value = f * 0.006; lfo.connect(lg); lfo.start(t); lfo.stop(ende + P.rel + 0.05); }
+    P.osc.forEach(function (x) {
+      var o = ctx.createOscillator(), og = ctx.createGain();
+      o.type = x[0]; o.frequency.value = f * x[1]; og.gain.value = x[2];
+      if (lg) lg.connect(o.frequency);
+      o.connect(og); og.connect(lp); o.start(t); o.stop(ende + P.rel + 0.05);
+    });
+  };
+  // Ein Einsatz eines Instruments der Besetzung: e.toene klingend, dauer in Sekunden
+  Player.prototype.orchTon = function (key, toene, t, dauer, lb) {
+    var self = this;
+    if (key === "cajon") { toene.forEach(function (c) { if (c === "B") self.trommel("kick", t, BAND.schlagzeug * 1.0 * lb); else self.trommel("snare", t, BAND.schlagzeug * 0.7 * lb); }); return; }
+    if (key === "ebass") { toene.forEach(function (p) { self.bassTon(p, t, dauer * 0.95, BAND.bass * lb); }); return; }
+    if (key === "klavier") { toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * 1.2 * lb); }); return; }
+    var art = ORCHART[key];
+    if (art) toene.forEach(function (p) { self.halteTon(art, p, t, dauer, lb); });
+  };
   // Was an einem Feld des Rasters erklingt: Röhren, Rhythmus, Gitarre, Ukulele, Klaviatur und Begleitband.
   // st: Schritt in der Reihenfolge des Abspielens, total: alle Schritte. Im letzten Takt spielt die Band nur noch den Schlussakkord.
   Player.prototype._feld = function (s, ort, t, st, total, spt, dauer) {
@@ -9076,6 +9142,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (this.spuren) this.spuren().forEach(function (sp) {                // Gitarre, Ukulele, Klaviatur: eingeschaltet klingen sie mit
       var e = sp.z[ort];
       if (e) self.akkord(sp.instr, e.toene, t, sp.instr === "klaviatur" ? 0.2 : sp.instr === "ukulele" ? 0.22 : 0.17);
+    });
+    if (this.orch) this.orch().forEach(function (sp) {                    // Instrumente der Besetzung (seit Beta 20)
+      var es = sp.z[ort];
+      if (es) es.forEach(function (e) { self.orchTon(sp.key, e.toene, t, e.dauer * dauer, 1); });
     });
     var band = this.band ? this.band() : null;
     if (!band) return;
@@ -9182,7 +9252,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!AC) return Promise.reject(new Error("Dieser Browser kann keine Audiodatei rechnen."));
     var s = this.holeSatz(), spt = SB.spt(s), folge = SB.spielfolge(s), total = folge.length, dauer = 60 / s.tempo / SB.takt(s.zz).schlag, rate = 44100;
     var off = new Player(this.holeSatz, {}), laenge = Math.ceil((total * dauer + 2.6) * rate);
-    off.pegel = this.pegel; off.spuren = this.spuren; off.band = this.band; off.bandPegel = this.bandPegel; off.schleife = false;
+    off.pegel = this.pegel; off.spuren = this.spuren; off.orch = this.orch; off.band = this.band; off.bandPegel = this.bandPegel; off.schleife = false;
     off.ctx = new AC(1, laenge, rate);
     off.master = off.ctx.createGain(); off.master.gain.value = 0.75;
     var comp = off.ctx.createDynamicsCompressor(); off.master.connect(comp); comp.connect(off.ctx.destination);
@@ -13512,7 +13582,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       bg: false, bgwahl: "", bgeigen: "", bgform: "liste", bgmehr: false, bgformen: "auswahl,speicher", bgfalsch: 0, bgn: 2, bgumk: false, bgbuch: false, bgzahl: false, bgart: true, bgerkl: false,
       bgselbst: false, bgschreib: false, bgdreh: false, bgloes: false, bggross: false, bgseed: 0 },
     wissen: { gesehen: {}, gemerkt: {} },                                   // Reiter Anleitung und Didaktik: angesehene und gemerkte Themen
-    bericht: null, tafel: false, mitspiel: false, cursor: null, imArtefakt: false, downloads: null, assi: null, stop: null, vorschau: null, neu: true, becher: false, bew: 1, bewGruppe: ""
+    bericht: null, orchOffen: false, tafel: false, mitspiel: false, cursor: null, imArtefakt: false, downloads: null, assi: null, stop: null, vorschau: null, neu: true, becher: false, bew: 1, bewGruppe: ""
   };
   var ANSICHTEN = ["start", "bauen", "noten", "roehren", "blatt", "anleitung", "didaktik", "feedback"];
   var BANDLAUT = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];                // Lautstärke der Begleitband in Schritten, 1 = Grundeinstellung (etwas leiser als die Röhren, gemessen in beta14.py)
@@ -13684,6 +13754,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     return spurMemo.spuren;
   };
+  // Instrumente der Besetzung (seit Beta 20) klingen mit, wenn sie im Reiter Bauen, in der Bibliothek oder im Arbeitsblatt gewählt sind
+  var orchMemo = { key: "", satz: null, spuren: [] };
+  player.orch = function () {
+    var s = Z.vorschau || Z.satz, gew = liste(Z.opt.orch);
+    if (!gew.length || !SB.orchSpuren) return [];
+    var key = Z.opt.orch + "|" + Z.opt.orchq + "|" + Z.opt.orchstufe + "|" + Z.opt.band + "|" + (Z.vorschau ? "v" : zeichnung);
+    if (orchMemo.satz !== s || orchMemo.key !== key) orchMemo = { key: key, satz: s, spuren: SB.orchSpuren(s, SB.orchTeile(s, orchCfg())) };
+    return orchMemo.spuren;
+  };
   // Begleitband (seit Beta 14): Schlagzeug, Bass und Klavier nach den Akkorden, im gewählten Stil. Gilt wie die Akkordinstrumente bis zum nächsten Zeichnen.
   var bandMemo = { key: "", satz: null, band: null };
   player.band = function () {
@@ -13817,7 +13896,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     el.hidden = !da;
     if (!da) return;
     $("s-zeige").hidden = false;                                          // die Schalter stehen immer da, auch im leeren Satz
-    $("w-zeige").innerHTML = ebenenKnoepfe(ebenen, Z.ansicht === "bauen");
+    $("w-zeige").innerHTML = ebenenKnoepfe(ebenen, Z.ansicht === "bauen", true);
     wahlSetzen($("w-lauf"), "data-l", Z.opt.lauf);
     $("s-rest").hidden = !mehrere || sichtIdx().length === Z.satz.stimmen.length; $("c-rest").checked = Z.opt.klangrest;
     $("b-modus").setAttribute("aria-pressed", String(!Z.opt.einfach));
@@ -13867,7 +13946,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("b-schleife").setAttribute("aria-pressed", String(player.schleife));
     $("b-vorzaehlen").setAttribute("aria-pressed", String(player.einzaehlen));
     if (mitspiel) zeichneMit();
-    else if (Z.ansicht === "bauen") { zeichneKappenhinweis(); zeichneBericht(); zeichneRaster(); zeichnePalette(); zeichneGriffe($("griffe"), false); }
+    else if (Z.ansicht === "bauen") { zeichneKappenhinweis(); zeichneBericht(); zeichneRaster(); zeichnePalette(); zeichneGriffe($("griffe"), false); zeichneInstr($("o-stimmen")); }
     else if (Z.ansicht === "noten") zeichneNoten();
     else if (Z.ansicht === "roehren") zeichneRoehren();
     else if (Z.ansicht === "blatt") zeichneBlatt();
@@ -13895,7 +13974,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Röhren (Melodie, Begleitung), Rhythmus (Körper, Becher, Schulsachen, Percussion), Akkordinstrumente. Fehlt eine Art von Rhythmus,
   // ergänzt der Schalter einen Vorschlag. neu: im Reiter Bauen lassen sich auch Röhren ergänzen.
   function materialienIm() { var da = {}; Z.satz.stimmen.forEach(function (st) { var m = SB.materialVon(st); if (m) da[m] = 1; }); return Object.keys(da); }
-  function ebenenKnoepfe(da, neu) {
+  function ebenenKnoepfe(da, neu, mitInstr) {
     var an = ebenenAn(), mats = materialienIm(), raus = liste(Z.opt.raus), mit = liste(Z.opt.mit), rAn = an.indexOf("r") >= 0, akk = !akkordeJetzt().leer;
     var roehren = SB.EBENEN.filter(function (x) { return x[0] !== "r"; }).map(function (x) {
       var e = x[0], name = x[1];
@@ -13916,9 +13995,20 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var band = !SB.bandStil ? "" : akk ? '<button type="button" data-band="an" aria-pressed="' + !!stil + '">Begleitband</button>' +
       (stil ? '<button type="button" data-band="stil" title="Stil der Begleitband wählen">Stil: ' + esc(stil.name) + "</button>" : "")
       : '<button type="button" class="ebfehlt" data-fehlt="band" aria-disabled="true" title="Dieser Satz hat weder Akkorde noch Töne">Begleitband</button>';
+    var instr = "";
+    if (mitInstr && SB.ORCH_FAMILIEN) {                                   // Besetzung (seit Beta 20): Familien und einzelne Instrumente, gilt auch für Bibliothek und Arbeitsblatt
+      var gew = liste(Z.opt.orch);
+      instr = '<span class="wahl schmal" role="group" aria-label="Instrumente: Bläserklasse, Band, Streicher, Stabspiele">' + SB.ORCH_FAMILIEN.map(function (f) {
+        var n = f[2].filter(function (k) { return gew.indexOf(k) >= 0; }).length;
+        return '<button type="button" data-ofa="' + f[0] + '" aria-pressed="' + (n > 0) + '" title="Stimmen für ' + esc(f[1]) + ' ein- oder ausschalten">' + esc(f[1]) + (n && f[2].length > 1 ? " (" + n + ")" : "") + "</button>";
+      }).join("") + '<button type="button" data-oex="1" aria-pressed="' + !!Z.orchOffen + '" title="Einzelne Instrumente wählen">Einzeln</button></span>' +
+        (Z.orchOffen ? '<span class="wahl schmal" role="group" aria-label="Einzelne Instrumente">' + SB.ORCH_FOLGE.map(function (k) {
+          return '<button type="button" data-oji="' + k + '" aria-pressed="' + (gew.indexOf(k) >= 0) + '">' + esc(SB.ORCH[k].kurz) + "</button>";
+        }).join("") + "</span>" : "");
+    }
     return '<span class="wahl schmal" role="group" aria-label="Röhren">' + roehren + '</span><span class="wahl schmal" role="group" aria-label="Rhythmus">' + rhythmus +
       '</span><span class="wahl schmal" role="group" aria-label="Gitarre, Ukulele und Klaviatur">' + akkorde + "</span>" +
-      (band ? '<span class="wahl schmal" role="group" aria-label="Begleitband">' + band + "</span>" : "");
+      (band ? '<span class="wahl schmal" role="group" aria-label="Begleitband">' + band + "</span>" : "") + instr;
   }
   function ebeneFehlt(e) {                                                // Erklärung zu etwas, das nicht im Satz ist
     toast(e === "m" ? (songOhneMelodie() ? "Zu Songs enthält der Satz keine Melodie. Sie ist geschützt, die Klasse singt sie." :
@@ -13955,6 +14045,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       Z.opt.raus = mats.filter(function (x) { return x !== m; }).join(",");
     } else Z.opt.raus = raus.filter(function (x) { return x !== m; }).join(",");
     sichern(); return true;
+  }
+  function orchSetzen(liste2) { Z.opt.orch = SB.ORCH_FOLGE.filter(function (k) { return liste2.indexOf(k) >= 0; }).join(","); sichern(); }
+  function orchFamilieUm(fam) {                                           // eine Familie ganz an, oder ganz aus, wenn schon ein Instrument davon gewählt ist
+    var f = SB.ORCH_FAMILIEN.filter(function (x) { return x[0] === fam; })[0], gew = liste(Z.opt.orch), da = f[2].some(function (k) { return gew.indexOf(k) >= 0; });
+    orchSetzen(gew.filter(function (k) { return f[2].indexOf(k) < 0; }).concat(da ? [] : f[2]));
+    if (!da) toast(f[1] + " spielt mit. Die Stimmen stehen unter dem Raster und unter den Noten und klingen beim Abspielen mit. Welche Gruppe sie spielen, wählen Sie im Reiter Arbeitsblatt.");
+    return true;
+  }
+  function orchEinzelUm(k) {
+    var gew = liste(Z.opt.orch), i = gew.indexOf(k);
+    if (i >= 0) gew.splice(i, 1); else gew.push(k);
+    orchSetzen(gew); return true;
   }
   function instrumentUmschalten(i) {                                      // Gitarre, Ukulele oder Klaviatur spielt mit oder nicht
     var mit = liste(Z.opt.mit), k = mit.indexOf(i);
@@ -14021,9 +14123,29 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (at(b, "data-e")) return ebeneUmschalten(at(b, "data-e"));
     if (at(b, "data-mat")) return materialUmschalten(at(b, "data-mat"));
     if (at(b, "data-instr")) return instrumentUmschalten(at(b, "data-instr"));
+    if (at(b, "data-ofa")) return orchFamilieUm(at(b, "data-ofa"));
+    if (at(b, "data-oji")) return orchEinzelUm(at(b, "data-oji"));
+    if (at(b, "data-oex")) { Z.orchOffen = !Z.orchOffen; return true; }
     if (at(b, "data-band") === "an") return bandUmschalten();
     if (at(b, "data-band") === "stil") { bandDialog(); return false; }
     return false;
+  }
+  // Stimmen der gewählten Instrumente (seit Beta 20) unter dem Raster und unter den Noten, mit Transposition und Vorzeichen wie im Arbeitsblatt
+  function zeichneInstr(el) {
+    var teile = liste(Z.opt.orch).length && SB.orchTeile ? SB.orchTeile(Z.satz, orchCfg()) : [];
+    el.hidden = !teile.length;
+    if (!teile.length) { el.innerHTML = ""; return; }
+    var B = breiteVon(el, Z.tafel ? 2200 : 1100), S = Math.max(5, Math.min(Z.tafel ? 12 : 8, B / 83)), spt = SB.spt(Z.satz);
+    var tpz = Math.max(2, Math.min(8, Math.floor(B / S / (spt <= 4 ? 13.8 : 20.8))));
+    var html = '<div class="gkopf"><span class="lbl">Instrumente</span><span class="wahl schmal" role="group" aria-label="Stufe der Instrumentenstimmen">' +
+      [1, 2].map(function (n) { return '<button type="button" data-ostu="' + n + '" aria-pressed="' + (Z.opt.orchstufe === n) + '">' + SB.STUFE_NAME[n] + "</button>"; }).join("") + "</span>" +
+      '<span class="klein">Die Stimmen sind ein Vorschlag aus den Gruppen und Akkorden des Satzes. Quelle, Partitur und PDF stehen im Reiter Arbeitsblatt.</span></div>';
+    teile.forEach(function (tl) {
+      var ins = SB.ORCH[tl.key], tr = SB.transpText ? SB.transpText(ins) : "", info = [tl.quelleName.replace(/^Gruppe \d+: /, "")].concat(tr ? [tr] : [], tl.hinweise);
+      html += '<div class="ginstr"><h3>' + esc(tl.name) + '</h3><p class="klein">' + esc(info.join(" ")) + "</p>" +
+        SB.svgAusBloecken(SB.bloeckeStimme(tl, { B: B, S: S, tpz: tpz }), B, ' role="img" aria-label="Stimme für ' + esc(tl.name) + '"') + "</div>";
+    });
+    el.innerHTML = html;
   }
   // Griffe unter dem Raster (Bauen) und mit der ganzen Stimme unter den Noten
   function zeichneGriffe(el, mitSpur, tpz) {
@@ -14191,6 +14313,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var o = { lage: Z.opt.lage, hilfe: Z.opt.hilfe, hand: Z.opt.hand, lauf: true, ft: true, nur: nur };
     wahlSetzen($("n-lage"), "data-l", Z.opt.lage); wahlSetzen($("n-hilfe"), "data-h", Z.opt.hilfe);
     $("n-lage").parentNode.hidden = !SB.kappenImSatz(Z.satz);              // ohne Töne mit Oktavkappe braucht es die Wahl ihrer Schreibweise nicht
+    zeichneInstr($("n-ostimmen"));
     zeichneGriffe($("n-griffe"), true, tpz);                              // Gitarre, Ukulele und Klaviatur unter den Noten
     if (!nur.some(function (i) { return Z.satz.stimmen[i].art !== "r"; })) { el.innerHTML = '<p class="hinweis">Hier sind nur Rhythmusstimmen zu sehen. Sie stehen im Raster, die Notenschrift zeigt die Stimmen für Röhren.</p>'; return; }
     if (Z.opt.lauf === "band") {                                           // alle Takte in einer Zeile
@@ -14605,7 +14728,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function dateiName(endung) { return "Satzbaukasten_" + (Z.satz.titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, "-").replace(/^-|-$/g, "") || "Satz") + "_" + heute(true) + "." + endung; }
   function midiSpeichern() {                                              // wie beim Abspielen: Ablauf, eingeschaltete Stimmen, Instrumente, Begleitband
-    speichern(new Blob([SB.alsMidi(Z.satz, { pegel: player.pegel, spuren: player.spuren(), band: player.band(), bandPegel: player.bandPegel() })], { type: "audio/midi" }), dateiName("mid"));
+    speichern(new Blob([SB.alsMidi(Z.satz, { pegel: player.pegel, spuren: player.spuren(), band: player.band(), bandPegel: player.bandPegel(), orch: liste(Z.opt.orch).length ? SB.orchTeile(Z.satz, orchCfg()) : null })], { type: "audio/midi" }), dateiName("mid"));
   }
   function wavSpeichern() {
     var k = $("bl-wav"), text = k.textContent;
@@ -15792,6 +15915,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (sichtKlick(b)) { Z.cursor = null; zeichne(); }
     });
     $("w-lauf").addEventListener("click", function (e) { var l = at(e.target, "data-l"); if (l) { Z.opt.lauf = l; sichern(); zeichne(); folge.zeile = null; } });
+    ["o-stimmen", "n-ostimmen"].forEach(function (id) {                   // Stufe der Instrumentenstimmen unter dem Raster und unter den Noten
+      $(id).addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-ostu]") : null;
+        if (!b) return;
+        Z.opt.orchstufe = +at(b, "data-ostu"); sichern(); zeichne();
+        var neu = $(id).querySelector('[data-ostu="' + Z.opt.orchstufe + '"]'); if (neu) neu.focus({ preventScroll: true });
+      });
+    });
     ["griffe", "n-griffe"].forEach(function (id) {                        // „Leichte Griffe“ unter dem Raster und unter den Noten
       $(id).addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("[data-leicht]") : null;
