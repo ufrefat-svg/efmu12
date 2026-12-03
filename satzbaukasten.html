@@ -14035,11 +14035,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     } else Z.opt.raus = raus.filter(function (x) { return x !== m; }).join(",");
     sichern(); return true;
   }
-  function orchSetzen(liste2) { Z.opt.orch = SB.ORCH_FOLGE.filter(function (k) { return liste2.indexOf(k) >= 0; }).join(","); sichern(); }
+  function orchSetzen(liste2) {
+    Z.opt.orch = SB.ORCH_FOLGE.filter(function (k) { return liste2.indexOf(k) >= 0; }).join(",");
+    var arten = SB.blattarten(Z.opt.druck), nur = arten.length === 1 ? arten[0] : "";   // wie in der Bibliothek: wer eine Besetzung wählt, will deren Blätter im PDF
+    if (liste2.length && nur === "partitur") arten = ["instrumente"];
+    else if (!liste2.length && nur === "instrumente") arten = ["partitur"];
+    else if (liste2.length && arten.indexOf("instrumente") < 0) arten.push("instrumente");
+    Z.opt.druck = SB.blattarten(arten.join(",")).join(",");
+    sichern();
+  }
   function orchFamilieUm(fam) {                                           // eine Familie ganz an, oder ganz aus, wenn schon ein Instrument davon gewählt ist
     var f = SB.ORCH_FAMILIEN.filter(function (x) { return x[0] === fam; })[0], gew = liste(Z.opt.orch), da = f[2].some(function (k) { return gew.indexOf(k) >= 0; });
     orchSetzen(gew.filter(function (k) { return f[2].indexOf(k) < 0; }).concat(da ? [] : f[2]));
-    if (!da) toast(f[1] + " spielt mit. Die Stimmen stehen unter dem Raster und unter den Noten und klingen beim Abspielen mit. Welche Gruppe sie spielen, wählen Sie im Reiter Arbeitsblatt.");
+    if (!da) toast(f[1] + " spielt mit. Die Stimmen stehen unter dem Raster und unter den Noten und klingen beim Abspielen mit. Im Reiter Arbeitsblatt stehen sie als Blatt „Für Instrumente“, im PDF mit Partitur und je einer Seite für jedes Instrument.");
     return true;
   }
   function orchEinzelUm(k) {
