@@ -350,6 +350,7 @@ details.tippd p{margin:4px 0;max-width:70ch}
 .fchip.null{opacity:.45}
 .bib .filter .lbl{min-width:62px;font-weight:600}
 .bib .filter .fchip+.lbl{min-width:0;margin-left:12px}
+#bib-besetzung,#bib-einzeln{flex-wrap:wrap;overflow-x:visible}
 #bib-stil{margin-top:-2px;padding-left:10px;border-left:3px solid #DCDFF0!important}
 .karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;margin:10px 0}
 .karte{background:#ffffff!important;border:1px solid #DCDFF0!important;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
@@ -1017,7 +1018,7 @@ body.mitruhig .mit-g.bald{outline:none!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 18</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 19</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -9901,6 +9902,22 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       a.concat(["D . . E G . . E", "D . . . . . . ."], a, ["D . . E D . . C", "C . . . . . . ."]), "C | C | G | G | C | C | G | C");
   }
 
+
+  /* ---------------------------------------------------------------- Vierstimmiger Satz (Beta 19)
+     Melodie, zwei Mittelstimmen und Bass, alle im Raum der acht Röhren. Der Teil A steht zweimal, dazwischen führt ein Takt mit zwei Achteln zurück zum Anfang. */
+  function firstNoel() {
+    var s = SB.neuerSatz({ titel: "The First Noel", unter: "Weihnachtslied aus England, überliefert, vierstimmig", zz: 3, takte: 10, tempo: 96, stimmen: 0 });
+    var leer = ". . . . . .";
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", [". . . . E D", "C . . D E F", "G . . . A H", "C' . H . A .", "G . . . A H", "C' . H . A .", "G . A . H .", "C' . G . F .", "E . . . E D", "E . . . . ."]));
+    s.stimmen.push(SB.stimmeAusKurz(s, "2. Stimme", "m", [leer, "G . . . A .", "H . . . A .", "A . . . A .", "G . . . A .", "G . . . A .", "G . . . H .", "G . . . A .", "G . . . H .", "G . . . . ."]));
+    s.stimmen.push(SB.stimmeAusKurz(s, "3. Stimme", "m", [leer, "E . . . E .", "G . . . F .", "E . . . F .", "E . . . F .", "E . . . F .", "E . . . G .", "E . . . F .", "E . . . G .", "E . . . . ."]));
+    s.stimmen.push(SB.stimmeAusKurz(s, "Bass", "m", [leer, "C . . . C .", "E . . . C .", "C . . . C .", "C . . . C .", "C . . . C .", "C . . . D .", "C . . . C .", "C . . . D .", "C . . . . ."]));
+    s.teil[0] = "Auftakt"; s.teil[1] = "A"; s.teil[8] = "Wende"; s.teil[9] = "Schluss";
+    s.folge = "Auftakt, A, Wende, A, Schluss";
+    s.ablauf = "Auftakt aus zwei Achteln, nur die Melodie spielt ihn. Teil A läuft zweimal, dazwischen führt die Wende zurück zum Anfang, im Schluss halten alle den Ton. Vier Stimmen verteilen sich auf alle acht Röhren, das hohe C spielt nur die Melodie. Der Bass braucht C, D und E.";
+    return s;
+  }
+
   [
     { name: "Alle meine Entchen", text: "Melodie aus sechs Tönen, ohne Sprung", bau: entchen, melodie: true },
     { name: "Hänschen klein", text: "Form A, B, A, Melodie aus fünf Tönen", bau: haenschen, melodie: true },
@@ -9929,7 +9946,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Happy Birthday to You", text: "3/4-Takt mit Auftakt, drei Oktavkappen", bau: happyBirthday, melodie: true },
     { name: "Au clair de la lune", text: "Form A, A, B, A in F-Dur, sechs Röhren", bau: clairDeLaLune, melodie: true },
     { name: "Sur le pont d’Avignon", text: "Refrain im 2/4-Takt, zwei Oktavkappen", bau: pontAvignon, melodie: true },
-    { name: "Dvořák: Largo aus der 9. Sinfonie", text: "Thema aus vier Tönen im punktierten Rhythmus", bau: dvorakLargo, melodie: true }
+    { name: "Dvořák: Largo aus der 9. Sinfonie", text: "Thema aus vier Tönen im punktierten Rhythmus", bau: dvorakLargo, melodie: true },
+    { name: "The First Noel", text: "3/4-Takt mit Auftakt, vier Stimmen über acht Röhren", bau: firstNoel, melodie: true }
   ].forEach(function (b) { SB.BEISPIELE.push(b); });
 
   // Jahreszeiten als Stile, damit die Bibliothek unter der Rubrik eine zweite Filterreihe zeigt (ein Sommerlied fehlt bisher)
@@ -9950,6 +9968,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "When the Saints Go Marching In": [2, "Lied Englisch"], "Happy Birthday to You": [2, "Lied Englisch"], "Au clair de la lune": [1, "Lied Kinderlied Franzoesisch"],
     "Sur le pont d’Avignon": [2, "Lied Kinderlied Franzoesisch"], "Dvořák: Largo aus der 9. Sinfonie": [1, "Klassik Romantik"]
   });
+  SB._bsp.ordne({ "The First Noel": [2, "Lied Weihnachten Englisch"] });
   // Sprache für die englischen Lieder aus examples.js
   ["Jingle Bells", "Oh! Susanna", "Amazing Grace", "Row, Row, Row Your Boat"].forEach(function (n) {
     var b = SB.BEISPIELE.filter(function (x) { return x.name === n; })[0];
@@ -9959,7 +9978,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB._bsp.anlass({
     "Ode an die Freude": "Feiern", "Jingle Bells": "Winter", "Morgen kommt der Weihnachtsmann": "Winter", "Lasst uns froh und munter sein": "Winter",
     "Kling, Glöckchen": "Winter", "O Tannenbaum": "Winter", "Der Mond ist aufgegangen": "Abendlied", "Weißt du, wie viel Sternlein stehen": "Abendlied",
-    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst", "Happy Birthday to You": "Feiern"
+    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst", "Happy Birthday to You": "Feiern", "The First Noel": "Winter"
   });
   SB._bsp.liedtexte({
     "Alle meine Entchen": [[0], "Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh."],
@@ -12482,6 +12501,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var html = '<div class="bib-kopf"><div class="wahl" id="bib-reiter" role="group" aria-label="Bereich"><button type="button" data-r="bib">Bibliothek</button><button type="button" data-r="meine">Meine Sätze</button><button type="button" data-r="neu">Neu und Import</button></div>' +
       "</div>" +
       '<div id="bib-bib"><div class="suche"><label for="bib-q" class="klein">Suchen</label><input type="search" id="bib-q" autocomplete="off" placeholder="Titel, Rock, 6/8, Weihnachten"></div>' +
+      '<div class="filter" id="bib-besetzung" role="group" aria-label="Besetzung">' + lbl("Besetzung") +
+      SB.ORCH_FAMILIEN.map(function (f) { return '<button type="button" class="fchip" data-ob="' + f[0] + '" aria-pressed="false">' + esc(f[1]) + "</button>"; }).join("") +
+      '<button type="button" class="fchip" data-ob="keine" aria-pressed="true">Keine</button><button type="button" class="fchip" data-oe="1" aria-expanded="false" aria-controls="bib-einzeln">Einzelne Instrumente</button></div>' +
+      '<div class="filter" id="bib-einzeln" role="group" aria-label="Einzelne Instrumente" hidden>' + lbl("Instrument") +
+      SB.ORCH_FOLGE.map(function (k) { return '<button type="button" class="fchip" data-oj="' + k + '" aria-pressed="false">' + esc(SB.ORCH[k].kurz) + "</button>"; }).join("") + "</div>" +
+      '<p class="klein" id="bib-btext" role="status"></p>' +
       '<div class="filter" role="group" aria-label="Rubrik">' + lbl("Rubrik") + chips("rubrik", RUBRIKEN.filter(function (r) { return K.some(function (k) { return k.rubriken.indexOf(r) >= 0; }); }).map(function (r) { return [r, r]; })) + "</div>" +
       '<div class="filter" id="bib-stil" role="group" aria-label="Stil" hidden></div>' +
       '<div class="filter" role="group" aria-label="Anlass">' + lbl("Anlass") + chips("anlass", ANLAESSE.filter(function (a) { return K.some(function (k) { return k.rubriken.indexOf(a[0]) >= 0; }); })) + "</div>" +
@@ -12524,10 +12549,35 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var da = K.filter(function (k) { return passt(k, ""); });
       $("bib-karten").innerHTML = da.map(karte).join("");
       $("bib-zahl").textContent = da.length === K.length ? K.length + " Sätze" : da.length ? da.length + " von " + K.length + " Sätzen" : "Kein Satz passt zu dieser Auswahl. Nehmen Sie einen Filter zurück.";
-      alle(".fchip", d.el).forEach(function (c) {
+      alle(".fchip[data-f]", d.el).forEach(function (c) {
         var f = at(c, "data-f"), w = at(c, "data-w"), an = String(filter[f]) === w, n = K.filter(function (k) { return passt(k, f) && trifft(k, f, w); }).length;
         c.setAttribute("aria-pressed", String(an)); c.querySelector("small").textContent = n; c.classList.toggle("null", !n && !an);
       });
+    }
+    // Besetzung (seit Beta 19): welche Instrumente zu einem Song Stimmen bekommen. Die Wahl gilt für den Satz, der als Nächstes geöffnet wird,
+    // und steht im Reiter Blatt unter „Für Instrumente“. Sie liegt in Z.opt.orch, wie die Wahl dort.
+    function besetzung() { return String(Z.opt.orch || "").split(",").filter(function (x) { return x && SB.ORCH[x]; }); }
+    var einzeln = besetzung().length > 0 && !SB.ORCH_FAMILIEN.some(function (f) { return f[2].every(function (k) { return besetzung().indexOf(k) >= 0; }); });   // Einzelwahl gleich zeigen
+    function besetzungAus() {
+      var g = besetzung();
+      alle("[data-ob]", d.el).forEach(function (c) {
+        var id = at(c, "data-ob"), f = SB.ORCH_FAMILIEN.filter(function (x) { return x[0] === id; })[0];
+        c.setAttribute("aria-pressed", String(id === "keine" ? !g.length : f[2].every(function (k) { return g.indexOf(k) >= 0; })));
+      });
+      alle("[data-oj]", d.el).forEach(function (c) { c.setAttribute("aria-pressed", String(g.indexOf(at(c, "data-oj")) >= 0)); });
+      $("bib-einzeln").hidden = !einzeln;
+      var oe = d.el.querySelector("[data-oe]"); oe.setAttribute("aria-expanded", String(einzeln)); oe.setAttribute("aria-pressed", String(einzeln));
+      $("bib-btext").textContent = g.length ? "Gewählt: " + SB.aufzaehlung(g.map(function (k) { return SB.ORCH[k].kurz; })) + ". Öffnen Sie einen Song, dort stehen Partitur und Stimmen im Reiter Blatt. Reine Rhythmusstücke bekommen nur das Cajon."
+        : "Hier wählen Sie, für welche Instrumente zu einem Song Stimmen gebaut werden, für Bläserklasse, Streicher, Band oder Stabspiele, auch einzeln. Die Stimmen stehen nach dem Öffnen im Reiter Blatt.";
+    }
+    function besetzungSetzen(g) {
+      Z.opt.orch = g.join(",");
+      var arten = SB.blattarten(Z.opt.druck), nur = arten.length === 1 ? arten[0] : "";
+      if (g.length && nur === "partitur") arten = ["instrumente"];            // wer eine Besetzung wählt, will meist deren Blätter
+      else if (!g.length && nur === "instrumente") arten = ["partitur"];
+      else if (g.length && arten.indexOf("instrumente") < 0) arten.push("instrumente");
+      Z.opt.druck = arten.join(",");
+      U.sichern(); besetzungAus();
     }
     function meine() {
       $("sz-meine").innerHTML = Z.meine.length ? Z.meine.map(function (m, i) {
@@ -12540,6 +12590,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b || at(b, "data-o")) return;
       if (at(b, "data-r")) reiterZeigen(at(b, "data-r"));
+      else if (at(b, "data-ob")) {
+        var ob = at(b, "data-ob"), g = besetzung();
+        if (ob === "keine") g = [];
+        else { var f = SB.ORCH_FAMILIEN.filter(function (x) { return x[0] === ob; })[0], voll = f[2].every(function (k) { return g.indexOf(k) >= 0; }); g = g.filter(function (k) { return f[2].indexOf(k) < 0; }).concat(voll ? [] : f[2]); }
+        besetzungSetzen(SB.ORCH_FOLGE.filter(function (k) { return g.indexOf(k) >= 0; }));
+      }
+      else if (at(b, "data-oj")) {
+        var oj = at(b, "data-oj"), g2 = besetzung(), i = g2.indexOf(oj);
+        if (i >= 0) g2.splice(i, 1); else g2.push(oj);
+        besetzungSetzen(SB.ORCH_FOLGE.filter(function (k) { return g2.indexOf(k) >= 0; }));
+      }
+      else if (at(b, "data-oe")) { einzeln = !einzeln; besetzungAus(); }
       else if (at(b, "data-f")) {
         var f = at(b, "data-f"), w = at(b, "data-w");
         filter[f] = String(filter[f]) === w ? (f === "art" || f === "rubrik" || f === "stil" || f === "anlass" ? "" : 0) : w;
@@ -12573,7 +12635,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("sz-code-auf").addEventListener("click", function () {
       try { var s = SB.ausCode($("sz-code").value); d.zu(); U.oeffne(s, "Satz aus Code geöffnet." + VORHER); } catch (err) { U.toast(err.message); }
     });
-    meine(); stilReihe(); zeichneKarten(); reiterZeigen(reiter === "meine" || reiter === "neu" ? reiter : "bib");
+    meine(); stilReihe(); besetzungAus(); zeichneKarten(); reiterZeigen(reiter === "meine" || reiter === "neu" ? reiter : "bib");
   };
 
   /* ---------------------------------------------------------------- MusicXML einlesen */
