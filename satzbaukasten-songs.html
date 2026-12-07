@@ -442,6 +442,25 @@ body.tafel .legende{font-size:18px}
 .tempo .rund:disabled{opacity:.4}
 #lage{min-width:72px;text-align:center;font-weight:700}
 #lage small{display:block;font-size:11px;font-weight:400;line-height:1.15}
+/* Ansicht für die Klasse (seit Beta 24 unten in der Leiste, neben dem Abspielen): Tafel, Mitspielen, fallende Töne, Singen, Spielwiese */
+.ansichten{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;padding-left:10px;margin-left:2px;border-left:2px solid #DCDFF0!important}
+.ansichten .btn{white-space:nowrap}
+.zweite{display:contents}                                                /* am Rechner Teil der Zeile, am Handy eine eigene Zeile zum Schieben */
+@media (max-width:759px){
+  .transport .zweite{display:flex;flex:0 0 100%;max-width:100%;overflow-x:auto;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:6px;padding:0 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .transport .zweite::-webkit-scrollbar{display:none}
+  .transport .zweite>*{flex:none}
+  .ansichten .nlang{display:none}
+  body.tafel #b-tafelzu{order:-1}                                         /* Schließen steht am Handy vorn, die Ansichten folgen */
+}
+@media (min-width:760px) and (max-width:1499px){                         /* mittlere Breiten: Ansichten knapper, damit die Leiste beim Abspielen einzeilig bleibt */
+  .ansichten{gap:4px;padding-left:8px}
+  .ansichten .nlang{display:none}
+  .leiste .ansichten .btn.klein{padding-left:7px;padding-right:7px}
+}
+@media (min-width:760px) and (max-width:1169px){                         /* etwa iPad quer: eigene Zeile, damit die Leiste beim Abspielen nicht springt */
+  .transport .ansichten{order:4;flex:0 0 100%;justify-content:center;border-left:0!important;padding-left:0;margin-left:0}
+}
 
 /* Satzbaukasten · Gestaltung „Vierklang“. Seit Beta 6 die einzige, der body trägt fest die Klasse vk.
    Übernommen aus Vierklang: Seite #F4F6FB, Fläche #FFFFFF, Tinte #23264F, gedämpft #5A5F86, Linie #DCDFF0, weiche Fläche #EEF0FA.
@@ -1036,7 +1055,7 @@ body.vk.singen .mit-tjetzt b{background:#4A4FD6!important;color:#ffffff!importan
 @media (max-width:600px){                                                  /* seit Beta 21: Stand und „Wie am Anfang“ rücken in die Zeile mit Schritt und Schleife, damit die Leiste nicht wächst */
   body.vk .transport>*{order:1}
   body.vk .transport .umbruch{order:2}
-  body.vk .transport #stand,body.vk #b-anfang,body.vk #b-schritt,body.vk #b-schleife,body.vk #b-klick,body.vk #b-vorzaehlen,body.vk #b-tafelwahl,body.vk #b-tafelzu{order:3}
+  body.vk .transport .zweite{order:3}
 }
 /* Tafelansicht wählen (seit Beta 22) */
 #b-tafelwahl{display:none}
@@ -1046,26 +1065,27 @@ body.taus-hilfe #n-hilfel,body.taus-hilfe #n-hilfe,body.taus-legende #legende,bo
 body.taus-instr #o-stimmen,body.taus-instr #n-ostimmen,
 body.taus-leiste .transport .tempo,body.taus-leiste #b-anfang,body.taus-leiste #stand,body.taus-leiste #b-schritt,body.taus-leiste #b-schleife,body.taus-leiste #b-klick,body.taus-leiste #b-vorzaehlen{display:none !important}
 body.taus-schalter.taus-ansicht .sichtzeile{display:none}
-/* Fallende Töne (seit Beta 23): je Röhre eine Spur, die Töne fallen auf die Röhren zu */
+/* Fallende Töne (seit Beta 23, seit Beta 24 mit Ringen und schräger Bahn): Spuren, Ringe auf dem Strich, Töne fallen hinein */
 .mit-fall{flex:none;position:relative;background:#ffffff!important;border-radius:16px;box-shadow:0 4px 0 #D3D6EA!important;overflow:hidden}
 .mit-fbahn{display:block;position:absolute;left:0;top:0}
-.mit-fspur{opacity:.09}
+.mit-fspur{opacity:.12}
 .mit-ftakt{stroke:#8287AD;stroke-width:2}
-.mit-fschlag{stroke:#E1E3F1;stroke-width:1.5}
+.mit-fschlag{stroke:#D3D6EA;stroke-width:1.5}
 .mit-fakk{paint-order:stroke;stroke:#ffffff;stroke-width:6px;stroke-linejoin:round}
-.mit-fblock{stroke:#23264F;stroke-width:2;opacity:.78}
-.mit-fblock.an{opacity:1;stroke-width:4}
-.mit-fblock.vorbei{opacity:.2}
-.mit-fstrich{stroke:#23264F;stroke-width:5;stroke-linecap:round}
-.mit-fkoepfe{position:absolute;bottom:0;display:flex;align-items:center}
-.mit-fk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
-.mit-fk svg{display:block;opacity:.8;transition:transform .12s}
-.mit-fk.an svg{opacity:1;transform:scale(1.16);transition:none}
-.mit-fk .mit-gtag{position:absolute;top:-2px;display:none;white-space:nowrap}
-.mit-fk.grund .mit-gtag{display:inline-block}
-@media (prefers-reduced-motion:reduce){.mit-fk svg{transition:none}.mit-fk.an svg{transform:none}}
-body.mitruhig .mit-fk svg{transition:none}
-body.mitruhig .mit-fk.an svg{transform:none}
+.mit-fstrich{stroke:#23264F;stroke-width:4;stroke-linecap:round;opacity:.5}
+.mit-fstein{filter:drop-shadow(0 2px 0 rgba(35,38,79,.35))}
+.mit-fkern{opacity:0;transition:opacity .3s}
+.mit-fkern.an{opacity:1;transition:none}
+.mit-fknall{opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+.mit-fknall.knall{animation:mitknall .38s ease-out}
+@keyframes mitknall{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(2)}}
+.mit-fgrund{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.mit-fgrund[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.mit-fknall.knall{animation:none}.mit-fkern{transition:none}}
+body.mitruhig .mit-fknall.knall{animation:none}
+body.mitruhig .mit-fkern{transition:none}
+/* beim Spielen mit fallenden Tönen (seit Beta 24) wie beim Singen weniger Schalter, mehr Platz für die Bahn */
+body.fallmodus .sichtzeile .teil:not(#s-zeige),body.fallmodus #w-zeige>.wahl:not(:first-child),body.fallmodus #w-zeigel{display:none}
 /* Zum Original spielen (seit Beta 23) */
 .mit-hoer{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#E6F4EA!important;color:#1D5B33!important;font-weight:800;font-size:15px}
 .mit-hoer::before{content:"";width:10px;height:10px;border-radius:50%;background:#2E9E57!important}
@@ -1074,13 +1094,14 @@ body.mitruhig .mit-fk.an svg{transform:none}
 .mit-hoer[hidden]{display:none}
 .ho-stand{font-weight:700;color:#23264F!important;min-height:1.4em}
 .ho-aus{display:inline-flex;align-items:center;min-width:70px;justify-content:center;font-weight:800}
+@media (max-width:759px){body.vk .mit-kopf{gap:6px}body.vk .mit-kopf .btn.klein{padding-left:9px;padding-right:9px}}   /* seit Beta 24: Kopf mit „Original“ bleibt am Handy einzeilig */
 
 </style>
 </head>
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 23</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 24</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1124,10 +1145,6 @@ body.mitruhig .mit-fk.an svg{transform:none}
       <button type="button" class="btn erw" id="b-trans">Transponieren</button>
       <button type="button" class="btn erw" id="b-ablauf">Ablauf</button>
       <button type="button" class="btn erw" id="b-hand" aria-pressed="false">Handsatz</button>
-      <button type="button" class="btn" id="b-tafel">Tafelansicht</button>
-      <button type="button" class="btn" id="b-mit">Mitspielen</button>
-      <button type="button" class="btn" id="b-sing" hidden title="Großer Text zum Mitsingen am Beamer">Singen</button>
-      <button type="button" class="btn" id="b-wiese" title="Röhren antippen und hören, ohne Bauen und ohne Noten">Spielwiese</button>
     </div>
     <div id="ohnekappen"></div>
     <div id="bericht"></div>
@@ -1151,8 +1168,6 @@ body.mitruhig .mit-fk.an svg{transform:none}
         <button type="button" data-h="3">schwarz mit Namen</button>
         <button type="button" data-h="4">schwarz</button>
       </div>
-      <button type="button" class="btn nurbauen" id="b-tafel-n">Tafelansicht</button>
-      <button type="button" class="btn nurbauen" id="b-mit-n">Mitspielen</button>
       <button type="button" class="btn" id="b-mitlesen" aria-pressed="false" title="Mitlesepartitur: jede Wiederholung ausgeschrieben, das Lauflicht folgt beim Abspielen" hidden>Ganzer Ablauf</button>
     </div>
     <div class="zeile nurbauen erw">
@@ -1189,15 +1204,24 @@ body.mitruhig .mit-fk.an svg{transform:none}
       <output id="lage"></output>
       <button type="button" class="rund" id="b-hoeher" aria-label="Einen Halbton höher">+</button>
     </span>
+    <span class="umbruch"></span>
+    <span class="zweite" id="zweite">
     <button type="button" class="btn klein" id="b-anfang" hidden>Wie am Anfang</button>
     <span id="stand"></span>
-    <span class="umbruch"></span>
     <button type="button" class="btn klein" id="b-schritt" aria-label="Einen Anschlag weiter">Schritt</button>
     <button type="button" class="btn klein" id="b-schleife" aria-pressed="false">Schleife</button>
     <button type="button" class="btn klein erw" id="b-klick" aria-pressed="false">Klick</button>
     <button type="button" class="btn klein erw" id="b-vorzaehlen" aria-pressed="true">Vorzählen</button>
+    <span class="ansichten" id="ansichten" role="group" aria-label="Ansicht für die Klasse">
+      <button type="button" class="btn klein" id="b-tafel" aria-pressed="false" title="Großansicht für Tafel und Beamer"><span>Tafel<span class="nlang">ansicht</span></span></button>
+      <button type="button" class="btn klein" id="b-mit" aria-pressed="false" title="Bildschirmfüllend zum Mitspielen: Akkord, Rollen, Röhren, Rhythmus">Mitspielen</button>
+      <button type="button" class="btn klein" id="b-fall" aria-pressed="false" title="Mitspielen mit fallenden Tönen: Die Töne fallen in Ringe, gespielt wird, wenn ein Ton im Ring landet">Fallende Töne</button>
+      <button type="button" class="btn klein" id="b-sing" aria-pressed="false" hidden title="Großer Text zum Mitsingen am Beamer">Singen</button>
+      <button type="button" class="btn klein" id="b-wiese" title="Röhren antippen und hören, ohne Bauen und ohne Noten">Spielwiese</button>
+    </span>
     <button type="button" class="btn klein" id="b-tafelwahl" title="Wählen, was an der Tafel zu sehen ist">Anzeigen</button>
     <button type="button" class="btn klein akzent" id="b-tafelzu">Tafelansicht schließen</button>
+    </span>
   </div>
 </footer>
 <div id="schicht"></div>
@@ -12409,7 +12433,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     html: "<ul><li><b>Zeilen.</b> Die Takte brechen um wie in einem Notenheft. Beim Abspielen blättert die Ansicht mit.</li>" +
       "<li><b>Streifen.</b> Alle Takte stehen in einer Zeile. Der Streifen rückt weiter, sobald das Lauflicht die Mitte überschreitet. Die Nummern der Gruppen bleiben links stehen.</li>" +
       "<li><b>Umschalten.</b> Über Raster und Noten steht „Ansicht“ mit Zeilen und Streifen (früher hieß er Band).</li>" +
-      "<li><b>Tafelansicht.</b> Sie zeigt Raster oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar.</li></ul>" +
+      "<li><b>Tafelansicht.</b> Der Knopf „Tafel“ steht unten in der Leiste neben dem Abspielen. Die Tafelansicht zeigt Raster oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar. „Anzeigen“ wählt, was die Klasse sieht.</li></ul>" +
       "<p>In beiden Ansichten ist der Formteil zu sehen und lässt sich antippen: als Marke über dem Takt und in der Ablaufzeile.</p>",
     tiefer: [["Welche Ansicht wofür", "<p>Zeilen geben den Überblick über das ganze Stück und eignen sich für das Einstudieren von Abschnitten. Der Streifen lenkt den Blick auf eine Stelle und passt zum Mitspielen im Durchlauf, vor allem bei wenigen Zeilen. Probieren Sie an Ihrer Tafel aus, was von hinten im Raum besser lesbar ist.</p>"]],
     tun: [["Tafelansicht öffnen", "tafel"], ["Thema Mitspielen", "thema:anleitung:mitspielen"], ["Thema Raum und Aufstellung (Didaktik)", "thema:didaktik:raum"]]
@@ -12417,8 +12441,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   T.mitspielen = {
     titel: "Mitspielen", kurz: "Akkord, Rollen, Röhren, Farbflächen, Rhythmus und Text groß für die ganze Klasse",
     kern: "Mitspielen zeigt bildschirmfüllend, was gerade dran ist. Unter „Ansicht wählen“ legen Sie fest, was die Klasse sieht: Akkord, Text, Rollen, Röhren, Farbflächen und Rhythmus.",
-    html: "<ul><li><b>Öffnen.</b> Der Knopf „Mitspielen“ steht im Reiter Bauen neben „Tafelansicht“ und im Reiter Noten. Wenn möglich öffnet er das Vollbild. „Mitspielen schließen“ oder die Escape-Taste führt zurück.</li>" +
-      "<li><b>Ansicht wählen.</b> Der Knopf oben rechts schaltet die Ebenen ein und aus. Vier Vorlagen helfen beim Start: „Klassenmusizieren“ (Akkord, Rollen, Rhythmus), „Röhren groß“ (Akkord, Röhren, Rhythmus), „Singen“ (Akkord, Text) und „Reizarm“ (Farbflächen und Rhythmus in ruhiger Darstellung). Die Wahl bleibt gespeichert.</li>" +
+    html: "<ul><li><b>Öffnen.</b> Unten in der Leiste neben dem Abspielen stehen „Tafel“, „Mitspielen“, „Fallende Töne“, „Singen“ (bei Liedern mit gemeinfreiem Text) und „Spielwiese“. Wenn möglich öffnet sich das Vollbild. Ein zweiter Tipp auf denselben Knopf, „Mitspielen schließen“ oder die Escape-Taste führt zurück.</li>" +
+      "<li><b>Fallende Töne.</b> Je Röhre eine Spur mit einem Ring auf dem Strich. Die Töne fallen von oben in den Ring. Gespielt wird, wenn ein Ton genau im Ring sitzt, dann blitzt der Ring auf. Die Bahn ist schräg (ferne Töne klein) oder flach, das stellt „Ansicht wählen“ um.</li>" +
+      "<li><b>Ansicht wählen.</b> Der Knopf oben rechts schaltet die Ebenen ein und aus. Fünf Vorlagen helfen beim Start: „Klassenmusizieren“ (Akkord, Rollen, Rhythmus), „Fallende Töne“ (Akkord, fallende Töne, Rhythmus), „Röhren groß“ (Akkord, Röhren, Rhythmus), „Singen“ (Akkord, Text) und „Reizarm“ (Farbflächen und Rhythmus in ruhiger Darstellung). Die Wahl bleibt gespeichert.</li>" +
       "<li><b>Akkord.</b> Groß steht der Akkord, der gerade klingt, darunter ausgeschrieben, etwa „G-Dur mit Septime“. Unter „gleich“ steht der nächste. Darunter laufen die Schläge des Takts mit, beim Vorzählen steht die Zahl groß da. Ist der Platz knapp, entfallen zuerst die ausgeschriebenen Namen.</li>" +
       "<li><b>Rollen.</b> Jede Röhre hat eine Zeile, die hohen oben, links der Ton in seiner Farbe. Die Töne laufen von rechts zum Strich, dort wird angeschlagen. Zu sehen sind gut drei Takte mit den Akkorden darüber. Haben die Röhren länger Pause, steht da, ab welchem Takt sie wieder spielen.</li>" +
       "<li><b>Röhren.</b> Jeder Ton steht einmal da, die tiefen links. Die Länge entspricht der Röhre in der Hand, eine Röhre mit Oktavkappe trägt unten einen dunklen Rand. Was gerade angeschlagen wird, leuchtet mit Ring. Gestrichelt sind die Röhren, die im nächsten Schlag dran sind. Blasse Röhren haben Pause.</li>" +
@@ -14283,8 +14308,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["takt", "Blinken die Felder genau mit den Klicks?", "Bei Funklautsprechern und manchen Tafeln kommt der Ton verspätet. Mit Kabel läuft es genauer."],
     ["finger", "Lassen sich die Felder im Raster sicher treffen?", "Bitte im Reiter Bauen ein paar Töne setzen und wieder löschen."],
     ["pdf", "Ließ sich das Test-PDF speichern und öffnen?", ""],
-    ["tafel", "Ist die Tafelansicht von hinten im Raum lesbar?", "Im Reiter Bauen die Tafelansicht öffnen, einmal mit Zeilen und einmal als Streifen."],
-    ["mitspielen", "Sehen die Gruppen beim Mitspielen von hinten, wann sie dran sind?", "Im Reiter Bauen „Mitspielen“ öffnen und abspielen. Leuchtende Röhren sind dran, gestrichelte kommen gleich. Unter „Ansicht wählen“ lassen sich auch die Rollen zeigen."],
+    ["tafel", "Ist die Tafelansicht von hinten im Raum lesbar?", "Unten in der Leiste „Tafel“ antippen, einmal mit Zeilen und einmal als Streifen."],
+    ["mitspielen", "Sehen die Gruppen beim Mitspielen von hinten, wann sie dran sind?", "Unten in der Leiste „Mitspielen“ oder „Fallende Töne“ antippen und abspielen. Leuchtende Röhren sind dran, gestrichelte kommen gleich. Bei den fallenden Tönen wird gespielt, wenn ein Ton im Ring landet."],
     ["hell", "Sind alle Flächen hell und die Röhrenfarben richtig?", "Im Dunkelmodus mancher Geräte kippen Farben. Die App soll immer hell bleiben."]
   ];
   var ERPROBUNG = [
@@ -14783,7 +14808,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     var s = Z.satz, lesen = Z.ansicht === "start" || Z.ansicht === "anleitung" || Z.ansicht === "didaktik" || Z.ansicht === "feedback";
     if (lesen && player.aktiv && !Z.vorschau) player.stop();
-    if (!Z.mitspiel) document.body.classList.remove("singen");
+    if (!Z.mitspiel) { document.body.classList.remove("singen"); document.body.classList.remove("fallmodus"); }
+    $("b-fall").hidden = !mitDaten().toene.length;                        // fallende Töne gibt es nur mit Röhren
     $("b-sing").hidden = !mitDaten().hatText;                             // Singen gibt es nur mit gemeinfreiem Liedtext
     if (document.activeElement !== $("titel")) $("titel").value = s.titel;
     if (document.activeElement !== $("unter")) $("unter").value = s.unter;
@@ -14812,6 +14838,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("v-mit").hidden = !mitspiel;
     if (!mitspiel && mit.el) { $("v-mit").innerHTML = ""; $("v-mit").style.height = ""; mit.el = null; }
     $("b-tafelzu").textContent = mitspiel ? "Mitspielen schließen" : "Tafelansicht schließen";
+    var art = mitspiel ? mitArt() : "";                                    // seit Beta 24: die Ansicht für die Klasse steht unten in der Leiste
+    $("b-tafel").setAttribute("aria-pressed", String(Z.tafel && !mitspiel)); $("b-mit").setAttribute("aria-pressed", String(art === "normal"));
+    $("b-fall").setAttribute("aria-pressed", String(art === "fallen")); $("b-sing").setAttribute("aria-pressed", String(art === "singen"));
     if (Z.ansicht !== "start" && $("v-start").firstChild) $("v-start").innerHTML = "";   // die Startseite entsteht bei jedem Besuch neu
     zeichneSicht();
     $("palette").style.display = Z.ansicht === "bauen" && !Z.tafel ? "" : "none";
@@ -16328,7 +16357,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var GLANZ = "linear-gradient(90deg,rgba(255,255,255,0) 0 15%,rgba(255,255,255,.34) 15% 27%,rgba(255,255,255,0) 27% 100%)";
   function mitAn() { return Z.tafel && Z.mitspiel; }
   function mitspielen(an) {
-    if (!an) { hoerAus(); document.body.classList.remove("singen"); tafel(false); return; }
+    if (!an) { hoerAus(); document.body.classList.remove("singen"); document.body.classList.remove("fallmodus"); tafel(false); return; }
     Z.mitspiel = true; mit.letzt = null;
     tafel(true, Z.ansicht === "noten" ? "noten" : "bauen");
   }
@@ -16397,11 +16426,35 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var MITVORLAGEN = [["Klassenmusizieren", "akkord,rollen,rhythmus"], ["Fallende Töne", "akkord,fallen,rhythmus"], ["Röhren groß", "akkord,roehren,rhythmus"], ["Singen", "akkord,text"], ["Reizarm", "flaechen,rhythmus", true]];
   function mitLage(k) { return liste(Z.opt.mitlagen).indexOf(k) >= 0; }
   function mitSingen() { var l = liste(Z.opt.mitlagen); return l.indexOf("text") >= 0 && !["rollen", "fallen", "roehren", "flaechen", "rhythmus"].some(function (k) { return l.indexOf(k) >= 0; }); }
+  // Drei Arten des Mitspielens (seit Beta 24 unten in der Leiste wählbar): normal nach „Ansicht wählen“, Singen (Akkord und Text) und
+  // fallende Töne. Die normale Wahl bleibt gemerkt, wenn man zum Singen oder zu den fallenden Tönen wechselt.
+  function mitArt() {
+    var l = liste(Z.opt.mitlagen);
+    if (mitSingen()) return "singen";
+    if (l.indexOf("fallen") >= 0 && !["rollen", "roehren", "flaechen"].some(function (k) { return l.indexOf(k) >= 0; })) return "fallen";
+    return "normal";
+  }
+  function mitArtSetzen(art) {
+    if (art === mitArt()) return;
+    if (mitArt() === "normal") Z.opt.mitlagenNormal = Z.opt.mitlagen;
+    Z.opt.mitlagen = art === "singen" ? "akkord,text" : art === "fallen" ? "akkord,fallen,rhythmus" :
+      [Z.opt.mitlagenNormal, Z.opt.mitlagenVor].filter(function (v) { return v && v !== "akkord,text" && v !== "akkord,fallen,rhythmus"; })[0] || "akkord,rollen,rhythmus";
+    sichern();
+  }
+  function mitArtWahl(art) {                                              // Knopf unten: dieselbe Art noch einmal schließt das Mitspielen
+    if (mitAn() && mitArt() === art) { mitspielen(false); return; }
+    mitArtSetzen(art); mit.letzt = null;
+    if (mitAn()) zeichne(); else mitspielen(true);
+    startFokus();
+  }
+  // Nach dem Wechsel der Ansicht liegt der Fokus auf „Abspielen“: Die Leertaste startet dann das Spiel und schließt nicht die Ansicht wieder
+  function startFokus() {
+    try { $("b-start").focus({ preventScroll: true }); } catch (e) { $("b-start").focus(); }
+    $("zweite").scrollLeft = 0;                                           // am Handy: die Zeile zum Schieben wieder an den Anfang, dort steht „schließen“
+  }
   function singenUm(an) {                                                 // Singansicht (seit Beta 21): nur Akkord und Text, die vorige Wahl bleibt gemerkt
     if (an === mitSingen()) return;
-    if (an) { Z.opt.mitlagenVor = Z.opt.mitlagen; Z.opt.mitlagen = "akkord,text"; }
-    else Z.opt.mitlagen = Z.opt.mitlagenVor && Z.opt.mitlagenVor !== "akkord,text" ? Z.opt.mitlagenVor : "akkord,rollen,rhythmus";
-    sichern();
+    mitArtSetzen(an ? "singen" : "normal");
   }
   function mitSichtbar(d) {                                               // was dieser Satz zeigen kann; ohne passende Ebene bleibt der Akkord
     var l = { akkord: mitLage("akkord"), text: mitLage("text") && d.hatText, rollen: mitLage("rollen") && d.toene.length > 0, fallen: mitLage("fallen") && d.toene.length > 0,
@@ -16414,14 +16467,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var sec = $("v-mit"), d = mitDaten(), s = Z.satz, l = mitSichtbar(d), klasse = d.toene.length || d.rhythmus.length, zahlen = "", html;
     for (var z = 1; z <= d.schlaege; z++) zahlen += "<span>" + z + "</span>";
     var singen = mitSingen() && d.hatText;
-    document.body.classList.toggle("singen", !!singen);                   // seit Beta 21: beim Singen weg mit den Schaltern, Platz für den Text
+    document.body.classList.toggle("singen", !!singen);
+    document.body.classList.toggle("fallmodus", !!(l.fallen && !l.rollen && !l.roehren && !l.flaechen));   // seit Beta 24: wie beim Singen Platz für die Bahn                   // seit Beta 21: beim Singen weg mit den Schaltern, Platz für den Text
     html = '<div class="mit-kopf"><span class="mit-teil" id="mit-teil" hidden></span><span class="mit-ort" id="mit-ort"></span><span class="luecke"></span>' +
       (d.hatText ? '<button type="button" class="btn klein" id="mit-singen" aria-pressed="' + !!singen + '" title="Großer Text zum Mitsingen, die Silbe, die dran ist, ist markiert">Singen</button>' : "") +
       '<span class="mit-hoer" id="mit-hoer" hidden></span>' +
       (klasse ? '<button type="button" class="btn klein" id="mit-orig" aria-pressed="' + !!hoer.m + '" title="Zum Original spielen: Die App hört über das Mikrofon das Tempo mit"><span><span class="mit-breit">Zum </span>Original</span></button>' : "") +
       '<button type="button" class="btn klein" id="mit-ansicht"><span>Ansicht<span class="mit-breit"> wählen</span></span></button>' +
       '<button type="button" class="btn klein" id="mit-qr" title="QR-Code zum Satz, zum Scannen mit Tablet oder Handy"><span>QR<span class="mit-breit">-Code</span></span></button>' +
-      (klasse ? '<button type="button" class="btn klein" id="mit-klang" aria-pressed="' + (Z.opt.mitklang !== false) + '" title="Aus heißt: Die Klasse spielt allein. Begleitband, Gitarre, Ukulele und Klaviatur klingen weiter.">App spielt mit</button>' : "") + "</div>";
+      (klasse ? '<button type="button" class="btn klein" id="mit-klang" aria-pressed="' + (Z.opt.mitklang !== false) + '" title="Aus heißt: Die Klasse spielt allein. Begleitband, Gitarre, Ukulele und Klaviatur klingen weiter." aria-label="App spielt mit"><span>App<span class="mit-breit"> spielt mit</span></span></button>' : "") + "</div>";
     if (l.akkord) html += '<div class="mit-buehne"><div class="mit-jetzt"><span class="mit-lbl" id="mit-lbl"></span><span class="mit-name" id="mit-akk"></span><span class="mit-lang" id="mit-lang"></span>' +
       '<span class="mit-zaehl" id="mit-zaehl">' + zahlen + "</span></div>" +
       '<div class="mit-dann" id="mit-dannbox"><span class="mit-lbl">gleich</span><span class="mit-name2" id="mit-dann"></span><span class="mit-lang" id="mit-dlang"></span></div></div>';
@@ -16435,15 +16489,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       }).join("") + '</div><svg class="mit-rbahn" id="mit-rbahn" xmlns="http://www.w3.org/2000/svg"><defs>' + defs + '</defs><g id="mit-rinhalt"></g>' +
         '<line class="mit-rstrich" id="mit-rstrich"/><text class="mit-rpause" id="mit-rpause" text-anchor="middle" dominant-baseline="middle"></text></svg><span class="mit-gtag mit-rgrund" hidden>Grundton</span><span class="mit-gtag mit-rgrund" hidden>Grundton</span></div>';
     }
-    if (l.fallen) {                                                       // seit Beta 23: je Röhre eine Spur, die Töne fallen auf die Röhren zu
-      var fdefs = d.toene.filter(function (p) { return SB.farben(p).length > 1; }).map(function (p) {
-        var f = SB.farben(p); return '<linearGradient id="mfg-' + p + '"><stop offset="50%" stop-color="' + f[0] + '"/><stop offset="50%" stop-color="' + f[1] + '"/></linearGradient>';
-      }).join("");
-      html += '<div class="mit-fall" id="mit-fall" aria-hidden="true"><svg class="mit-fbahn" id="mit-fbahn" xmlns="http://www.w3.org/2000/svg"><defs>' + fdefs + '<clipPath id="mit-fclip"><rect id="mit-fcliprect" x="0" y="0"/></clipPath></defs><g id="mit-fspuren"></g><g clip-path="url(#mit-fclip)"><g id="mit-finhalt"></g></g>' +
-        '<line class="mit-fstrich" id="mit-fstrich"/><text class="mit-rpause" id="mit-fpause" text-anchor="middle" dominant-baseline="middle"></text></svg>' +
-        '<div class="mit-fkoepfe" id="mit-fkoepfe">' + d.toene.map(function (p) {
-          return '<div class="mit-fk" data-p="' + p + '" title="' + esc(tonText(p)) + '"><span class="mit-gtag">Grundton</span></div>';
-        }).join("") + "</div></div>";
+    if (l.fallen) {                                                       // seit Beta 23, seit Beta 24 mit Ringen: je Röhre eine Spur, die Töne fallen in einen Ring
+      html += '<div class="mit-fall" id="mit-fall" aria-hidden="true"><svg class="mit-fbahn" id="mit-fbahn" xmlns="http://www.w3.org/2000/svg" font-family="Nunito, &quot;Avenir Next&quot;, &quot;Segoe UI&quot;, sans-serif">' +
+        '<defs><clipPath id="mit-fclip"><rect id="mit-fcliprect" x="0" y="0"/></clipPath></defs><g id="mit-fspuren"></g><g clip-path="url(#mit-fclip)"><g id="mit-flinien"></g></g>' +
+        '<g id="mit-fziele"></g><g id="mit-finhalt"></g><g id="mit-fkerne"></g><text class="mit-rpause" id="mit-fpause" text-anchor="middle" dominant-baseline="middle"></text></svg>' +
+        d.toene.map(function (p) { return '<span class="mit-gtag mit-fgrund" data-p="' + p + '" hidden>Grundton</span>'; }).join("") + "</div>";
     }
     if (l.roehren) html += '<div class="mit-roehren" id="mit-roehren" aria-hidden="true">' + d.toene.map(function (p) {
       var f = SB.farben(p), bg = f.length > 1 ? "linear-gradient(90deg," + f[0] + " 0 50%," + f[1] + " 50% 100%)" : f[0];
@@ -16469,7 +16519,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     // viele Röhren (Bass mit Oktavkappen, 16 Zeilen) brauchen in den Rollen mehr Höhe; beim Singen (seit Beta 21) bekommt der Text den größeren Teil
     var gw = { akkord: l.akkord ? (l.text || l.rollen ? (singen ? 0.6 : 0.9) : 1) : 0, text: l.text ? (singen ? 1.2 : 0.75) : 0, rollen: l.rollen ? 1.7 * Math.min(1.8, Math.max(1, d.toene.length / 9)) : 0,
       roehren: l.roehren ? (l.rollen || l.fallen ? 1 : 1.5) : 0, flaechen: l.flaechen ? (l.rollen || l.roehren ? 1.2 : 1.8) : 0, fallen: l.fallen ? 2.6 : 0 };
-    if (l.fallen && gw.akkord) gw.akkord = 0.7;                           // die fallenden Töne brauchen die Höhe, der Akkord steht klein darüber
+    if (l.fallen && gw.akkord) gw.akkord = 0.55;                           // die fallenden Töne brauchen die Höhe, der Akkord steht klein darüber
     var summe = gw.akkord + gw.text + gw.rollen + gw.roehren + gw.flaechen + gw.fallen || 1, faH = rest * gw.fallen / summe, buH = rest * gw.akkord / summe, txH = rest * gw.text / summe, rlH = rest * gw.rollen / summe, roH = rest * gw.roehren / summe;
     var flH = rest * gw.flaechen / summe;
     mit.el = { W: W, roehren: [], rh: [], teil: $("mit-teil"), ort: $("mit-ort"), hinweis: $("mit-hinweis"), lagen: l };
@@ -16755,88 +16805,148 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     au.textContent = (hoer.ausgleich > 0 ? "+" : "") + Math.round(hoer.ausgleich * 1000) + " ms";
   }
 
-  /* Fallende Töne (seit Beta 23): je Röhre eine senkrechte Spur, tiefe links. Die Töne fallen von oben auf den Strich über den Röhren,
-     dort wird gespielt. Lange Töne sind lange Balken. Zu sehen sind gut eineinhalb Takte voraus. Dieselben Daten wie die Rollen. */
+  /* Fallende Töne (seit Beta 23, seit Beta 24 mit Ringen und schräger Bahn): je Röhre eine Spur, tiefe links. Unten auf dem Strich steht je Röhre
+     ein Ring, die Töne fallen als farbige Kreise von oben hinein. Gespielt wird, wenn ein Kreis genau im Ring sitzt: Dann blitzt der Ring
+     auf und bleibt gefüllt, solange der Ton dauert. Die Bahn ist schräg (ferne Töne klein, nahe groß) oder flach.
+     Zeit in Feldern der Reihenfolge; z ist der Abstand zum Strich: flach in Pixeln, schräg als Tiefe mit dem Maßstab 1 / (1 + z). */
+  function fallS(e, z) { return e.schraeg ? 1 / (1 + z) : 1; }
+  function fallY(e, z) { return e.schraeg ? e.yV + e.D / (1 + z) : e.y0 - z; }
+  function fallX(e, x, s) { return e.cx + (x - e.cx) * s; }
+  function fallKreis(e, p, art) {                                         // Kreis wie überall in der App, um (0, 0); art: hohl für den Ring
+    var k = art + p;
+    if (!e.kreise[k]) { var g = new SB.Svg(); SB.tonkreis(g, 0, 0, e.rT, p, { be: Z.satz.be, hohl: art === "h" }); e.kreise[k] = g.s.join(""); }
+    return e.kreise[k];
+  }
+  function mitFallAbstand(d) {                                           // kleinster Abstand zweier Anschläge derselben Röhre in Feldern, höchstens ein Takt
+    var je = {}, best = d.spt;
+    d.rollen.forEach(function (bl, j) { bl.forEach(function (b) { (je[b.p] = je[b.p] || []).push(j * d.spt + b.von); }); });
+    Object.keys(je).forEach(function (p) {
+      var t = je[p].sort(function (a, b) { return a - b; });
+      for (var i = 1; i < t.length; i++) if (t[i] > t[i - 1]) best = Math.min(best, t[i] - t[i - 1]);
+    });
+    return best;
+  }
   function mitFallBau(d, W, H) {
-    var fa = $("mit-fall"), n = d.toene.length, spur = Math.max(28, Math.min(150, (W - 16) / n)), breit = spur * n, ox = Math.round((W - breit) / 2);
-    var kopfH = Math.max(46, Math.min(118, spur * 0.95, H * 0.24)), kr = Math.max(26, Math.min(96, spur * 0.82, kopfH - 22)), y0 = H - kopfH - 4;
-    var oben = 8, fh = (y0 - oben) / (d.spt * 1.7), lr = Math.min(ox - 8, 120);   // Platz links für Akkorde, sonst stehen sie in der ersten Spur
+    var fa = $("mit-fall"), n = d.toene.length, schraeg = Z.opt.fallschraeg !== false;
+    var spur = Math.max(28, Math.min(160, (W - 16) / n)), breit = spur * n, ox = (W - breit) / 2;
+    // Größe der Kreise: so groß wie möglich, aber zwei Töne derselben Röhre dürfen sich am Strich nicht überdecken. Wird es eng,
+    // zeigt die Bahn weniger Zeit voraus (bis zu einem Takt flach, anderthalb schräg), erst dann werden die Kreise kleiner.
+    mitRollenDaten(d);
+    var kappe = SB.hatKappe(d.toene[d.toene.length - 1]), rWill = Math.max(12, Math.min(spur * 0.4, H * 0.12, 58));
+    var dmin = mitFallAbstand(d), y0 = H - rWill * (kappe ? 1.35 : 1.15) - 4, oben = 6, Hp = y0 - oben;
+    var faktor = schraeg ? 1.6 / 0.6 : 1, N = d.spt * (schraeg ? 2.6 : 1.7), Nmin = d.spt * (schraeg ? 1.5 : 1);   // faktor: Abstand am Strich je Feld, mal Hp / N
+    function rFuer(n) { return faktor * Hp / n * dmin / 2.2; }
+    if (rFuer(N) < rWill) N = Math.max(Nmin, faktor * Hp * dmin / (2.2 * rWill));
+    var rT = Math.max(10, Math.min(rWill, rFuer(N)));
+    y0 = H - rT * (kappe ? 1.35 : 1.15) - 4; Hp = y0 - oben;
+    var e = { schraeg: schraeg, W: W, H: H, ox: ox, cx: W / 2, spur: spur, breit: breit, rT: rT, y0: y0, spalte: {}, kreise: {}, jb: null, items: [], ziele: [], zielNach: {}, N: N };
+    if (schraeg) { e.yV = oben - 0.6 * Hp; e.D = y0 - e.yV; e.zMax = e.D / (oben - e.yV) - 1; e.fh = e.zMax / N; e.zBot = e.D / (H - e.yV) - 1; }
+    else { e.zMax = Hp; e.fh = Hp / N; e.zBot = y0 - H; }
+    e.lr = ox >= 44;                                                      // Platz links für die Akkorde, sonst stehen sie in der ersten Spur
+    e.af = Math.max(13, Math.min(30, spur * 0.3, rT * 0.9));
     fa.style.height = H + "px";
     var bahn = $("mit-fbahn");
     bahn.setAttribute("width", W); bahn.setAttribute("height", H); bahn.setAttribute("viewBox", "0 0 " + W + " " + H);
-    var spuren = "", spalte = {};
+    var clip = $("mit-fcliprect"); clip.setAttribute("width", W); clip.setAttribute("height", y0);   // Linien und Akkorde enden am Strich
+    function pt(q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }
+    var sp = "", zi = "", ke = "", zt = e.zMax * 1.03, st = fallS(e, zt), sb = fallS(e, e.zBot);
     d.toene.forEach(function (p, i) {
-      var f = SB.farben(p)[0], x = ox + i * spur; spalte[p] = i;
-      spuren += '<rect class="mit-fspur" x="' + (x + 2) + '" y="0" width="' + (spur - 4) + '" height="' + y0 + '" fill="' + f + '"/>';
+      var f = SB.farben(p)[0], x0 = ox + i * spur + 2, x1 = ox + (i + 1) * spur - 2, xc = ox + (i + 0.5) * spur;
+      e.spalte[p] = xc;
+      sp += '<polygon class="mit-fspur" fill="' + f + '" points="' + [[fallX(e, x0, st), fallY(e, zt)], [fallX(e, x1, st), fallY(e, zt)], [fallX(e, x1, sb), H], [fallX(e, x0, sb), H]].map(pt).join(" ") + '"/>';
+      zi += '<g class="mit-fziel" data-p="' + p + '" transform="translate(' + xc.toFixed(1) + "," + y0.toFixed(1) + ')">' + fallKreis(e, p, "h") + "</g>";
+      ke += '<g transform="translate(' + xc.toFixed(1) + "," + y0.toFixed(1) + ')"><g class="mit-fkern" data-p="' + p + '">' + fallKreis(e, p, "v") + "</g>" +
+        '<circle class="mit-fknall" data-p="' + p + '" cx="0" cy="0" r="' + rT.toFixed(1) + '" fill="none" stroke="' + f + '" stroke-width="' + Math.max(3, rT * 0.22).toFixed(1) + '"/></g>';
     });
-    $("mit-fspuren").innerHTML = spuren;
-    var clip = $("mit-fcliprect"); clip.setAttribute("width", W); clip.setAttribute("height", y0 + 3);   // was am Strich ankommt, verschwindet dort
-    var strich = $("mit-fstrich");
-    strich.setAttribute("x1", ox - 4); strich.setAttribute("x2", ox + breit + 4); strich.setAttribute("y1", y0); strich.setAttribute("y2", y0);
-    var ko = $("mit-fkoepfe"); ko.style.left = ox + "px"; ko.style.width = breit + "px"; ko.style.height = kopfH + "px";
-    alle(".mit-fk", ko).forEach(function (el) {
-      var p = +at(el, "data-p");
-      el.style.width = spur + "px";
-      el.insertAdjacentHTML("beforeend", kreisSvg(p, kr));
-      el.firstChild.style.fontSize = Math.max(10, Math.min(16, spur * 0.2)) + "px";
+    sp += '<line class="mit-fstrich" x1="' + (ox - 6) + '" x2="' + (ox + breit + 6) + '" y1="' + y0 + '" y2="' + y0 + '"/>';
+    $("mit-fspuren").innerHTML = sp; $("mit-fziele").innerHTML = zi; $("mit-fkerne").innerHTML = ke;
+    d.toene.forEach(function (p) {
+      var z = { p: p, kern: $("mit-fkerne").querySelector('.mit-fkern[data-p="' + p + '"]'), knall: $("mit-fkerne").querySelector('.mit-fknall[data-p="' + p + '"]'),
+        ring: $("mit-fziele").querySelector('.mit-fziel[data-p="' + p + '"]'), tag: fa.querySelector('.mit-fgrund[data-p="' + p + '"]') };
+      z.tag.style.left = e.spalte[p] + "px"; z.tag.style.top = (y0 - rT - 6) + "px"; z.tag.style.fontSize = Math.max(11, Math.min(16, spur * 0.17)) + "px";
+      e.ziele.push(z); e.zielNach[p] = z;
     });
     var pause = $("mit-fpause");
-    pause.setAttribute("x", W / 2); pause.setAttribute("y", y0 * 0.45); pause.setAttribute("font-size", Math.round(Math.max(16, Math.min(38, y0 * 0.09))));
+    pause.setAttribute("x", W / 2); pause.setAttribute("y", y0 * 0.42); pause.setAttribute("font-size", Math.round(Math.max(16, Math.min(38, y0 * 0.09))));
+    e.inhalt = $("mit-finhalt"); e.linien = $("mit-flinien"); e.pause = pause;
     mitRollenDaten(d);
-    mit.el.fall = { inhalt: $("mit-finhalt"), spalte: spalte, ox: ox, spur: spur, breit: breit, y0: y0, fh: fh, H: H, lr: lr, W: W,
-      af: Math.max(14, Math.min(30, spur * 0.3, fh * d.schlag * 0.6)), bw: Math.max(10, Math.min(84, spur * 0.62)), jb: null, bloecke: [], koepfe: alle(".mit-fk", ko), pause: pause };
+    mit.el.fall = e;
   }
-  function mitFallFenster(jb) {
-    var e = mit.el.fall, d = mit.d, spt = d.spt, fh = e.fh, out = "", jj, f;
+  function mitFallFenster(jb) {                                           // Linien, Akkorde und Töne von einem Takt zurück bis vier Takte voraus
+    var e = mit.el.fall, d = mit.d, spt = d.spt, li = "", stn = "", it = [], jj, f;
     e.jb = jb;
-    for (jj = jb - 1; jj <= jb + 3; jj++) {
-      var j = mitTaktImFenster(d, jj), y = -jj * spt * fh, letzt = null;
+    for (jj = jb - 1; jj <= jb + 4; jj++) {
+      var j = mitTaktImFenster(d, jj), letzt = null, t0 = jj * spt;
       if (j < 0) continue;
-      out += '<line class="mit-ftakt" x1="' + (e.ox - 4) + '" x2="' + (e.ox + e.breit + 4) + '" y1="' + y + '" y2="' + y + '"/>';
-      for (f = d.schlag; f < spt; f += d.schlag) out += '<line class="mit-fschlag" x1="' + e.ox + '" x2="' + (e.ox + e.breit) + '" y1="' + (y - f * fh) + '" y2="' + (y - f * fh) + '"/>';
-      for (f = 0; f < spt; f++) {                                         // Akkordzeichen links neben den Spuren, am Taktanfang und bei jedem Wechsel
+      it.push({ typ: "takt", t: t0 }); li += '<line class="mit-ftakt"/>';
+      for (f = d.schlag; f < spt; f += d.schlag) { it.push({ typ: "schlag", t: t0 + f }); li += '<line class="mit-fschlag"/>'; }
+      for (f = 0; f < spt; f++) {
         var a = d.akk[d.folge[j * spt + f]] || "";
-        if (a && (f === 0 || a !== letzt)) out += e.lr >= 40 ? '<text class="mit-rakk" text-anchor="end" x="' + (e.ox - 10) + '" y="' + (y - f * fh - 4) + '" font-size="' + e.af + '">' + esc(a) + "</text>"
-          : '<text class="mit-rakk mit-fakk" x="' + (e.ox + 4) + '" y="' + (y - f * fh - 4) + '" font-size="' + e.af + '">' + esc(a) + "</text>";
+        if (a && (f === 0 || a !== letzt)) { it.push({ typ: "akk", t: t0 + f }); li += '<text class="mit-rakk' + (e.lr ? "" : " mit-fakk") + '"' + (e.lr ? ' text-anchor="end"' : "") + ">" + esc(a) + "</text>"; }
         letzt = a;
       }
       d.rollen[j].forEach(function (b) {
-        var x = e.ox + e.spalte[b.p] * e.spur + (e.spur - e.bw) / 2, oben = y - b.bis * fh + 2, h = Math.max(6, (b.bis - b.von) * fh - 4);
-        out += '<rect class="mit-fblock" data-p="' + b.p + '" data-von="' + (jj * spt + b.von) + '" data-bis="' + (jj * spt + b.bis) + '" x="' + x.toFixed(1) +
-          '" y="' + (y - b.von * fh - 2 - h).toFixed(1) + '" width="' + e.bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(e.bw / 2, h / 2).toFixed(1) + '" fill="' + mitFallFarbe(b.p) + '"/>';
-        void oben;
+        it.push({ typ: "stein", t: t0 + b.von, bis: t0 + b.bis, p: b.p });
+        stn += '<g class="mit-fstein" data-p="' + b.p + '" data-t="' + (t0 + b.von) + '">' + fallKreis(e, b.p, "v") + "</g>";
       });
     }
-    e.inhalt.innerHTML = out;
-    e.bloecke = alle(".mit-fblock", e.inhalt).map(function (el) { return { el: el, p: +at(el, "data-p"), von: +at(el, "data-von"), bis: +at(el, "data-bis") }; });
+    e.linien.innerHTML = li; e.inhalt.innerHTML = stn;
+    var lk = e.linien.children, sk = e.inhalt.children, a1 = 0, a2 = 0;
+    it.forEach(function (x) { x.el = x.typ === "stein" ? sk[a2++] : lk[a1++]; });
+    e.items = it.sort(function (x, y) { return y.t - x.t; });             // ferne zuerst, nahe liegen oben drauf
+    it.forEach(function (x) { if (x.typ === "stein") e.inhalt.appendChild(x.el); });
   }
-  function mitFallFarbe(p) { var f = SB.farben(p); return f.length > 1 ? "url(#mfg-" + p + ")" : f[0]; }
   function mitFallPos(pos) {
     var e = mit.el && mit.el.fall;
     if (!e) return;
     var jb = Math.floor(pos / mit.d.spt);
-    if (jb !== e.jb) { mitFallFenster(jb); if (e.stand) mitFallStand(e.stand[0], e.stand[1], e.stand[2]); }
-    e.inhalt.setAttribute("transform", "translate(0," + (e.y0 + pos * e.fh).toFixed(1) + ")");
+    if (jb !== e.jb) mitFallFenster(jb);
+    e.pos = pos;
+    e.items.forEach(function (x) {
+      var z = (x.t - pos) * e.fh, weg, s, y;
+      if (x.typ === "stein") {
+        weg = pos >= x.t + 0.35 || z > e.zMax * 1.05;                   // im Ring kurz stehen lassen, dann weg
+        if (weg !== x.weg) { x.el.style.display = weg ? "none" : ""; x.weg = weg; }
+        if (weg) return;
+        z = Math.max(0, z); s = fallS(e, z);
+        x.el.setAttribute("transform", "translate(" + fallX(e, e.spalte[x.p], s).toFixed(1) + "," + fallY(e, z).toFixed(1) + ") scale(" + s.toFixed(3) + ")");
+        return;
+      }
+      weg = z < 0 || z > e.zMax * 1.05;
+      if (weg !== x.weg) { x.el.style.display = weg ? "none" : ""; x.weg = weg; }
+      if (weg) return;
+      s = fallS(e, z); y = fallY(e, z);
+      if (x.typ === "akk") {
+        x.el.setAttribute("x", (e.lr ? fallX(e, e.ox, s) - 8 : fallX(e, e.ox, s) + 4).toFixed(1)); x.el.setAttribute("y", (y - 4 * s).toFixed(1));
+        x.el.setAttribute("font-size", Math.max(10, e.af * s).toFixed(1));
+        return;
+      }
+      var r = x.typ === "takt" ? 6 : 0;
+      x.el.setAttribute("x1", fallX(e, e.ox - r, s).toFixed(1)); x.el.setAttribute("x2", fallX(e, e.ox + e.breit + r, s).toFixed(1));
+      x.el.setAttribute("y1", y.toFixed(1)); x.el.setAttribute("y2", y.toFixed(1));
+    });
   }
-  function mitFallStand(pos, spielt, grund) {                             // was klingt, leuchtet unten an der Röhre; was vorbei ist, wird blass
+  function mitFallStand(pos, spielt, grund, anschlag) {                   // gefüllter Ring, solange der Ton dauert; beim Anschlag blitzt er auf
     var e = mit.el && mit.el.fall, klingt = {};
     if (!e) return;
-    e.stand = [pos, spielt, grund];
-    e.bloecke.forEach(function (b) {
-      var an = spielt && b.von <= pos && pos < b.bis;
-      if (an) klingt[b.p] = 1;
-      b.el.setAttribute("class", "mit-fblock" + (an ? " an" : b.bis <= pos ? " vorbei" : ""));
+    e.items.forEach(function (x) { if (x.typ === "stein" && spielt && x.t <= pos && pos < x.bis) klingt[x.p] = 1; });
+    var ruhig = Z.opt.mitruhig === true;
+    e.ziele.forEach(function (z) {
+      var an = !!klingt[z.p];
+      z.kern.classList.toggle("an", an); z.ring.classList.toggle("an", an);
+      z.tag.hidden = !(an && grund !== null && ((z.p % 12) + 12) % 12 === grund);
     });
-    e.koepfe.forEach(function (el) {
-      var p = +at(el, "data-p"), an = !!klingt[p];
-      el.classList.toggle("an", an); el.classList.toggle("grund", an && grund !== null && ((p % 12) + 12) % 12 === grund);
+    if (spielt && anschlag && !ruhig) anschlag.forEach(function (p) {
+      var z = e.zielNach[p];
+      if (!z) return;
+      z.knall.classList.remove("knall"); void z.knall.getBoundingClientRect(); z.knall.classList.add("knall");
     });
-    var d = mit.d, q = null, sicht = e.y0 / e.fh, leer = !Object.keys(klingt).length;
+    var d = mit.d, q = null, leer = !Object.keys(klingt).length;
     if (leer) {
       q = mitNaechsterEinsatz(d, Math.max(0, pos));
       if (q === null && player.aktiv && player.schleife) q = mitNaechsterEinsatz(d, Math.floor(Math.max(0, player.von) / d.spt) * d.spt);
     }
-    if (leer && (q === null || q - pos > sicht)) {
+    if (leer && (q === null || q - pos > e.N)) {
       var tq = q === null ? -1 : Math.floor(d.folge[q] / d.spt), teil = q === null ? "" : mitTeil(d.folge[q], Math.floor(q / d.spt), !!(Z.ab && Z.ab.gesetzt));
       e.pause.textContent = q === null ? "Pause bis zum Schluss" : "Pause bis Takt " + (tq + 1) + (teil ? " (" + teil + ")" : "");
       e.pause.style.display = "";
@@ -16922,7 +17032,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (e.rollen || e.fall) {
       var pos = modus === "spiel" ? p : modus === "vor" ? p + 1 - (d.schlaege - zahl + 1) * d.schlag : p + 0.5;
       if (e.rollen) { if (!(player.aktiv && modus === "spiel")) mitRollenPos(pos); mitRollenStand(p, modus === "spiel", grund); }
-      if (e.fall) { if (!(player.aktiv && modus === "spiel")) mitFallPos(pos); mitFallStand(p, modus === "spiel", grund); }
+      if (e.fall) { if (!(player.aktiv && modus === "spiel")) mitFallPos(pos); mitFallStand(p, modus === "spiel", grund, jetzt.toene); }
     }
     if (e.tjetzt) mitTextSetze(d, modus, p);
     if (e.fl) mitFlaechenSetze(d, modus, p, zahl);
@@ -16950,7 +17060,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     e.hinweis.textContent = modus !== "ruhe" ? "" : "Abspielen startet " + (player.einzaehlen ? "mit dem Vorzählen" : "sofort") + "." +
       (l.roehren ? " Leuchtende Röhren sind dran" + (ruhigAn ? "." : ", gestrichelte kommen im nächsten Schlag.") :
         l.flaechen ? " Die Farbflächen zeigen, wer dran ist. Darunter steht, wer danach kommt." :
-        l.fallen ? " Die Töne fallen auf die Röhren zu. Gespielt wird, wenn sie unten am Strich ankommen." :
+        l.fallen ? " Gespielt wird, wenn ein Ton im Ring landet." :
         l.rollen ? " In den Rollen laufen die Töne zum Strich, dort wird gespielt." :
         l.rhythmus ? " Leuchtende Gruppen sind dran" + (ruhigAn ? "." : ", gestrichelte kommen im nächsten Schlag.") : "");
   }
@@ -17014,6 +17124,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<p class="klein">Klassenmusizieren: Akkord, Rollen und Rhythmus. Fallende Töne: Die Töne fallen von oben auf die Röhren zu, gespielt wird, wenn sie unten ankommen. Röhren groß: Akkord, Röhren und Rhythmus. Singen: Akkord und Text. Reizarm: Farbflächen und Rhythmus in ruhiger Darstellung.</p>' +
       '<h3>Darstellung</h3><div class="mit-wahl"><button type="button" class="btn" id="mw-ruhig" aria-pressed="' + (Z.opt.mitruhig === true) + '">Ruhige Darstellung</button></div>' +
       '<p class="klein">Ohne Bewegung und ohne gestrichelte Vorschau. Das hilft Lernenden, die sich leicht ablenken lassen. Die Rollen laufen weiter, am ruhigsten sind die Farbflächen.</p>' +
+      '<div class="mit-wahl"><button type="button" class="btn" id="mw-schraeg" aria-pressed="' + (Z.opt.fallschraeg !== false) + '">Bahn schräg</button></div>' +
+      '<p class="klein">Für die fallenden Töne: schräg wie eine Bahn, die nach hinten läuft, ferne Töne klein, nahe groß. Aus heißt flach, alle Töne gleich groß.</p>' +
       '<h3>Akkordtöne</h3><div class="mit-wahl"><button type="button" class="btn" id="mw-grund" aria-pressed="' + (Z.opt.mitgrund !== false) + '">Grundton markieren</button></div>' +
       '<p class="klein">Leuchtet in Röhren oder Rollen die Röhre mit dem Grundton des Akkords, steht „Grundton“ an ihr.</p>';
     var dl = dialog("Ansicht wählen", html, "");
@@ -17026,6 +17138,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (!b) return;
       if (b.id === "mw-grund") { Z.opt.mitgrund = Z.opt.mitgrund === false; b.setAttribute("aria-pressed", String(Z.opt.mitgrund)); sichern(); zeichne(); return; }
       if (b.id === "mw-ruhig") { Z.opt.mitruhig = Z.opt.mitruhig !== true; sichern(); zeichneWahl(); return; }
+      if (b.id === "mw-schraeg") { Z.opt.fallschraeg = Z.opt.fallschraeg === false; b.setAttribute("aria-pressed", String(Z.opt.fallschraeg)); sichern(); zeichne(); return; }
       if (b.hasAttribute("data-mv")) { Z.opt.mitlagen = at(b, "data-mv"); if (b.hasAttribute("data-ruhig")) Z.opt.mitruhig = true; sichern(); zeichneWahl(); return; }
       var k = at(b, "data-ml");
       if (!k) return;
@@ -17201,7 +17314,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       for (var i = 0; i < n; i++) SB.taktEinfuegen(Z.satz, Z.satz.takte, i);
       geaendert();
     });
-    $("b-tafel").addEventListener("click", function () { tafel(true); });
+    $("b-tafel").addEventListener("click", function () {                  // seit Beta 24 unten in der Leiste: an, aus oder vom Mitspielen zur Tafel
+      if (mitAn()) { hoerAus(); Z.mitspiel = false; document.body.classList.remove("singen"); document.body.classList.remove("fallmodus"); zeichne(); }
+      else if (Z.tafel) tafel(false);
+      else tafel(true, Z.ansicht === "noten" ? "noten" : "bauen");
+      startFokus();
+    });
     $("b-hand").addEventListener("click", function () { Z.opt.hand = !Z.opt.hand; sichern(); zeichne(); });
     $("b-trans").addEventListener("click", transDialog);
     $("b-ablauf").addEventListener("click", ablaufDialog);
@@ -17215,18 +17333,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("b-tafelwahl").addEventListener("click", tafelWahlDialog);
     $("n-lage").addEventListener("click", function (e) { var l = at(e.target, "data-l"); if (l) { Z.opt.lage = l; sichern(); zeichneNoten(); } });
     $("n-hilfe").addEventListener("click", function (e) { var h = +at(e.target, "data-h"); if (h) { Z.opt.hilfe = h; sichern(); zeichneNoten(); } });
-    $("b-tafel-n").addEventListener("click", function () { tafel(true, "noten"); });
-    $("b-mit").addEventListener("click", function () { mitspielen(true); });
-    $("b-mit-n").addEventListener("click", function () { mitspielen(true); });
-    $("b-sing").addEventListener("click", function () { singenUm(true); mitspielen(true); });
+    $("b-mit").addEventListener("click", function () { mitArtWahl("normal"); });
+    $("b-sing").addEventListener("click", function () { mitArtWahl("singen"); });
+    $("b-fall").addEventListener("click", function () { mitArtWahl("fallen"); });
     $("b-wiese").addEventListener("click", function () { spielwiese(); });
     $("v-mit").addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("#mit-singen")) { singenUm(!mitSingen()); zeichne(); return; }
       if (e.target.closest && e.target.closest("#mit-orig")) { hoerDialog(); return; }
       if (e.target.closest && e.target.closest("#mit-ansicht")) { mitAnsichtDialog(); return; }
       if (e.target.closest && e.target.closest("#mit-qr")) { linkDialog(true); return; }
-      if (e.target.id !== "mit-klang") return;
-      Z.opt.mitklang = Z.opt.mitklang === false; sichern(); e.target.setAttribute("aria-pressed", String(Z.opt.mitklang));
+      var kl = e.target.closest ? e.target.closest("#mit-klang") : null;
+      if (!kl) return;
+      Z.opt.mitklang = Z.opt.mitklang === false; sichern(); kl.setAttribute("aria-pressed", String(Z.opt.mitklang));
       toast(Z.opt.mitklang ? "Die App spielt Röhren und Rhythmus wieder mit." : "Die Klasse spielt allein." + (Z.opt.bandan || liste(Z.opt.mit).length ? " Die Begleitung klingt weiter." : " Unter „Spielt mit“ lässt sich die Begleitband dazuschalten."));
     });
     document.addEventListener("keydown", function (e) {                   // beim Mitspielen: Leertaste spielt oder hält an, Escape schließt
