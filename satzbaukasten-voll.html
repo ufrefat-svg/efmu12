@@ -359,6 +359,10 @@ details.tippd p{margin:4px 0;max-width:70ch}
 .dlg .karte p{margin:0;font-size:13px;color:#3A3F7A!important}
 .dlg .karte p.meta{font-size:12px;color:#5A5F86!important}
 .karte .kn{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.karte details.lp{font-size:12px;color:#5A5F86!important}
+.karte details.lp summary{cursor:pointer;font-weight:600;color:#3A3F7A!important}
+.dlg .karte details.lp p{margin:4px 0 0;font-size:12px;line-height:1.35}
+.dlg .karte details.lp p.quelle{font-size:11px;color:#5A5F86!important}
 .marke{display:inline-block;font-size:11.5px;border-radius:4px;padding:1px 7px;background:#EEF0FA!important;color:#3A3F7A!important;margin-right:4px}
 .dlg label.btn{display:inline-flex;margin:0;font-size:inherit}
 .ablage{border:2px dashed #5A5F86!important;border-radius:8px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#ffffff!important;margin:10px 0}
@@ -1151,7 +1155,7 @@ body.vk #b-klang[aria-expanded="true"]{background:#4C4FD8!important;color:#fffff
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 25</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 26</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -4184,6 +4188,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Vorschlag für Rhythmusstimmen (Regel des Satzbaukastens, keine Quelle). Orientierung an Mustern, die in Klassenmusiziersätzen häufig sind:
   // leise Bodypercussion in Balladen und ruhigen Stücken, sonst Stampfen und Klatschen, Shaker in Achteln bei Rock und Dance, Tamburin im Nachschlag
   // bei Soul und Oldies. Den Stil kennt die App nur bei Sätzen aus der Bibliothek, sonst entscheiden Tempo und Taktart.
+  // Groove als Muster für die Dialoge: je Rolle ein Eintrag in SB.RHYTHMUS_MUSTER, gebaut beim Einfügen. Fehlt der Platz, bleibt das alte Grundmuster.
+  function grooveMuster(satz, mat, alt) {
+    var stil = SB.grooveStil(satz), frei = SB.MAXGRUPPEN - (satz.stimmen || []).length, rollen = ["TH"].concat((mat === "koerper" ? ["F"] : ["F", "X"]).filter(function (r) {
+      return SB.grooveStimme(satz, stil, mat, r);
+    })).slice(0, Math.max(1, frei));
+    if (frei < 1) return alt;
+    return rollen.map(function (r) {
+      var key = "g:" + stil + ":" + mat + ":" + r;
+      SB.RHYTHMUS_MUSTER[key] = { name: "Groove", text: SB.grooveText(satz, stil, mat, r), groove: { stil: stil, mat: mat, rolle: r } };
+      return key;
+    });
+  }
   SB.rhythmusVorschlag = function (satz) {
     var b = (SB.BEISPIELE || []).filter(function (x) { return x.name === satz.titel; })[0], w = String(b && b.rubriken || "").split(" ");
     function hat(s) { return w.indexOf(s) >= 0; }
@@ -4196,14 +4212,173 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var leicht = ruhig || schnell || zz === 6, stufen = SB.becherStufenZahl(satz, leicht ? 2 : 3);
     var becher = stufen > 1 ? (leicht ? "becherStufen2" : "becherStufen") : leicht ? "becher" : "becherHeben";
     return {
-      grundlage: (stil.length ? stil.join(", ") + ", " : "") + "Tempo " + tempo + (doppelt ? " bei verdoppelten Notenwerten" : "") + ", " + SB.takt(zz).name + "-Takt" + (ruhig && !hat("Ballade") ? ", ruhig" : schnell ? ", schnell" : "") +
+      grundlage: "Groove " + SB.GROOVES[SB.GROOVES[zz] ? zz : 4][SB.grooveStil(satz)].name + " mit drei Stufen nach den Formteilen und Fills, " + (stil.length ? stil.join(", ") + ", " : "") + "Tempo " + tempo + (doppelt ? " bei verdoppelten Notenwerten" : "") + ", " + SB.takt(zz).name + "-Takt" + (ruhig && !hat("Ballade") ? ", ruhig" : schnell ? ", schnell" : "") +
         (stufen > 1 ? ", " + Object.keys(SB.teile(satz).reduce(function (m, tl) { if (tl.name) m[tl.name.toLowerCase()] = 1; return m; }, {})).length + " Formteile" : ""),
-      wahl: [{ titel: "Ohne Material", muster: [ruhig ? "leise" : "koerper"] },
+      wahl: [{ titel: "Ohne Material", muster: grooveMuster(satz, "koerper", [ruhig ? "leise" : "koerper"]) },
         { titel: "Mit Bechern", muster: [becher] },
-        { titel: "Mit Schulsachen", muster: ruhig ? ["schulLeise"] : ["schulsachen", "stifte"] },
-        { titel: "Mit kleiner Percussion", muster: perc }]
+        { titel: "Mit Schulsachen", muster: grooveMuster(satz, "schulsachen", ruhig ? ["schulLeise"] : ["schulsachen", "stifte"]) },
+        { titel: "Mit kleiner Percussion", muster: grooveMuster(satz, "percussion", perc) }],
+      groove: SB.GROOVES[SB.GROOVES[zz] ? zz : 4][SB.grooveStil(satz)].name
     };
   };
+  /* Grooves (Beta 26). Ulis Wunsch vom 08.12.2026: Die Percussion soll zum Titel passen und sich entwickeln, statt in jedem Takt dasselbe
+     Grundmuster zu spielen. Eigene Muster des Satzbaukastens nach allgemein üblichen Grundformen der Stile, keine Vorlage übernommen.
+     Jede Zeile hat eine Rolle wie im Schlagzeug: T tief (große Trommel), H hoch (Rückschlag der kleinen Trommel), F fein (Hi-Hat),
+     X Farbe (Tamburin, Schellen). Je Stil gibt es drei Stufen. Die Stufe kommt aus dem Namen des Formteils (SB.formStufe): Strophe 1,
+     Prechorus und Bridge 2, Refrain 3. Im letzten Takt eines Formteils mit mindestens vier Takten spielt ein Fill, im letzten Takt des
+     Satzes ein gemeinsamer Schlag. Ein Intro bleibt sparsam. Sätze ohne benannte Formteile werden nach der Hälfte dichter.
+     Leise Stile spielen Patschen und Schnipsen und wechseln erst in der dritten Stufe zu Stampfen und Klatschen. */
+  (function () {
+    var A8 = [0, 1, 2, 3, 4, 5, 6, 7], A6 = [0, 1, 2, 3, 4, 5], A4 = [0, 1, 2, 3], OFF = [1, 3, 5, 7];
+    SB.GROOVES = {
+      4: {
+        pop: { name: "Pop", s: [{ T: [0, 4], H: [2, 6] }, { T: [0, 4], H: [2, 6], F: OFF }, { T: [0, 3, 4], H: [2, 6], F: A8, X: [2, 6] }], zwei: { T: [7] }, fill: { T: [0], H: [4, 5, 6, 7] } },
+        rock: { name: "Rock", s: [{ T: [0, 4], H: [2, 6], F: [0, 2, 4, 6] }, { T: [0, 4, 5], H: [2, 6], F: A8 }, { T: [0, 3, 4, 5], H: [2, 6], F: A8, X: [2, 6] }], zwei: { T: [7] },
+          fill: { T: [0, 2], H: [4, 5, 6, 7] } },
+        ballade: { name: "Ballade", leise: true, s: [{ T: [0], H: [2, 6] }, { T: [0, 4], H: [2, 6] }, { T: [0, 3, 4], H: [2, 6], F: OFF }], fill: { T: [0], H: [6, 7] } },
+        disco: { name: "Disco", s: [{ T: [0, 2, 4, 6], F: OFF }, { T: [0, 2, 4, 6], H: [2, 6], F: OFF }, { T: [0, 2, 4, 6], H: [2, 6], F: A8, X: OFF }],
+          fill: { T: [0, 2, 4, 6], H: [4, 5, 6, 7] } },
+        soul: { name: "Soul", s: [{ T: [0, 4], H: [2, 6] }, { T: [0, 4], H: [2, 6], X: [2, 6] }, { T: [0, 3, 4, 7], H: [2, 6], F: A8, X: [2, 6] }], fill: { T: [0], H: [3, 4, 6] } },
+        folk: { name: "Folk", s: [{ T: [0, 4], H: [2, 6] }, { T: [0, 4], H: [2, 6], F: [3, 7] }, { T: [0, 4], H: [2, 6], F: [3, 5, 7], X: [2, 6] }], zwei: { T: [7] },
+          fill: { T: [0], H: [4, 6, 7] } },
+        hiphop: { name: "Hip-Hop", s: [{ T: [0, 5], H: [2, 6] }, { T: [0, 3, 5], H: [2, 6], F: [0, 2, 4, 6] }, { T: [0, 3, 5], H: [2, 6], F: A8 }], fill: { T: [0, 3], H: [6, 7] } },
+        weihnachten: { name: "Weihnachtspop", s: [{ T: [0, 4], X: OFF }, { T: [0, 4], H: [2, 6], X: A8 }, { T: [0, 3, 4], H: [2, 6], F: OFF, X: A8 }], fill: { T: [0], H: [4, 5, 6, 7] } },
+        lied: { name: "Lied", s: [{ T: [0, 4], H: [2, 6] }, { T: [0, 4], H: [2, 6], F: OFF }, { T: [0, 3, 4], H: [2, 6], F: OFF }], zwei: { T: [7] }, fill: { T: [0], H: [4, 6, 7] } },
+        chacha: { name: "Cha-Cha", s: [{ T: [0], H: [3, 6], X: [0, 2, 4, 6] }, { T: [0], H: [3, 6], F: A8, X: [0, 2, 4, 6] }, { T: [0], H: [3, 6], F: A8, X: [0, 2, 4, 6] }],
+          fill: { T: [0], H: [3, 4, 5, 6, 7] } },
+        halbtempo: { name: "Halbes Tempo", s: [{ T: [0], H: [4] }, { T: [0, 3], H: [4], F: [0, 2, 4, 6] }, { T: [0, 3, 7], H: [4], F: A8, X: [4] }], fill: { T: [0], H: [4, 5, 6, 7] } },
+        marsch: { name: "Marsch", s: [{ T: [0, 4], H: [2, 6] }, { T: [0, 4], H: [2, 6], F: OFF }, { T: [0, 4], H: [2, 6], F: A8, X: [0] }], fill: { T: [0], H: [4, 5, 6, 7] } }
+      },
+      3: {
+        walzer: { name: "Walzer", s: [{ T: [0], H: [2, 4] }, { T: [0], H: [2, 4], F: [3, 5] }, { T: [0], H: [2, 4], F: [1, 3, 5], X: [0] }], fill: { T: [0], H: [2, 3, 4, 5] } },
+        ballade: { name: "Ballade im 3/4-Takt", leise: true, s: [{ T: [0], H: [4] }, { T: [0], H: [2, 4] }, { T: [0], H: [2, 4], F: [1, 3, 5] }], fill: { T: [0], H: [4, 5] } }
+      },
+      2: {
+        polka: { name: "Polka und Marsch", s: [{ T: [0], H: [2] }, { T: [0], H: [2], F: [1, 3] }, { T: [0], H: [2], F: A4, X: [2] }], fill: { H: [0, 1, 2, 3] } },
+        rock: { name: "Rock im 2/4-Takt", s: [{ T: [0], H: [2], F: [0, 2] }, { T: [0, 3], H: [2], F: A4 }, { T: [0, 3], H: [2], F: A4, X: [2] }], fill: { T: [0], H: [2, 3] } }
+      },
+      6: {
+        ballade: { name: "Ballade im 6/8-Takt", leise: true, s: [{ T: [0], H: [3] }, { T: [0], H: [3], F: [2, 5] }, { T: [0, 5], H: [3], F: A6 }], fill: { T: [0], H: [3, 4, 5] } },
+        jig: { name: "Tanz im 6/8-Takt", s: [{ T: [0, 3], H: [2, 5] }, { T: [0, 3], H: [2, 5], F: [1, 4] }, { T: [0, 3], H: [2, 5], F: A6, X: [0] }], fill: { T: [0], H: [3, 4, 5] } }
+      }
+    };
+  })();
+  // Klang je Material und Rolle: [laut, leise]. Die Farbe der Schulsachen ist die Flasche, im Weihnachtspop und leise der Schlüsselbund.
+  SB.GROOVE_KLANG = {
+    koerper: { T: [10, 11], H: [1, 12], F: [11, 26], X: [12, 12] },
+    schulsachen: { T: [18, 19], H: [20, 22], F: [21, 21], X: [23, 24] },
+    percussion: { T: [16, 16], H: [17, 15], F: [13, 13], X: [14, 14] }
+  };
+  SB.GROOVE_ROLLEN = { T: "tief", H: "hoch", F: "fein", X: "Farbe" };
+  // Titel, bei denen die Rubrik den Groove nicht trifft. Sonst entscheiden Rubrik, Taktart und Tempo.
+  SB.GROOVE_TITEL = {};                                                    // gefüllt von den Beispielen, die solche Titel enthalten
+  function grooveWirkt(satz) {                                           // Tempo, wie es wirkt: bei verdoppelten Notenwerten das halbe
+    var b = (SB.BEISPIELE || []).filter(function (x) { return x.name === satz.titel; })[0];
+    var doppelt = /Notenwerte[^.]*verdoppelt/.test([satz.unter, satz.ablauf, b && b.text].join(" ")), tempo = satz.tempo || 96;
+    return { b: b, tempo: doppelt ? tempo / 2 : tempo };
+  }
+  SB.grooveStil = function (satz) {
+    var zz = SB.GROOVES[satz.zz] ? satz.zz : 4, g = SB.GROOVES[zz], w0 = grooveWirkt(satz), w = String(w0.b && w0.b.rubriken || "").split(" "), tempo = w0.tempo;
+    function hat(s) { return w.indexOf(s) >= 0; }
+    var stil = SB.GROOVE_TITEL[satz.titel] || (hat("Disco") || hat("Elektropop") ? "disco" : hat("HipHop") ? "hiphop" : hat("Weihnachten") && hat("Pop") ? "weihnachten" :
+      hat("Rock") ? "rock" : hat("Ballade") ? "ballade" : hat("Soul") || hat("Oldie") ? "soul" : hat("Folk") ? "folk" : hat("Pop") ? "pop" : "lied");
+    var langsam = zz === 6 ? tempo < 70 : tempo < 84;
+    if (g[stil]) return stil;
+    if (zz === 3) return stil === "ballade" || langsam ? "ballade" : "walzer";
+    if (zz === 2) return stil === "rock" ? "rock" : "polka";
+    if (zz === 6) return stil === "ballade" || langsam ? "ballade" : "jig";
+    return "pop";
+  };
+  SB.grooveLeise = function (satz, stil) {                                 // leise bis zur dritten Stufe: leiser Stil oder langsames Stück
+    var zz = SB.GROOVES[satz.zz] ? satz.zz : 4, g = SB.GROOVES[zz][stil] || {}, tempo = grooveWirkt(satz).tempo;
+    return !!g.leise || (zz === 6 ? tempo < 60 : tempo < 76);
+  };
+  // Plan je Takt: Stufe 1 bis 3 und Art (normal, intro, stopp, fill, ende)
+  SB.groovePlan = function (satz) {
+    var teile = SB.teile(satz), benannt = teile.some(function (tl) { return tl.name; }), out = [], spt = SB.spt(satz);
+    teile.forEach(function (tl) {
+      var name = String(tl.name || "").toLowerCase().trim(), stufe = SB.formStufe(tl.name), n = tl.bis - tl.von;
+      if (/^(b|b'|teil b)$/.test(name)) stufe = 2;                          // Liedform: der B-Teil in der Mitte
+      var intro = /^(intro|vorspiel|einleitung|auftakt)/.test(name), stopp = /^stopp/.test(name);
+      for (var t = tl.von; t < tl.bis; t++) {
+        var k = t - tl.von, s = benannt ? stufe : (n >= 8 && k >= Math.floor(n / 2) ? 2 : 1);
+        var fill = n >= 4 && (k === n - 1 || (n >= 12 && k % 8 === 7));
+        var akk = String(satz.akk && satz.akk[t] || "").split(/\s+/).filter(function (x) { return x; }).length || 1;
+        var anschlag = []; for (var a = 0; a < akk; a++) anschlag.push(Math.round(a * spt / akk));
+        out[t] = { stufe: s, art: stopp ? "stopp" : fill ? "fill" : intro ? "intro" : "normal", zwei: k % 2 === 1, anschlag: anschlag };
+      }
+    });
+    // Stopp am Ende eines Formteils (seit Beta 26): spielen die Röhren dort dicht und verstummen vor dem Taktende, verstummt auch der Groove
+    var ton = (satz.stimmen || []).filter(function (st) { return st.art !== "r"; });
+    teile.forEach(function (tl) {
+      var t = tl.bis - 1, e = [];
+      for (var x = 0; x < spt; x++) if (ton.some(function (st) { return st.z[t * spt + x]; })) e.push(x);
+      if (out[t] && t < satz.takte - 1 && e.length >= 4 && e[e.length - 1] <= spt - 3) { out[t].art = "stopp"; out[t].anschlag = e; }
+    });
+    if (out.length) out[out.length - 1].art = "ende";
+    return out;
+  };
+  var GROOVE_KURZ = { 1: "Klatschen", 10: "Stampfen", 11: "Patschen", 12: "Schnipsen", 26: "Brust", 13: "Shaker", 14: "Tamburin", 15: "Klanghölzer",
+    16: "Trommel tief", 17: "Trommel hoch", 18: "Brotdose", 19: "Buch", 20: "Blatt", 21: "Stifte", 22: "Radiergummi", 23: "Flasche", 24: "Schlüsselbund" };
+  function grooveCode(stil, mat, rolle, laut) {
+    if (mat === "schulsachen" && rolle === "X") return stil === "weihnachten" || !laut ? 24 : 23;
+    return SB.GROOVE_KLANG[mat][rolle][laut ? 0 : 1];
+  }
+  // Eine Rhythmusstimme für eine Rolle. Liefert null, wenn die Rolle in diesem Satz nie spielt.
+  SB.grooveStimme = function (satz, stil, mat, rolle) {
+    var zz = SB.GROOVES[satz.zz] ? satz.zz : 4, g = SB.GROOVES[zz][stil] || SB.GROOVES[zz][SB.grooveStil(satz)], spt = SB.sptVon(zz);
+    var st = SB.neueStimme(satz, "Rhythmus", "r"), plan = SB.groovePlan(satz), leise = SB.grooveLeise(satz, stil), reihe = [];
+    for (var t = 0; t < satz.takte; t++) {
+      var p = plan[t], m = g.s[p.stufe - 1] || g.s[0], pos;
+      if (p.art === "ende") pos = rolle === "T" || rolle === "H" ? [0] : [];
+      else if (p.art === "stopp") pos = rolle === "T" ? p.anschlag : rolle === "H" ? p.anschlag.slice(-1) : [];   // mit den Röhren, der letzte Schlag hoch
+      else if (p.art === "intro") pos = rolle === "T" || rolle === "F" ? (g.s[0][rolle] || []) : [];
+      else if (p.art === "fill" && g.fill[rolle]) pos = g.fill[rolle];
+      else if (p.art === "fill") pos = (m[rolle] || []).filter(function (x) { return x < spt / 2; });   // Platz für den Fill in der zweiten Takthälfte
+      else pos = (m[rolle] || []).concat(p.zwei && p.stufe > 1 && g.zwei && g.zwei[rolle] ? g.zwei[rolle] : []);
+      var laut = !leise || p.stufe >= 3 || p.art === "fill" && rolle === "H" && !leise, code = grooveCode(stil, mat, rolle, laut);
+      pos.forEach(function (x) { if (x < spt) { st.z[t * spt + x] = [code]; if (reihe.indexOf(code) < 0) reihe.push(code); } });
+    }
+    if (!reihe.length) return null;
+    var namen = reihe.map(function (c) { return GROOVE_KURZ[c] || (SB.BECHER[c] || {}).n || "Rhythmus"; }), name = namen.slice(0, 2).join(" und ");
+    st.name = name.length <= 24 ? name : namen[namen.length - 1];
+    st.groove = stil;
+    return st;
+  };
+  // Zeilen eines Materials (seit dem Nachtrag zu Beta 26 wie im Bodypercussion-Satz üblich): tief und hoch in einer Zeile, der Rückschlag
+  // ersetzt dort die Trommel, am Schluss schlägt die tiefe. Dazu fein und Farbe, wenn sie spielen und Platz ist. Höchstens „frei“ viele Zeilen.
+  var GROOVE_ZEILE = { koerper: "Körper", schulsachen: "Brotdose und Blatt", percussion: "Trommel" };
+  SB.grooveZeile = function (satz, stil, mat) {
+    var t = SB.grooveStimme(satz, stil, mat, "T"), h = SB.grooveStimme(satz, stil, mat, "H");
+    if (!t || !h) return t || h;
+    var plan = SB.groovePlan(satz), spt = SB.spt(satz);
+    for (var i = 0; i < t.z.length; i++) {
+      var ende = plan[Math.floor(i / spt)].art === "ende";
+      if (h.z[i] && !(ende && t.z[i])) t.z[i] = h.z[i];
+    }
+    t.name = GROOVE_ZEILE[mat]; t.rolle = "TH";
+    return t;
+  };
+  SB.grooveStimmen = function (satz, mat, stil, frei) {
+    stil = stil || SB.grooveStil(satz);
+    var out = [], th = SB.grooveZeile(satz, stil, mat);
+    if (th) out.push(th);
+    (mat === "koerper" ? ["F"] : ["F", "X"]).forEach(function (r) {
+      if (out.length < (frei || 3)) { var st = SB.grooveStimme(satz, stil, mat, r); if (st) out.push(st); }
+    });
+    return out;
+  };
+  SB.grooveText = function (satz, stil, mat, rolle) {                      // kurze Beschreibung einer Zeile für den Dialog
+    if (rolle === "TH") {                                                   // „Patschen und Schnipsen, im Refrain Stampfen und Klatschen wie Trommel und Rückschlag, …“
+      var ls = SB.grooveLeise(satz, stil), t0 = grooveCode(stil, mat, "T", !ls), h0 = grooveCode(stil, mat, "H", !ls), t1 = grooveCode(stil, mat, "T", true), h1 = grooveCode(stil, mat, "H", true);
+      return GROOVE_KURZ[t0] + " und " + GROOVE_KURZ[h0] + (t0 !== t1 || h0 !== h1 ? ", im Refrain " + GROOVE_KURZ[t1] + " und " + GROOVE_KURZ[h1] : "") +
+        " wie Trommel und Rückschlag, " + SB.GROOVES[SB.GROOVES[satz.zz] ? satz.zz : 4][stil].name + " in drei Stufen mit Fills";
+    }
+    var leise = SB.grooveLeise(satz, stil), a = grooveCode(stil, mat, rolle, !leise), b = grooveCode(stil, mat, rolle, true);
+    var klang = GROOVE_KURZ[a] + (a !== b ? ", im Refrain " + GROOVE_KURZ[b] : "");
+    return { T: klang + " wie die große Trommel", H: klang + " als Rückschlag", F: klang + " füllt auf, ab der zweiten Stufe dichter", X: klang + " als Farbe im Refrain" }[rolle];
+  };
+
   // Klassenstufen als Vorschlag (Regel des Satzbaukastens, keine Quelle): Popsongs eine Stufe später als Lieder, Kanons und Klassik,
   // je Anspruch eine Stufe höher. Liefert etwa „Klasse 7 bis 9“.
   SB.klassenstufen = function (rubriken, anspruch) {
@@ -4217,7 +4392,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return stimme;
   };
   SB.rhythmusStimme = function (satz, art, name) {                         // neue Rhythmusstimme mit einem Grundmuster über den ganzen Satz
-    var m = SB.RHYTHMUS_MUSTER[art], st = SB.neueStimme(satz, name || (m ? m.name : "Rhythmus"), "r");
+    var m = SB.RHYTHMUS_MUSTER[art];
+    if (m && m.groove) return (m.groove.rolle === "TH" ? SB.grooveZeile(satz, m.groove.stil, m.groove.mat) : SB.grooveStimme(satz, m.groove.stil, m.groove.mat, m.groove.rolle)) ||
+      SB.neueStimme(satz, name || "Rhythmus", "r");
+    var st = SB.neueStimme(satz, name || (m ? m.name : "Rhythmus"), "r");
     if (!m) return st;
     if (m.mw) st.mw = true;                                                // Becher: die Wörter der Bewegungen stehen als Merksatz unter den Zeichen
     if (m.stufen) {                                                        // Becher in Stufen: jeder Takt bekommt die Stufe seines Formteils
@@ -8121,8 +8299,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
 
     var mass = null;
-    function lehrkraft(eng) {                                              // Blatt für die Lehrkraft: Inhalte aus SB.lehrkraft; eng: zweiter Versuch mit weniger Zeilenabstand
-      var L = SB.lehrkraft(satz, opt), fs = 8.6, zh = eng ? 10.5 : 11.1, luft = eng ? 2 : 3, kx = rand + 98, kb = breite - 98, unten = H - 48;
+    function lehrkraft(eng, kurz) {                                        // Blatt für die Lehrkraft: Inhalte aus SB.lehrkraft; eng: zweiter Versuch mit weniger Zeilenabstand
+      var L = SB.lehrkraft(satz, kurz ? Object.assign({}, opt, { lpKurz: true }) : opt), fs = 8.6, zh = eng ? 10.5 : 11.1, luft = eng ? 2 : 3, kx = rand + 98, kb = breite - 98, unten = H - 48;
       function absatz(x, b, teile, size, hoch, farbe) {                    // Fließtext mit fettem Anfang, liefert die Höhe
         var zl = SB.fliess(teile, size || fs, b);
         zl.forEach(function (zeile, i) { zeile.forEach(function (st) { g.text(x + st.x, y + 8 + i * (hoch || zh), st.t, { size: size || fs, bold: st.bold, fill: st.bold ? DARK : (farbe || DARK) }); }); });
@@ -8159,7 +8337,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           text: nm.slice(0, -1).join(", ") + " und " + nm[nm.length - 1] + ", Gruppen " + rh.map(function (gr) { return gr.i + 1; }).join(", ") }]);
       }
       zeilen.forEach(function (gr) {
-        var zl = SB.umbrechen(gr.text, 8, false, bT), h = Math.max(gr.art === "r" ? (eng ? 15 : 16) : (eng ? 17 : 19), zl.length * 9.6 + 9), nb = SB.textBreite(gr.name, 9, true), x, n = gr.toene.length;
+        var dicht = zeilen.length >= 6;                                     // viele Gruppen: die Zeilen der Röhren so knapp wie die des Rhythmus
+        var zl = SB.umbrechen(gr.text, 8, false, bT), h = Math.max(gr.art === "r" || dicht ? (eng ? 15 : 16.5) : (eng ? 17 : 19), dicht && zl.length < 2 ? 0 : zl.length * 9.6 + 9), nb = SB.textBreite(gr.name, 9, true), x, n = gr.toene.length;
         platz(h + 1);
         marke(g, rand, y + 2.5, 14, 14, String(gr.i + 1), {});
         g.text(rand + 21, y + 13, gr.name, { size: nb > 96 ? 9 * 96 / nb : 9, bold: true, fill: DARK });
@@ -8265,14 +8444,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       return { seiten: seiten, B: B, H: H };
     }
     if (opt.druck === "lehrkraft") {
-      var eng = !!opt.eng;
+      var eng = !!opt.eng, kurz = !!opt.lpKurz;
       if (opt.eng === undefined) {                                         // erst zur Probe auf leeren Leinwänden: passt das Blatt nicht oder fehlt ein Griff, wird es enger gesetzt
         var probeNeu = function () { return new Svg("Helvetica, Arial, sans-serif"); };
         var knapp = function (r) { return r.seiten.length > 1 || (r.mass && r.mass.hakt < Math.min(4, r.mass.haktAlle)); };
         var p1 = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: false }), probeNeu);
-        if (knapp(p1)) eng = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: true }), probeNeu).seiten.length <= p1.seiten.length;
+        if (knapp(p1)) {
+          var p2 = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: true }), probeNeu), beste = p2.seiten.length <= p1.seiten.length ? p2 : p1;
+          eng = beste === p2;
+          if (knapp(beste)) {                                              // seit Beta 26: passt es auch eng nicht, nennt das Blatt den Lehrplan ohne Zitat
+            var p3 = SB.arbeitsblatt(satz, Object.assign({}, opt, { eng: eng, lpKurz: true }), probeNeu);
+            kurz = p3.seiten.length < beste.seiten.length || (p3.seiten.length === beste.seiten.length && p3.mass && beste.mass && p3.mass.hakt > beste.mass.hakt);
+          }
+        }
       }
-      lehrkraft(eng);
+      lehrkraft(eng, kurz);
       return { seiten: seiten, B: B, H: H, mass: mass };
     }
     if (opt.vorlage) {                                                     // leere Vorlage zum Erfinden eines Becher-Rhythmus
@@ -10289,6 +10475,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return s;
   }
 
+  /* Jingle Bells mit Strophe und Refrain (Beta 26, 08.12.2026). Akkorde nach Ulis Akkordblatt in G-Dur, nach C-Dur versetzt wie der Refrain-Satz.
+     Die Strophe liegt tiefer als der Refrain, G, A und H tragen dort eine Oktavkappe. */
+  function jingleBellsGanz() {
+    var a = ["G, . E . D . C ."], ref = ["E . E . E . . .", "E . E . E . . .", "E . G . C . . D", "E . . . . . . .", "F . F . F . . F", "F . E . E . E E"];
+    var strophe = a.concat(["G, . . . . . G, G,"], a, ["A, . . . . . . .", "A, . F . E . D .", "H, . . . . . . .", "G . G . F . D .", "E . . . . . . ."],
+      a, ["G, . . . . . . ."], a, ["A, . . . . . A, .", "A, . F . E . D .", "G . G . G . G .", "A . G . F . D .", "C . . . G . . ."]);
+    var refrain = ref.concat(["E . D . D . E .", "D . . . G . . ."], ref, ["G . G . F . D .", "C . . . . . . ."]);
+    return lied({ titel: "Jingle Bells (Strophe und Refrain)", unter: "James Lord Pierpont (1857), erste Strophe und Refrain", zz: 4, tempo: 108, teil: { 0: "Strophe", 16: "Refrain" },
+      ablauf: "Die Strophe braucht G, A und H mit Oktavkappe, der Refrain kommt mit fünf Röhren von C bis G aus. Das D7 klingt ohne Fis." },
+      strophe.concat(refrain),
+      "C | C | C | F | Dm | G7 | G7 | C | C | C | C | F | Dm | G | G7 | C G7 | C | C | C F | C | F | C | D7 | G7 | C | C | C F | C | F | C | G7 | C");
+  }
+
   [
     { name: "Alle meine Entchen", text: "Melodie aus sechs Tönen, ohne Sprung", bau: entchen, melodie: true },
     { name: "Hänschen klein", text: "Form A, B, A, Melodie aus fünf Tönen", bau: haenschen, melodie: true },
@@ -10318,7 +10517,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Au clair de la lune", text: "Form A, A, B, A in F-Dur, sechs Röhren", bau: clairDeLaLune, melodie: true },
     { name: "Sur le pont d’Avignon", text: "Refrain im 2/4-Takt, zwei Oktavkappen", bau: pontAvignon, melodie: true },
     { name: "Dvořák: Largo aus der 9. Sinfonie", text: "Thema aus vier Tönen im punktierten Rhythmus", bau: dvorakLargo, melodie: true },
-    { name: "The First Noel", text: "3/4-Takt mit Auftakt, vier Stimmen über acht Röhren", bau: firstNoel, melodie: true }
+    { name: "The First Noel", text: "3/4-Takt mit Auftakt, vier Stimmen über acht Röhren", bau: firstNoel, melodie: true },
+    { name: "Jingle Bells (Strophe und Refrain)", text: "Strophe mit drei Oktavkappen, Refrain mit fünf Röhren", bau: jingleBellsGanz, melodie: true }
   ].forEach(function (b) { SB.BEISPIELE.push(b); });
 
   // Jahreszeiten als Stile, damit die Bibliothek unter der Rubrik eine zweite Filterreihe zeigt (ein Sommerlied fehlt bisher)
@@ -10339,7 +10539,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "When the Saints Go Marching In": [2, "Lied Englisch"], "Happy Birthday to You": [2, "Lied Englisch"], "Au clair de la lune": [1, "Lied Kinderlied Franzoesisch"],
     "Sur le pont d’Avignon": [2, "Lied Kinderlied Franzoesisch"], "Dvořák: Largo aus der 9. Sinfonie": [1, "Klassik Romantik"]
   });
-  SB._bsp.ordne({ "The First Noel": [2, "Lied Weihnachten Englisch"] });
+  SB._bsp.ordne({ "The First Noel": [2, "Lied Weihnachten Englisch"], "Jingle Bells (Strophe und Refrain)": [2, "Lied Weihnachten Englisch"] });
   // Sprache für die englischen Lieder aus examples.js
   ["Jingle Bells", "Oh! Susanna", "Amazing Grace", "Row, Row, Row Your Boat"].forEach(function (n) {
     var b = SB.BEISPIELE.filter(function (x) { return x.name === n; })[0];
@@ -10349,8 +10549,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB._bsp.anlass({
     "Ode an die Freude": "Feiern", "Jingle Bells": "Winter", "Morgen kommt der Weihnachtsmann": "Winter", "Lasst uns froh und munter sein": "Winter",
     "Kling, Glöckchen": "Winter", "O Tannenbaum": "Winter", "Der Mond ist aufgegangen": "Abendlied", "Weißt du, wie viel Sternlein stehen": "Abendlied",
-    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst", "Happy Birthday to You": "Feiern", "The First Noel": "Winter"
+    "Kein schöner Land": "Abendlied", "Summ, summ, summ": "Fruehling", "Fuchs, du hast die Gans gestohlen": "Herbst", "Happy Birthday to You": "Feiern", "The First Noel": "Winter",
+    "Jingle Bells (Strophe und Refrain)": "Winter"
   });
+  Object.assign(SB.GROOVE_TITEL, { "Jingle Bells": "weihnachten", "Jingle Bells (Strophe und Refrain)": "weihnachten" });   // Groove der Weihnachtslieder (seit Beta 26)
   SB._bsp.liedtexte({
     "Alle meine Entchen": [[0], "Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh."],
     "Hänschen klein": [[0], "Häns-chen klein ging al-lein in die wei-te Welt hin-ein. Stock und Hut stehn ihm gut, ist gar wohl-ge-mut. " +
@@ -10389,7 +10591,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Happy Birthday to You": [[0], "Hap-py birth-day to you, hap-py birth-day to you, hap-py birth-day, dear friend, _ hap-py birth-day to you."],
     "Au clair de la lune": [[0], "Au clair de la lu-ne, mon a-mi Pier-rot, prê-te-moi ta plu-me pour é-crire un mot. Ma chan-delle est mor-te, je n’ai plus de feu. " +
       "Ou-vre-moi ta por-te pour l’a-mour de Dieu."],
-    "Sur le pont d’Avignon": [[0], "Sur le pont d’A-vi-gnon, l’on y dan-se, l’on y dan-se, sur le pont d’A-vi-gnon l’on y dan-se tous en rond."]
+    "Sur le pont d’Avignon": [[0], "Sur le pont d’A-vi-gnon, l’on y dan-se, l’on y dan-se, sur le pont d’A-vi-gnon l’on y dan-se tous en rond."],
+    "Jingle Bells (Strophe und Refrain)": [[0], "Dash-ing through the snow in a one-horse o-pen sleigh, o’er the fields we go, laugh-ing all the way. " +
+      "Bells on bob-tail ring, mak-ing spi-rits bright, what fun it is to ride and sing a sleigh-ing song to-night! Oh! " +
+      "Jin-gle bells, jin-gle bells, jin-gle all the way! Oh, what fun it is to ride in a one-horse o-pen sleigh, hey! " +
+      "Jin-gle bells, jin-gle bells, jin-gle all the way! Oh, what fun it is to ride in a one-horse o-pen sleigh!"]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -10400,6 +10606,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 (function (root) {
   "use strict";
   var SB = root.SB, ausFolge = SB._bsp.ausFolge, songAusTeilen = SB._bsp.songAusTeilen;
+  // Seit Beta 26: die Lage der Akkorde im Takt merken. „%“ wiederholt einen Akkord, im Satz steht er dann nur einmal (aus „F % % Fsus2“ wird „F Fsus2“).
+  // neuRhythmisch braucht aber die echten Abschnitte, sonst landet Fsus2 schon auf der Drei.
+  var ABSCHNITTE = typeof WeakMap === "function" ? new WeakMap() : null, songRoh = songAusTeilen;
+  songAusTeilen = function (kopf, teile, opt) {
+    var s = songRoh(kopf, teile, opt), seg = [];
+    teile.forEach(function (tl) {
+      SB.parseFolge(tl.folge, opt.zz, false).takte.forEach(function (tk) {
+        seg.push(tk.map(function (x) { return [x.von, x.bis, x.a ? x.a.toene.map(function (o) { return o.pc; }) : null]; }));   // Lage und Töne des Akkords
+      });
+    });
+    if (ABSCHNITTE && seg.length === s.akk.length) ABSCHNITTE.set(s, seg);
+    return s;
+  };
 
   function danceMonkey() {                                                 // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
     var f = "Am | F | G | Em";
@@ -10482,12 +10701,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
        { name: "Refrain", folge: "Fmaj7 | Em7 | Em7 | A5", stufe: 2 }, { name: "Bridge", folge: "A5 | A5 | A5 | A5", stufe: 1 }], { zz: 4, art: 3 });
   }
 
-  function hallelujah() {
-    return songAusTeilen({ titel: "Begleitsatz zu „Hallelujah“", unter: "Akkordfolge des Songs von Leonard Cohen, nach C-Dur versetzt", tempo: 56,
-      folge: "Strophe 1, Refrain, Strophe 2, Refrain, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Der Satz braucht ein Gis aus dem Ergänzungsset, nur im vierzehnten Takt der Strophe. Weitere Strophen lassen sich unter Ablauf eintragen. In F-Dur, fünf Halbtöne höher, braucht der Satz B und Cis. Tempo 56 ist ein Vorschlag." },
-      [{ name: "Strophe", folge: "C | Am | C | Am | F | G | C | G | C | F G | Am | F | G | E7/G# | Am | Am", stufe: 1 },
-       { name: "Refrain", folge: "F | F | Am | Am | F | F | C/G | G", stufe: 2 }, { name: "Schluss", folge: "C", stufe: 1 }], { zz: 6, art: 3, chrom: true });
+  function hallelujah() {                                                  // Ulis Akkordblatt und Schlagmuster (08.12.2026): Intro, fünf Strophen, Outro, Tempo 69
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Hallelujah“", unter: "Akkordfolge und Ablauf des Songs von Leonard Cohen, in C-Dur", tempo: 69,
+      folge: "Intro, Strophe 1, Refrain 1, Zwischenspiel (Intro), Strophe 2, Refrain 2, Zwischenspiel (Intro), Strophe 3, Refrain 3, Zwischenspiel (Intro), " +
+        "Strophe 4, Refrain 4, Zwischenspiel (Intro), Strophe 5, Refrain 5 3x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Gezählt wird in zwei Schlägen je Takt. In der Strophe schlagen Mittel- und Oberstimme auf 1, 4 und 6, " +
+        "im Refrain auf 1, 3, 4, 5 und 6. E7 braucht ein Gis. Nicht gesungene Strophen lassen sich unter Ablauf streichen." },
+      [{ name: "Intro", folge: "C | Am | C | Am", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "C | Am | C | Am | F | G | C | G | C | F G | Am | F | G | E7/G# | Am | Am", stufe: 1 },
+       { name: "Refrain", folge: "F | F | Am | Am | F | F | C/G | G", stufe: 2 }, { name: "Schluss", folge: "F | G | C", stufe: 1 }], { zz: 6, art: 3, chrom: true });
+    // Schlagmuster in Achteln je 6/8-Takt: Strophe wie „Alternative 1“ (1, 4, 6), Refrain wie der Vorschlag (1, 3, 4, 5, 6). Der Bass behält sein Muster.
+    return neuRhythmisch(s, function (teil, t, letzter, st) {
+      if (teil === "Schluss") return letzter ? [0] : null;
+      if (st.name === "Bass") return null;
+      return teil === "Refrain" ? [0, 2, 3, 4, 5] : teil === "Strophe" ? [0, 3, 5] : null;
+    });
   }
 
   function standByMe() {
@@ -10522,126 +10750,138 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     });
     return s;
   }
+  // Seit Beta 26 (Ulis Wunsch vom 08.12.2026): Bodypercussion als Groove des Stils mit drei Stufen nach den Formteilen und Fills, statt eines Grundmusters
+  // Groove für Songs ohne eigene Rhythmusstimmen (seit Beta 26): eine Körperzeile mit Trommel und Rückschlag, dazu Patschen, Shaker oder Tamburin.
+  // Der Shaker füllt wie das Patschen auf, das Tamburin färbt den Refrain. Bei fünf und mehr Röhrenstimmen bleibt es bei der Körperzeile.
+  // Titel, bei denen die Rubrik den Groove nicht trifft (seit Beta 26). Sonst entscheiden Rubrik, Taktart und Tempo.
+  Object.assign(SB.GROOVE_TITEL, { "Begleitsatz zu „Happy“": "soul", "Begleitsatz zu „Flowers“": "disco", "Begleitsatz zu „I Will Survive“": "disco", "Begleitsatz zu „Rock me Amadeus“": "disco", "Begleitsatz zu „Major Tom“": "rock", "Begleitsatz zu „Losing My Religion“": "folk", "Begleitsatz zu „Riptide“": "folk", "Begleitsatz zu „Let Her Go“": "folk", "Begleitsatz zu „Stand by Me“": "soul", "Begleitsatz zu „Watermelon Sugar“": "soul", "Begleitsatz zu „Last Christmas“": "weihnachten", "Begleitsatz zu „Oye Como Va“": "chacha", "Begleitsatz zu „Apologize“": "halbtempo", "Begleitsatz zu „Hey There Delilah“": "ballade", "Begleitsatz zu „Summer Wine“": "folk" });
+  var KLEIN = { "Always on My Mind": "Tamburin", "Angels": "Tamburin", "Apologize": "Shaker", "Down Under": "Shaker", "Nothing Else Matters": "Tamburin",
+    "Somethin’ Stupid": "Shaker", "Wake Me Up When September Ends": "Shaker", "I Will Survive": "Shaker", "Zombie": "Tamburin", "Riptide": "Shaker",
+    "Let Her Go": "Shaker", "Flowers": "Tamburin", "A Million Dreams": "Tamburin", "Perfect": "Shaker", "Last Christmas": "Tamburin" };
+  function tamburinImRefrain(s, stil) {                                    // für Stile ohne Farbe: Tamburin auf dem Rückschlag der dritten Stufe
+    var zz = SB.GROOVES[s.zz] ? s.zz : 4, g = SB.GROOVES[zz][stil], plan = SB.groovePlan(s), spt = SB.spt(s), st = SB.neueStimme(s, "Tamburin", "r"), da = false;
+    var hoch = plan.some(function (p) { return p.stufe >= 3; }) ? 3 : 2;
+    plan.forEach(function (p, t) { if (p.stufe >= hoch && p.art === "normal") (g.s[2].H || []).forEach(function (x) { if (x < spt) { st.z[t * spt + x] = [14]; da = true; } }); });
+    return da ? st : null;
+  }
+  function mitGroove(s) {
+    var titel = (s.titel.match(/„(.*)“/) || [])[1] || s.titel, klein = KLEIN[titel], stil = SB.grooveStil(s), viele = s.stimmen.length >= 5;
+    var zeilen = SB.grooveStimmen(s, "koerper", stil, viele ? 1 : 2);
+    if (!viele && klein === "Shaker") zeilen = zeilen.slice(0, 1).concat([SB.grooveStimme(s, stil, "percussion", "F") || zeilen[1]]);
+    if (!viele && klein === "Tamburin") zeilen = zeilen.slice(0, 1).concat([SB.grooveStimme(s, stil, "percussion", "X") || tamburinImRefrain(s, stil) || zeilen[1]]);
+    zeilen.filter(Boolean).forEach(function (st) { if (s.stimmen.length < SB.MAXGRUPPEN) s.stimmen.push(st); });
+    return s;
+  }
   var S = 10, P = 11, K = 1, SN = 12, SH = 13, TA = 14, KH = 15;           // Stampfen, Patschen, Klatschen, Schnipsen, Shaker, Tamburin, Klanghölzer
   var STAMPF_KLATSCH = [[0, S], [2, K], [4, S], [6, K]], PATSCH_SCHNIPS = [[0, P], [2, SN], [4, P], [6, SN]];
   var SHAKER_ACHTEL = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return [i, SH]; }), SHAKER_SCHLAG = [[0, SH], [2, SH], [4, SH], [6, SH]];
 
   function alwaysOnMyMind() {                                              // Form nach Akkordblättern (29.11.2026): Bridge und Schluss ergänzt
     var sn = [[2, SN], [6, SN]], tb = [[6, TA]];
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Always on My Mind“", unter: "Akkordfolge des Songs von Wayne Carson, Johnny Christopher und Mark James, nach C-Dur versetzt", tempo: 72,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Always on My Mind“", unter: "Akkordfolge des Songs von Wayne Carson, Johnny Christopher und Mark James, nach C-Dur versetzt", tempo: 72,
       folge: "Intro, Strophe 1, Refrain 1, Strophe 2, Refrain 2, Bridge, Strophe 3, Refrain 3, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 3 beginnt mit acht Takten Solo. Körper und Tamburin spielen den Rhythmus, unter Ebenen lässt er sich ausschalten. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 3 beginnt mit acht Takten Solo. Der Körper spielt leise, im Refrain kommt das Tamburin dazu. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "C | G/B | Am | F G", stufe: 1, ohne: [2] },
        { name: "Strophe", folge: "C | G/B | Am | F G | C | G/B | Am | F G | F | C/E | F C/E | Dm7", stufe: 1 },
        { name: "Refrain", folge: "G | C | F G | C", stufe: 2 },
        { name: "Bridge", folge: "C G/B | Am | F C/E | Dm7 G | C G/B | Am | F C/E | Dm7 G", stufe: 2 },
-       { name: "Schluss", folge: "C G/B | Am | F C/E | Dm7 G | C", stufe: 1 }], { zz: 4, art: 3 }),
-      [["Körper", [[4, 16, sn], [16, 28, STAMPF_KLATSCH], [28, null, sn]]], ["Tamburin", [[4, 16, tb], [16, 28, [[2, TA], [6, TA]]], [28, null, tb]]]]);
+       { name: "Schluss", folge: "C G/B | Am | F C/E | Dm7 G | C", stufe: 1 }], { zz: 4, art: 3 }));
   }
 
   function angels() {                                                      // Form nach Akkordblättern (29.11.2026): Strophe 2 ist kürzer, Solo ergänzt
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Angels“", unter: "Akkordfolge des Songs von Robbie Williams und Guy Chambers, nach C-Dur versetzt", tempo: 76,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Angels“", unter: "Akkordfolge des Songs von Robbie Williams und Guy Chambers, nach C-Dur versetzt", tempo: 76,
       folge: "Intro, Strophe 1, Bridge 1, Refrain 1, Strophe 2, Bridge 2, Refrain 2, Solo 4x, Refrain 3",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 2 ist vier Takte kürzer als Strophe 1. Bridge, Refrain und Solo brauchen ein B aus dem Ergänzungsset. Erst im Refrain kommen Körper und Tamburin dazu. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe 2 ist vier Takte kürzer als Strophe 1. Bridge, Refrain und Solo brauchen ein B aus dem Ergänzungsset. Der Körper spielt leise, im Refrain kommt das Tamburin dazu. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "C | C", stufe: 1, ohne: [2] },
        { name: "Strophe 1", folge: "C | C | F | G | C | C | F | G | Dm7 | F | Am | F", stufe: 1 },
        { name: "Bridge", folge: "Bb | F/A | C | Bb F/A | C", stufe: 1 },
        { name: "Refrain", folge: "G | Am | F | C | G | Am | F | C/E | Dm | Bb F/A | C", stufe: 2 },
        { name: "Strophe 2", folge: "C | C | F | G | C | C | F | G", stufe: 1 },
-       { name: "Solo", folge: "Gm | F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[19, null, STAMPF_KLATSCH]]], ["Tamburin", [[19, null, [[2, TA], [6, TA]]]]]]);
+       { name: "Solo", folge: "Gm | F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }));
   }
 
   function apologize() {                                                   // Form nach einer Kursübersicht und Akkordblättern (29.11.2026)
     var f = "Am | F | C | G/H";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Apologize“", unter: "Akkordfolge und Ablauf des Songs von OneRepublic, nach a-Moll versetzt", tempo: 118,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Apologize“", unter: "Akkordfolge und Ablauf des Songs von OneRepublic, nach a-Moll versetzt", tempo: 118,
       folge: "Intro 4x, Strophe 1 4x, Refrain 1 2x, Übergang, Strophe 2 4x, Refrain 2 2x, Solo 2x, Refrain 3 4x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, die Formteile unterscheiden sich in der Stufe. Körper und Shaker spielen den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, die Formteile unterscheiden sich in der Stufe. Körper und Shaker spielen im halben Tempo, der Rückschlag liegt auf der Drei. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 3 },
-       { name: "Übergang", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }], { zz: 4, art: 3 }),
-      [["Körper", [[4, null, [[0, S], [3, S], [4, K], [7, S]]]]], ["Shaker", [[4, null, SHAKER_ACHTEL]]]]);
+       { name: "Übergang", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }], { zz: 4, art: 3 }));
   }
 
   function downUnder() {                                                   // Form nach Akkordblättern (29.11.2026): Strophe und Refrain mit eigener Folge
     var s = "Am | G | Am | F G";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Down Under“", unter: "Akkordfolge und Ablauf des Songs von Men at Work, nach a-Moll versetzt", tempo: 104,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Down Under“", unter: "Akkordfolge und Ablauf des Songs von Men at Work, nach a-Moll versetzt", tempo: 104,
       folge: "Intro 2x, Strophe 1 2x, Refrain 1 2x, Zwischenspiel 2x, Strophe 2 2x, Refrain 2 2x, Zwischenspiel 4x, Strophe 3 2x, Refrain 3 2x, Refrain 4 4x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe pendelt um a-Moll, der Refrain beginnt auf C-Dur. Körper und Shaker in Achteln halten das Tempo. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Strophe pendelt um a-Moll, der Refrain beginnt auf C-Dur. Körper und Shaker spielen einen Rockgroove. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: s, stufe: 1, ohne: [2] }, { name: "Strophe", folge: s, stufe: 1 }, { name: "Refrain", folge: "C | G | Am | F G", stufe: 3 },
-       { name: "Zwischenspiel", folge: s, stufe: 2 }], { zz: 4, art: 3 }),
-      [["Körper", [[0, null, STAMPF_KLATSCH]]], ["Shaker", [[4, null, SHAKER_ACHTEL]]]]);
+       { name: "Zwischenspiel", folge: s, stufe: 2 }], { zz: 4, art: 3 }));
   }
 
   function everythingIDo() {                                               // Form nach Akkordblättern (29.11.2026); die Bridge wie dort, damit Solo und Schluss wieder in C-Dur stehen
     var b = "Dm . . C/E | Dm/F . . C | Dm . . C/E | Dm/F";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „(Everything I Do) I Do It for You“", unter: "Akkordfolge des Songs von Bryan Adams, Michael Kamen und Robert John Lange, in C-Dur", tempo: 66,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „(Everything I Do) I Do It for You“", unter: "Akkordfolge des Songs von Bryan Adams, Michael Kamen und Robert John Lange, in C-Dur", tempo: 66,
       folge: "Intro, Strophe 1, B-Teil 1, Strophe 2, B-Teil 2, Bridge, Solo 2x, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Im B-Teil wechselt der Akkord erst auf der Vier. Die Bridge braucht B, Es und Fis, der Schluss ein As aus dem Ergänzungsset. Patschen und Schnipsen bleiben leise. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Im B-Teil wechselt der Akkord erst auf der Vier. Die Bridge braucht B, Es und Fis, der Schluss ein As aus dem Ergänzungsset. Der Körper spielt leise und wird im Refrain dichter. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "C | G | F | G", stufe: 1, ohne: [2] },
        { name: "Strophe", folge: "C | G/C | F/C | G/C | C | G/C | F/C | C/G G", stufe: 1 },
        { name: "B-Teil", folge: b + " | C/G | G | C | C", stufe: 2 },
        { name: "Bridge", folge: "Bb | Eb | Bb | F | C | G | D | G", stufe: 2 },
        { name: "Solo", folge: "F | C | F | C", stufe: 2 },
-       { name: "Schluss", folge: b + " | C | G | F | Fm | C/G | G F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]]]);
+       { name: "Schluss", folge: b + " | C | G | F | Fm | C/G | G F | C | C", stufe: 2 }], { zz: 4, art: 3, chrom: true }));
   }
 
   function nothingElseMatters() {                                          // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
     var s = "Am | G F | Am | G F | Am | G F | C E | Am", r = "F D | G | F D | G | F D | G";   // der Refrain beginnt mit dem Auftakt F D
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Nothing Else Matters“", unter: "Akkordfolge und Ablauf des Songs von Metallica, nach a-Moll versetzt", tempo: 46,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Nothing Else Matters“", unter: "Akkordfolge und Ablauf des Songs von Metallica, nach a-Moll versetzt", tempo: 46,
       folge: "Intro, Instrumental 1, Strophe 1, Strophe 2, Strophe 3, Refrain 1, Strophe 4, Refrain 2, Zwischenspiel 2x, Strophe 5, Strophe 6, Schlussrefrain, Instrumental 2, Strophe 7, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Im Instrumentalteil spielt die Gitarre Melodie und Solo. D-Dur und E-Dur brauchen Fis und Gis aus dem Ergänzungsset. Körper und Tamburin auf der Vier halten den Puls. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Im Instrumentalteil spielt die Gitarre Melodie und Solo. D-Dur und E-Dur brauchen Fis und Gis aus dem Ergänzungsset. Der Körper spielt leise, im Refrain kommt das Tamburin dazu. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "Am | Am | Am | Am | Am | Am | Dm | Dm | F | G | Am | Am | Am", stufe: 1, ohne: [2] },
        { name: "Instrumental", folge: s + " | Am | Am", stufe: 2 }, { name: "Strophe", folge: s, stufe: 1 },
        { name: "Refrain", folge: r + " | Am | Am", stufe: 2 }, { name: "Schlussrefrain", folge: r + " | F D | G | F D | G | Am | Am", stufe: 3 },
        { name: "Zwischenspiel", folge: "Am | Am | Dm | Dm | F | G | Am | Am", stufe: 1 },
-       { name: "Schluss", folge: "Am | Am | Am | Am", stufe: 1, ohne: [2] }], { zz: 6, art: 3, chrom: true }),
-      [["Körper", [[13, 59, [[0, S], [3, K], [5, S]]]]], ["Tamburin", [[13, 59, [[3, TA]]]]]]);
+       { name: "Schluss", folge: "Am | Am | Am | Am", stufe: 1, ohne: [2] }], { zz: 6, art: 3, chrom: true }));
   }
 
   function somethinStupid() {                                              // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
     var a = "C | C | Dm7 G7 | Dm7 G7 | Dm7 G7 | Dm7 G7 | C | C";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Somethin’ Stupid“", unter: "Akkordfolge und Ablauf des Songs von C. Carson Parks, nach C-Dur versetzt", tempo: 100,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Somethin’ Stupid“", unter: "Akkordfolge und Ablauf des Songs von C. Carson Parks, nach C-Dur versetzt", tempo: 100,
       folge: "Intro, Strophe 1, Refrain 1, Bridge, Strophe 2, Refrain 2, Zwischenspiel, Refrain 3, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Viele Akkordwechsel, deshalb meist Stufe 1. Gm7, C7, As-Dur und D-Dur brauchen B, As, Es und Fis aus dem Ergänzungsset. Patschen, Schnipsen und ein Shaker tragen den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Viele Akkordwechsel, deshalb meist Stufe 1. Gm7, C7, As-Dur und D-Dur brauchen B, As, Es und Fis aus dem Ergänzungsset. Klatschen auf 2 und 4, im Refrain mit Patschen in Achteln. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "Dm7 G7 | Dm7 G7 | C | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: a, stufe: 1 },
        { name: "Refrain", folge: "C Gm7 | C7 | F | Ab | Dm7 G7 | Dm7 G7 | C | C", stufe: 1 },
        { name: "Bridge", folge: "C7 | C7 | F | F | D | D7 | G | G7", stufe: 2 },
-       { name: "Zwischenspiel", folge: a, stufe: 1, ohne: [2] }, { name: "Schluss", folge: "C Ab | C Ab | C Ab | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper leise", [[0, null, [[0, P], [2, SN], [3, P], [4, P], [6, SN]]]]], ["Shaker", [[0, null, SHAKER_SCHLAG]]]]);
+       { name: "Zwischenspiel", folge: a, stufe: 1, ohne: [2] }, { name: "Schluss", folge: "C Ab | C Ab | C Ab | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }));
   }
 
   function summerWine() {                                                  // Form nach Akkordblättern (29.11.2026): sieben Strophen im Wechsel, die erste nur Teil A
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Summer Wine“", unter: "Akkordfolge und Ablauf des Songs von Lee Hazlewood, in a-Moll", tempo: 92,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Summer Wine“", unter: "Akkordfolge und Ablauf des Songs von Lee Hazlewood, in a-Moll", tempo: 92,
       folge: "Intro, Teil A 1, Teil A 2, Teil B 2, Teil A 3, Teil B 3, Teil A 4, Teil B 4, Teil A 5, Teil B 5, Teil A 6, Teil B 6, Teil A 7, Teil B 7",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Sie und Er singen im Wechsel, die Zahl nennt die Strophe, die erste hat nur Teil A. Teil A wechselt zwischen a-Moll und G-Dur, Teil B zwischen d-Moll und a-Moll. Das Grundset reicht. Stampfen und Klatschen geben den Takt. Im Song etwa Tempo 140." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Sie und Er singen im Wechsel, die Zahl nennt die Strophe, die erste hat nur Teil A. Teil A wechselt zwischen a-Moll und G-Dur, Teil B zwischen d-Moll und a-Moll. Das Grundset reicht. Der Körper spielt einen Folkgroove. Im Song etwa Tempo 140." },
       [{ name: "Intro", folge: "Am | Am | G | G", stufe: 1, ohne: [2] },
        { name: "Teil A", folge: "Am | Am | G | G | Am | Am | G | G", stufe: 1 },
-       { name: "Teil B", folge: "Dm | Dm | Am | Am | Dm | Dm | Am | Am | Dm | G - - - | Am | Am", stufe: 2 }], { zz: 4, art: 3 }),
-      [["Körper", [[0, null, STAMPF_KLATSCH]]]]);
+       { name: "Teil B", folge: "Dm | Dm | Am | Am | Dm | Dm | Am | Am | Dm | G - - - | Am | Am", stufe: 2 }], { zz: 4, art: 3 }));
   }
 
   function sweetAboutMe() {                                                // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
     var f = "D | F | C | D";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Sweet About Me“", unter: "Akkordfolge und Ablauf des Songs von Gabriella Cilmi, in D-Dur", tempo: 110,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Sweet About Me“", unter: "Akkordfolge und Ablauf des Songs von Gabriella Cilmi, in D-Dur", tempo: 110,
       folge: "Intro 2x, Strophe 1 4x, Prechorus 1 2x, Refrain 1 4x, Zwischenspiel 2x, Strophe 2 4x, Prechorus 2 2x, Refrain 2 6x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song, das D-Dur braucht ein Fis aus dem Ergänzungsset. Als Shuffle klingt er gut, die Achtel triolisch. Stampfen und Klatschen geben den Rhythmus. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den Song, das D-Dur braucht ein Fis aus dem Ergänzungsset. Als Shuffle klingt er gut, die Achtel triolisch. Klatschen auf 2 und 4, im Refrain mit Patschen in Achteln. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: f, stufe: 2 },
-       { name: "Refrain", folge: f, stufe: 3 }, { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[4, null, [[0, S], [2, K], [3, K], [4, S], [6, K]]]]]]);
+       { name: "Refrain", folge: f, stufe: 3 }, { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }], { zz: 4, art: 3, chrom: true }));
   }
 
   function wakeMeUp() {                                                    // Form nach Akkordblättern (29.11.2026), Wiederholungen als Vorschlag
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Wake Me Up When September Ends“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach C-Dur versetzt", tempo: 100,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Wake Me Up When September Ends“", unter: "Akkordfolge und Ablauf des Songs von Green Day, nach C-Dur versetzt", tempo: 100,
       folge: "Intro, Strophe 1, Strophe 2, Bridge 1, Strophe 3, Zwischenspiel 3x, Strophe 4, Strophe 5, Bridge 2, Strophe 6, Solo, Strophe 7, Strophe 8, Schluss 2x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. In der Strophe läuft der Bass abwärts, das f-Moll braucht ein As aus dem Ergänzungsset. Im Solo pendelt Gsus4 mit G-Dur. Körper und Shaker spielen den Rhythmus. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. In der Strophe läuft der Bass abwärts, das f-Moll braucht ein As aus dem Ergänzungsset. Im Solo pendelt Gsus4 mit G-Dur. Körper und Shaker spielen einen Rockgroove. Die Wiederholungen sind ein Vorschlag nach Akkordblättern, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: "C | C | C | C", stufe: 1, ohne: [2] },
        { name: "Strophe", folge: "C | C/B | Am7 | C/G | F | Fm | C | C", stufe: 1 },
        { name: "Bridge", folge: "Am | Em | F | C G/B | Am | Em | F | G", stufe: 2 },
        { name: "Zwischenspiel", folge: "C | C", stufe: 1, ohne: [2] },
        { name: "Solo", folge: "Am | Em | F | C G/B | Am | Em | F | Gsus4 | G | Gsus4 | G", stufe: 2 },
-       { name: "Schluss", folge: "F | Fm | C | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[4, null, [[0, S], [1, S], [2, K], [4, S], [5, S], [6, K]]]]], ["Shaker", [[4, null, SHAKER_SCHLAG]]]]);
+       { name: "Schluss", folge: "F | Fm | C | C", stufe: 1 }], { zz: 4, art: 3, chrom: true }));
   }
 
   // Mad World: Begleitstimmen nach Ulis Notenbausteinen (eigenes Arrangement): Grundton auf 1 und 3, Zweiklang auf 2 und 4, Bass mit
@@ -10650,7 +10890,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function madWorld() {
     var form = [["Intro", "Dm G Dm G"], ["Strophe", "Dm F C G Dm F C G"], ["Refrain", "Dm G Dm G Dm G Dm G Dm G"], ["Zwischenspiel", "Dm G"]];
     var GT = { Dm: "D", G: "G", F: "F", C: "C" }, ZK = { Dm: "F+A", G: "D+H", F: "A+C'", C: "E+G" }, BS = { Dm: "D,", G: "G,", F: "F,", C: "C," };
-    var akk = [], teil = {}, grund = [], zwei = [], bass = [], leer = ". . . . . . . .";
+    // Klavierakkorde der Strophe aus Ulis Notenbausteinen (08.12.2026), auf zwei Gruppen verteilt, weil eine Hand zwei Röhren hält; D'' liegt über dem Set
+    var UNTEN = { Dm: "D+F", F: "C+F", C: "C+E", G: "D+G" }, OBEN = { Dm: "A", F: "A+C'", C: "G+C'", G: "H" };
+    // Gegenstimme der rechten Hand aus dem ersten Teil der Bausteine (Uli, 08.12.2026: „nicht die Gesangslinie“), zwei Zeilen zu je zwei Takten,
+    // das F am Ende eines G-Takts ist der Auftakt der nächsten Zeile und klingt übergebunden weiter
+    var ZEILE = [["F A E F D E C D", "H, . . . . . . F"], [". A E F D E F H,", "D . . . . . . F"]];
+    var akk = [], teil = {}, grund = [], zwei = [], bass = [], unten = [], gegen = [], leer = ". . . . . . . .";
     form.forEach(function (f) {
       f[1].split(" ").forEach(function (a, k) {
         if (!k) teil[akk.length] = f[0];
@@ -10659,15 +10904,22 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         grund.push(GT[a] + " . . . " + GT[a] + " . . .");
         zwei.push(voll ? ". . " + ZK[a] + " . . . " + ZK[a] + " ." : leer);
         bass.push(f[0] === "Strophe" ? b + " . " + b + " " + b + " . . . ." : b + " . . " + b + " " + b + " . . .");
+        unten.push(f[0] === "Strophe" ? UNTEN[a] + " . . . . . . ." : leer);
+        if (f[0] !== "Intro" && f[0] !== "Refrain") { gegen.push(f[0] === "Strophe" ? OBEN[a] + " . . . . . . ." : leer); return; }   // in der Strophe der obere Teil des Akkords
+        var z = ZEILE[Math.floor(k / 2) % 2][k % 2], n = f[1].split(" ").length;
+        if (k > 0 && k % 2 === 0 && z.charAt(0) === "F") z = "." + z.slice(1);          // übergebunden vom Auftakt
+        if (k === n - 1) z = z.replace(/ F$/, " .");                                    // am Ende des Teils kein Auftakt
+        gegen.push(z);
       });
     });
     var s = SB.neuerSatz({ titel: "Begleitsatz zu „Mad World“", unter: "Akkordfolge des Songs von Tears for Fears, nach d-Moll versetzt", zz: 4, takte: akk.length, tempo: 88, stimmen: 0 });
     s.akk = akk; Object.keys(teil).forEach(function (t) { s.teil[+t] = teil[t]; });
-    s.stimmen.push(SB.stimmeAusKurz(s, "Bass", "b", bass), SB.stimmeAusKurz(s, "Grundton", "b", grund), SB.stimmeAusKurz(s, "Zweiklang", "b", zwei));
+    s.stimmen.push(SB.stimmeAusKurz(s, "Bass", "b", bass), SB.stimmeAusKurz(s, "Grundton", "b", grund), SB.stimmeAusKurz(s, "Zweiklang", "b", zwei),
+      SB.stimmeAusKurz(s, "Akkord", "b", unten), SB.stimmeAusKurz(s, "Oberstimme", "b", gegen));   // die rechte Hand: Gegenstimme und oberer Teil der Akkorde, nie zugleich
     s.folge = "Intro, Strophe 2x, Refrain, Zwischenspiel, Strophe 2x, Refrain";
-    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Grundton auf 1 und 3, Zweiklang auf 2 und 4, der Bass mit Oktavkappe hat seinen eigenen Rhythmus. " +
-      "Intro und Zwischenspiel ohne Zweiklang. Patschen und Schnipsen bleiben leise, unter Ebenen lassen sie sich ausschalten. Tempo 88.";
-    return mitRhythmus(s, [["Körper leise", [[4, null, PATSCH_SCHNIPS]]]]);
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Grundton auf 1 und 3, Zweiklang auf 2 und 4, der Bass mit Oktavkappe im eigenen Rhythmus. " +
+      "In der Strophe klingen lange Akkorde, in Intro und Refrain spielt die Oberstimme eine Gegenstimme in Achteln. Der Körper spielt leise. Tempo 88.";
+    return mitGroove(s);
   }
 
   /* Begleitsätze nach Ulis Bausteinen (seit 29.11.2026). Übernommen sind Akkorde, Form und seine Begleitmuster, keine Melodie und kein Riff des Songs. */
@@ -10678,17 +10930,32 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var spt = SB.spt(s), teil = "", tl = SB.teile(s);
     s.stimmen.forEach(function (st) {
       if (st.art === "r") return;
+      var vorrat = SB.roehrenDerStimme(st);
+      function passend(ton, pcs) {                                         // klingt ein Ton weiter, der nicht im neuen Akkord liegt: nächster Akkordton aus den Röhren der Gruppe
+        if (!pcs) return ton;
+        return ton.map(function (p) {
+          if (pcs.indexOf(((p % 12) + 12) % 12) >= 0) return p;
+          var beste = p, abst = 99;
+          vorrat.forEach(function (q) { if (pcs.indexOf(q % 12) >= 0 && Math.abs(q - p) < abst) { beste = q; abst = Math.abs(q - p); } });
+          return beste;
+        }).filter(function (p, i, a) { return a.indexOf(p) === i; });
+      }
       tl.forEach(function (x) {
         for (var t = x.von; t < x.bis; t++) {
           var pos = plan(x.name, t, t === x.bis - 1, st, t - x.von);
           if (!pos) continue;
-          var n = Math.max(1, String(s.akk[t] || "").split(/\s+/).filter(Boolean).length), lang = spt / n;
-          for (var a = 0; a < n; a++) {
-            var von = t * spt + Math.round(a * lang), bis = t * spt + Math.round((a + 1) * lang), ton = 0;
-            for (var i = von; i < bis && !ton; i++) if (st.z[i]) ton = st.z[i];
-            for (i = von; i < bis; i++) st.z[i] = 0;
-            if (ton) pos.forEach(function (p) { var q = t * spt + p; if (q >= von && q < bis) st.z[q] = ton.slice(); });
+          var seg = ABSCHNITTE && ABSCHNITTE.get(s), ab = seg && seg[t], vorher = 0;
+          if (!ab) {                                                       // ohne gemerkte Lage: die Akkorde des Takts gleich lang
+            var n = Math.max(1, String(s.akk[t] || "").split(/\s+/).filter(Boolean).length), lang = spt / n;
+            ab = []; for (var a = 0; a < n; a++) ab.push([Math.round(a * lang), Math.round((a + 1) * lang)]);
           }
+          ab.forEach(function (x) {
+            var von = t * spt + x[0], bis = t * spt + x[1], ton = 0, i;
+            for (i = von; i < bis && !ton; i++) if (st.z[i]) ton = st.z[i];
+            for (i = von; i < bis; i++) st.z[i] = 0;
+            if (!ton && vorher) ton = passend(vorher, x[2]);               // ein Abschnitt ohne eigenen Anschlag: der Ton davor, passend zum Akkord
+            if (ton) { vorher = ton; pos.forEach(function (p) { var q = t * spt + p; if (q >= von && q < bis) st.z[q] = ton.slice(); }); }
+          });
         }
       });
     });
@@ -10735,39 +11002,36 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     ["Bass", "Unten", "Mitte", "Oben"].forEach(function (n) { s.stimmen.push(SB.stimmeAusKurz(s, n, "b", reihen[n])); });
     s.folge = "Intro, Strophe 1, Refrain 1 2x, Zwischenspiel 1, Strophe 2 2x, Refrain 2 2x, Zwischenspiel 2, Refrain 3 2x";
-    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Acht Akkorde tragen den Song, die Stimmen gehen kleine Schritte. Im Song ist das Intro frei im Tempo. Das E7 braucht ein Gis aus dem Ergänzungsset. Ab der Strophe stampfen und klatschen alle, im Refrain mit Shaker. Die Wiederholungen sind ein Vorschlag.";
-    return mitRhythmus(s, [["Körper", [[8, null, STAMPF_KLATSCH]]], ["Shaker", [[16, null, SHAKER_ACHTEL]]]]);
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Acht Akkorde tragen den Song, die Stimmen gehen kleine Schritte. Im Song ist das Intro frei im Tempo. Das E7 braucht ein Gis aus dem Ergänzungsset. Körper und Shaker spielen einen Discogroove mit Stampfen auf jedem Schlag. Die Wiederholungen sind ein Vorschlag.";
+    return mitGroove(s);
   }
 
   function zombie() {                                                      // Form nach Akkordblättern und Kursübersicht (29.11.2026)
     var f = "Am | Fmaj7 | C | G/H";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Zombie“", unter: "Akkordfolge und Ablauf des Songs von Dolores O’Riordan, nach a-Moll versetzt", tempo: 84,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Zombie“", unter: "Akkordfolge und Ablauf des Songs von Dolores O’Riordan, nach a-Moll versetzt", tempo: 84,
       folge: "Intro 4x, Strophe 1 4x, Refrain 1 4x, Zwischenspiel 2x, Strophe 2 4x, Refrain 2 4x, Solo 4x, Schluss 2x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, das Grundset reicht. Stampfen und Klatschen geben den Takt, das Tamburin spielt auf 2 und 4. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen den ganzen Song, das Grundset reicht. Der Körper spielt einen Rockgroove, im Refrain mit Tamburin. Die Wiederholungen sind ein Vorschlag, prüfen Sie sie an der Aufnahme." },
       [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 3 },
-       { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }, { name: "Schluss", folge: f, stufe: 1 }], { zz: 4, art: 3 }),
-      [["Körper", [[4, null, STAMPF_KLATSCH]]], ["Tamburin", [[8, null, [[2, TA], [6, TA]]]]]]);
+       { name: "Zwischenspiel", folge: f, stufe: 1, ohne: [2] }, { name: "Solo", folge: f, stufe: 2 }, { name: "Schluss", folge: f, stufe: 1 }], { zz: 4, art: 3 }));
   }
 
   function allApologies() {
     var c = "C | C | C | C";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „All Apologies“", unter: "Akkordfolge und Ablauf des Songs von Kurt Cobain, nach C-Dur versetzt", tempo: 114,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „All Apologies“", unter: "Akkordfolge und Ablauf des Songs von Kurt Cobain, nach C-Dur versetzt", tempo: 114,
       folge: "Intro, Strophe 1 5x, Refrain, Strophe 2 4x, Refrain, Strophe 3 4x, Schluss 5x",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Schluss liegen auf C-Dur, der Refrain wechselt nach F und G. Im Schluss treibt die Begleitung in Stufe 3. Das Grundset reicht. Stampfen und Klatschen geben den Takt. Tempo 114 ist ein Vorschlag." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Schluss liegen auf C-Dur, der Refrain wechselt nach F und G. Im Schluss treibt die Begleitung in Stufe 3. Das Grundset reicht. Körper und Patschen spielen einen Rockgroove. Tempo 114 ist ein Vorschlag." },
       [{ name: "Intro", folge: c, stufe: 1, ohne: [2] }, { name: "Strophe", folge: c, stufe: 1 }, { name: "Refrain", folge: "F | F | F | F | F | F | G | G | G | G", stufe: 2 },
-       { name: "Schluss", folge: c, stufe: 3 }], { zz: 4, art: 3 }),
-      [["Körper", [[4, null, STAMPF_KLATSCH]]]]);
+       { name: "Schluss", folge: c, stufe: 3 }], { zz: 4, art: 3 }));
   }
 
   function allesNurGeklaut() {                                             // nach Ulis Akkordblatt (29.11.2026), je Akkord ein Takt wie beim Einlesen
     var z = "Am | F | Am | F";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Alles nur geklaut“", unter: "Akkordfolge und Ablauf des Songs von Die Prinzen, nach a-Moll versetzt", tempo: 112,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Alles nur geklaut“", unter: "Akkordfolge und Ablauf des Songs von Die Prinzen, nach a-Moll versetzt", tempo: 112,
       folge: "Intro, Strophe 1, Refrain, Strophe 2, Refrain, Strophe 3, Refrain, Zwischenspiel, Bridge, Refrain",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Je Akkord ein Takt. Bleibt der Song länger auf einem Akkord, passen Sie den Ablauf an. Das E-Dur braucht ein Gis aus dem Ergänzungsset. Stampfen und Klatschen geben den Takt." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Je Akkord ein Takt. Bleibt der Song länger auf einem Akkord, passen Sie den Ablauf an. Das E-Dur braucht ein Gis aus dem Ergänzungsset. Stampfen und Klatschen, ab der zweiten Stufe mit Patschen, am Ende jedes Teils ein Fill." },
       [{ name: "Intro", folge: z, stufe: 1, ohne: [2] }, { name: "Strophe", folge: "Am | C | G | Am | C | G | F | C | F | C | F | C | E", stufe: 1 },
        { name: "Refrain", folge: "Am | F | Am | F | C | G | F | E | G | E | Am | G | E | Am", stufe: 2 }, { name: "Zwischenspiel", folge: z, stufe: 1, ohne: [2] },
-       { name: "Bridge", folge: "Am | C | G | F | Am | C | G | E", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[4, null, STAMPF_KLATSCH]]]]);
+       { name: "Bridge", folge: "Am | C | G | F | Am | C | G | E", stufe: 2 }], { zz: 4, art: 3, chrom: true }));
   }
 
   function heyThereDelilah() {
@@ -10789,8 +11053,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     s.akk = akk; Object.keys(teil).forEach(function (t) { s.teil[+t] = teil[t]; });
     s.stimmen.push(SB.stimmeAusKurz(s, "Zweiklang", "b", z), SB.stimmeAusKurz(s, "Bass", "b", g));
     s.folge = "Strophe 1 2x, Refrain, Strophe 2 2x, Refrain, Strophe 3 2x, Refrain, Schluss";
-    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Wie beim Zupfen der Gitarre: der Bass auf den Schlägen, der Zweiklang genau dazwischen. Erst jede Gruppe allein, dann zusammen. Die Bridge fehlt. Schnipsen auf 2 und 4 bleibt leise. Das Grundset reicht. Tempo 104 ist ein Vorschlag.";
-    return mitRhythmus(s, [["Körper leise", [[0, null, [[2, SN], [6, SN]]]]]]);
+    s.ablauf = "Nur Begleitung, die Klasse singt dazu. Wie beim Zupfen der Gitarre: der Bass auf den Schlägen, der Zweiklang genau dazwischen. Erst jede Gruppe allein, dann zusammen. Die Bridge fehlt. Der Körper spielt leise und wird im Refrain dichter. Das Grundset reicht. Tempo 104 ist ein Vorschlag.";
+    return mitGroove(s);
   }
 
   function watermelonSugar() {                                             // nach Ulis Vorlage (29.11.2026): Röhren, Rhythmus je Teil und Körper stehen fest im Satz
@@ -10817,12 +11081,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   function majorTom() {                                                    // Form nach Ulis Notenseite (29.11.2026), Strophe 5 ist kürzer
     var str = "Em | Em | Am | D | Em | Em | Am | D | C | Am | Em | Em";
-    return mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Major Tom“", unter: "Akkordfolge und Ablauf des Songs von Peter Schilling, in e-Moll", tempo: 88,
+    return mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Major Tom“", unter: "Akkordfolge und Ablauf des Songs von Peter Schilling, in e-Moll", tempo: 88,
       folge: "Strophe 1, Strophe 2, Überleitung 1, Refrain 1, Strophe 3, Strophe 4, Überleitung 2, Refrain 2, Strophe 5, Strophe 6, Überleitung 3, Refrain 3, Coda 4x",
       hinweis: "Nur Begleitung, die Klasse singt dazu. In den zwei Takten vor dem Refrain schweigen die Röhren. Strophe 5 hat nur vier Takte. Die Coda lässt sich beliebig wiederholen. Das D-Dur braucht ein Fis aus dem Ergänzungsset. Tempo 88 ist ein Vorschlag." },
       [{ name: "Strophe", folge: str, stufe: 1 }, { name: "Strophe 5", folge: "Em | Em | Am | D", stufe: 1 }, { name: "Überleitung", folge: "- | -", stufe: 1 },
-       { name: "Refrain", folge: "G | D | Am | C | G | D | Am | C | Em | Em", stufe: 2 }, { name: "Coda", folge: "G | D | Am | C D", stufe: 2 }], { zz: 4, art: 3, chrom: true }),
-      [["Körper", [[0, 16, PATSCH_SCHNIPS], [18, null, STAMPF_KLATSCH]]]]);
+       { name: "Refrain", folge: "G | D | Am | C | G | D | Am | C | Em | Em", stufe: 2 }, { name: "Coda", folge: "G | D | Am | C D", stufe: 2 }], { zz: 4, art: 3, chrom: true }));
   }
 
   function rockMeAmadeus() {                                               // Form nach Ulis Notenseite (29.11.2026): acht Takte tragen Intro, Strophe und Refrain
@@ -10832,36 +11095,50 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       hinweis: "Nur Begleitung, die Klasse singt und rappt dazu. Acht Takte tragen den ganzen Song. Im Intro klingt jeder Akkord einmal, in der Strophe auf 1 und 2, im Refrain auf jedem Schlag. Das Grundset reicht. Tempo 88 und die Wiederholungen sind ein Vorschlag." },
       [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Refrain", folge: f, stufe: 2 }], { zz: 4, art: 3 });
     neuRhythmisch(s, function (teil) { return teil === "Intro" ? [0] : teil === "Strophe" ? [0, 2] : [0, 2, 4, 6]; });
-    return mitRhythmus(s, [["Körper", [[8, 16, PATSCH_SCHNIPS], [16, null, STAMPF_KLATSCH]]]]);
+    return mitGroove(s);
   }
 
-  function losingMyReligion() {                                            // Form nach Ulis Notenseite (29.11.2026), Intro nach der Aufnahme, Schlagmuster nach Ulis Blatt (02.12.2026)
-    var str = "Am | Am | Em | Em | Am | Am | Em | Em | Am | Am | Em | Em | Dm | Dm | G | G", b = "F | F | Am | Am | F | Dm | Am";
-    var s = mitRhythmus(songAusTeilen({ titel: "Begleitsatz zu „Losing My Religion“", unter: "Akkordfolge und Ablauf des Songs von R.E.M., in a-Moll", tempo: 125,
-      folge: "Intro, Strophe 1, Refrain 1, Teil B, Strophe 2, Strophe 3, Teil C 1, Refrain 2, Teil C 2, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe und Refrain haben dieselben Akkorde. Im Refrain und in Teil B und C schlagen Mittel- und Oberstimme ein Muster mit Synkopen über zwei Takte, der Bass hält den Schlag. Das Grundset reicht. Tempo 125 und die Wiederholungen sind ein Vorschlag." },
-      [{ name: "Intro", folge: "F | Dm G | Am | Am | F | Dm G | Am | G", stufe: 1, ohne: [2] }, { name: "Strophe", folge: str, stufe: 1 }, { name: "Refrain", folge: str, stufe: 2 },
-       { name: "Teil B", folge: b + " | G", stufe: 2 }, { name: "Teil C", folge: b + " | Am | C | Dm | C | Dm G", stufe: 2 }, { name: "Schluss", folge: "Am", stufe: 1 }], { zz: 4, art: 3 }),
-      [["Körper", [[8, 24, PATSCH_SCHNIPS], [24, 60, STAMPF_KLATSCH]]]]);
-    // Schlagmuster der Vorlage in Achteln, eine übergebundene Achtel bekommt keinen neuen Schlag. Der Bass behält sein Muster aus dem Assistenten.
-    var EINS = [0, 2, 4, 5, 7], ZWEI = [1, 2, 5, 6], PUNKT = [0, 3, 4, 7], LANG = [0, 3, 4, 5, 7], KURZ = [1, 2];
+  function losingMyReligion() {                                            // Form, Akkorde und Schlagmuster nach Ulis Blättern (08.12.2026, ersetzt die Fassungen vom 29.11. und 02.12.)
+    // Die Tabulaturen zu Bridge und Ending sind Riffs des Songs und fehlen. Fsus2 und Am7 färben den vierten Schlag, im Original kehrt der Akkord auf 4+ zurück.
+    var ref = "F % % Fsus2 | F | Am % % Am7 | Am | F % % Fsus2 | F | Am % % G | G";
+    var str = "Am | Am | Em | Em | Am | Am | Em | Em | Am | Am | Em | Em | Dm | Dm | G | G";
+    var s = mitGroove(songAusTeilen({ titel: "Begleitsatz zu „Losing My Religion“", unter: "Akkordfolge und Ablauf des Songs von R.E.M., in a-Moll", tempo: 125,
+      folge: "Intro, Strophe 1, Strophe 2, Refrain 1, Strophe 3, Strophe 4, Refrain 2, Bridge, Strophe 5, Schlussrefrain, Ending 8x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Mittel- und Oberstimme schlagen in Strophe und Refrain je ein Muster mit Synkopen über zwei Takte, der Bass spielt auf 1 und 3. " +
+        "Fsus2 und Am7 färben den vierten Schlag. Das Grundset reicht. Körper und Patschen spielen einen Folkgroove." },
+      [{ name: "Intro", folge: ref, stufe: 1 }, { name: "Strophe", folge: str, stufe: 1 }, { name: "Refrain", folge: ref, stufe: 3 },
+       { name: "Bridge", folge: "Am | Am | G | G | F | F | G | G | C | Dm | C | Dm", stufe: 2 },
+       { name: "Schlussrefrain", folge: "F % % Fsus2 | F | Am % % Am7 | Am | F % % Fsus2 | F | Am % % Am7 | Am | F % % Fsus2 | F | Am % % Am7 | Am | F % % Fsus2 | F | Am | G", stufe: 3 },
+       { name: "Ending", folge: "Am", stufe: 2 }, { name: "Schluss", folge: "Am", stufe: 1 }], { zz: 4, art: 3 }));
+    // Schlagmuster der Blätter in Achteln. Eine übergebundene Achtel bekommt keinen neuen Schlag, deshalb bleibt der zweite G-Takt der Strophe frei.
+    var S1 = [0, 2, 4, 5, 7], S2 = [1, 2, 5, 6], PUNKT = [0, 3, 4, 7], R1 = [0, 3, 4, 6, 7], R2 = [1, 2], VOR = [0, 2, 4, 5, 7];
     return neuRhythmisch(s, function (teil, t, letzter, st, i) {
-      if (st.name === "Bass") return null;
-      if (teil === "Refrain") return i === 15 ? [] : i % 2 ? ZWEI : i < 12 ? EINS : PUNKT;   // Am und Em im Wechsel der beiden Takte, Dm und G punktiert, der letzte Takt klingt aus
-      if (teil === "Teil B" || teil === "Teil C") return i > 7 ? null : i === 7 ? [0] : i === 6 ? [0, 2, 4, 5] : i % 2 ? KURZ : LANG;
+      var bass = st.name === "Bass";
+      if (teil === "Schluss") return [0];
+      if (teil === "Ending") return bass ? [0, 4] : [0, 2, 4, 6];
+      if (teil === "Strophe") return bass ? (i === 15 ? [0] : [0, 4]) : i === 15 ? [] : i % 2 ? S2 : i >= 12 ? PUNKT : S1;
+      if (teil === "Intro" || teil === "Refrain") return bass ? (i === 7 ? [0] : [0, 4]) : i === 6 ? VOR : i === 7 ? [] : i % 2 ? R2 : R1;   // Am mit G auf 4+, dann klingt G
+      if (teil === "Schlussrefrain") return bass ? [0, 4] : i === 14 ? [0, 2, 4, 5] : i === 15 ? PUNKT : i % 2 ? R2 : R1;
+      if (teil === "Bridge") return bass ? [0, 4] : i < 8 ? (i % 2 ? S2 : S1) : [0, 4];                        // „That was just a dream“ in Halben
       return null;
     });
   }
+
 
   function snowman() {                                                     // Form nach Ulis Notenseiten (30.11.2026): Wiederholung mit erstem und zweitem Schluss
     var str = "Dm | Dm | G | G/D | C | C | Am | Am";                          // acht Takte, in der Strophe zweimal
     var s = songAusTeilen({ titel: "Begleitsatz zu „Snowman“", unter: "Akkordfolge und Ablauf des Songs von Sia, nach C-Dur versetzt", tempo: 70,
       folge: "Intro, Strophe 1 2x, Prechorus 1, Refrain 1, Postchorus 1, Zwischenspiel, Strophe 2 2x, Prechorus 2, Refrain 2, Postchorus 2, Schluss",
-      hinweis: "Nur Begleitung, die Klasse singt dazu. Gezählt wird in zwei Schlägen je Takt. Für E-Dur und E7 braucht der Satz ein Gis aus dem Ergänzungsset. Den letzten Akkord schlagen alle gemeinsam an. In Des-Dur, einen Halbton höher, braucht der Satz Des, Es, Ges, As und B." },
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Gezählt wird in zwei Schlägen je Takt. Ab dem Prechorus schlagen Mittel- und Oberstimme auf 1, 3, 4, 5 und 6. " +
+        "E-Dur und E7 brauchen ein Gis aus dem Ergänzungsset. In Des-Dur, einen Halbton höher, braucht der Satz Des, Es, Ges, As und B." },
       [{ name: "Intro", folge: "C | C | C | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: str, stufe: 1 },
        { name: "Prechorus", folge: "E | Am | G G/H | C | E | Am | Fmaj7 | G7", stufe: 2 },
        { name: "Refrain", folge: "C | E7 | Am | F | C | E | Am | F", stufe: 2 }, { name: "Postchorus", folge: "C | E | Am | F | C | E | Am | F6", stufe: 3 },
        { name: "Zwischenspiel", folge: "C | C | C | C", stufe: 1, ohne: [2] }, { name: "Schluss", folge: "C | C | C | C", stufe: 1, ohne: [2] }], { zz: 6, art: 3, chrom: true });
+    neuRhythmisch(s, function (teil, t, letzter, st) {                    // Schlagmuster nach Ulis Bild (08.12.2026): ab, auf, ab, ab, ab, die Vier betont
+      if (st.name === "Bass" || ["Prechorus", "Refrain", "Postchorus"].indexOf(teil) < 0) return null;
+      return [0, 2, 3, 4, 5];
+    });
     var spt = SB.sptVon(6), t0 = (s.takte - 1) * spt;                    // letzter Takt: ein gemeinsamer Schlag auf der Eins
     s.stimmen.forEach(function (st) {
       var da = 0;
@@ -10950,46 +11227,170 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return mitRhythmus(s, [["Körper", [[0, null, groove]]]]);
   }
 
+  /* Begleitsätze nach Ulis Blättern vom 08.12.2026 (Beta 26). Übernommen sind Akkorde, Form und Ablauf, keine Melodie und kein Text.
+     Herkunft der Tempi in QUELLEN_NOTIZEN.md. Ein 12/8-Takt steht als zwei 6/8-Takte da. */
+  function perfect() {                                                     // Akkordblatt: Intro, Strophe, Prechorus, Refrain, Zwischenspiel und Outro
+    return songAusTeilen({ titel: "Begleitsatz zu „Perfect“", unter: "Akkordfolge und Ablauf des Songs von Ed Sheeran, nach C-Dur versetzt", tempo: 63,
+      folge: "Intro 2x, Strophe 1 2x, Prechorus 1, Refrain 1 4x, Turnaround, Strophe 2 2x, Prechorus 2, Refrain 2 4x, Zwischenspiel, Refrain 3 4x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Das Original steht im 12/8-Takt, hier je zwei 6/8-Takte, gezählt in zwei Schlägen. " +
+        "Im Refrain wechselt der Akkord in jedem Takt. Das Grundset reicht. In As-Dur, vier Halbtöne tiefer, braucht der Satz As, B, Des und Es." },
+      [{ name: "Intro", folge: "C | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: "C | C | Am | Am | F | F | G | G", stufe: 1 },
+       { name: "Prechorus", folge: "C | C | Am | Am | F | F | C | G | C | C | Am | Am | F | F | G | G", stufe: 2 },
+       { name: "Refrain", folge: "Am | F | C | G", stufe: 3 }, { name: "Turnaround", folge: "C G/H | Am G | F | G", stufe: 2 },
+       { name: "Zwischenspiel", folge: "C | C | C | C | Am | Am | Am | Am | F | F | F | F | G | G | G | G", stufe: 1, ohne: [2] },
+       { name: "Schluss", folge: "C/E | F | Gsus4 | G | C G/H | Am G | F | G | C", stufe: 1 }], { zz: 6, art: 3 });
+  }
+
+  function letHerGo() {                                                    // Akkordblatt mit Tab des Intros; die Teile haben sieben Takte mit je einem Akkord
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Let Her Go“", unter: "Akkordfolge und Ablauf des Songs von Passenger, nach C-Dur versetzt", tempo: 75,
+      folge: "Intro 2x, Refrain 1 2x, Zwischenspiel (Strophe), Strophe 1 2x, Refrain 2 2x, Strophe 2 2x, Refrain 3 2x, Bridge, Interlude, Refrain 4 2x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Refrain und Strophe haben je sieben Takte und laufen zweimal. Im Schluss schlagen alle nur auf die Eins, " +
+        "danach singt die Klasse ohne Begleitung zu Ende. Das Grundset reicht. In G-Dur, fünf Halbtöne tiefer, braucht der Satz ein Fis." },
+      [{ name: "Intro", folge: "Fmaj7 % % G6 | Am % G6 % | Fmaj7 % % G6 | Am % % G6", stufe: 1, ohne: [2] },
+       { name: "Refrain", folge: "F | C | G | Am | F | C | G", stufe: 2 }, { name: "Strophe", folge: "Am | F | G | Em | Am | F | G", stufe: 1 },
+       { name: "Bridge", folge: "Am | F | G | Am | F | G | Am | F | G | Em", stufe: 2 }, { name: "Interlude", folge: "Am | F | G", stufe: 1, ohne: [2] },
+       { name: "Schluss", folge: "F | C | G | Am | F | C | G", stufe: 1 }], { zz: 4, art: 3 });
+    return neuRhythmisch(s, function (teil) { return teil === "Schluss" ? [0] : null; });
+  }
+
+  function riptide() {                                                     // Akkordblatt: Am und G je zwei Schläge, dann C; vor dem Schluss ein Prechorus mit einzelnen Schlägen
+    var f = "Am G | C";
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Riptide“", unter: "Akkordfolge und Ablauf des Songs von Vance Joy, nach C-Dur versetzt", tempo: 102,
+      folge: "Intro 2x, Strophe 1 4x, Prechorus 1 2x, Refrain 1 4x, Strophe 2 4x, Prechorus 2 2x, Refrain 2 4x, Zwischenspiel, Bridge, Stopp 2x, " +
+        "Refrain 3 4x, Refrain 4 4x, Refrain 5 5x, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Zwei Takte tragen fast den ganzen Song, Am und G mit je zwei Schlägen, dann C. Im Teil Stopp " +
+        "schlägt jede Stimme ihren Akkord nur einmal an. Das Grundset reicht. In Des-Dur, einen Halbton höher, braucht der Satz Des, Es, Ges, As und B." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: f, stufe: 2 },
+       { name: "Refrain", folge: f, stufe: 3 }, { name: "Zwischenspiel", folge: "C | C | C | C", stufe: 1, ohne: [2] },
+       { name: "Bridge", folge: "Am | G | C | Fmaj7 | Am | G | C | Fmaj7", stufe: 2 }, { name: "Stopp", folge: f, stufe: 1 }, { name: "Schluss", folge: "C", stufe: 1 }],
+      { zz: 4, art: 3 });
+    return neuRhythmisch(s, function (teil, t) {
+      if (teil !== "Stopp" && teil !== "Schluss") return null;
+      return String(s.akk[t] || "").split(/\s+/).filter(Boolean).length > 1 ? [0, 4] : [0];
+    });
+  }
+
+  function canYouFeel() {                                                  // Notenseiten in B-Dur, Uli wünscht C-Dur (08.12.2026); F7sus steht als Gsus4 da
+    return songAusTeilen({ titel: "Begleitsatz zu „Can You Feel the Love Tonight“", unter: "Akkordfolge und Ablauf des Songs von Elton John und Tim Rice, nach C-Dur versetzt", tempo: 72,
+      folge: "Intro, Strophe 1, Refrain 1, Zwischenspiel (Intro), Strophe 2, Refrain 2, Schluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Die Akkorde wechseln oft auf der Drei, im Refrain auch auf jedem Schlag. Der Satz braucht B und Fis " +
+        "aus dem Ergänzungsset. Der Schluss wiederholt die letzten vier Takte des Refrains. In B-Dur, zwei Halbtöne tiefer, braucht er B, Es und As." },
+      [{ name: "Intro", folge: "C G/H | F/A C/G | F C/E | G/H C Dm7 C/E", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "F C/E | F C/E | F C/E | Dm7 G/H | F C/E | F C/E | F Am | Bb G", stufe: 1 },
+       { name: "Refrain", folge: "C G/H | Am F | C F D/F# | G | F C/E | Am Am/G F % | Dm C/E F D/F# | G | C G/H | Am F | C F D/F# | G | F C/E | Am Am/G F % | " +
+         "Dm C/E F Gsus4 | F/C C", stufe: 2 },
+       { name: "Schluss", folge: "F C/E | Am Am/G F % | Dm C/E F Gsus4 | F/C C", stufe: 1 }], { zz: 4, art: 3, chrom: true });
+  }
+
+  function aMillionDreams() {                                              // zweistimmiger Chorsatz bis zum ersten Refrain, von G- nach C-Dur; add9 und 11 als Dreiklang und Septakkord
+    return songAusTeilen({ titel: "Begleitsatz zu „A Million Dreams“", unter: "Akkordfolge und Ablauf des Songs von Benj Pasek und Justin Paul aus „The Greatest Showman“, nach C-Dur versetzt", tempo: 74,
+      folge: "Intro, Strophe 1 2x, Prechorus 1 2x, Refrain 1 2x, Refrainschluss",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Der Satz reicht bis zum ersten Refrain, weitere Teile lassen sich unter Ablauf eintragen. " +
+        "In Prechorus und Refrain wechseln einige Akkorde auf der Drei. Das Grundset reicht. In G-Dur, fünf Halbtöne tiefer, braucht der Satz ein Fis." },
+      [{ name: "Intro", folge: "C | G/H | Am7 | F | C | G/H | F | F", stufe: 1, ohne: [2] }, { name: "Strophe", folge: "C | G/H | Am7 | F | C | G/H | F | F", stufe: 1 },
+       { name: "Prechorus", folge: "G | Am7 G | F | F | G | Am7 C/E | F | F", stufe: 2 },
+       { name: "Refrain", folge: "C Dm/C | C | G F/G | G | Dm7 | Dm7 C/E | F | F", stufe: 3 }, { name: "Refrainschluss", folge: "Am7 | Am7 | C", stufe: 2 }],
+      { zz: 4, art: 3 });
+  }
+
+  function flowers() {                                                     // Leadsheet, Stufenblatt und Songaufbau aus Ulis Material (08.12.2026), in a-Moll wie das Original
+    var f = "Am | Dm | G | C";
+    return songAusTeilen({ titel: "Begleitsatz zu „Flowers“", unter: "Akkordfolge und Ablauf des Songs von Miley Cyrus, in a-Moll", tempo: 118,
+      folge: "Intro, Strophe 1 2x, Prechorus 1, Refrain 1, Postchorus 1, Strophe 2 2x, Prechorus 2, Refrain 2, Postchorus 2 2x, Refrain 3, Refrainschluss, Postchorus 3 2x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe, Refrain und Postchorus laufen über die Stufen I, IV, VII und III, der Prechorus endet auf E7, " +
+        "der Refrain mit F und E7. Im letzten Refrain kommen F und E7 zweimal. E7 braucht ein Gis." },
+      [{ name: "Intro", folge: "Cmaj7 | Cmaj7", stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: "Am | Dm | E7 | E7", stufe: 2 },
+       { name: "Refrain", folge: "Am | Dm | G | C % % C/H | " + f + " | " + f + " | F | E7", stufe: 3 }, { name: "Postchorus", folge: f, stufe: 2 },
+       { name: "Refrainschluss", folge: "F | E7", stufe: 3 }], { zz: 4, art: 3, chrom: true });
+  }
+
+  function tearsInHeaven() {                                               // Notenseiten in A-Dur (08.12.2026), nach C-Dur versetzt; E7sus steht als Gsus4 da, vorgezogene Akkorde auf der Zählzeit
+    return songAusTeilen({ titel: "Begleitsatz zu „Tears in Heaven“", unter: "Akkordfolge und Ablauf des Songs von Eric Clapton und Will Jennings, nach C-Dur versetzt", tempo: 80,
+      folge: "Intro, Strophe 1, Teil B 1, Zwischenspiel (Intro), Strophe 2, Teil B 2, Zwischenspiel (Intro), Bridge, Solo (Strophe), Teil B 3, Zwischenspiel (Intro), " +
+        "Strophe 3, Teil B 4, Schluss (Intro)",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Der Bass läuft oft stufenweise abwärts. Der Satz braucht Gis, B, Cis und Es aus dem Ergänzungsset, " +
+        "die Bridge wechselt nach B-Dur. In A-Dur, drei Halbtöne tiefer, braucht er Cis, Fis, Gis und Ais." },
+      [{ name: "Intro", folge: "C G/H | Am C/G | F/A Gsus4 G7 | C", stufe: 1, ohne: [2] },
+       { name: "Strophe", folge: "C G/H | Am Am/G | F/A C/G | G | C G/H | Am Am/G | F/A C/G | G", stufe: 1 },
+       { name: "Teil B", folge: "Am | E/G# | Gm6 | A | Dm | Gsus4", stufe: 2 },
+       { name: "Bridge", folge: "Eb Dm | Cm F/A | Bb F/A | Gm F/A Bb | Eb Dm | Cm F/A | Bb F/A | G", stufe: 2 }], { zz: 4, art: 3, chrom: true });
+  }
+
+  function oyeComoVa() {                                                   // Buchseite mit Leadsheet und Percussion-Pattern (08.12.2026): Am7 und D9 im Wechsel, Viertel 122
+    var v = "Am7 | D9 | Am7 | D9";
+    var s = songAusTeilen({ titel: "Begleitsatz zu „Oye Como Va“", unter: "Akkordfolge und Ablauf des Songs von Tito Puente, in a-Moll", tempo: 122,
+      folge: "Intro, Interlude 1 2x, Break, Chorus 2x, Interlude 2 4x",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Zwei Akkorde im Wechsel tragen den Song, D9 braucht ein Fis. Die Klanghölzer spielen die Clave 3 + 3 + 2, " +
+        "der Körper einen Cha-Cha-Groove mit Rückschlag auf 2+ und 4. Weitere Teile lassen sich unter Ablauf eintragen." },
+      [{ name: "Intro", folge: "Am/G | Am/F# | Am/G | Am/F#", stufe: 1, ohne: [2] }, { name: "Interlude 1", folge: v, stufe: 1 }, { name: "Break", folge: v, stufe: 2 },
+       { name: "Chorus", folge: v, stufe: 3 }, { name: "Interlude 2", folge: v, stufe: 2 }], { zz: 4, art: 3, chrom: true });
+    mitGroove(s);
+    return mitRhythmus(s, [["Klanghölzer", [[0, null, [[0, KH], [3, KH], [6, KH]]]]]]);   // Clave der Buchseite: punktierte Viertel, punktierte Viertel, Viertel
+  }
+
+  function kannMichHoeren() {                                              // Leadsheet in Es-Dur, Viertel 74, Form aus Ulis vier Notenseiten (08.12.2026)
+    var f = "C | G | Am | F";
+    return songAusTeilen({ titel: "Begleitsatz zu „Kann mich irgendjemand hör’n?“", unter: "Akkordfolge und Ablauf des Songs aus dem Film „Die Schule der magischen Tiere 2“, nach C-Dur versetzt", tempo: 74,
+      folge: "Intro, Strophe 1 2x, Prechorus 1, Refrain 1, Strophe 2 2x, Prechorus 2, Refrain 2",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Vier Akkorde tragen Intro, Strophe und Refrain, der Prechorus pendelt zwischen G und F. " +
+        "Der Refrain endet mit zwei Takten C. Das Grundset reicht. In Es-Dur, drei Halbtöne höher, braucht der Satz Es, As und B." },
+      [{ name: "Intro", folge: f, stufe: 1, ohne: [2] }, { name: "Strophe", folge: f, stufe: 1 }, { name: "Prechorus", folge: "G | F | G | F", stufe: 2 },
+       { name: "Refrain", folge: f + " | " + f + " | " + f + " | C | C", stufe: 3 }], { zz: 4, art: 3 });
+  }
+
   [
-    { name: "Begleitsatz zu „Dance Monkey“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: danceMonkey },
-    { name: "Begleitsatz zu „Anyone for You“", text: "Sechs Formteile mit ganzem Ablauf, nur Begleitung", bau: anyoneForYou },
-    { name: "Begleitsatz zu „Houdini“", text: "Sieben Formteile mit ganzem Ablauf, nur Begleitung", bau: houdini },
-    { name: "Begleitsatz zu „Last Christmas“", text: "Drei Gruppen mit je zwei Röhren, Teil A und B mit Ablauf", bau: lastChristmas },
-    { name: "Begleitsatz zu „Africa“", text: "2/4-Takt, Riff, Strophe in C-Dur, Refrain in B-Dur", bau: africa },
-    { name: "Begleitsatz zu „Boulevard of Broken Dreams“", text: "Zwei Takte tragen Intro, Strophe und Bridge, dazu der Refrain", bau: boulevard },
-    { name: "Begleitsatz zu „Happy“", text: "Leere Quinten in Strophe und Bridge, Refrain mit drei Akkorden", bau: happy },
-    { name: "Begleitsatz zu „Hallelujah“", text: "6/8-Takt, Strophe und Refrain, ein Gis", bau: hallelujah },
-    { name: "Begleitsatz zu „Stand by Me“", text: "Acht Takte für den ganzen Song, vier Akkorde", bau: standByMe },
-    { name: "Begleitsatz zu „The Lion Sleeps Tonight“", text: "Vier Takte mit drei Akkorden, zwei Teile", bau: lionSleeps },
-    { name: "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“", text: "Strophe und Refrain mit drei Akkorden", bau: stillHaventFound },
-    { name: "Begleitsatz zu „Always on My Mind“", text: "Strophe, Refrain und Bridge mit ganzem Ablauf", bau: alwaysOnMyMind },
-    { name: "Begleitsatz zu „Angels“", text: "Strophe, Bridge, Refrain und Solo, ein B", bau: angels },
-    { name: "Begleitsatz zu „Apologize“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: apologize },
-    { name: "Begleitsatz zu „Down Under“", text: "Strophe und Refrain mit ganzem Ablauf", bau: downUnder },
-    { name: "Begleitsatz zu „(Everything I Do) I Do It for You“", text: "Strophe, B-Teil, Bridge und Solo mit ganzem Ablauf", bau: everythingIDo },
-    { name: "Begleitsatz zu „Nothing Else Matters“", text: "6/8-Takt, Strophe, Refrain und Solo, Fis und Gis", bau: nothingElseMatters },
-    { name: "Begleitsatz zu „Somethin’ Stupid“", text: "Strophe, Refrain und Bridge mit Zwischentönen", bau: somethinStupid },
-    { name: "Begleitsatz zu „Summer Wine“", text: "Zwei Teile im Wechsel, sieben Strophen, drei Akkorde", bau: summerWine },
-    { name: "Begleitsatz zu „Sweet About Me“", text: "Vier Akkorde in fünf Formteilen, ein Fis", bau: sweetAboutMe },
-    { name: "Begleitsatz zu „Wake Me Up When September Ends“", text: "Strophe, Bridge und Solo mit ganzem Ablauf, ein As", bau: wakeMeUp },
-    { name: "Begleitsatz zu „Mad World“", text: "Grundton, Zweiklang und Bass im eigenen Rhythmus", bau: madWorld },
-    { name: "Begleitsatz zu „Jein“", text: "Vier Takte tragen den Song, Refrain im Rhythmus 3 + 3 + 2", bau: jein },
-    { name: "Begleitsatz zu „I Will Survive“", text: "Acht Akkorde in vier Formteilen, Stimmen in kleinen Schritten", bau: iWillSurvive },
-    { name: "Begleitsatz zu „Zombie“", text: "Sechs Formteile mit ganzem Ablauf, das Grundset reicht", bau: zombie },
-    { name: "Begleitsatz zu „All Apologies“", text: "Drei Akkorde, Strophe, Refrain und Schluss", bau: allApologies },
-    { name: "Begleitsatz zu „Hey There Delilah“", text: "Grundton und Zweiklang im Wechsel wie beim Zupfen", bau: heyThereDelilah },
-    { name: "Begleitsatz zu „Alles nur geklaut“", text: "Fünf Formteile mit ganzem Ablauf, ein Gis", bau: allesNurGeklaut },
-    { name: "Begleitsatz zu „Watermelon Sugar“", text: "Vier Gruppen mit je zwei Röhren, Körper mit Brust, ein B", bau: watermelonSugar },
-    { name: "Begleitsatz zu „Major Tom“", text: "Strophe, Refrain und Coda mit ganzem Ablauf, ein Fis", bau: majorTom },
-    { name: "Begleitsatz zu „Rock me Amadeus“", text: "Acht Takte für den ganzen Song, Rhythmus je Teil", bau: rockMeAmadeus },
-    { name: "Begleitsatz zu „Losing My Religion“", text: "Strophe ruhig, Refrain mit Schlagmuster über zwei Takte, das Grundset reicht", bau: losingMyReligion },
-    { name: "Begleitsatz zu „Snowman“", text: "6/8-Takt, Strophe, Prechorus, Refrain und Postchorus, ein Gis", bau: snowman },
-    { name: "Begleitsatz zu „Knockin’ on Heaven’s Door“", text: "Vier Takte tragen den Song, Schlagmuster im Refrain, ein Fis", bau: knockinOnHeavensDoor },
-    { name: "Begleitsatz zu „Lady in Black“", text: "Zwei Akkorde, Refrain mit sieben Takten und Schlagmuster", bau: ladyInBlack },
-    { name: "Begleitsatz zu „Tom Dooley“", text: "Acht Takte mit zwei Akkorden, drei Stimmen in drei Dichten", bau: tomDooley },
-    { name: "Begleitsatz zu „Scarborough Fair“", text: "3/4-Takt, Achtelkette durch die Stimmen wie beim Zupfen", bau: scarboroughFair },
-    { name: "Begleitsatz zu „Unwritten“", text: "Strophe, Prechorus und Refrain, Körper als Schlagzeug, B, Es und Des", bau: unwritten }
-  ].forEach(function (b) { b.verlag = true; SB.BEISPIELE.push(b); });
+    { name: "Begleitsatz zu „Dance Monkey“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: danceMonkey, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Anyone for You“", text: "Sechs Formteile mit ganzem Ablauf, nur Begleitung", bau: anyoneForYou, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Houdini“", text: "Sieben Formteile mit ganzem Ablauf, nur Begleitung", bau: houdini, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Last Christmas“", text: "Drei Gruppen mit je zwei Röhren, Teil A und B mit Ablauf", bau: lastChristmas, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Africa“", text: "2/4-Takt, Riff, Strophe in C-Dur, Refrain in B-Dur", bau: africa, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Boulevard of Broken Dreams“", text: "Zwei Takte tragen Intro, Strophe und Bridge, dazu der Refrain", bau: boulevard, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Happy“", text: "Leere Quinten in Strophe und Bridge, Refrain mit drei Akkorden", bau: happy, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Hallelujah“", text: "6/8-Takt, fünf Strophen und Outro mit Schlagmuster, ein Gis", bau: hallelujah, lp: ["popsong78", "rhythmen78"] },
+    { name: "Begleitsatz zu „Stand by Me“", text: "Acht Takte für den ganzen Song, vier Akkorde", bau: standByMe, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „The Lion Sleeps Tonight“", text: "Vier Takte mit drei Akkorden, zwei Teile", bau: lionSleeps, lp: ["popsong78", "welt56"] },
+    { name: "Begleitsatz zu „I Still Haven’t Found What I’m Looking For“", text: "Strophe und Refrain mit drei Akkorden", bau: stillHaventFound, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Always on My Mind“", text: "Strophe, Refrain und Bridge mit ganzem Ablauf", bau: alwaysOnMyMind, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Angels“", text: "Strophe, Bridge, Refrain und Solo, ein B", bau: angels, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Apologize“", text: "Fünf Formteile mit ganzem Ablauf, nur Begleitung", bau: apologize, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Down Under“", text: "Strophe und Refrain mit ganzem Ablauf", bau: downUnder, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „(Everything I Do) I Do It for You“", text: "Strophe, B-Teil, Bridge und Solo mit ganzem Ablauf", bau: everythingIDo, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Nothing Else Matters“", text: "6/8-Takt, Strophe, Refrain und Solo, Fis und Gis", bau: nothingElseMatters, lp: ["popsong78", "rhythmen78"] },
+    { name: "Begleitsatz zu „Somethin’ Stupid“", text: "Strophe, Refrain und Bridge mit Zwischentönen", bau: somethinStupid, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Summer Wine“", text: "Zwei Teile im Wechsel, sieben Strophen, drei Akkorde", bau: summerWine, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Sweet About Me“", text: "Vier Akkorde in fünf Formteilen, ein Fis", bau: sweetAboutMe, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Wake Me Up When September Ends“", text: "Strophe, Bridge und Solo mit ganzem Ablauf, ein As", bau: wakeMeUp, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Mad World“", text: "Grundton, Zweiklang, Bass, lange Akkorde und eine Gegenstimme", bau: madWorld, lp: ["popsong78", "harmonie78"] },
+    { name: "Begleitsatz zu „Jein“", text: "Vier Takte tragen den Song, Refrain im Rhythmus 3 + 3 + 2", bau: jein, lp: ["popsong78", "synkopen9"] },
+    { name: "Begleitsatz zu „I Will Survive“", text: "Acht Akkorde in vier Formteilen, Stimmen in kleinen Schritten", bau: iWillSurvive, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Zombie“", text: "Sechs Formteile mit ganzem Ablauf, das Grundset reicht", bau: zombie, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „All Apologies“", text: "Drei Akkorde, Strophe, Refrain und Schluss", bau: allApologies, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Hey There Delilah“", text: "Grundton und Zweiklang im Wechsel wie beim Zupfen", bau: heyThereDelilah, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Alles nur geklaut“", text: "Fünf Formteile mit ganzem Ablauf, ein Gis", bau: allesNurGeklaut, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Watermelon Sugar“", text: "Vier Gruppen mit je zwei Röhren, Körper mit Brust, ein B", bau: watermelonSugar, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Major Tom“", text: "Strophe, Refrain und Coda mit ganzem Ablauf, ein Fis", bau: majorTom, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Rock me Amadeus“", text: "Acht Takte für den ganzen Song, Rhythmus je Teil", bau: rockMeAmadeus, lp: ["popsong78", "klassik56"] },
+    { name: "Begleitsatz zu „Losing My Religion“", text: "Fünf Strophen, Refrain mit Fsus2 und Am7, Schlagmuster mit Synkopen über zwei Takte", bau: losingMyReligion, lp: ["popsong78", "synkopen9"] },
+    { name: "Begleitsatz zu „Snowman“", text: "6/8-Takt, Schlagmuster ab dem Prechorus, ein Gis", bau: snowman, lp: ["popsong78", "rhythmen78"] },
+    { name: "Begleitsatz zu „Knockin’ on Heaven’s Door“", text: "Vier Takte tragen den Song, Schlagmuster im Refrain, ein Fis", bau: knockinOnHeavensDoor, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Lady in Black“", text: "Zwei Akkorde, Refrain mit sieben Takten und Schlagmuster", bau: ladyInBlack, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Tom Dooley“", text: "Acht Takte mit zwei Akkorden, drei Stimmen in drei Dichten", bau: tomDooley, lp: ["lieder78", "rollen78"] },
+    { name: "Begleitsatz zu „Scarborough Fair“", text: "3/4-Takt, Achtelkette durch die Stimmen wie beim Zupfen", bau: scarboroughFair, lp: ["lieder78", "rollen78"] },
+    { name: "Begleitsatz zu „Unwritten“", text: "Strophe, Prechorus und Refrain, Körper als Schlagzeug, B, Es und Des", bau: unwritten, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Perfect“", text: "6/8-Takt, Refrain mit Akkordwechsel in jedem Takt, das Grundset reicht", bau: perfect, lp: ["popsong78", "rhythmen78"] },
+    { name: "Begleitsatz zu „Let Her Go“", text: "Teile mit sieben Takten, Intro mit Fmaj7 und G6", bau: letHerGo, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Riptide“", text: "Zwei Takte tragen den Song, Bridge mit Fmaj7", bau: riptide, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Can You Feel the Love Tonight“", text: "Akkordwechsel auf jedem Schlag, B und Fis", bau: canYouFeel, lp: ["popsong78", "musical10"] },
+    { name: "Begleitsatz zu „A Million Dreams“", text: "Intro, Strophe, Prechorus und Refrain, das Grundset reicht", bau: aMillionDreams, lp: ["popsong78", "musical10"] },
+    { name: "Begleitsatz zu „Flowers“", text: "Stufen I, IV, VII und III, Prechorus mit E7, ein Gis", bau: flowers, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Kann mich irgendjemand hör’n?“", text: "Vier Akkorde, Prechorus mit G und F, das Grundset reicht", bau: kannMichHoeren, lp: ["popsong78", "kadenz78"] },
+    { name: "Begleitsatz zu „Tears in Heaven“", text: "Bass in Stufen abwärts, Bridge in B-Dur, Gis, B, Cis und Es", bau: tearsInHeaven, lp: ["popsong78", "rollen78"] },
+    { name: "Begleitsatz zu „Oye Como Va“", text: "Am7 und D9 im Wechsel, Clave und Cha-Cha-Groove, ein Fis", bau: oyeComoVa, lp: ["welt56", "synkopen9"] }
+  ].forEach(function (b) {
+    var bau = b.bau;                                                       // seit Beta 26: jeder Song ohne eigene Rhythmusstimmen bekommt den Groove seines Stils
+    b.bau = function () { var s = bau(); return s.stimmen.some(function (st) { return st.art === "r"; }) ? s : mitGroove(s); };
+    b.verlag = true; SB.BEISPIELE.push(b);
+  });
   SB._bsp.ordne({
     "Begleitsatz zu „Dance Monkey“": [2, "Pop Song Elektropop"],
     "Begleitsatz zu „Anyone for You“": [3, "Pop Song Folk"],
@@ -11028,7 +11429,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Begleitsatz zu „Lady in Black“": [2, "Pop Song Rock Oldie"],
     "Begleitsatz zu „Tom Dooley“": [1, "Pop Song Folk"],
     "Begleitsatz zu „Scarborough Fair“": [3, "Pop Song Folk Ballade"],
-    "Begleitsatz zu „Unwritten“": [2, "Pop Song Soul"]
+    "Begleitsatz zu „Unwritten“": [2, "Pop Song Soul"],
+    "Begleitsatz zu „Perfect“": [2, "Pop Song Ballade"],
+    "Begleitsatz zu „Let Her Go“": [2, "Pop Song Folk Ballade"],
+    "Begleitsatz zu „Riptide“": [1, "Pop Song Folk"],
+    "Begleitsatz zu „Can You Feel the Love Tonight“": [3, "Pop Song Ballade"],
+    "Begleitsatz zu „A Million Dreams“": [2, "Pop Song Ballade"],
+    "Begleitsatz zu „Flowers“": [2, "Pop Song Disco"],
+    "Begleitsatz zu „Kann mich irgendjemand hör’n?“": [1, "Pop Song Deutsch Ballade"],
+    "Begleitsatz zu „Tears in Heaven“": [3, "Pop Song Ballade"],
+    "Begleitsatz zu „Oye Como Va“": [2, "Pop Song Rock"]
   });
   SB._bsp.anlass({                                                         // Anlässe der Songs (Beta 16)
     "Begleitsatz zu „Last Christmas“": "Winter",
@@ -11036,6 +11446,86 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Begleitsatz zu „Watermelon Sugar“": "Sommer",
     "Begleitsatz zu „Happy“": "Feiern"
   });
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Bezug zum neuen Thüringer Lehrplan (seit Beta 26, Ulis Wunsch vom 08.12.2026: an jedem Satz ein Hinweis auf den Lehrplan mit passendem Zitat).
+   Quelle: Lehrplan für das Gymnasium Musik, Entwurf, Stand 13.08.2026 (Thüringer Ministerium für Bildung, Wissenschaft und Kultur).
+   Die Zitate stehen im Wortlaut des Entwurfs. Aufzählungspunkte sind zu Kommas zusammengezogen, Auslassungen mit […] markiert.
+   kl: Klassenstufe, ab: Abschnitt des Lehrplans, t: Zitat. Die Zuordnung zu den Sätzen ist ein Vorschlag des Satzbaukastens. */
+(function (root) {
+  "use strict";
+  var SB = root.SB;
+  SB.LEHRPLAN_QUELLE = "Lehrplan für das Gymnasium Musik, Entwurf, Stand 13.08.2026";
+  SB.LEHRPLAN = {
+    lieder56: { kl: "5/6", ab: "2.1.1.1 Musizieren und Gestalten",
+      t: "die deutsche Nationalhymne, das Rennsteiglied und weitere ein- und einfache zweistimmige Lieder in diversen Sozialformen rhythmus-, intonations-, temposicher singen." },
+    instrumente56: { kl: "5/6", ab: "2.1.1.1 Musizieren und Gestalten", t: "mit Instrumenten in verschiedenen Sozialformen mit und ohne Notation musizieren." },
+    gruppenklang56: { kl: "5/6", ab: "2.1.1.1 Musizieren und Gestalten, Selbst- und Sozialkompetenz", t: "beim gemeinsamen Musizieren auf andere hören und sich in einen Gruppenklang integrieren." },
+    rhythmen56: { kl: "5/6", ab: "2.1.2.1 Elementare Musiklehre und musikalische Parameter", t: "einfache Rhythmen: in Takten notieren, vom Notenbild musizieren, improvisieren." },
+    tonleiter56: { kl: "5/6", ab: "2.1.2.1 Elementare Musiklehre und musikalische Parameter", t: "den Aufbau der Tonleitern bis maximal 2 Vorzeichen erklären und musizieren." },
+    form56: { kl: "5/6", ab: "2.1.2.2 Musik und Form", t: "musikalische Formbausteine Motiv und Thema und die Form Rondo und Liedform ABA […] musizieren oder in Bewegung übertragen" },
+    alltag56: { kl: "5/6", ab: "2.1.2.3 Instrumentenkunde", t: "mit verschiedenen auch selbstgebauten Instrumenten z.B. aus Alltagsmaterialien musizieren." },
+    programm56: { kl: "5/6", ab: "2.1.3.1 Pflichtmodul 1: Programmmusik", t: "das Konzept der Programmmusik als musikalische Darstellungsform von außermusikalischen Inhalten erklären." },
+    romantik56: { kl: "5/6", ab: "2.1.3.1 Pflichtmodul 1: Programmmusik", t: "das Leben eines Komponisten aus der Epoche der Romantik in Grundzügen wiedergeben." },
+    klassik56: { kl: "5/6", ab: "2.1.3.2 Pflichtmodul 2: Musiktheater", t: "das Leben eines Komponisten aus der Epoche der Wiener Klassik in Grundzügen wiedergeben." },
+    welt56: { kl: "5/6", ab: "2.1.3.4 Wahlmodul 2: Musikkulturen der Welt", t: "Musikstücke/Lieder aus anderen Ländern kennenlernen, indem sie […] musikalisch gestalten." },
+    lieder78: { kl: "7/8", ab: "2.2.1.1 Musizieren und Gestalten", t: "ein- bis zweistimmige Lieder verschiedener Stil- und Herkunftsbereiche in diversen Sozialformen singen, mit Instrumenten musizieren." },
+    rollen78: { kl: "7/8", ab: "2.2.1.1 Musizieren und Gestalten, Selbst- und Sozialkompetenz", t: "im Ensemble verschiedene Funktionen übernehmen und flexibel zwischen Gesang und Begleitung wechseln." },
+    rhythmen78: { kl: "7/8", ab: "2.2.2.1 Elementare Musiklehre und musikalische Parameter", t: "binäre und ternäre Rhythmen erklären, musizieren" },
+    dreiklang78: { kl: "7/8", ab: "2.2.2.1 Elementare Musiklehre und musikalische Parameter", t: "Dur/ Molldreiklänge in Grundstellung bis max. 2 Vorzeichen […] anhand von Akkordsymbolen erkennen, musizieren." },
+    kadenz78: { kl: "7/8", ab: "2.2.2.1 Elementare Musiklehre und musikalische Parameter", t: "die einfache Kadenz und/ oder das Prinzip des 4-Chord-Songs […] zur Liedbegleitung in Tonarten bis max. 2 Vorzeichen musizieren." },
+    harmonie78: { kl: "7/8", ab: "2.2.2.1 Elementare Musiklehre und musikalische Parameter, Selbst- und Sozialkompetenz", t: "Dreiklänge im Ensemble gemeinsam musizieren, um die Harmonie zu erfahren." },
+    motive78: { kl: "7/8", ab: "2.2.2.2 Musik und Form", t: "musikalische Motive und Themen […] im Notentext erkennen, musizieren." },
+    concerto78: { kl: "7/8", ab: "2.2.2.2 Musik und Form", t: "auszugsweise zum Concerto grosso musizieren." },
+    blues78: { kl: "7/8", ab: "2.2.2.2 Musik und Form", t: "das 12-taktige Bluesschema beschreiben, mit Instrumenten oder DAWs praktisch anwenden." },
+    popsong78: { kl: "7/8", ab: "2.2.3.1 Pflichtmodul 1: Rock- und Popmusikstile", t: "einen Popsong […] und dessen Aufbau hörend erkennen, musizieren." },
+    klassik78: { kl: "7/8", ab: "2.2.3.2 Pflichtmodul 2: Begegnung mit historischen Klangwelten", t: "ein mehrsätziges Instrumentalwerk der Klassik exemplarisch erschließen, indem sie […] ausgewählte Abschnitte gestalten" },
+    bodypercussion9: { kl: "9", ab: "2.3.1.1 Musizieren und Gestalten", t: "Bodypercussion im Ensemble entwickeln, variieren, präsentieren." },
+    synkopen9: { kl: "9", ab: "2.3.2.1 Elementare Musiklehre und musikalische Parameter, Selbst- und Sozialkompetenz", t: "Synkopen gemeinsam im Ensemble musizieren." },
+    kadenz9: { kl: "9", ab: "2.3.2.1 Elementare Musiklehre und musikalische Parameter", t: "Akkorde der einfachen Kadenz bis max. 2 Vorzeichen musizieren, beim Komponieren anwenden." },
+    volkslied9: { kl: "9", ab: "2.3.3.1 Pflichtmodul 1: Begegnung mit historischen Klangwelten", t: "ein Volkslied und ein Kunstlied vergleichend erschließen" },
+    lieder10: { kl: "10", ab: "2.4.1.1 Musizieren und Gestalten", t: "ein- bis einfache dreistimmige Lieder verschiedener Stil- und Herkunftsbereiche in diversen Sozialformen singen." },
+    penta10: { kl: "10", ab: "2.4.2.1 Elementare Musiklehre und musikalische Parameter", t: "Pentatonik und Ganztonleiter erklären, musizieren." },
+    film10: { kl: "10", ab: "2.4.2.2 Musik und Form", t: "Gestaltungstechniken der Filmmusik erklären, hörend erfassen, exemplarisch musikalisch gestalten." },
+    zwoelfton10: { kl: "10", ab: "2.4.2.2 Musik und Form", t: "die Verfahren der 12-Tontechnik erklären, in ausgewählten Formen anwenden." },
+    musical10: { kl: "10", ab: "2.4.3.2 Pflichtmodul 2a: Musiktheater", t: "den Aufbau und zentrale Merkmale des Musicals als Form des Musiktheaters beschreiben." }
+  };
+  // Vorschlag je Beispiel. Begleitsätze tragen ihren Bezug selbst (Feld lp in der Liste), für alle übrigen Sätze gilt die Regel unten.
+  SB.LEHRPLAN_TITEL = {
+    "Bruder Jakob": ["lieder56", "gruppenklang56"], "Ode an die Freude": ["instrumente56", "klassik56"], "Kanon-Folge": ["harmonie78", "dreiklang78"],
+    "Four-Chord-Song": ["kadenz78", "popsong78"], "Blues in C": ["blues78", "rhythmen78"], "Brahms: Hauptthema der 1. Sinfonie": ["motive78", "romantik56"],
+    "Mozart: Eine kleine Nachtmusik": ["klassik78", "motive78"], "Grieg: Morgenstimmung": ["programm56", "romantik56"], "Cuncti simus concanentes": ["lieder78", "instrumente56"],
+    "Haydn: Sinfonie mit dem Paukenschlag": ["klassik78", "motive78"], "Pachelbel: Kanon": ["harmonie78", "gruppenklang56"], "Joplin: The Entertainer": ["synkopen9", "motive78"],
+    "Becherspiel": ["alltag56", "rhythmen56"], "Rhythmus-Rondo mit Schulsachen": ["form56", "alltag56"], "Der Mond ist aufgegangen": ["volkslied9", "lieder56"],
+    "Kein schöner Land": ["volkslied9", "lieder56"], "Die Gedanken sind frei": ["volkslied9", "lieder56"], "Komm, lieber Mai": ["volkslied9", "klassik56"],
+    "Dvořák: Largo aus der 9. Sinfonie": ["motive78", "romantik56"], "The First Noel": ["lieder56", "harmonie78"], "Oh! Susanna": ["lieder78", "welt56"],
+    "Amazing Grace": ["lieder78", "welt56"], "When the Saints Go Marching In": ["lieder78", "welt56"]
+  };
+  function beispielZu(x) {
+    if (x && x.bau) return x;
+    var titel = x && x.titel;
+    return (SB.BEISPIELE || []).filter(function (b) { return b.name === titel; })[0] || null;
+  }
+  // Bezug zu einem Beispiel oder Satz: höchstens zwei Zitate. Eigene Sätze bekommen einen Vorschlag nach ihren Stimmen und Rubriken.
+  SB.lehrplanVon = function (x, satz) {                                   // satz: der schon gebaute Satz, spart den Bau
+    var b = beispielZu(x), ids = b && (b.lp || SB.LEHRPLAN_TITEL[b.name]);
+    if (!ids) {
+      var r = String(b && b.rubriken || "").split(" "), hat = function (w) { return r.indexOf(w) >= 0; };
+      satz = satz || (x && x.stimmen ? x : b ? b.bau() : null);
+      var st = satz ? satz.stimmen : [];
+      var mel = st.some(function (s) { return s.art === "m"; }), nurR = st.length && st.every(function (s) { return s.art === "r"; });
+      ids = nurR ? ["bodypercussion9", "rhythmen56"] : hat("Pop") ? ["popsong78", "rollen78"] : hat("Kanon") ? ["lieder56", "gruppenklang56"] :
+        hat("Englisch") || hat("Franzoesisch") ? ["lieder56", "welt56"] : hat("Akkordfolge") ? ["dreiklang78", "harmonie78"] :
+        mel ? ["lieder56", "instrumente56"] : ["dreiklang78", "rollen78"];
+    }
+    return ids.slice(0, 2).map(function (id) { var e = SB.LEHRPLAN[id]; return { id: id, kl: e.kl, ab: e.ab, t: e.t }; });
+  };
+  SB.lehrplanKurz = function (e) {                                        // ohne Zitat, wenn das Blatt knapp wird
+    return "Kl. " + e.kl + ", " + e.ab.replace(/, Selbst- und Sozialkompetenz$/, "") + ", Entwurf 2026";
+  };
+  SB.lehrplanZeile = function (e) {                                       // für das Blatt: „Zitat“ (Lehrplan Gymnasium Musik, Entwurf, Stand 13.08.2026, Kl. 7/8, 2.2.3.1)
+    return "„" + e.t + "“ (Lehrplan Gymnasium Musik, Entwurf, Stand 13.08.2026, Kl. " + e.kl + ", " + e.ab.split(" ")[0] + ")";
+  };
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* Satzbaukasten · Inhalte der Reiter Anleitung und Didaktik.
@@ -12900,6 +13390,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       (ab.reihe.length !== satz.takte ? "Mit Ablauf " + ab.reihe.length + " Takte, das dauert " + dauerText(sek) + "." : "Ein Durchlauf dauert " + dauerText(sek) + ".") });
     out.ablauf = ab.benannt;
     out.blick.push({ k: "Vorzählen", t: VORZAEHLEN[satz.zz] || VORZAEHLEN[4] });
+    var lp = SB.lehrplanVon ? SB.lehrplanVon(satz, satz)[0] : null;          // seit Beta 26: Bezug zum neuen Lehrplan, das erste Zitat
+    if (lp) out.blick.push({ k: "Lehrplan", t: opt && opt.lpKurz ? SB.lehrplanKurz(lp) : SB.lehrplanZeile(lp) });   // knapper Platz: ohne Zitat
     satz.stimmen.forEach(function (st, i) {                                // in der Reihenfolge des Rasters
       var x = folge.filter(function (f) { return f.i === i; })[0];
       if (!x) return;
@@ -12920,7 +13412,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         (beste && beste.t !== 0 && beste.anschlaege < sp.anschlaege ? " Der Knopf Transponieren zeigt eine Lage " + (beste.anschlaege ? "mit weniger Zwischentönen." : "ohne Zwischentöne.") : ""));
     }
     var viele = roehren.filter(function (x) { return x.bild.toene.length > 2; }).map(function (x) { return gans(x.st.name); });
-    if (viele.length) out.achtung.push(reihe(viele) + (viele.length === 1 ? " braucht" : " brauchen") + " mehr als zwei verschiedene Röhren. Zwei Hände reichen dafür nicht. Über die Nummer der Gruppe im Raster " +
+    var ZAHL = ["", "", "Zwei", "Drei", "Vier", "Fünf", "Sechs", "Sieben", "Acht"];   // ab vier Stimmen die Zahl statt der Namen, das spart auf dem Blatt Zeilen
+    if (viele.length) out.achtung.push((viele.length >= 4 ? ZAHL[viele.length] + " Stimmen" : reihe(viele)) + (viele.length === 1 ? " braucht" : " brauchen") + " mehr als zwei verschiedene Röhren. Zwei Hände reichen dafür nicht. Über die Nummer der Gruppe im Raster " +
       (viele.length === 1 ? "lässt sie sich" : "lassen sie sich") + " auf Röhrenpaare verteilen.");
     if (kinder && kinder < bed.gruppen.length) out.achtung.push("Es gibt mehr Gruppen als Kinder.");
     // Hat der Satz eine Rhythmusstimme, steht der Hinweis dazu im selben Absatz wie der Rat für einen knappen Bestand. Das spart auf dem Blatt eine Zeile.
@@ -13486,11 +13979,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var mel = s.stimmen.some(function (st) { return st.art === "m"; }), lied = s.stimmen.some(function (st) { return st.art === "m" && st.lt; }), anlass = anlaesseVon(ord[1]);
       var stile = SB.stileVon(ord[1]).filter(function (x) { return x.rubrik !== "Jahreszeiten"; });   // die Jahreszeit steht beim Anlass
       var ra = SB.rhythmusArt(s.stimmen);                                  // womit die Rhythmusstimmen spielen, für Suche und Karte
+      var lp = SB.lehrplanVon ? SB.lehrplanVon(b, s) : [];                   // seit Beta 26: Bezug zum Lehrplan mit Zitat
       return { i: i, b: b, becher: Object.keys(bewegungen).map(Number), womit: ra.becher ? "mit Bechern" : ra.schulsachen.length ? "mit Schulsachen" : ra.instrumente.length ? "mit Instrumenten" : "mit dem Körper", mitBecher: ra.becher, zz: s.zz, takte: s.takte, tempo: s.tempo, gruppen: gruppen, roehren: roehren, kappen: kappen, zwischen: roehren.some(function (r) { return !SB.istStammton(r); }), mel: mel, lied: lied,
-        anspruch: ord[0], rubriken: ord[1].split(" ").filter(function (x) { return x; }), stile: stile.map(function (x) { return x.name; }), anlass: anlass, form: SB.ablauf(s).benannt,
-        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + anlass.join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (ra.becher ? " Cup Cupsong Becher" : "") + (ra.schulsachen.length ? " Schulsachen Schultasche Brotdose " + ra.schulsachen.join(" ") : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "")).toLowerCase() };
+        anspruch: ord[0], rubriken: ord[1].split(" ").filter(function (x) { return x; }), stile: stile.map(function (x) { return x.name; }), anlass: anlass, form: SB.ablauf(s).benannt, lp: lp,
+        text: (b.name + " " + b.text + " " + s.unter + " " + ord[1] + " " + stile.map(function (x) { return x.name; }).join(" ") + " " + anlass.join(" ") + " " + SB.takt(s.zz).name + " " + ANSPRUCH[ord[0]] + (mel ? " Melodie" : " Begleitung") + (ra.becher ? " Cup Cupsong Becher" : "") + (ra.schulsachen.length ? " Schulsachen Schultasche Brotdose " + ra.schulsachen.join(" ") : "") + (Object.keys(bewegungen).length ? " Rhythmus Bodypercussion Percussion" : "") + (lied ? " Liedtext Text" : "") + (lp.length ? " Lehrplan " + lp.map(function (e) { return e.ab.replace(/^[\d.]+ /, "") + " Klasse " + e.kl; }).join(" ") : "")).toLowerCase() };
     });
     return kartei;
+  }
+  function lehrplanFeld(lp) {                                              // aufklappbar, damit die Karten gleich hoch bleiben
+    if (!lp || !lp.length) return "";
+    var stufen = lp.map(function (e) { return e.kl; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    return '<details class="lp"><summary>Lehrplan Kl. ' + stufen.join(" und ") + "</summary>" +
+      lp.map(function (e) { return "<p>„" + esc(e.t) + "“ <small>(Kl. " + esc(e.kl) + ", " + esc(e.ab) + ")</small></p>"; }).join("") +
+      '<p class="quelle">' + esc(SB.LEHRPLAN_QUELLE) + "</p></details>";
   }
   function karte(k) {
     function feld(c) { var g = new SB.Svg(); SB.becherFeld(g, 11, 11, 18, c); return g.html(22, 22, ' aria-hidden="true"'); }
@@ -13506,7 +14007,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div class="innen"><h4>' + esc(k.b.name) + '</h4><p class="was">' + esc(k.b.text) + "</p>" +
       "<p class=\"marken\"><span class=\"marke\">" + ANSPRUCH[k.anspruch] + "</span>" + '<span class="marke">' + (k.mel ? "mit Melodie" : k.becher.length && !k.roehren.length ? (k.mitBecher ? "Becherstimme" : "nur Rhythmus") : "nur Begleitung") + "</span>" + (k.stile.length ? '<span class="marke">' + esc(k.stile.join(", ")) + "</span>" : "") + (k.anlass.length ? '<span class="marke anlass">' + esc(k.anlass.join(", ")) + "</span>" : "") + '<span class="marke">Kl. ' + SB.klassenstufen(k.rubriken.join(" "), k.anspruch).join("–") + "</span></p>" +
       '<p class="meta takt">' + SB.takt(k.zz).name + "-Takt, " + k.takte + " Takte, " + k.gruppen + (k.gruppen === 1 ? " Gruppe" : " Gruppen") + (k.form ? ", mit Ablauf" : "") + "</p>" +
-      (zusatz ? '<p class="meta zusatz">' + zusatz + "</p>" : "") +
+      (zusatz ? '<p class="meta zusatz">' + zusatz + "</p>" : "") + lehrplanFeld(k.lp) +
       '<div class="kn"><button type="button" class="btn klein stark" data-b="' + k.i + '">Öffnen</button><button type="button" class="btn klein" data-h="' + k.i + '" aria-pressed="false">Reinhören</button></div></div></div>';
   }
   var filter = { q: "", art: "", zz: 0, anspruch: 0, rubrik: "", stil: "", anlass: "" };
@@ -16047,7 +16548,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<h3>Vorschlag für diesen Satz</h3><p class="klein" id="rv-grund">Passend zu ' + esc(v.grundlage) + ".</p>" +
       '<div class="liste" id="rv-wahl">' + v.wahl.map(function (x, i) {
         return wahlKnopf('data-v="' + i + '"' + (x.muster.length > frei ? " disabled" : ""), x.titel, x.muster.map(function (m) { return SB.RHYTHMUS_MUSTER[m].text; }).join(", dazu ") +
-          (x.muster.length > 1 ? " (zwei Zeilen)" : "") + (SB.RHYTHMUS_MUSTER[x.muster[0]].stufen ? ". " + SB.BECHERSTUFEN_TEXT.slice(0, SB.RHYTHMUS_MUSTER[x.muster[0]].stufen).map(function (s, k) { return "Stufe " + (k + 1) + ": " + s; }).join(", ") : ""));
+          (x.muster.length > 1 ? " (" + ["", "", "zwei", "drei", "vier"][x.muster.length] + " Zeilen)" : "") + (SB.RHYTHMUS_MUSTER[x.muster[0]].stufen ? ". " + SB.BECHERSTUFEN_TEXT.slice(0, SB.RHYTHMUS_MUSTER[x.muster[0]].stufen).map(function (s, k) { return "Stufe " + (k + 1) + ": " + s; }).join(", ") : ""));
       }).join("") + "</div>" +
       '<details class="klein" id="rv-alle"><summary>Alle Grundmuster und leere Zeile</summary><div class="liste">' +
       muster.map(function (w) { return wahlKnopf('data-m="' + w[0] + '"', SB.RHYTHMUS_MUSTER[w[0]].text, w[1]); }).join("") +
