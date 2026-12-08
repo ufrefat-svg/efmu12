@@ -1155,7 +1155,7 @@ body.vk #b-klang[aria-expanded="true"]{background:#4C4FD8!important;color:#fffff
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 27</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 28</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1198,6 +1198,7 @@ body.vk #b-klang[aria-expanded="true"]{background:#4C4FD8!important;color:#fffff
       <button type="button" class="btn" id="b-becher">Rhythmus ergänzen</button>
       <button type="button" class="btn erw" id="b-trans">Transponieren</button>
       <button type="button" class="btn erw" id="b-ablauf">Ablauf</button>
+      <button type="button" class="btn erw" id="b-lied">Liedtext</button>
       <button type="button" class="btn erw" id="b-hand" aria-pressed="false">Handsatz</button>
     </div>
     <div id="ohnekappen"></div>
@@ -4771,6 +4772,79 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     var text = bau(true);
     return text.length <= 400 ? text : bau(false).length <= 400 ? bau(false) : satz.folge || "";
+  };
+  // Liedtext je Song (seit Beta 28): Die Lehrkraft fügt einen Text ein, den sie selbst hat, mit Überschriften wie „[Strophe 1]“, „Refrain:“ oder
+  // „(Chorus)“. Jeder Block gehört zu einem Eintrag im Ablauf, seine Zeilen verteilen sich gleichmäßig auf dessen Takte, auch über alle Durchgänge.
+  // Der Text bleibt auf dem Gerät (ui.js), er gehört nicht zum Satz und steht damit in keinem Link, keiner Datei und auf keinem Blatt.
+  SB.LIEDTEXT_MAX = 6000;
+  var LIED_ARTEN = [["strophe", /^(strophe|vers|verse|str)$/], ["refrain", /^(refrain|chorus|kehrreim|ref|hook)$/], ["prechorus", /^(pre-?chorus|vorrefrain)$/],
+    ["postchorus", /^(post-?chorus)$/], ["bridge", /^(bridge|mittelteil|zwischenteil)$/], ["intro", /^(intro|vorspiel|einleitung)$/],
+    ["outro", /^(outro|nachspiel|coda|ending)$/], ["zwischenspiel", /^(zwischenspiel|interlude|instrumental)$/], ["solo", /^(solo)$/], ["schluss", /^(schluss)$/]];
+  function liedArt(wort) {                                                // „Chorus“ -> refrain, „Schlussrefrain“ -> refrain, unbekannt -> ""
+    var w = String(wort || "").toLowerCase().replace(/[^a-zäöüß-]/g, ""), i;
+    for (i = 0; i < LIED_ARTEN.length; i++) if (LIED_ARTEN[i][1].test(w)) return LIED_ARTEN[i][0];
+    if (/refrain|chorus/.test(w)) return /^pre|vor/.test(w) ? "prechorus" : "refrain";
+    if (/strophe|vers/.test(w)) return "strophe";
+    return "";
+  }
+  SB.liedBloecke = function (text) {                                      // Blöcke mit Überschrift (kopf, art, nr) und Zeilen
+    var bl = [], b = null;
+    String(text || "").slice(0, SB.LIEDTEXT_MAX).replace(/\r/g, "").split("\n").forEach(function (roh) {
+      var z = roh.replace(/\s+/g, " ").trim(), m = z.match(/^[\[(]?\s*([A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]*\.?)\s*(\d+)?\s*[\])]?\s*:?\s*(?:[x×]\s*\d+|\d+\s*[x×])?\s*$/);
+      var kopf = m && (liedArt(m[1]) || /^\[.*\]$/.test(z)) ? { kopf: z.replace(/^[\[(]\s*|\s*[\])]?\s*:?\s*$/g, ""), art: liedArt(m[1]), nr: m[2] ? +m[2] : null } : null;
+      if (!kopf && /^\[[^\]]{1,40}\]$/.test(z)) kopf = { kopf: z.slice(1, -1).trim(), art: liedArt(z.slice(1, -1).trim().split(/\s+/)[0]), nr: +(z.match(/(\d+)\s*\]$/) || [0, 0])[1] || null };
+      if (kopf) { b = { kopf: kopf.kopf, art: kopf.art, nr: kopf.nr, zeilen: [] }; bl.push(b); return; }
+      if (!z) { if (b && b.zeilen.length && !b.kopf) b = null; return; }  // Leerzeile: ein Block ohne Überschrift endet, einer mit Überschrift läuft weiter
+      if (!b) { b = { kopf: "", art: "", nr: null, zeilen: [] }; bl.push(b); }
+      b.zeilen.push(z);
+    });
+    return bl.filter(function (x) { return x.zeilen.length || x.kopf; });
+  };
+  // Liefert die Zeilen mit ihrem Platz in der Reihenfolge, gezählt in Achteln (von, bis), dazu die Zuordnung der Blöcke für die Vorschau.
+  // Passen die Zeilen auf die Takte, beginnt jede Zeile auf einer Eins, sonst teilen sich Zeilen einen Takt.
+  SB.liedVerteilen = function (satz, text) {
+    var ab = SB.ablauf(satz), spt = SB.spt(satz), zeilen = [], zuordnung = [], frei = [];
+    var schritte = ab.schritte.map(function (sc, k) {
+      var w = String(sc.anzeige || sc.name || "").trim(), m = w.match(/^(\S+)(?:\s+(\d+))?/);
+      return { k: k, sc: sc, art: m ? liedArt(m[1]) : "", nr: m && m[2] ? +m[2] : null, block: null };
+    });
+    var bloecke = SB.liedBloecke(text), mitKopf = bloecke.some(function (b) { return b.art; }), zuletzt = -1;
+    if (!ab.benannt) {                                                    // ohne Formteile: der ganze Text über den ganzen Satz
+      bloecke = [{ kopf: "", art: "", nr: null, zeilen: [].concat.apply([], bloecke.map(function (b) { return b.zeilen; })) }]; mitKopf = false;
+    }
+    bloecke.forEach(function (b) {
+      if (!b.zeilen.length) return;
+      var ziel = null, gleich = schritte.filter(function (x) { return x.art && x.art === b.art; });
+      if (!mitKopf) ziel = schritte.filter(function (x) { return !x.block && ["intro", "outro", "zwischenspiel", "solo", "schluss"].indexOf(x.art) < 0 && x.k > zuletzt; })[0];
+      else if (!b.art) ziel = null;
+      else if (b.nr) ziel = gleich.filter(function (x) { return x.nr === b.nr && !x.block; })[0] || (gleich[b.nr - 1] && !gleich[b.nr - 1].block ? gleich[b.nr - 1] : null) ||
+        gleich.filter(function (x) { return !x.block && x.k > zuletzt; })[0] || null;   // „Strophe 2“: die zweite Strophe im Ablauf, sonst die nächste freie
+      else ziel = gleich.filter(function (x) { return !x.block && x.k > zuletzt; })[0] || gleich.filter(function (x) { return !x.block; })[0] || null;
+      if (!ziel) { frei.push(b); return; }
+      ziel.block = b; zuletzt = ziel.k;
+    });
+    ["refrain", "prechorus", "postchorus"].forEach(function (art) {      // ein Refrain, der nur einmal dasteht, gilt für jeden Refrain
+      var letzter = null;
+      schritte.forEach(function (x) { if (x.art !== art) return; if (x.block) letzter = x.block; else if (letzter) { x.block = letzter; x.wieder = true; } });
+    });
+    schritte.forEach(function (x) {
+      if (!x.block) return;
+      var z = x.block.zeilen, B = x.sc.takte, L = z.length, F = B * spt, s0 = x.sc.start * spt;
+      zuordnung.push({ anzeige: x.sc.anzeige || x.sc.name, kopf: x.block.kopf, zeilen: L, takte: B, wieder: !!x.wieder });
+      z.forEach(function (zeile, k) {
+        var von = L <= B ? Math.floor(k * B / L) * spt : Math.floor(k * F / L), bis = L <= B ? Math.floor((k + 1) * B / L) * spt : Math.floor((k + 1) * F / L);
+        zeilen.push({ von: s0 + von, bis: s0 + Math.max(von + 1, bis), text: zeile, schritt: x.k });
+      });
+    });
+    return { zeilen: zeilen, felder: ab.reihe.length * spt, zuordnung: zuordnung, frei: frei, leer: !zeilen.length };
+  };
+  SB.liedKoepfe = function (satz) {                                       // Überschriften nach dem Ablauf, als Vorlage im leeren Feld
+    var gesehen = {};
+    return SB.ablauf(satz).schritte.map(function (sc) { return String(sc.anzeige || sc.name || "").trim(); }).filter(function (w) {
+      var a = liedArt(w.split(/\s+/)[0]);
+      if (!w || !a || ["intro", "outro", "zwischenspiel", "solo", "schluss"].indexOf(a) >= 0 || gesehen[w]) return false;
+      return (gesehen[w] = true);
+    }).map(function (w) { return "[" + w + "]"; });
   };
   // Der Satz in der Reihenfolge des Ablaufs, Takt für Takt ausgeschrieben (seit Beta 18, für die Mitlesepartitur). Jeder Durchgang
   // eines Formteils trägt seinen Namen aus dem Ablauf, etwa „Strophe 2“ oder „Outro (B)“, ab dem zweiten Durchgang mit „2. Mal“.
@@ -14452,6 +14526,20 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     try { window.localStorage.setItem(KEY, JSON.stringify({ satz: Z.satz, opt: Z.opt, meine: Z.meine, wissen: Z.wissen })); } catch (e) { /* kein Speicher verfügbar */ }
   }
   function sichern() { clearTimeout(sichernTimer); sichernTimer = setTimeout(schreibe, 250); }
+  // Liedtext je Song (seit Beta 28): eigener Speicher, getrennt vom Satz, damit der Text in keinem Link, keiner Datei und auf keinem Blatt landet.
+  // Schlüssel ist der Titel des Satzes, höchstens 30 Songs, die ältesten fallen weg.
+  var LIED_KEY = "satzbaukasten.liedtexte", liedStand = 0;
+  function liedAlle() { try { var d = JSON.parse(window.localStorage.getItem(LIED_KEY) || "{}"); return d && typeof d === "object" && !Array.isArray(d) ? d : {}; } catch (e) { return {}; } }
+  function liedText(titel) { var e = liedAlle()[String(titel || "").trim()]; return e && typeof e.text === "string" ? e.text.slice(0, SB.LIEDTEXT_MAX) : ""; }
+  function liedSetze(titel, text) {
+    var d = liedAlle(), k = String(titel || "").trim().slice(0, 120);
+    if (!k) return;
+    text = String(text || "").slice(0, SB.LIEDTEXT_MAX);
+    if (text.trim()) d[k] = { text: text, zeit: Date.now() }; else delete d[k];
+    Object.keys(d).sort(function (a, b) { return (d[b].zeit || 0) - (d[a].zeit || 0); }).slice(30).forEach(function (alt) { delete d[alt]; });
+    try { window.localStorage.setItem(LIED_KEY, JSON.stringify(d)); } catch (e) { /* kein Speicher verfügbar */ }
+    liedStand++;
+  }
   function sichernSofort() { if (sichernTimer !== null) schreibe(); }     // beim Verlassen der Seite geht die letzte Änderung nicht verloren
   window.addEventListener("pagehide", sichernSofort);
   document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") sichernSofort(); });
@@ -14730,7 +14818,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (lesen && player.aktiv && !Z.vorschau) player.stop();
     if (!Z.mitspiel) { document.body.classList.remove("singen"); document.body.classList.remove("fallmodus"); }
     $("b-fall").hidden = !mitDaten().toene.length;                        // fallende Töne gibt es nur mit Röhren
-    $("b-sing").hidden = !mitDaten().hatText;                             // Singen gibt es nur mit gemeinfreiem Liedtext
+    $("b-sing").hidden = !mitDaten().hatText;                             // Singen gibt es mit gemeinfreiem oder eigenem Liedtext (seit Beta 28)
     if (document.activeElement !== $("titel")) $("titel").value = s.titel;
     if (document.activeElement !== $("unter")) $("unter").value = s.unter;
     $("info").textContent = SB.takt(s.zz).name + "-Takt, " + s.takte + (s.takte === 1 ? " Takt" : " Takte");
@@ -16125,6 +16213,43 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     neu();
   }
 
+  /* ---------------------------------------------------------------- Liedtext je Song (seit Beta 28) */
+  // Die Lehrkraft fügt den Text ein, den sie hat. Er bleibt auf dem Gerät (liedSetze) und läuft beim Mitspielen, bei den fallenden Tönen und beim Singen mit.
+  function liedDialog() {
+    var s = Z.satz, koepfe = SB.liedKoepfe(s), mel = s.stimmen.some(function (st) { return st.art === "m" && st.lt; });
+    var html = '<p>Fügen Sie den Liedtext ein, den Sie für den Unterricht haben, mit Überschriften wie [Strophe 1], Refrain: oder (Chorus). ' +
+      "Jeder Block gehört zu einem Eintrag im Ablauf, etwa Strophe 2x, seine Zeilen verteilen sich auf alle Takte dieses Eintrags. Ein Refrain, der nur einmal dasteht, gilt für jeden Refrain.</p>" +
+      (mel ? '<p class="hinweis warn">Dieser Satz hat schon gemeinfreien Text in der Melodie. Beim Mitspielen läuft dieser Text mit, Ihr eigener Text gilt für Sätze ohne Liedtext in der Melodie.</p>' : "") +
+      '<label for="li-text">Liedtext zu ' + esc(s.titel || "diesem Satz") + '</label><textarea id="li-text" rows="12" spellcheck="false" maxlength="' + SB.LIEDTEXT_MAX + '" placeholder="' +
+      esc(koepfe.length ? koepfe.join("\n\n") : "[Strophe 1]\n\n[Refrain]") + '">' + esc(liedText(s.titel)) + "</textarea>" +
+      '<p class="klein">Der Text bleibt auf diesem Gerät. Er steht nicht im Link, nicht im QR-Code, in keiner Datei und auf keinem Blatt. ' +
+      "Beim Mitspielen, bei den fallenden Tönen und beim Singen läuft er mit wie beim Karaoke, Zeile für Zeile.</p>" +
+      '<div id="li-vorschau"></div>' +
+      '<div class="aktionen">' + knopf("li-koepfe", "Überschriften einsetzen") + knopf("li-leer", "Text löschen") + knopf("li-ok", "Fertig", "akzent") + "</div>";
+    var d = dialog("Liedtext", html, "", { wieder: liedDialog });
+    function vorschau() {
+      var v = $("li-text").value, ab = SB.ablauf(s), h = "";
+      if (!v.trim()) { $("li-vorschau").innerHTML = '<p class="klein">' + (ab.benannt ? "Die Überschriften im Feld zeigen die Formteile dieses Satzes." : "Dieser Satz hat keine Formteile. Der Text verteilt sich dann gleichmäßig auf den ganzen Satz.") + "</p>"; return; }
+      var r = SB.liedVerteilen(s, v);
+      if (r.zuordnung.length) h += '<div class="chips">' + r.zuordnung.map(function (z) {
+        return '<span class="chip"><b>' + esc(z.anzeige || "Ganzer Satz") + '</b><span class="klein">' + z.zeilen + (z.zeilen === 1 ? " Zeile" : " Zeilen") + " auf " + z.takte + " T." + (z.wieder ? ", Text wie vorher" : "") + "</span></span>";
+      }).join("") + "</div>";
+      else h += '<p class="hinweis warn">Noch passt kein Block zu einem Formteil. Schreiben Sie über jeden Block den Formteil aus dem Ablauf, etwa [Strophe 1] oder [Refrain].</p>';
+      if (r.frei.length) h += '<p class="hinweis warn">Ohne Platz im Ablauf: ' + r.frei.map(function (b) { return esc(b.kopf || b.zeilen[0]); }).join(", ") + ".</p>";
+      $("li-vorschau").innerHTML = h;
+    }
+    $("li-text").addEventListener("input", function () { liedSetze(s.titel, this.value); vorschau(); });
+    $("li-koepfe").addEventListener("click", function () {
+      var ta = $("li-text");
+      if (ta.value.trim()) { toast("Das Feld ist nicht leer. Die Überschriften stehen als Vorlage im leeren Feld."); return; }
+      ta.value = (koepfe.length ? koepfe : ["[Strophe 1]", "[Refrain]"]).join("\n\n\n") + "\n"; ta.focus(); vorschau();
+    });
+    $("li-leer").addEventListener("click", function () { $("li-text").value = ""; liedSetze(s.titel, ""); vorschau(); toast("Liedtext gelöscht."); });
+    $("li-ok").addEventListener("click", function () { d.zu(); zeichne(); });
+    d.beimSchliessen = function () { zeichne(); };
+    vorschau();
+  }
+
   function oeffne(satz, meldung, hier) {                                  // hier: in der Ansicht bleiben, etwa im geführten Start
     player.stop(); merke();
     if (keineKappen() && SB.kappenImSatz(satz)) {                          // keine Kappen im Bestand: keine im Satz
@@ -16366,7 +16491,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tafel(true, Z.ansicht === "noten" ? "noten" : "bauen");
   }
   function mitDaten() {
-    var s = Z.satz, nur = sichtIdx(), key = zeichnung + "|" + nur.join();
+    var s = Z.satz, nur = sichtIdx(), key = zeichnung + "|" + nur.join() + "|" + liedStand;
     if (mit.d && mit.satz === s && mit.key === key) return mit.d;
     var spt = SB.spt(s), ak = akkordeJetzt(), n = s.takte * spt, da = {}, akk = [], o;
     var roehren = nur.filter(function (si) { return s.stimmen[si].art !== "r"; });
@@ -16380,13 +16505,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (silben && !Object.keys(silben).length) silben = null;
     if (silben) for (var tt = 0; tt < s.takte; tt++) SB.rhythmus(mel, tt, s.zz).forEach(function (ev) { if (ev.typ === "n") silDauer[tt * spt + ev.pos] = ev.dauer; });   // Dauer je Silbe fürs Karaoke
     var tx = (s.tx || []).some(function (x) { return x && String(x).trim(); }) ? s.tx : null;
+    var lied = !silben && liedText(s.titel) ? SB.liedVerteilen(s, liedText(s.titel)) : null;   // eigener Liedtext je Durchgang (seit Beta 28)
+    if (lied && lied.leer) lied = null;
     // seit Beta 25: Takte der Reihenfolge, mit denen ein benannter Formteil beginnt (bei Wiederholungen jeder Durchgang)
     var ab = SB.ablauf(s), teilAn = {};
     if (ab.benannt) ab.schritte.forEach(function (sc) { for (var r = 0; r < sc.x; r++) teilAn[sc.start + r * (sc.bis - sc.von)] = sc.anzeige || "Anfang"; });
     mit.satz = s; mit.key = key;
     return (mit.d = { spt: spt, schlag: SB.takt(s.zz).schlag, schlaege: SB.schlaege(s.zz), folge: SB.spielfolge(s), akk: akk, akkObj: akkObj, leer: ak.leer,
       toene: Object.keys(da).map(Number).sort(function (a, b) { return a - b; }), roehren: roehren, rhythmus: rhythmus,
-      silben: silben, silDauer: silDauer, tx: tx, hatText: !!(silben || tx), rollen: null, teilAn: teilAn, ohne: ab.gesetzt ? ab.ohne : null });
+      silben: silben, silDauer: silDauer, tx: tx, lied: lied, hatText: !!(silben || tx || lied), rollen: null, teilAn: teilAn, ohne: ab.gesetzt ? ab.ohne : null });
   }
   /* Akkordspur (seit Beta 25, Wunsch von Uli): Spielen Gitarre, Ukulele oder Klaviatur mit, laufen ihre Akkordsymbole in einer eigenen Spur,
      dunkel und eckig, damit sie sich von den bunten runden Röhren abheben. Je Takt der Reihenfolge die Abschnitte gleichen Akkords
@@ -17070,6 +17197,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function mitTextZeilen(d) {
     var schmal = mit.el && mit.el.W < 600, max = mitSingen() ? (schmal ? 16 : 26) : schmal ? 26 : 34;   // Zeichen je Zeile, am Handy weniger, beim Singen kürzere Zeilen in größerer Schrift
     if (d.zeilen && d.zeilen.max === max) return d.zeilen;
+    if (d.lied) return (d.zeilen = mitLiedZeilen(d, max));
     var nb = d.folge.length / d.spt, zeilen = [], von = [], z = null, s = Z.satz;
     for (var j = 0; j < nb; j++) {
       var sil = mitTaktSilben(d, j), len = sil.reduce(function (n, x) { return n + (/-$/.test(x.s) ? x.s.length - 1 : x.s.length + 1); }, 0), t = Math.floor(d.folge[j * d.spt] / d.spt);
@@ -17079,6 +17207,34 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       z.silben = z.silben.concat(sil); z.len += len; z.takte++; von.push(zeilen.length - 1);
     }
     return (d.zeilen = { zeilen: zeilen, von: von, max: max });
+  }
+  // Eigener Liedtext (seit Beta 28): eine Zeile des Textes ist eine Zeile auf dem Bildschirm, ihre Worte füllen sich gleichmäßig über ihre Dauer.
+  // Lange Zeilen teilen sich in der Mitte. Takte ohne Text bilden leere Zeilen, die nächste Zeile steht dann schon darunter.
+  function mitLiedZeilen(d, max) {
+    var N = d.folge.length, vonFeld = [], zeilen = [], pos = 0, q;
+    function leer(bis) { if (bis <= pos) return; zeilen.push({ silben: [], len: 0, takte: 0 }); for (q = pos; q < bis && q < N; q++) vonFeld[q] = zeilen.length - 1; pos = bis; }
+    function zeile(von, bis, worte) {
+      var F = bis - von, sil = worte.map(function (w, k) { var a = von + Math.round(k * F / worte.length), b = von + Math.round((k + 1) * F / worte.length); return { q: a, s: w, l: Math.max(1, b - a) }; });
+      zeilen.push({ silben: sil, len: worte.join(" ").length, takte: Math.ceil(F / d.spt) });
+      for (q = von; q < bis && q < N; q++) vonFeld[q] = zeilen.length - 1;
+      pos = Math.max(pos, bis);
+    }
+    d.lied.zeilen.forEach(function (l) {
+      if (l.von >= N) return;
+      leer(l.von);
+      var worte = l.text.split(" ").filter(function (w) { return w; });
+      if (l.text.length > max * 1.15 && worte.length > 1) {               // lange Zeile: zwei Hälften mit etwa gleich vielen Zeichen
+        var halb = 0, n = 0;
+        while (halb < worte.length - 1 && n + worte[halb].length < l.text.length / 2) { n += worte[halb].length + 1; halb++; }
+        halb = Math.max(1, halb);
+        var mitte = l.von + Math.round((l.bis - l.von) * halb / worte.length);
+        zeile(l.von, mitte, worte.slice(0, halb)); zeile(mitte, l.bis, worte.slice(halb));
+      } else zeile(l.von, l.bis, worte);
+    });
+    leer(N);
+    if (!zeilen.length) zeilen.push({ silben: [], len: 0, takte: 0 });
+    for (q = 0; q < N; q++) if (vonFeld[q] === undefined) vonFeld[q] = 0;
+    return { zeilen: zeilen, vonFeld: vonFeld, von: [], max: max };
   }
   function mitZeileHtml(z, einzeln) {                                     // einzeln: jede Silbe in einem eigenen Span, damit sie beim Singen die Farbe wechseln kann
     var html = "";
@@ -17092,7 +17248,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
      In der Ruhigen Darstellung und bei reduzierter Bewegung ist sie gleich ganz blau. Die Zeile wird nur neu gesetzt, wenn sie wechselt. */
   function mitTextSetze(d, modus, p) {
     var e = mit.el, zz = mitTextZeilen(d), nb = zz.von.length, jp = Math.max(0, Math.min(nb - 1, Math.floor((modus === "spiel" ? p : p + 1) / d.spt)));
-    var zi = zz.von[jp], jetzt = zz.zeilen[zi], dann = null, k;
+    var zi = zz.vonFeld ? zz.vonFeld[Math.max(0, Math.min(zz.vonFeld.length - 1, modus === "spiel" ? p : p + 1))] : zz.von[jp], jetzt = zz.zeilen[zi], dann = null, k;
     for (k = zi + 1; k < zz.zeilen.length && !dann; k++) if (zz.zeilen[k].len) dann = zz.zeilen[k];
     var key = zi + "|" + zz.max;
     if (e.tkey !== key) {
@@ -17248,7 +17404,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div class="mit-wahl" id="mw-lagen">' + MITLAGEN.map(function (x) {
         return '<button type="button" class="btn" data-ml="' + x[0] + '" aria-pressed="' + mitLage(x[0]) + '"' + (fehlt(x[0]) ? ' aria-disabled="true"' : "") + ">" + x[1] + "</button>";
       }).join("") + "</div>" +
-      (d.hatText ? "" : '<p class="klein">Text gibt es nur bei Liedern mit gemeinfreiem Text, zum Beispiel Alle meine Entchen oder Stille Nacht.</p>') +
+      (d.silben ? "" : '<p class="klein">' + (d.lied ? "Der Text kommt aus Ihrem eigenen Liedtext zu diesem Song. " : "Text gibt es bei Liedern mit gemeinfreiem Text, zum Beispiel Alle meine Entchen oder Stille Nacht. Bei Songs können Sie Ihren eigenen Liedtext einfügen. ") +
+        '<button type="button" class="btn klein" id="mw-lied">' + (d.lied ? "Liedtext ändern" : "Eigenen Liedtext einfügen") + "</button></p>") +
       '<h3>Vorlagen</h3><div class="mit-wahl" id="mw-vorlagen">' + MITVORLAGEN.map(function (v) {
         return '<button type="button" class="btn vorlage" data-mv="' + v[1] + '"' + (v[2] ? ' data-ruhig="1"' : "") + ">" + v[0] + "</button>";
       }).join("") + "</div>" +
@@ -17269,6 +17426,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     dl.el.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) return;
+      if (b.id === "mw-lied") { dl.zu(); liedDialog(); return; }
       if (b.id === "mw-grund") { Z.opt.mitgrund = Z.opt.mitgrund === false; b.setAttribute("aria-pressed", String(Z.opt.mitgrund)); sichern(); zeichne(); return; }
       if (b.id === "mw-ruhig") { Z.opt.mitruhig = Z.opt.mitruhig !== true; sichern(); zeichneWahl(); return; }
       if (b.id === "mw-schraeg") { Z.opt.fallschraeg = Z.opt.fallschraeg === false; b.setAttribute("aria-pressed", String(Z.opt.fallschraeg)); sichern(); zeichne(); return; }
@@ -17364,7 +17522,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     while (n-- > 0) { if (rueck) schritt(); else vorwaerts(); }
   }
   var U = SB.UI = { Z: Z, hoer: hoer, $: $, alle: alle, at: at, dialog: dialog, toast: toast, knopf: knopf, wahlSetzen: wahlSetzen, kreisSvg: kreisSvg, sichern: sichern, heute: heute, kopieren: kopieren,
-    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, qrBau: qrBau, qrSvg: qrSvg, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, transDialog: transDialog, bandDialog: bandDialog,
+    speichern: speichern, blattOpt: blattOpt, fusszeile: fusszeile, qrBau: qrBau, qrSvg: qrSvg, gotoSection: gotoSection, oeffne: oeffne, assistent: assistent, ablaufDialog: ablaufDialog, liedDialog: liedDialog, transDialog: transDialog, bandDialog: bandDialog,
     tafel: tafel, mitspielen: mitspielen, zeichne: zeichne, zeige: zeige, zurueck: zurueck, vorhoeren: vorhoeren, player: player, keineKappen: keineKappen,
     // für den geführten Start
     akkordeLesen: akkordeLesen, folgeVersetzt: folgeVersetzt, begleitsatz: begleitsatz, uebernehmen: uebernehmen, rhythmusDazu: rhythmusDazu, rhythmusDialog: rhythmusDialog,
@@ -17457,6 +17615,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("b-hand").addEventListener("click", function () { Z.opt.hand = !Z.opt.hand; sichern(); zeichne(); });
     $("b-trans").addEventListener("click", transDialog);
     $("b-ablauf").addEventListener("click", ablaufDialog);
+    $("b-lied").addEventListener("click", liedDialog);
     $("b-anleitung").addEventListener("click", function () { zeige("anleitung"); });
     $("b-didaktik").addEventListener("click", function () { zeige("didaktik"); });
     $("ablaufzeile").addEventListener("click", function (e) {            // ein Formteil in der Ablaufzeile spielt ab dieser Stelle
