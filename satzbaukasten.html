@@ -1155,7 +1155,7 @@ body.vk #b-klang[aria-expanded="true"]{background:#4C4FD8!important;color:#fffff
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 26</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 27</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -4379,6 +4379,129 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return { T: klang + " wie die große Trommel", H: klang + " als Rückschlag", F: klang + " füllt auf, ab der zweiten Stufe dichter", X: klang + " als Farbe im Refrain" }[rolle];
   };
 
+  /* Stilmuster für die Röhren (seit Beta 27, Uli am 08.12.2026: „Stil und Genre sollten erfasst werden und musikalisch erfahrbar werden“).
+     Wie beim Groove spielen Bass und Akkordstimmen je Stil typische Rollen, in drei Stufen nach dem Formteil: Pop mit Synkopen und vorgezogenem
+     Akkord, Rock in treibenden Achteln, Ballade als Zupfmuster durch die Stimmen, Folk mit Wechselbass und Nachschlag, Disco mit Akkorden im Offbeat
+     und Oktavbass, Soul mit Rückschlag und Annäherung, Hip-Hop sparsam und synkopiert, Cha-Cha mit Montuno und Tumbao, Walzer und Marsch mit
+     Nachschlag. Eigene Muster des Satzbaukastens nach allgemein üblichen Begleitformen der Stile, keine Vorlage übernommen.
+     Rollen: B Bass (tiefste Stimme), M Mittelstimme, O Oberstimme, A beide Akkordstimmen. vor: ab dieser Stufe kommt ein neuer Akkord auf der
+     letzten Achtel des Takts davor. wechsel: der Bass wechselt im Akkord zwischen Grundton und Quinte. oktav: ab dieser Stufe springt der Bass
+     auf den Zwischenschlägen eine Oktave höher. */
+  (function () {
+    var A8 = [0, 1, 2, 3, 4, 5, 6, 7], OFF = [1, 3, 5, 7];
+    SB.STILMUSTER = {
+      4: {
+        pop: { B: [[0], [0, 4], [0, 3, 4]], A: [[0, 4], [0, 3, 6], [0, 2, 3, 5, 6]], vor: 3 },
+        rock: { B: [[0, 4], [0, 2, 4, 6], A8], A: [[0, 4], [0, 2, 4, 6], A8], vor: 2 },
+        ballade: { B: [[0], [0, 4], [0, 4]], M: [[4], [2, 6], OFF], O: [[], [4], [2, 6]] },
+        folk: { B: [[0, 4], [0, 4], [0, 4]], A: [[2, 6], [2, 6], [2, 3, 6, 7]], wechsel: 2 },
+        disco: { B: [[0, 4], [0, 2, 4, 6], [0, 2, 3, 4, 6, 7]], A: [[2, 6], OFF, OFF] },
+        soul: { B: [[0, 4], [0, 3, 4], [0, 3, 4, 7]], A: [[2, 6], [2, 6, 7], [0, 2, 3, 6]], vor: 3 },
+        hiphop: { B: [[0, 5], [0, 3, 5], [0, 3, 5, 7]], A: [[0], [0, 3], [0, 3, 6]] },
+        chacha: { B: [[0, 4], [3, 6], [3, 6]], A: [[0, 3, 6], [1, 3, 4, 6], [1, 3, 4, 6, 7]] },
+        halbtempo: { B: [[0], [0], [0, 7]], A: [[0], [0, 4], [0, 3, 4]] },
+        weihnachten: { B: [[0, 4], [0, 4], [0, 4]], A: [[0, 4], [0, 2, 4, 6], [0, 2, 3, 4, 6, 7]] },
+        marsch: { B: [[0, 4], [0, 4], [0, 4]], A: [[2, 6], [2, 6], [2, 3, 6, 7]], wechsel: 1 }
+      },
+      3: {
+        walzer: { B: [[0], [0], [0]], A: [[2, 4], [2, 4], [2, 3, 4, 5]] },
+        ballade: { B: [[0], [0], [0]], M: [[2], [2, 4], [1, 3, 5]], O: [[], [4], [2, 4]] }
+      },
+      2: {
+        polka: { B: [[0], [0], [0]], A: [[2], [2], [1, 2, 3]] },
+        rock: { B: [[0], [0, 2], [0, 1, 2, 3]], A: [[0, 2], [0, 1, 2, 3], [0, 1, 2, 3]], vor: 2 }
+      },
+      6: {
+        ballade: { B: [[0], [0], [0, 3]], M: [[3], [2, 5], [1, 3, 5]], O: [[], [3], [2, 4]] },
+        jig: { B: [[0, 3], [0, 3], [0, 3]], A: [[2, 5], [1, 2, 4, 5], [1, 2, 4, 5]] }
+      }
+    };
+  })();
+  function stilRolle(stil, rolle, stufe) {
+    var r = stil[rolle] || stil.A || [[0]];
+    return r[Math.max(0, Math.min(r.length, stufe) - 1)] || [];
+  }
+  // Wendet das Stilmuster auf die Röhrenstimmen an. abschnitte[t]: [[von, bis, Tonklassen des Akkords], …] (Lage der Akkorde im Takt), sonst
+  // gleich lange Abschnitte nach satz.akk. stufen[t]: Stufe je Takt, wie sie der Satz für seine Teile festlegt, sonst nach dem Namen des Formteils.
+  // Jede Stimme behält je Abschnitt ihren Ton. Teile, die mit „Stopp“ beginnen, und Rhythmusstimmen bleiben. Liefert den Satz.
+  SB.stilRoehren = function (satz, stilName, abschnitte, stufen) {
+    var zz = SB.STILMUSTER[satz.zz] ? satz.zz : null, stil = zz && SB.STILMUSTER[zz][stilName];
+    if (!stil) return satz;
+    var spt = SB.spt(satz), teile = SB.teile(satz), benannt = teile.some(function (tl) { return tl.name; });
+    var roehren = satz.stimmen.filter(function (st) { return st.art !== "r" && st.z.some(Boolean); });
+    if (roehren.length < 2) return satz;
+    function mitte(st) { var s = 0, n = 0; st.z.forEach(function (z) { if (z) z.forEach(function (p) { s += p; n++; }); }); return n ? s / n : 0; }
+    var sortiert = roehren.slice().sort(function (a, b) { return mitte(a) - mitte(b); });
+    var rolle = new Map(); sortiert.forEach(function (st, i) { rolle.set(st, i === 0 ? "B" : i === sortiert.length - 1 ? "O" : "M"); });
+    var plan = [];                                                          // Stufe und Art je Takt, wie beim Groove
+    teile.forEach(function (tl) {
+      var name = String(tl.name || "").toLowerCase().trim(), stufe = SB.formStufe(tl.name), n = tl.bis - tl.von;
+      if (/^(b|b'|teil b)$/.test(name)) stufe = 2;
+      var intro = /^(intro|vorspiel|einleitung|auftakt)/.test(name), stopp = /^stopp/.test(name);
+      for (var t = tl.von; t < tl.bis; t++) {
+        var k = t - tl.von;
+        plan[t] = { stufe: stufen && stufen[t] ? stufen[t] : benannt ? stufe : (n >= 8 && k >= Math.floor(n / 2) ? 2 : 1), art: stopp ? "stopp" : intro ? "intro" : "normal", teil: tl.von };
+      }
+    });
+    if (plan.length) plan[plan.length - 1].art = "ende";
+    function abschnitteVon(t) {
+      if (abschnitte && abschnitte[t]) return abschnitte[t];
+      var tok = String(satz.akk[t] || "").split(/\s+/).filter(Boolean), n = Math.max(1, tok.length), lang = spt / n, a = [];
+      for (var i = 0; i < n; i++) a.push([Math.round(i * lang), Math.round((i + 1) * lang), tok[i] && tok[i] !== "-" ? undefined : null]);
+      return a;
+    }
+    roehren.forEach(function (st) {
+      var r = rolle.get(st), vorrat = SB.roehrenDerStimme(st), alt = st.z.slice(), vorher = 0;
+      function naechster(p, pcs) {                                          // Akkordton aus den Röhren der Gruppe, der p am nächsten liegt
+        if (!pcs) return p;
+        if (pcs.indexOf(((p % 12) + 12) % 12) >= 0) return p;
+        var beste = p, abst = 99;
+        vorrat.forEach(function (q) { if (pcs.indexOf(q % 12) >= 0 && Math.abs(q - p) < abst) { beste = q; abst = Math.abs(q - p); } });
+        return beste;
+      }
+      for (var t = 0; t < satz.takte; t++) {
+        var p = plan[t] || { stufe: 1, art: "normal" };
+        if (p.art === "stopp") { vorher = 0; continue; }
+        var ab = abschnitteVon(t), pos;
+        if (p.art === "ende") pos = [0];
+        else if (p.art === "intro" && r === "O") pos = [];
+        else pos = stilRolle(stil, r === "B" ? "B" : r, p.art === "intro" ? 1 : p.stufe);
+        ab.forEach(function (x, ai) {
+          var von = t * spt + x[0], bis = t * spt + x[1], ton = 0, i, quinte = null, n = 0;
+          for (i = von; i < bis && !ton; i++) if (alt[i]) ton = alt[i];
+          for (i = von; i < bis; i++) st.z[i] = 0;
+          if (x[2] === null) { vorher = 0; return; }                           // ein Abschnitt ohne Akkord bleibt frei
+          if (!ton && vorher && x[2]) ton = vorher.map(function (q) { return naechster(q, x[2]); }).filter(function (q, j, a) { return a.indexOf(q) === j; });
+          else if (!ton) ton = vorher;
+          if (!ton) return;
+          vorher = ton;
+          if (r === "B" && stil.wechsel && p.stufe >= stil.wechsel && x[2] && ton.length === 1) {   // Quinte des Akkords, wenn die Gruppe sie hat
+            var g = ton[0], q5 = (x[2][0] + 7) % 12;
+            vorrat.forEach(function (q) { if (q % 12 === q5 && Math.abs(q - g) <= 7 && (quinte === null || Math.abs(q - g) < Math.abs(quinte - g))) quinte = q; });
+          }
+          pos.forEach(function (q) {
+            var f = t * spt + q;
+            if (f < von || f >= bis) return;
+            var z = ton.slice();
+            if (quinte !== null && n % 2 === 1) z = [quinte];
+            if (r === "B" && stil.oktav && p.stufe >= stil.oktav && q % 2 === 1 && ton.length === 1 && ton[0] + 12 <= 72) z = [ton[0] + 12];
+            st.z[f] = z; n++;
+          });
+        });
+      }
+      if (r === "B" || !stil.vor) return;
+      for (var t2 = 0; t2 + 1 < satz.takte; t2++) {                          // vorgezogener Akkord: der neue Ton kommt auf der letzten Achtel
+        var a = plan[t2], b = plan[t2 + 1];
+        if (!a || !b || a.art !== "normal" || b.art !== "normal" || a.teil !== b.teil || a.stufe < stil.vor) continue;
+        var ende = (t2 + 1) * spt - 1, neu = st.z[(t2 + 1) * spt], jetzt = null;
+        for (var i2 = ende; i2 >= t2 * spt && !jetzt; i2--) if (st.z[i2]) jetzt = st.z[i2];
+        if (!neu || !jetzt || neu.join() === jetzt.join()) continue;
+        st.z[ende] = neu.slice(); st.z[(t2 + 1) * spt] = 0;
+      }
+    });
+    return satz;
+  };
+
   // Klassenstufen als Vorschlag (Regel des Satzbaukastens, keine Quelle): Popsongs eine Stufe später als Lieder, Kanons und Klassik,
   // je Anspruch eine Stufe höher. Liefert etwa „Klasse 7 bis 9“.
   SB.klassenstufen = function (rubriken, anspruch) {
@@ -4523,16 +4646,50 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Ablauf aus satz.folge, zum Beispiel "Intro 2x, Strophe 1 4x, Refrain 2x". Jeder Eintrag nennt einen Formteil,
   // dahinter darf eine Nummer stehen (Strophe 2) und eine Zahl der Durchgänge (4x). Ohne Eintrag läuft der Satz von vorn bis hinten.
   // Ein Formteil in Klammern leiht seine Takte (Nachtrag zu Beta 16): „Outro (B) 2x“ spielt B zweimal und zeigt „Outro (B)“ an.
+  // Besetzung je Durchgang (seit Beta 27, Dramaturgie wie im Original): „Strophe 1 [ohne 3]“ oder „Intro [nur Bass, Körper]“ lässt Gruppen in
+  // diesem Eintrag pausieren, genannt mit ihrer Nummer im Raster oder ihrem Namen. ab.ohne nennt je Takt der Reihenfolge die pausierenden Stimmen.
+  SB.FOLGE_TRENNER = /[,;\n|]+(?![^\[]*\])|\s[–-]\s(?![^\[]*\])/;            // trennt Einträge, nur außerhalb eckiger Klammern
+  // Inhalt der eckigen Klammer: „ohne 3“, „nur Bass + Körper“, „leise“ oder beides, „ohne Oberstimme, leise“. Gruppen mit Nummer im Raster
+  // oder Namen (ein eindeutiger Anfang genügt). Liefert { ohne: pausierende Stimmen oder null, dyn: Lautstärke oder null, text } oder null.
+  SB.ablaufMaske = function (satz, maske) {
+    var nur = null, ohne = [], dyn = null, modus = null, alle = satz.stimmen.map(function (st, i) { return i; });
+    function gruppe(w) {
+      w = w.trim();
+      if (!w) return [];
+      if (/^\d+(\s+\d+)*$/.test(w)) return w.split(/\s+/).map(function (n) { return +n - 1; }).filter(function (i) { return i >= 0 && i < alle.length; });
+      var k = w.toLowerCase(), gleich = alle.filter(function (i) { return String(satz.stimmen[i].name || "").trim().toLowerCase() === k; });
+      if (gleich.length) return gleich;
+      var anfang = alle.filter(function (i) { return String(satz.stimmen[i].name || "").trim().toLowerCase().indexOf(k) === 0; });
+      return anfang.length === 1 ? anfang : [];
+    }
+    String(maske || "").split(/\s*[,;+]\s*|\s+und\s+/i).forEach(function (teil) {
+      var w = teil.trim(), m;
+      if (!w) return;
+      if (/^(leise|piano|pp?)$/i.test(w)) { dyn = 0.55; return; }
+      if (/^(laut|forte|ff?)$/i.test(w)) { dyn = 1.25; return; }
+      if ((m = w.match(/^(ohne|nur)\b\s*(.*)$/i))) { modus = m[1].toLowerCase(); w = m[2]; if (modus === "nur" && !nur) nur = []; }
+      if (!modus) return;
+      gruppe(w).forEach(function (i) { var l = modus === "nur" ? nur : ohne; if (l.indexOf(i) < 0) l.push(i); });
+    });
+    var spielt = alle.filter(function (i) { return (!nur || nur.indexOf(i) >= 0) && ohne.indexOf(i) < 0; }), still = alle.filter(function (i) { return spielt.indexOf(i) < 0; });
+    if (nur && !nur.length) still = [];                                   // „nur“ ohne erkannte Gruppe ändert nichts
+    if (!still.length && dyn === null) return null;
+    function namen(l) { return l.map(function (i) { return satz.stimmen[i].name || "Gruppe " + (i + 1); }).join(", "); }
+    var text = !still.length ? "" : !spielt.length ? "Pause" : nur && nur.length ? "nur " + namen(spielt) : "ohne " + namen(still);
+    if (dyn !== null) text += (text ? ", " : "") + (dyn < 1 ? "leise" : "laut");
+    return { ohne: still.length ? still : null, dyn: dyn, text: text };
+  };
   SB.ablauf = function (satz) {
-    var teile = SB.teile(satz), text = String(satz.folge || "").trim(), schritte = [], fehler = [], reihe = [];
+    var teile = SB.teile(satz), text = String(satz.folge || "").trim(), schritte = [], fehler = [], reihe = [], ohne = [], dyn = [];
     function finde(name) {
       var k = name.toLowerCase();
       for (var j = 0; j < teile.length; j++) if (teile[j].name && teile[j].name.toLowerCase() === k) return teile[j];
       return null;
     }
-    if (text) text.split(/[,;\n|]+|\s[–-]\s/).forEach(function (roh) {
-      var tok = roh.trim(), x = 1, m;
+    if (text) text.split(SB.FOLGE_TRENNER).forEach(function (roh) {
+      var tok = roh.trim(), x = 1, m, maske = null;
       if (!tok) return;
+      if ((m = tok.match(/^(.*?)\s*\[([^\]]*)\]\s*(.*)$/))) { maske = m[2]; tok = (m[1] + " " + m[3]).trim(); }
       if ((m = tok.match(/^(\d+)\s*[x×]\s+(.+)$/i))) { x = +m[1]; tok = m[2].trim(); }
       else if ((m = tok.match(/^(.*?)[\s(]*(?:(\d+)\s*[x×]|[x×]\s*(\d+))\)?$/i)) && m[1].trim()) { x = +(m[2] || m[3]); tok = m[1].trim(); }
       x = Math.max(1, Math.min(32, x || 1));
@@ -4540,7 +4697,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (!teil && (m = tok.match(/^(.*\S)\s+\d+$/))) teil = finde(m[1]);
       if (!teil && (m = tok.match(/^.*\S\s*\(\s*([^()]*[^()\s])\s*\)$/))) teil = finde(m[1]);
       if (!teil) { fehler.push(tok); return; }
-      schritte.push({ name: teil.name, anzeige: tok, von: teil.von, bis: teil.bis, x: x });
+      var mk = maske ? SB.ablaufMaske(satz, maske) : null;                 // Besetzung und Lautstärke des Eintrags (seit Beta 27)
+      schritte.push({ name: teil.name, anzeige: tok, von: teil.von, bis: teil.bis, x: x, ohne: mk ? mk.ohne : null, dyn: mk ? mk.dyn : null,
+        besetzung: mk ? mk.text : "", maske: maske ? maske.trim() : "" });
     });
     var gesetzt = schritte.length > 0;
     if (!gesetzt) teile.forEach(function (tl) { schritte.push({ name: tl.name, anzeige: tl.name, von: tl.von, bis: tl.bis, x: 1 }); });
@@ -4548,16 +4707,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       s.takte = (s.bis - s.von) * s.x;
       if (reihe.length + s.takte > 400) return false;
       s.start = reihe.length;
-      for (var k = 0; k < s.x; k++) for (var t = s.von; t < s.bis; t++) reihe.push(t);
+      for (var k = 0; k < s.x; k++) for (var t = s.von; t < s.bis; t++) { reihe.push(t); ohne.push(s.ohne || null); dyn.push(s.dyn || 1); }
       return true;
     });
-    return { teile: teile, schritte: schritte, reihe: reihe, fehler: fehler, gesetzt: gesetzt, benannt: teile.some(function (tl) { return tl.name; }) };
+    return { teile: teile, schritte: schritte, reihe: reihe, ohne: ohne, dyn: dyn, fehler: fehler, gesetzt: gesetzt, benannt: teile.some(function (tl) { return tl.name; }) };
   };
   SB.folgeUmbenennen = function (folge, alt, neu) {                       // der Ablauf folgt, wenn ein Formteil einen neuen Namen bekommt
     if (!folge || !alt || !neu) return folge || "";
     var k = alt.toLowerCase();
-    return String(folge).split(/([,;\n|]+|\s[–-]\s)/).map(function (stueck, i) {
+    return String(folge).split(/([,;\n|]+(?![^\[]*\])|\s[–-]\s(?![^\[]*\]))/).map(function (stueck, i) {
       if (i % 2) return stueck;
+      var mk = stueck.match(/^([\s\S]*?)(\s*\[[^\]]*\])([\s\S]*)$/);          // „Strophe 1 [ohne 3]“: die Besetzung bleibt stehen
+      if (mk) {
+        var vorn = SB.folgeUmbenennen(mk[1], alt, neu);                    // meist steht die Klammer hinter dem Namen und bleibt dort
+        if (vorn !== mk[1]) return vorn + mk[2] + mk[3];
+        var ohneMaske = mk[1] + mk[3], umb = SB.folgeUmbenennen(ohneMaske, alt, neu);
+        return umb === ohneMaske ? stueck : umb.replace(/\s*$/, "") + mk[2] + umb.match(/\s*$/)[0];
+      }
       var m = stueck.match(/^(\s*(?:\d+\s*[x×]\s+)?)([\s\S]*)$/i), rumpf = m[2];
       // „Outro (B) 2x“ nennt den Teil B. Umbenannt wird nur der Name in Klammern, der Name davor ist frei gewählt.
       var z = rumpf.match(/^([\s\S]*?)(\s*\(?\s*(?:\d+\s*[x×]|[x×]\s*\d+)\s*\)?\s*)$/i), kern = z ? z[1] : rumpf, hinten = z ? z[2] : "";
@@ -4572,7 +4738,37 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.ablaufText = function (satz) {                                       // "Intro (4 T.) – Strophe 1 (8 T.) – …"
     var a = SB.ablauf(satz);
     if (!a.benannt) return "";
-    return a.schritte.map(function (s) { return (s.anzeige || "Anfang") + " (" + s.takte + " T.)"; }).join(" – ");
+    return a.schritte.map(function (s) { return (s.anzeige || "Anfang") + " (" + s.takte + " T." + (s.besetzung ? ", " + s.besetzung : "") + ")"; }).join(" – ");
+  };
+  // Vorschlag für die Dramaturgie (seit Beta 27): Das Intro spielt nur die tiefste Gruppe mit den Rhythmusstimmen, die erste Strophe kommt ohne
+  // Rhythmus aus (gibt es keinen, ohne die höchste Gruppe), Bridge und Zwischenspiel klingen leise, der letzte Refrain laut. Einträge mit eckiger
+  // Klammer bleiben, wie sie sind. Ein Ausgangspunkt für die Klasse: Sie hört das Original und baut seine Besetzung im Ablauf nach.
+  SB.dramaturgieVorschlag = function (satz) {
+    var ab = SB.ablauf(satz), ton = [], rh = [];
+    if (!ab.benannt) return satz.folge || "";
+    satz.stimmen.forEach(function (st, i) { if (st.stumm || !st.z.some(Boolean)) return; (st.art === "r" ? rh : ton).push(i); });
+    function mitte(i) { var s = 0, n = 0; satz.stimmen[i].z.forEach(function (z) { if (z) z.forEach(function (p) { s += p; n++; }); }); return n ? s / n : 0; }
+    var sortiert = ton.slice().sort(function (a, b) { return mitte(a) - mitte(b); }), tief = sortiert[0], hoch = sortiert.length > 2 ? sortiert[sortiert.length - 1] : null;
+    var namen = satz.stimmen.map(function (st) { return String(st.name || "").trim(); });
+    function art(sc) {
+      var n = String(sc.anzeige || sc.name || "").toLowerCase();             // „Zwischenspiel (Intro)“ ist ein Zwischenspiel
+      return /^(intro|vorspiel|einleitung)/.test(n) ? "intro" : /^(strophe|vers)/.test(n) ? "strophe" : /refrain|chorus/.test(n) ? "refrain" : /^(bridge|zwischenspiel)/.test(n) ? "bridge" : "";
+    }
+    var letzterRefrain = -1, ersteStrophe = -1;
+    ab.schritte.forEach(function (sc, i) { var a = art(sc); if (a === "refrain") letzterRefrain = i; if (a === "strophe" && ersteStrophe < 0) ersteStrophe = i; });
+    function bau(mitNamen) {
+      function wer(l) { return l.map(function (i) { var n = namen[i]; return mitNamen && n && !/[\[\],;+|]|\bund\b|^\d/i.test(n) && namen.indexOf(n) === namen.lastIndexOf(n) ? n : String(i + 1); }).join(", "); }
+      return ab.schritte.map(function (sc, i) {
+        var m = sc.maske, a = art(sc);
+        if (!m && a === "intro" && ton.length >= 2) m = "nur " + wer([tief].concat(rh));
+        else if (!m && i === ersteStrophe && ersteStrophe < letzterRefrain && (rh.length || hoch !== null)) m = "ohne " + wer(rh.length ? rh : [hoch]);
+        else if (!m && a === "bridge") m = "leise";
+        else if (!m && i === letzterRefrain) m = "laut";
+        return (sc.anzeige || sc.name) + (sc.x > 1 ? " " + sc.x + "x" : "") + (m ? " [" + m + "]" : "");
+      }).join(", ");
+    }
+    var text = bau(true);
+    return text.length <= 400 ? text : bau(false).length <= 400 ? bau(false) : satz.folge || "";
   };
   // Der Satz in der Reihenfolge des Ablaufs, Takt für Takt ausgeschrieben (seit Beta 18, für die Mitlesepartitur). Jeder Durchgang
   // eines Formteils trägt seinen Namen aus dem Ablauf, etwa „Strophe 2“ oder „Outro (B)“, ab dem zweiten Durchgang mit „2. Mal“.
@@ -4592,9 +4788,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         for (var j = 0; j < len && t0 + j < n; j++) neu.durchgang[t0 + j] = k + 1;
       }
     });
-    satz.stimmen.forEach(function (st) {
+    satz.stimmen.forEach(function (st, si) {
       var z = [], kopie = { name: st.name, art: st.art, z: z, stumm: !!st.stumm };
-      reihe.forEach(function (t) { for (var q = 0; q < spt; q++) { var f = st.z[t * spt + q]; z.push(f ? f.slice() : 0); } });
+      reihe.forEach(function (t, j) {                                       // pausiert die Gruppe in diesem Durchgang, bleibt der Takt leer (seit Beta 27)
+        var still = ab.gesetzt && ab.ohne[j] && ab.ohne[j].indexOf(si) >= 0;
+        for (var q = 0; q < spt; q++) { var f = still ? 0 : st.z[t * spt + q]; z.push(f ? f.slice() : 0); }
+      });
       if (st.art === "r") kopie.ms = st.ms || "";
       if (st.art === "m" && st.lt) {                                      // Silben je Ton der Vorlage, neu aufgereiht in der Reihenfolge des Ablaufs
         var silben = SB.liedSilbenListe(st.lt), jeFeld = {}, k = 0, text = "", offen = false;
@@ -6532,7 +6731,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function naechsterKanal() { if (kanal === 9) kanal++; return Math.min(15, kanal++); }
     function neueSpur(name, kan, prog) { var sp = { name: name, kanal: kan, prog: prog, noten: [], texte: [], meta: [{ tick: 0, typ: 3, daten: utf8(name) }] }; spuren.push(sp); return sp; }
     function taktEnde(x) { return (Math.floor(x / spt) + 1) * spt; }
-    function einsaetze(z) { var a = []; for (var k = 0; k < n; k++) if (z[folge[k]]) a.push(k); return a; }
+    var abM = SB.ablauf(s), ohneJe = abM.gesetzt ? abM.ohne : null, dynJe = abM.gesetzt ? abM.dyn : null;   // Besetzung und Lautstärke je Durchgang (seit Beta 27)
+    function lautBei(x) { return Math.min(1.25, (dynJe && dynJe[Math.floor(x / spt)]) || 1); }
+    function einsaetze(z, si) { var a = []; for (var k = 0; k < n; k++) if (z[folge[k]] && !(si !== undefined && ohneJe && ohneJe[Math.floor(k / spt)] && ohneJe[Math.floor(k / spt)].indexOf(si) >= 0)) a.push(k); return a; }
     // Stimmen für Instrumente (seit Beta 15, opt.orch aus SB.orchTeile): je Instrument eine Spur, klingend, mit den Notenwerten der Stimme.
     // opt.nurOrch: nur diese Spuren, etwa um die Besetzung in einem Notenprogramm weiterzubearbeiten.
     (opt.orch || []).forEach(function (tl) {
@@ -6545,7 +6746,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           SB.rhythmus(stimme, tak, s.zz).forEach(function (e) {
             if (e.typ !== "n") return;
             var von = (j * spt + e.pos) * ACHTEL, bis = (j * spt + e.pos + e.dauer) * ACHTEL;
-            e.toene.forEach(function (p) { var q = perc ? (p === "B" ? 36 : 38) : p; sp.noten.push({ tick: von, ende: perc ? von + ACHTEL / 2 : bis, p: q, v: vel(0.78) }); });
+            e.toene.forEach(function (p) { var q = perc ? (p === "B" ? 36 : 38) : p; sp.noten.push({ tick: von, ende: perc ? von + ACHTEL / 2 : bis, p: q, v: vel(0.78 * lautBei(j * spt + e.pos)) }); });
           });
         }
       });
@@ -6555,12 +6756,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var f = opt.pegel ? opt.pegel(si) : 1;
       if (stimme.stumm || !f || !stimme.z.some(function (z) { return z; })) return;
       var r = stimme.art === "r", sp = neueSpur(stimme.name, r ? 9 : naechsterKanal(), r ? null : PROGRAMM.roehre);
-      var silben = stimme.art === "m" && stimme.lt && SB.liedSilben ? SB.liedSilben(stimme) : null, an = einsaetze(stimme.z);
+      var silben = stimme.art === "m" && stimme.lt && SB.liedSilben ? SB.liedSilben(stimme) : null, an = einsaetze(stimme.z, si);
       an.forEach(function (x, k) {
         var z = stimme.z[folge[x]], ende = r ? x * ACHTEL + ACHTEL / 2 : Math.min(k + 1 < an.length ? an[k + 1] : n, taktEnde(x)) * ACHTEL;
         z.forEach(function (c) {
           var p = r ? GM_RHYTHMUS[c] : c;
-          if (p !== undefined) sp.noten.push({ tick: x * ACHTEL, ende: ende, p: p, v: vel((r ? 0.8 : stimme.art === "m" ? 0.85 : 0.7) * f) });
+          if (p !== undefined) sp.noten.push({ tick: x * ACHTEL, ende: ende, p: p, v: vel((r ? 0.8 : stimme.art === "m" ? 0.85 : 0.7) * f * lautBei(x)) });
         });
         if (silben && silben[folge[x]]) sp.texte.push({ tick: x * ACHTEL, s: silben[folge[x]] });
       });
@@ -6570,7 +6771,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var sp = neueSpur(NAME[spur.instr] || spur.instr, naechsterKanal(), PROGRAMM[spur.instr] || 0), an = einsaetze(spur.z);
       an.forEach(function (x, k) {
         var e = spur.z[folge[x]], ende = Math.min(k + 1 < an.length ? an[k + 1] : n, taktEnde(x)) * ACHTEL;
-        e.toene.forEach(function (p, i) { sp.noten.push({ tick: x * ACHTEL + (spur.instr === "klaviatur" ? 0 : i * 8), ende: ende, p: p, v: vel(0.6) }); });
+        e.toene.forEach(function (p, i) { sp.noten.push({ tick: x * ACHTEL + (spur.instr === "klaviatur" ? 0 : i * 8), ende: ende, p: p, v: vel(0.6 * lautBei(x)) }); });
       });
     });
     // Begleitband: Schlagzeug auf Kanal 10, Bass und Klavier auf eigenen Kanälen. Im letzten Takt der Schlussakkord.
@@ -6592,9 +6793,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           var e = b.z[ort];
           if (!e) return;
           // Die Band begleitet etwas leiser als die Röhren (Melodie 0,85, Begleitung 0,7)
-          if (b.instr === "schlagzeug") e.forEach(function (x) { if (GM_BAND[x.d]) sz.noten.push({ tick: tick, ende: tick + ACHTEL / 2, p: GM_BAND[x.d], v: vel(x.v * 0.8 * bp) }); });
-          else if (b.instr === "bass") bass.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: e.p, v: vel(e.v * 0.8 * bp) });
-          else e.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: p, v: vel(e.v * 0.65 * bp) }); });
+          var lb = bp * lautBei(st);                                           // leise oder laut je Durchgang (seit Beta 27)
+          if (b.instr === "schlagzeug") e.forEach(function (x) { if (GM_BAND[x.d]) sz.noten.push({ tick: tick, ende: tick + ACHTEL / 2, p: GM_BAND[x.d], v: vel(x.v * 0.8 * lb) }); });
+          else if (b.instr === "bass") bass.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: e.p, v: vel(e.v * 0.8 * lb) });
+          else e.toene.forEach(function (p) { kl.noten.push({ tick: tick, ende: tick + e.dauer * ACHTEL, p: p, v: vel(e.v * 0.65 * lb) }); });
         });
       }
     }
@@ -7480,7 +7682,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var a = SB.ablauf(satz);
     if (!a.benannt) return 0;
     var fs = o.size || 8.5;
-    function breiteVon(s, f) { return SB.textBreite(s.anzeige || "Anfang", f, true) * 1.08 + SB.textBreite(" (" + s.takte + " T.)", f * 0.82, false) * 1.08 + 2 * f * 0.55; }
+    function zahlVon(s) { return " (" + s.takte + " T." + (s.besetzung ? ", " + s.besetzung : "") + ")"; }   // seit Beta 27 mit Besetzung je Durchgang
+    function breiteVon(s, f) { return SB.textBreite(s.anzeige || "Anfang", f, true) * 1.08 + SB.textBreite(zahlVon(s), f * 0.82, false) * 1.08 + 2 * f * 0.55; }
     function zeilenBei(f) {                                               // so viele Zeilen braucht der Ablauf in dieser Schriftgröße
       var s0 = o.start || x + SB.textBreite("Ablauf", f, true) * 1.1 + f * 0.9, xp = s0, n = 1;
       a.schritte.forEach(function (s) { var w = breiteVon(s, f); if (xp + w > x + breite && xp > s0) { xp = s0; n++; } xp += w + f * 0.4; });
@@ -7491,7 +7694,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     g.text(x, yy + h * 0.68, "Ablauf", { size: o.ksize || fs, bold: true, fill: o.kfill || DARK });
     var start = o.start || x + SB.textBreite("Ablauf", fs, true) * 1.1 + fs * 0.9, xx = start;
     a.schritte.forEach(function (s) {
-      var name = s.anzeige || "Anfang", zahl = " (" + s.takte + " T.)";
+      var name = s.anzeige || "Anfang", zahl = zahlVon(s);
       var w1 = SB.textBreite(name, fs, true) * 1.08, w2 = SB.textBreite(zahl, fs * 0.82, false) * 1.08, w = w1 + w2 + 2 * pad;
       if (xx + w > x + breite && xx > start) { xx = start; yy += h + gap; }
       g.rect(xx, yy, w, h, { stroke: o.sw ? "#000000" : GT2, w: 0.6, rx: h * 0.32 });
@@ -8337,7 +8540,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           text: nm.slice(0, -1).join(", ") + " und " + nm[nm.length - 1] + ", Gruppen " + rh.map(function (gr) { return gr.i + 1; }).join(", ") }]);
       }
       zeilen.forEach(function (gr) {
-        var dicht = zeilen.length >= 6;                                     // viele Gruppen: die Zeilen der Röhren so knapp wie die des Rhythmus
+        var dicht = zeilen.length >= 6 || kurz;                             // viele Gruppen oder dritter Versuch: die Zeilen der Röhren so knapp wie die des Rhythmus
         var zl = SB.umbrechen(gr.text, 8, false, bT), h = Math.max(gr.art === "r" || dicht ? (eng ? 15 : 16.5) : (eng ? 17 : 19), dicht && zl.length < 2 ? 0 : zl.length * 9.6 + 9), nb = SB.textBreite(gr.name, 9, true), x, n = gr.toene.length;
         platz(h + 1);
         marke(g, rand, y + 2.5, 14, 14, String(gr.i + 1), {});
@@ -9073,7 +9276,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       kanon: /kanon/i.test(satz.titel + " " + stimmNamen + " " + teilText) || /einsatz\s*\d/i.test(teilText), bass: /bass/i.test(stimmNamen), bordun: /bordun/i.test(stimmNamen),
       akkord: !!erst, dreiklang: !!drei, melodie: mit.some(function (st) { return st.art === "m"; }), begleitung: mit.some(function (st) { return st.art === "b"; }),
       kappe: mit.some(function (st) { return st.art !== "r" && SB.roehrenDerStimme(st).some(SB.hatKappe); }),
-      wdh: ab.schritte.some(function (s) { return s.x > 1; }), partitur: (opt.druck || "partitur") === "partitur" && mit.length > 1
+      wdh: ab.schritte.some(function (s) { return s.x > 1; }), partitur: (opt.druck || "partitur") === "partitur" && mit.length > 1,
+      besetzung: ab.gesetzt && ab.schritte.some(function (s) { return s.ohne; }), dynamik: ab.gesetzt && ab.schritte.some(function (s) { return s.dyn; })   // seit Beta 27
     };
     return d;
   };
@@ -9085,6 +9289,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function nimm(id, ja) { if (ja && out.indexOf(id) < 0 && out.length < 8) out.push(id); }
     nimm("takt", true); nimm("tempo", true); nimm("grundschlag", true); nimm("achtel", f.raster); nimm("ablauf", f.benannt);
     FORMNAMEN.filter(function (id) { return f[id]; }).slice(0, 2).forEach(function (id) { nimm(id, true); });
+    nimm("tutti", f.besetzung); nimm("dynamik", f.dynamik);
     nimm("akkord", f.akkord); nimm("melodie", f.melodie); nimm("begleitung", f.begleitung); nimm("oktavkappe", f.kappe); nimm("bordun", f.bordun);
     nimm("bass", f.bass); nimm("kanon", f.kanon); nimm("riff", f.riff); nimm("thema", f.thema); nimm("formteil", f.formteil); nimm("taktart", true);
     nimm("notensystem", f.noten); nimm("pause", true);
@@ -9102,6 +9307,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (f.dreiklang) ja.dreiklang = 1;
     if (f.kappe) ja.oktavkappe = ja.oktave = 1;
     if (f.wdh) ja.wiederholung = 1;
+    if (f.besetzung) ja.tutti = ja.einsatz = 1;
+    if (f.dynamik) ja.dynamik = ja.forte = ja.piano = 1;
     if (f.begleitung) ja.ostinato = 1;
     if (d.f.auftakt) ja.auftakt = 1;
     return ja;
@@ -9477,23 +9684,25 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // st: Schritt in der Reihenfolge des Abspielens, total: alle Schritte. Im letzten Takt spielt die Band nur noch den Schlussakkord.
   Player.prototype._feld = function (s, ort, t, st, total, spt, dauer) {
     var self = this;
+    var still = this.ohneJe && this.ohneJe[Math.floor(st / spt)];       // Gruppen, die in diesem Durchgang pausieren
+    var lf = (this.dynJe && this.dynJe[Math.floor(st / spt)]) || 1;       // leise oder laut je Durchgang
     s.stimmen.forEach(function (stimme, si) {
-      var z = stimme.z[ort], f = self.pegel ? self.pegel(si) : 1;          // pegel: 0 stumm, 1 voll, dazwischen leiser (ausgeblendete Stimmen)
-      if (!z || stimme.stumm || !f) return;
+      var z = stimme.z[ort], f = (self.pegel ? self.pegel(si) : 1) * lf;   // pegel: 0 stumm, 1 voll, dazwischen leiser (ausgeblendete Stimmen)
+      if (!z || stimme.stumm || !f || (still && still.indexOf(si) >= 0)) return;
       if (stimme.art === "r") z.forEach(function (c) { self.becher(c, t, 0.8 * f); });
       else z.forEach(function (p) { self.schlag(p, t, (stimme.art === "m" ? 0.9 : 0.7) * f); });
     });
     if (this.spuren) this.spuren().forEach(function (sp) {                // Gitarre, Ukulele, Klaviatur: eingeschaltet klingen sie mit
       var e = sp.z[ort];
-      if (e) self.akkord(sp.instr, e.toene, t, sp.instr === "klaviatur" ? 0.2 : sp.instr === "ukulele" ? 0.22 : 0.17);
+      if (e) self.akkord(sp.instr, e.toene, t, (sp.instr === "klaviatur" ? 0.2 : sp.instr === "ukulele" ? 0.22 : 0.17) * lf);
     });
     if (this.orch) this.orch().forEach(function (sp) {                    // Instrumente der Besetzung (seit Beta 20)
       var es = sp.z[ort];
-      if (es) es.forEach(function (e) { self.orchTon(sp.key, e.toene, t, e.dauer * dauer, 1); });
+      if (es) es.forEach(function (e) { self.orchTon(sp.key, e.toene, t, e.dauer * dauer, lf); });
     });
     var band = this.band ? this.band() : null;
     if (!band) return;
-    var lb = this.bandPegel ? this.bandPegel() : 1;                       // Lautstärke der Band (seit Beta 14 einstellbar, 1 = Grundeinstellung)
+    var lb = (this.bandPegel ? this.bandPegel() : 1) * lf;                // Lautstärke der Band (seit Beta 14 einstellbar, 1 = Grundeinstellung)
     if (!this.schleife && st >= total - spt) {                            // Schluss: ein langer Akkord auf der Eins des letzten Takts
       var a = band.akk[ort];
       if (st !== total - spt || !a) return;
@@ -9532,6 +9741,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     // Mit festgelegtem Ablauf spielt der Player die Takte in dieser Reihenfolge, sonst von vorn bis hinten.
     var ab = SB.ablauf(s), t0 = Math.max(0, Math.min(s.takte - 1, vonTakt || 0)), i0 = !ab.gesetzt ? -1 : (stelle >= 0 && stelle < ab.reihe.length ? stelle : ab.reihe.indexOf(t0));
     this.reihe = ab.gesetzt && i0 >= 0 ? ab.reihe : null;
+    this.ohneJe = this.reihe ? ab.ohne : null;                            // Besetzung und Lautstärke je Durchgang (seit Beta 27)
+    this.dynJe = this.reihe ? ab.dyn : null;
     this.von = (this.reihe ? i0 : t0) * spt;
     this.schritt = this.von;
     this.vor = this.einzaehlen && !this.vorStart ? spt * (SB.schlaege(s.zz) < 3 ? 2 : 1) : 0;    // bei zwei Schlägen je Takt zwei Takte vorzählen; beim Mithören nicht
@@ -9598,6 +9809,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var s = this.holeSatz(), spt = SB.spt(s), folge = SB.spielfolge(s), total = folge.length, dauer = 60 / s.tempo / SB.takt(s.zz).schlag, rate = 44100;
     var off = new Player(this.holeSatz, {}), laenge = Math.ceil((total * dauer + 2.6) * rate);
     off.pegel = this.pegel; off.spuren = this.spuren; off.orch = this.orch; off.band = this.band; off.bandPegel = this.bandPegel; off.schleife = false;
+    var abOff = SB.ablauf(s); off.ohneJe = abOff.gesetzt ? abOff.ohne : null; off.dynJe = abOff.gesetzt ? abOff.dyn : null;
     off.ctx = new AC(1, laenge, rate);
     off.master = off.ctx.createGain(); off.master.gain.value = 0.75;
     var comp = off.ctx.createDynamicsCompressor(); off.master.connect(comp); comp.connect(off.ctx.destination);
@@ -14466,10 +14678,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var s = Z.satz, spt = SB.spt(s), ab = SB.ablauf(s), reihe = ab.gesetzt ? ab.reihe : null, total = (reihe ? reihe.length : s.takte) * spt, nur = sichtIdx();
     var von = Z.stop === null || Z.stop >= total ? -1 : Z.stop;
     for (var n = 1; n <= total; n++) {
-      var st = (von + n) % total, ort = reihe ? reihe[Math.floor(st / spt)] * spt + st % spt : st, toene = [], codes = [];
+      var st = (von + n) % total, ort = reihe ? reihe[Math.floor(st / spt)] * spt + st % spt : st, toene = [], codes = [], still = reihe ? ab.ohne[Math.floor(st / spt)] : null;
       nur.forEach(function (si) {
         var z = s.stimmen[si].z[ort];
-        if (!z || s.stimmen[si].stumm) return;
+        if (!z || s.stimmen[si].stumm || (still && still.indexOf(si) >= 0)) return;
         if (s.stimmen[si].art === "r") codes = codes.concat(z); else toene = toene.concat(z);
       });
       if (toene.length || codes.length) {
@@ -15865,8 +16077,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     el.hidden = !sichtbar;
     if (!sichtbar) { el.innerHTML = ""; return; }
     el.innerHTML = '<span class="lbl">Ablauf</span>' + ab.schritte.map(function (sc, i) {
-      var name = sc.anzeige || "Anfang";
-      return '<button type="button" class="chipab" data-i="' + i + '" aria-label="Ab ' + esc(name) + ' abspielen">' + esc(name) + "<small>" + sc.takte + " T.</small></button>";
+      var name = sc.anzeige || "Anfang", wer = sc.besetzung ? ", " + sc.besetzung : "";
+      return '<button type="button" class="chipab" data-i="' + i + '" aria-label="Ab ' + esc(name + wer) + ' abspielen">' + esc(name) + "<small>" + sc.takte + " T." + esc(wer) + "</small></button>";
     }).join("") + ab.fehler.map(function (f) { return '<span class="chipab fehlt">' + esc(f) + " fehlt</span>"; }).join("");
   }
   function ablaufDialog() {
@@ -15875,9 +16087,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div id="ab-teile"></div>' +
       '<label for="ab-folge">Reihenfolge der Formteile</label><textarea id="ab-folge" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="400">' + esc(s.folge || "") + "</textarea>" +
       '<p class="klein">Beispiel: Intro 2x, Strophe 1 4x, Refrain 2x. Die Zahl vor dem x nennt die Durchgänge, eine Nummer hinter dem Namen zählt Strophen. Steht ein Formteil in Klammern, spielt der Eintrag dessen Takte, etwa Outro (B). Bleibt das Feld leer, läuft der Satz einmal von vorn bis hinten.</p>' +
+      '<p class="klein">Eckige Klammern legen Besetzung und Lautstärke eines Eintrags fest, etwa Strophe 1 [ohne 3], Intro [nur Bass, Körper] oder Bridge [leise]. Gruppen nennen Sie mit ihrer Nummer im Raster oder ihrem Namen. So lässt sich die Dramaturgie eines Songs nachbauen, mit dünnem Anfang und vollem Refrain. Ein Hörauftrag dazu: Wer spielt im Original wann, wo wird es voll, wo leise?</p>' +
       '<div id="ab-vorschau"></div>' +
       '<label for="ab-hinweis">Hinweis für das Arbeitsblatt</label><textarea id="ab-hinweis" maxlength="300">' + esc(s.ablauf || "") + "</textarea>" +
-      '<div class="aktionen">' + knopf("ab-leer", "Reihenfolge leeren") + knopf("ab-ok", "Fertig", "akzent") + "</div>";
+      '<div class="aktionen">' + knopf("ab-drama", "Besetzung vorschlagen") + knopf("ab-leer", "Reihenfolge leeren") + knopf("ab-ok", "Fertig", "akzent") + "</div>";
     var d = dialog("Ablauf", html, "", { wieder: ablaufDialog });
     function aendern(f) { if (!gemerkt) { merke(); gemerkt = true; } f(); sichern(); neu(); zeichneAblauf(); }
     function neu() {
@@ -15886,7 +16099,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         return '<button type="button" class="btn klein" data-n="' + esc(t.name) + '">' + esc(t.name) + " (" + (t.bis - t.von) + " T.)</button>";
       }).join("") + "</div>" : '<p class="hinweis warn">Dieser Satz hat noch keine Formteile. Öffnen Sie im Raster die Zeile „Takt 1“ und geben Sie dem Takt einen Namen, zum Beispiel Intro oder A.</p>';
       var v = "";
-      if (ab.benannt) v += '<div class="chips">' + ab.schritte.map(function (sc) { return '<span class="chip"><b>' + esc(sc.anzeige || "Anfang") + '</b><span class="klein">' + sc.takte + " T.</span></span>"; }).join("") +
+      if (ab.benannt) v += '<div class="chips">' + ab.schritte.map(function (sc) {
+        var still = sc.besetzung || (sc.maske ? "[" + sc.maske + "] passt zu keiner Gruppe" : "");
+        return '<span class="chip"><b>' + esc(sc.anzeige || "Anfang") + '</b><span class="klein">' + sc.takte + " T." + (still ? ", " + esc(still) : "") + "</span></span>"; }).join("") +
         '</div><p class="klein">Zusammen ' + ab.reihe.length + (ab.reihe.length === 1 ? " Takt" : " Takte") + (ab.gesetzt ? "." : ", von vorn bis hinten.") + "</p>";
       if (ab.fehler.length) v += '<p class="hinweis warn">Diesen Formteil gibt es im Satz nicht: ' + ab.fehler.map(esc).join(", ") + ".</p>";
       $("ab-vorschau").innerHTML = v;
@@ -15899,6 +16114,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       aendern(function () { s.folge = (String(s.folge || "").trim() ? String(s.folge).trim().replace(/[,;\s]+$/, "") + ", " : "") + at(b, "data-n"); $("ab-folge").value = s.folge; });
     });
     $("ab-leer").addEventListener("click", function () { aendern(function () { s.folge = ""; $("ab-folge").value = ""; }); });
+    $("ab-drama").addEventListener("click", function () {                 // seit Beta 27: dünner Anfang, voller Refrain, als Ausgangspunkt für die Klasse
+      var v = SB.dramaturgieVorschlag(s);
+      if (v === (s.folge || "")) { toast(SB.ablauf(s).benannt ? "Jeder Eintrag hat schon eine Besetzung." : "Geben Sie zuerst den Formteilen Namen."); return; }
+      aendern(function () { s.folge = v; $("ab-folge").value = v; });
+    });
     $("ab-ok").addEventListener("click", function () { d.zu(); zeichne(); });
     neu();
   }
@@ -16164,7 +16384,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     mit.satz = s; mit.key = key;
     return (mit.d = { spt: spt, schlag: SB.takt(s.zz).schlag, schlaege: SB.schlaege(s.zz), folge: SB.spielfolge(s), akk: akk, akkObj: akkObj, leer: ak.leer,
       toene: Object.keys(da).map(Number).sort(function (a, b) { return a - b; }), roehren: roehren, rhythmus: rhythmus,
-      silben: silben, silDauer: silDauer, tx: tx, hatText: !!(silben || tx), rollen: null, teilAn: teilAn });
+      silben: silben, silDauer: silDauer, tx: tx, hatText: !!(silben || tx), rollen: null, teilAn: teilAn, ohne: ab.gesetzt ? ab.ohne : null });
   }
   /* Akkordspur (seit Beta 25, Wunsch von Uli): Spielen Gitarre, Ukulele oder Klaviatur mit, laufen ihre Akkordsymbole in einer eigenen Spur,
      dunkel und eckig, damit sie sich von den bunten runden Röhren abheben. Je Takt der Reihenfolge die Abschnitte gleichen Akkords
@@ -16187,10 +16407,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function mitAkkSchlag(d, ort) { var auf = d.auf || (d.auf = SB.einsaetze(Z.satz)); return !!(auf[ort] && d.akk[ort]); }
   function mitTextBreite(t, gr) { return SB.textBreite(String(t), gr, true) * 1.1; }   // Schätzung für Schilder in SVG, etwas großzügig
-  function mitFeld(d, ort) {                                              // was an einem Feld des Rasters angeschlagen wird
-    var s = Z.satz, toene = [], rh = {};
-    d.roehren.forEach(function (si) { var z = s.stimmen[si].z[ort]; if (z) toene = toene.concat(z); });
-    d.rhythmus.forEach(function (si) { var z = s.stimmen[si].z[ort]; if (z && z.length) rh[si] = z; });
+  function mitFeld(d, ort, q) {                                           // was an einem Feld des Rasters angeschlagen wird; q: Platz in der Reihenfolge
+    var s = Z.satz, toene = [], rh = {}, still = q >= 0 && d.ohne ? d.ohne[Math.floor(q / d.spt)] : null;   // seit Beta 27: Besetzung je Durchgang
+    function da(si) { return !(still && still.indexOf(si) >= 0); }
+    d.roehren.forEach(function (si) { var z = s.stimmen[si].z[ort]; if (z && da(si)) toene = toene.concat(z); });
+    d.rhythmus.forEach(function (si) { var z = s.stimmen[si].z[ort]; if (z && z.length && da(si)) rh[si] = z; });
     return { toene: toene, rh: rh };
   }
   function mitWeiter(d, p, k) {                                           // Platz in der Reihenfolge k Felder nach p, mit Schleife ab dem Startpunkt, sonst -1
@@ -16399,8 +16620,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (d.rollen) return d.rollen;
     var s = Z.satz, spt = d.spt, out = [];
     for (var j = 0; j * spt < d.folge.length; j++) {
-      var tak = Math.floor(d.folge[j * spt] / spt), bl = [];
+      var tak = Math.floor(d.folge[j * spt] / spt), bl = [], still = d.ohne && d.ohne[j];
       d.roehren.forEach(function (si) {
+        if (still && still.indexOf(si) >= 0) return;                      // pausiert in diesem Durchgang (seit Beta 27)
         SB.rhythmus(s.stimmen[si], tak, s.zz).forEach(function (e) { if (e.typ === "n") e.toene.forEach(function (p) { bl.push({ p: p, von: e.pos, bis: e.pos + e.dauer }); }); });
       });
       out.push(mitEntzerre(bl));
@@ -16908,12 +17130,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var e = mit.el, d = mit.d;
     if (!e || !d || !mitAn()) return;
     mit.letzt = [modus, ort, p, zahl, teil];
-    var jetzt = modus === "spiel" ? mitFeld(d, ort) : { toene: [], rh: {} }, an = {}, bald = {}, baldRh = {}, k, q;
+    var jetzt = modus === "spiel" ? mitFeld(d, ort, p) : { toene: [], rh: {} }, an = {}, bald = {}, baldRh = {}, k, q;
     var aObj = modus === "spiel" ? d.akkObj[ort] : null, grund = Z.opt.mitgrund !== false && aObj ? aObj.wurzel : null;
     for (k = 1; k <= d.schlag; k++) {
       q = mitWeiter(d, p, k);
       if (q < 0) break;
-      var f = mitFeld(d, d.folge[q]);
+      var f = mitFeld(d, d.folge[q], q);
       f.toene.forEach(function (x) { bald[x] = 1; });
       Object.keys(f.rh).forEach(function (si) { if (!baldRh[si]) baldRh[si] = f.rh[si]; });
     }
@@ -16977,7 +17199,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var a = d.anschlag || (d.anschlag = []);
     if (!a[q]) {
       var set = {};
-      mitFeld(d, d.folge[q]).toene.forEach(function (x) { set[x] = 1; });
+      mitFeld(d, d.folge[q], q).toene.forEach(function (x) { set[x] = 1; });
       a[q] = Object.keys(set).map(Number).sort(function (x, y) { return x - y; });
     }
     return a[q];
