@@ -4741,14 +4741,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return a.schritte.map(function (s) { return (s.anzeige || "Anfang") + " (" + s.takte + " T." + (s.besetzung ? ", " + s.besetzung : "") + ")"; }).join(" – ");
   };
   // Vorschlag für die Dramaturgie (seit Beta 27): Das Intro spielt nur die tiefste Gruppe mit den Rhythmusstimmen, die erste Strophe kommt ohne
-  // Rhythmus aus (gibt es keinen, ohne die höchste Gruppe), Bridge und Zwischenspiel klingen leise, der letzte Refrain laut. Einträge mit eckiger
+  // Rhythmus aus (gibt es keinen, ohne die höchste Begleitgruppe, nie ohne Melodie), Bridge und Zwischenspiel klingen leise, der letzte Refrain laut. Einträge mit eckiger
   // Klammer bleiben, wie sie sind. Ein Ausgangspunkt für die Klasse: Sie hört das Original und baut seine Besetzung im Ablauf nach.
   SB.dramaturgieVorschlag = function (satz) {
     var ab = SB.ablauf(satz), ton = [], rh = [];
     if (!ab.benannt) return satz.folge || "";
     satz.stimmen.forEach(function (st, i) { if (st.stumm || !st.z.some(Boolean)) return; (st.art === "r" ? rh : ton).push(i); });
     function mitte(i) { var s = 0, n = 0; satz.stimmen[i].z.forEach(function (z) { if (z) z.forEach(function (p) { s += p; n++; }); }); return n ? s / n : 0; }
-    var sortiert = ton.slice().sort(function (a, b) { return mitte(a) - mitte(b); }), tief = sortiert[0], hoch = sortiert.length > 2 ? sortiert[sortiert.length - 1] : null;
+    var begleit = ton.filter(function (i) { return satz.stimmen[i].art !== "m"; });   // die Melodie pausiert nie in der Strophe
+    var sortiert = (begleit.length ? begleit : ton).slice().sort(function (a, b) { return mitte(a) - mitte(b); }), tief = sortiert[0];
+    var hoch = begleit.length > 2 ? sortiert[sortiert.length - 1] : null;
     var namen = satz.stimmen.map(function (st) { return String(st.name || "").trim(); });
     function art(sc) {
       var n = String(sc.anzeige || sc.name || "").toLowerCase();             // „Zwischenspiel (Intro)“ ist ein Zwischenspiel
