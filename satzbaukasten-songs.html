@@ -490,6 +490,10 @@ body.mlband #ml-band{flex:none;margin-top:6px;padding-top:6px;border-top:2px sol
 body.mlband #v-mitlesen>p.klein{display:none}
 #ml-band svg{display:block;max-width:none;cursor:pointer}
 body.taus-ansicht #ml-raster{display:none}
+/* Instrumente an der Tafel (seit Beta 32): eine Zeile unter „Spielt mit“, nur in der Tafelansicht; an der Tafel wählt sie, darum fehlt die Wahl unten */
+body:not(.tafel) #tafelinstr{display:none}
+body.taus-instrwahl #tafelinstr{display:none}
+body.tafel .griffe .osicht{display:none}
 
 /* Satzbaukasten · Gestaltung „Vierklang“. Seit Beta 6 die einzige, der body trägt fest die Klasse vk.
    Übernommen aus Vierklang: Seite #F4F6FB, Fläche #FFFFFF, Tinte #23264F, gedämpft #5A5F86, Linie #DCDFF0, weiche Fläche #EEF0FA.
@@ -1108,7 +1112,7 @@ body.taus-titel .tafeltitel,body.taus-ablauf .ablaufzeile,body.taus-schalter #s-
 body.taus-hilfe #n-hilfel,body.taus-hilfe #n-hilfe,body.taus-legende #legende,body.taus-griffe #griffe,body.taus-griffe #n-griffe,
 body.taus-instr #o-stimmen,body.taus-instr #n-ostimmen,
 body.taus-leiste .transport .tempo,body.taus-leiste #b-anfang,body.taus-leiste #stand,body.taus-leiste #b-schritt,body.taus-leiste #b-schleife,body.taus-leiste #b-klang{display:none !important}
-body.taus-schalter.taus-ansicht .sichtzeile{display:none}
+body.taus-schalter.taus-ansicht #sichtzeile{display:none}
 /* Fallende Töne (seit Beta 23, seit Beta 24 mit Ringen und schräger Bahn): Spuren, Ringe auf dem Strich, Töne fallen hinein */
 .mit-fall{flex:none;position:relative;background:#ffffff!important;border-radius:16px;box-shadow:0 4px 0 #D3D6EA!important;overflow:hidden}
 .mit-fbahn{display:block;position:absolute;left:0;top:0}
@@ -1180,7 +1184,7 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 31</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 32</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1214,6 +1218,7 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
     <span class="luecke"></span>
     <button type="button" class="btn klein nurbauen" id="b-modus" aria-pressed="false">Mehr Funktionen</button>
   </div>
+  <div class="sichtzeile tafelinstr" id="tafelinstr" hidden></div>
   <section id="v-start" hidden></section>
   <section id="v-bauen" hidden>
     <div class="werkzeug oben">
@@ -14126,7 +14131,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     html: "<ul><li><b>Zeilen.</b> Die Takte brechen um wie in einem Notenheft. Beim Abspielen blättert die Ansicht mit.</li>" +
       "<li><b>Streifen.</b> Alle Takte stehen in einer Zeile. Der Streifen rückt weiter, sobald das Lauflicht die Mitte überschreitet. Die Nummern der Gruppen bleiben links stehen.</li>" +
       "<li><b>Umschalten.</b> Über Raster und Noten steht „Ansicht“ mit Zeilen und Streifen (früher hieß er Band).</li>" +
-      "<li><b>Tafelansicht.</b> Der Knopf „Tafel“ steht unten in der Leiste neben dem Abspielen. Die Tafelansicht zeigt Raster, Mitlesen oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Im Reiter Mitlesen heißt der Knopf „Vollbild“. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar. „Anzeigen“ wählt, was die Klasse sieht.</li></ul>" +
+      "<li><b>Tafelansicht.</b> Der Knopf „Tafel“ steht unten in der Leiste neben dem Abspielen. Die Tafelansicht zeigt Raster, Mitlesen oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Im Reiter Mitlesen heißt der Knopf „Vollbild“. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar. „Anzeigen“ wählt, was die Klasse sieht.</li>" +
+      "<li><b>Instrumente an der Tafel.</b> Spielen Instrumente mit, steht in der Tafelansicht oben „Instrumente zeigen“. Ein Tipp blendet ein Instrument aus oder wieder ein, es klingt weiter. Daneben wählen Sie, wie die Stimmen zu sehen sind, als Einzelstimmen, als Partitur mit den Röhren (in den Noten statt der Röhrennoten) oder groß im Mitlesen mit dem Raster darunter. Unter „Anzeigen“ blenden Sie die Zeile für die Klasse aus, die Wahl bleibt bestehen.</li></ul>" +
       "<p>In beiden Ansichten ist der Formteil zu sehen und lässt sich antippen: als Marke über dem Takt und in der Ablaufzeile.</p>",
     tiefer: [["Welche Ansicht wofür", "<p>Zeilen geben den Überblick über das ganze Stück und eignen sich für das Einstudieren von Abschnitten. Der Streifen lenkt den Blick auf eine Stelle und passt zum Mitspielen im Durchlauf, vor allem bei wenigen Zeilen. Probieren Sie an Ihrer Tafel aus, was von hinten im Raum besser lesbar ist.</p>"]],
     tun: [["Tafelansicht öffnen", "tafel"], ["Thema Mitspielen", "thema:anleitung:mitspielen"], ["Thema Raum und Aufstellung (Didaktik)", "thema:didaktik:raum"]]
@@ -16177,6 +16183,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       orchganz: false, orchsicht: "stimmen", auszganz: false, notennur: -1,   // seit Beta 29: ganzer Ablauf für Instrumente und Auszüge, Ansicht zum Mitlesen
       mlsel: "", mltitel: "", mlganz: true, mllauf: "zeilen",             // seit Beta 30, Reiter Mitlesen: gewählte Stimmen (leer: Partitur) mit dem Titel ihres Satzes, ganzer Ablauf, Zeilen oder Streifen
       mlraster: false,                                                    // seit Beta 31: unter den Noten läuft das Raster der Röhren als Streifen mit
+      tafelweg: "",                                                       // seit Beta 32: an der Tafel ausgeblendete Instrumente (a:gitarre, o:trompete …), sie klingen weiter
       mlform: "raster", mitlesen: false, tafelaus: "",                     // seit Beta 22 tafelaus: was die Tafelansicht ausblendet;                                  // seit Beta 21 mitlesen: im Reiter Noten der ganze Ablauf ausgeschrieben, mit Lauflicht; seit Beta 18: Mitlesepartitur als Raster oder in Noten; druck nennt seitdem eine oder mehrere Blattarten
       mitklang: true,                                                     // seit Beta 15: beim Mitspielen klingen Röhren und Rhythmus der Klasse aus der App mit
       mitlagen: "akkord,text,roehren,rhythmus", mitgrund: true,           // Nachtrag zu Beta 15: Ebenen beim Mitspielen, Grundton markieren; seit Beta 25 mit Text
@@ -16601,6 +16608,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     $("b-fall").setAttribute("aria-pressed", String(art === "fallen")); $("b-sing").setAttribute("aria-pressed", String(art === "singen"));
     if (Z.ansicht !== "start" && $("v-start").firstChild) $("v-start").innerHTML = "";   // die Startseite entsteht bei jedem Besuch neu
     zeichneSicht();
+    zeichneTafelInstr();                                                   // seit Beta 32: oben in der Tafelansicht die Instrumente
     $("palette").style.display = Z.ansicht === "bauen" && !Z.tafel ? "" : "none";
     $("b-rueck").disabled = !Z.vergangen.length; $("b-vor").disabled = !Z.zukunft.length;
     $("b-stimme").disabled = $("b-becher").disabled = s.stimmen.length >= SB.MAXGRUPPEN;
@@ -16883,12 +16891,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Partitur und Einzelstimme ersetzen dort die Notenschrift der Röhren, damit das Mitlaufen der Zeilen den Instrumenten folgt.
   function orchSicht(teile) {
     var w = Z.opt.orchsicht || "stimmen";
+    if (tafelAn() && w !== "partitur") w = "stimmen";                     // an der Tafel wählt die Leiste oben, welche Instrumente zu sehen sind (seit Beta 32)
     if (w !== "stimmen" && w !== "partitur" && !teile.some(function (tl) { return tl.key === w; })) w = "stimmen";
     return teile.length < 2 && w !== "stimmen" ? (teile.length ? teile[0].key : "stimmen") : w;
   }
   function zeichneInstr(el) {
     var noten = el.id === "n-ostimmen", basis = noten && Z.lin ? Z.lin : Z.satz;
     var teile = liste(Z.opt.orch).length && SB.orchTeile ? SB.orchTeile(basis, orchCfg()) : [];
+    teile = teile.filter(function (tl) { return !tafelWeg("o:" + tl.key); });   // an der Tafel ausgeblendet: klingt weiter, steht nicht da
     el.hidden = !teile.length;
     if (!teile.length) { el.innerHTML = ""; return; }
     var B = breiteVon(el, Z.tafel ? 2200 : 1100), spt = SB.spt(Z.satz), wahl = orchSicht(teile), einzeln = wahl !== "stimmen" && wahl !== "partitur";
@@ -16897,12 +16907,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var sicht = [["stimmen", "Alle Stimmen"], ["partitur", "Partitur"]].concat(teile.length > 1 ? teile.map(function (tl) { return [tl.key, tl.kurz || SB.ORCH[tl.key].kurz]; }) : []);
     var html = '<div class="gkopf"><span class="lbl">Instrumente</span><span class="wahl schmal" role="group" aria-label="Stufe der Instrumentenstimmen">' +
       [1, 2].map(function (n) { return '<button type="button" data-ostu="' + n + '" aria-pressed="' + (Z.opt.orchstufe === n) + '">' + SB.STUFE_NAME[n] + "</button>"; }).join("") + "</span>" +
-      '<span class="wahl schmal" role="group" aria-label="Instrumente zum Mitlesen">' + sicht.map(function (x) {
+      '<span class="wahl schmal osicht" role="group" aria-label="Instrumente zum Mitlesen">' + sicht.map(function (x) {
         return '<button type="button" data-osicht="' + x[0] + '" aria-pressed="' + (wahl === x[0] || (teile.length < 2 && x[0] === "partitur" && einzeln)) + '">' + esc(x[1]) + "</button>"; }).join("") + "</span>" +
-      '<span class="klein">' + (noten && Z.lin ? "Der ganze Ablauf, jede Wiederholung ausgeschrieben. " : "") + "Die Stimmen sind ein Vorschlag aus den Gruppen und Akkorden des Satzes. Quelle, Partitur und PDF stehen im Reiter Arbeitsblatt.</span></div>";
+      '<span class="klein nurbauen">' + (noten && Z.lin ? "Der ganze Ablauf, jede Wiederholung ausgeschrieben. " : "") + "Die Stimmen sind ein Vorschlag aus den Gruppen und Akkorden des Satzes. Quelle, Partitur und PDF stehen im Reiter Arbeitsblatt.</span></div>";
     if (wahl === "partitur" || (einzeln && teile.length < 2 && Z.opt.orchsicht === "partitur")) {
       var teilP = SB.orchPartiturTeil(basis, teile, tafelNur(sichtIdx())), lw = Math.min(96, Math.max(36, Math.max.apply(null, teilP.systeme.map(function (x) { return SB.textBreite(x.name || "", 1.3 * Math.max(0.95 * S, 4), true); })) + 1.6 * S));
-      html += '<div class="ginstr">' + SB.svgAusBloecken(SB.bloeckeStimme(teilP, { B: B, S: S, tpz: tpz, labelW: lw, tMin: 4, lauf: true }), B, ' role="img" aria-label="Partitur mit Röhren und Instrumenten"') + "</div>";
+      html += '<div class="ginstr">' + SB.svgAusBloecken(SB.bloeckeStimme(teilP, { B: B, S: S, tpz: tpz, labelW: lw, tMin: 4, lauf: true, farbig: Z.opt.hilfe <= 2 }), B, ' role="img" aria-label="Partitur mit Röhren und Instrumenten"') + "</div>";   // seit Beta 32 Röhren farbig wie im Mitlesen
     } else teile.forEach(function (tl) {
       if (einzeln && tl.key !== wahl) return;
       var ins = SB.ORCH[tl.key], tr = SB.transpText ? SB.transpText(ins) : "", info = [tl.quelleName.replace(/^Gruppe \d+: /, "")].concat(tr ? [tr] : [], tl.hinweise);
@@ -16917,12 +16927,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   // Griffe unter dem Raster (Bauen) und mit der ganzen Stimme unter den Noten
   function zeichneGriffe(el, mitSpur, tpz) {
-    var mit = liste(Z.opt.mit), ak = akkordeJetzt();
+    var mit = liste(Z.opt.mit).filter(function (i) { return !tafelWeg("a:" + i); }), ak = akkordeJetzt();
     el.hidden = !mit.length || ak.leer;
     if (el.hidden) { el.innerHTML = ""; return; }
     var B = breiteVon(el, Z.tafel ? 2200 : 1100), k = Math.max(1, Math.min(2.2, B / 480)), saiten = mit.some(function (i) { return i !== "klaviatur"; }), html = "";
     html += '<div class="gkopf"><span class="lbl">Griffe</span>' + (saiten ? '<button type="button" class="btn klein" data-leicht="1" aria-pressed="' + !!Z.opt.leicht + '">Leichte Griffe</button>' : "") +
-      (ak.erkannt ? '<span class="klein">Wo im Satz keine Akkorde stehen, hat die App sie aus den Röhren erkannt. Das ist ein Vorschlag.</span>' : "") + "</div>";
+      (ak.erkannt ? '<span class="klein nurbauen">Wo im Satz keine Akkorde stehen, hat die App sie aus den Röhren erkannt. Das ist ein Vorschlag.</span>' : "") + "</div>";
     mit.forEach(function (i) {
       var liste2 = SB.griffListe(Z.satz, i, { leicht: Z.opt.leicht, akkorde: ak });
       var text = liste2.map(function (e) { return e.griff.name + (i === "klaviatur" ? " (rechts " + e.griff.rechts.map(function (p) { return SB.tonname(p, Z.satz.be); }).join(" ") + ")" : " " + SB.griffSchrift(e.griff)); }).join(", ");
@@ -16941,11 +16951,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     b.style.scrollBehavior = "auto"; b.scrollLeft = stelle; b.style.scrollBehavior = "";
   }
   // Tafelansicht (seit Beta 22): was die Klasse sehen soll. Akkorde und Liedtext fallen in einer Kopie des Satzes weg, Gruppen nur aus dem Bild, sie klingen weiter.
-  var TAFELTEILE = [["titel", "Titel", "oben"], ["ablauf", "Ablauf mit Formteilen", "oben"], ["schalter", "Schalter „Spielt mit“", "oben"], ["ansicht", "Wahl Zeilen oder Streifen", "oben"],
+  var TAFELTEILE = [["titel", "Titel", "oben"], ["ablauf", "Ablauf mit Formteilen", "oben"], ["schalter", "Schalter „Spielt mit“", "oben"], ["instrwahl", "Wahl der Instrumente", "oben"], ["ansicht", "Wahl Zeilen oder Streifen", "oben"],
     ["hilfe", "Wahl der Hilfe in den Noten", "oben"], ["akk", "Akkorde", "satz"], ["text", "Liedtext", "satz"], ["legende", "Zeichenerklärung zum Rhythmus", "unten"],
     ["griffe", "Gitarre, Ukulele und Klaviatur", "unten"], ["instr", "Stimmen der Instrumente", "unten"], ["leiste", "Tempo, Tonhöhe, Schritt, Schleife und Klang", "unten"]];
   var tafelGr = { satz: null, aus: [] };
   function tafelAn() { return Z.tafel && !Z.mitspiel; }
+  function tafelWeg(id) { return tafelAn() && liste(Z.opt.tafelweg).indexOf(id) >= 0; }   // seit Beta 32: Instrument an der Tafel ausgeblendet
   function tafelAus(k) { return liste(Z.opt.tafelaus).indexOf(k) >= 0; }
   function gruppenAus() { if (tafelGr.satz !== Z.satz) tafelGr = { satz: Z.satz, aus: [] }; return tafelGr.aus; }
   function tafelNur(nur) { if (!tafelAn()) return nur; var aus = gruppenAus(), r = nur.filter(function (i) { return aus.indexOf(i) < 0; }); return r.length ? r : nur; }
@@ -16958,18 +16969,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function tafelWahlDialog() {
     var s = Z.satz, noten = Z.ansicht === "noten" || Z.ansicht === "mitlesen", text = s.tx && s.tx.some(function (t) { return t; }) || s.stimmen.some(function (st) { return st.lt; });
-    var akk = s.akk.some(function (a) { return a; }), aus = gruppenAus(), nur = sichtIdx();
+    var akk = s.akk.some(function (a) { return a; }), aus = gruppenAus(), nur = sichtIdx(), ti = tafelInstrumente();
     function knopf2(k, name, fehlt) { return '<button type="button" class="btn" data-tw="' + k + '" aria-pressed="' + !tafelAus(k) + '"' + (fehlt ? ' aria-disabled="true"' : "") + ">" + esc(name) + "</button>"; }
     function gruppe(ort, titel) {
       return "<h3>" + titel + '</h3><div class="mit-wahl">' + TAFELTEILE.filter(function (x) { return x[2] === ort; }).map(function (x) {
-        return knopf2(x[0], x[1], (x[0] === "hilfe" && !noten) || (x[0] === "akk" && !akk) || (x[0] === "text" && !text));
+        return knopf2(x[0], x[1], (x[0] === "hilfe" && !noten) || (x[0] === "akk" && !akk) || (x[0] === "text" && !text) || (x[0] === "instrwahl" && (!ti.length || Z.ansicht === "mitlesen")));
       }).join("") + "</div>";
     }
     var html = "<p>Wählen Sie, was an der Tafel zu sehen ist. Die Wahl bleibt für die nächste Tafelansicht gespeichert, die Gruppen gelten nur für diesen Satz.</p>" +
       '<h3>Darstellung</h3><div class="mit-wahl">' + [["bauen", "Raster"], ["mitlesen", "Mitlesen"], ["noten", "Noten"]].map(function (x) {   // seit Beta 30 auch der Reiter Mitlesen
         return '<button type="button" class="btn" data-tv="' + x[0] + '" aria-pressed="' + (Z.ansicht === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
-      '<h3>Vorlagen</h3><div class="mit-wahl"><button type="button" class="btn vorlage" data-tvl="">Alles zeigen</button><button type="button" class="btn vorlage" data-tvl="schalter,ansicht,hilfe,leiste">Nur der Satz</button>' +
-      '<button type="button" class="btn vorlage" data-tvl="schalter,ansicht,hilfe,leiste,akk,legende,griffe,instr">Nur Röhren und Text</button></div>' +
+      '<h3>Vorlagen</h3><div class="mit-wahl"><button type="button" class="btn vorlage" data-tvl="">Alles zeigen</button><button type="button" class="btn vorlage" data-tvl="schalter,instrwahl,ansicht,hilfe,leiste">Nur der Satz</button>' +
+      '<button type="button" class="btn vorlage" data-tvl="schalter,instrwahl,ansicht,hilfe,leiste,akk,legende,griffe,instr">Nur Röhren und Text</button></div>' +
       '<p class="klein">Nur der Satz: ohne Schalter und ohne Tempo und Tonhöhe. Nur Röhren und Text: dazu ohne Akkorde, Griffe und Instrumente, etwa zum Üben ohne Ablenkung.</p>' +
       gruppe("oben", "Oben") + gruppe("satz", "Im Satz") +
       (Z.ansicht === "mitlesen" ? '<p class="klein">Welche Stimmen zu sehen sind, wählen Sie im Mitlesen über den Noten.</p>' :   // seit Beta 30
@@ -16978,13 +16989,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         return '<button type="button" class="btn" data-tg="' + i + '" aria-pressed="' + (aus.indexOf(i) < 0) + '">' + (i + 1) + " " + esc(st.name) + "</button>";
       }).join("") + "</div>" +
       '<p class="klein">Ausgeblendete Gruppen klingen weiter. Was gar nicht spielen soll, schalten Sie unter „Spielt mit“ aus.</p>') +
-      gruppe("unten", "Unten");
+      gruppe("unten", "Unten") +
+      (ti.length && Z.ansicht !== "mitlesen" ? '<div class="mit-wahl" id="tw-instr">' + ti.map(function (x) {   // seit Beta 32: jedes Instrument einzeln
+        return '<button type="button" class="btn" data-ti="' + x.id + '" aria-pressed="' + !tafelWeg(x.id) + '">' + esc(x.name) + "</button>"; }).join("") + "</div>" +
+        '<p class="klein">Ausgeblendete Instrumente klingen weiter. Dieselbe Wahl steht in der Tafelansicht oben unter „Instrumente zeigen“.</p>' : "");
     var d = dialog("Anzeigen an der Tafel", html, "", { wieder: tafelWahlDialog });
     d.el.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) return;
       if (b.hasAttribute("data-tv")) { if (at(b, "data-tv") !== Z.ansicht) { Z.ansicht = at(b, "data-tv"); zeichne(); d.zu(); tafelWahlDialog(); } return; }
       if (b.hasAttribute("data-tvl")) { Z.opt.tafelaus = at(b, "data-tvl"); if (!Z.opt.tafelaus) tafelGr.aus = []; sichern(); zeichne(); d.zu(); tafelWahlDialog(); return; }
+      if (b.hasAttribute("data-ti")) { tafelInstrUm(at(b, "data-ti")); b.setAttribute("aria-pressed", String(!tafelWeg(at(b, "data-ti")))); return; }
       if (b.hasAttribute("data-tg")) {
         var i = +at(b, "data-tg"), a = gruppenAus(), k = a.indexOf(i);
         if (k >= 0) a.splice(k, 1); else if (nur.filter(function (j) { return a.indexOf(j) < 0; }).length > 1) a.push(i); else { toast("Eine Gruppe bleibt mindestens zu sehen."); return; }
@@ -16992,11 +17007,37 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       }
       var t = at(b, "data-tw");
       if (!t) return;
-      if (b.getAttribute("aria-disabled") === "true") { toast(t === "hilfe" ? "Die Wahl der Hilfe gibt es nur in den Noten." : t === "akk" ? "Dieser Satz hat keine Akkorde." : "Dieser Satz hat keinen Liedtext."); return; }
+      if (b.getAttribute("aria-disabled") === "true") { toast(t === "hilfe" ? "Die Wahl der Hilfe gibt es nur in den Noten." : t === "akk" ? "Dieser Satz hat keine Akkorde." : t === "instrwahl" ? (ti.length ? "Im Mitlesen wählen Sie die Stimmen über den Noten." : "Unter „Spielt mit“ sind keine Instrumente gewählt.") : "Dieser Satz hat keinen Liedtext."); return; }
       var l = liste(Z.opt.tafelaus), j = l.indexOf(t);
       if (j >= 0) l.splice(j, 1); else l.push(t);
       Z.opt.tafelaus = l.join(","); sichern(); b.setAttribute("aria-pressed", String(!tafelAus(t))); zeichne();
     });
+  }
+  // Instrumente an der Tafel (seit Beta 32, Uli am 09.12.2026: „bei der tafelansicht würde ich gerne niederschwelliger wählen können, welche
+  // der gewählten Instrumente sichtbar sind [und] in welcher weise mitlesbar“). Oben in der Tafelansicht von Raster und Noten steht je gewähltes
+  // Instrument ein Knopf, der es zeigt oder ausblendet (es klingt weiter), dazu die Wahl, wie die Stimmen der Besetzung zu sehen sind: je eine
+  // Stimme unter Raster und Noten, als Partitur mit den Röhren (in den Noten statt der Röhrennoten) oder groß im Mitlesen, das Raster darunter.
+  function tafelInstrumente() {                                           // gewählte Instrumente, die etwas zu zeigen haben
+    var a = akkordeJetzt().leer ? [] : liste(Z.opt.mit).map(function (i) { return { id: "a:" + i, name: SB.INSTR_NAME[i] }; });
+    var gew = liste(Z.opt.orch), o = SB.ORCH_FOLGE ? SB.ORCH_FOLGE.filter(function (k) { return gew.indexOf(k) >= 0; }).map(function (k) { return { id: "o:" + k, name: SB.ORCH[k].kurz, orch: true }; }) : [];
+    return a.concat(o);
+  }
+  function tafelInstrUm(id) {
+    var weg = liste(Z.opt.tafelweg), j = weg.indexOf(id);
+    if (j >= 0) weg.splice(j, 1); else weg.push(id);
+    Z.opt.tafelweg = weg.join(","); sichern(); zeichne();
+  }
+  function zeichneTafelInstr() {
+    var el = $("tafelinstr"), ti = tafelAn() && (Z.ansicht === "bauen" || Z.ansicht === "noten") ? tafelInstrumente() : [];
+    el.hidden = !ti.length;
+    if (!ti.length) { el.innerHTML = ""; return; }
+    var orch = ti.filter(function (x) { return x.orch; }), part = Z.opt.orchsicht === "partitur";
+    el.innerHTML = '<span class="teil"><span class="lbl" id="ti-l">Instrumente zeigen</span><span class="wahl schmal" role="group" aria-labelledby="ti-l">' + ti.map(function (x) {
+      return '<button type="button" data-ti="' + x.id + '" aria-pressed="' + !tafelWeg(x.id) + '" title="Antippen zeigt oder blendet aus, das Instrument klingt weiter">' + esc(x.name) + "</button>"; }).join("") + "</span></span>" +
+      (orch.length ? '<span class="teil"><span class="lbl" id="ti-wl">als</span><span class="wahl schmal" role="group" aria-labelledby="ti-wl">' +
+        '<button type="button" data-tim="stimmen" aria-pressed="' + !part + '" title="Jedes Instrument mit seiner eigenen Stimme unter ' + (Z.ansicht === "noten" ? "den Noten" : "dem Raster") + '">Einzelstimmen</button>' +
+        '<button type="button" data-tim="partitur" aria-pressed="' + part + '" title="Röhren und Instrumente in einer Partitur' + (Z.ansicht === "noten" ? ", statt der Röhrennoten" : ", unter dem Raster") + '">Partitur</button>' +
+        '<button type="button" data-tim="mitlesen" aria-pressed="false" title="Groß im Mitlesen: oben die Instrumente, unten das Raster der Röhren">Mitlesen mit Raster</button></span></span>' : "");
   }
   function zeichneRaster() {
     var el = $("raster"), B = breiteVon(el, Z.tafel ? 2200 : 1100), schmal = B < 620, spt = SB.spt(Z.satz), kurz = spt <= 4 ? 2 : 1, nur = tafelNur(sichtIdx()), ds = blende(Z.satz);
@@ -18430,14 +18471,20 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   function gotoSection(id) { var el = $(id); if (el) { el.scrollIntoView({ block: "start", behavior: ruhig ? "auto" : "smooth" }); el.focus({ preventScroll: true }); } }
 
   /* ---------------------------------------------------------------- Tafelansicht */
+  // Vollbild angefragt und noch nicht da (seit Beta 32): Ein Austritt in dieser Zeit stammt von der Ansicht davor, etwa Esc im Mitspielen und
+  // gleich danach Tafel. Er schließt die neue Tafel nicht. Kommt das Vollbild erst, wenn die Tafel schon wieder zu ist, endet es gleich.
+  var vollWartet = false;
+  function vollAus() { if (document.fullscreenElement && document.exitFullscreen) { var q = document.exitFullscreen(); if (q && q.catch) q.catch(function () {}); } }
   function tafel(an, ansicht) {
     Z.tafel = an;
     if (!an) { Z.mitspiel = false; if (hoer.m) hoerAus(); }              // Mitspielen zu: Mikrofon aus
     var el = document.documentElement;
     try {
-      if (an && el.requestFullscreen) { var p = el.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
-      else if (!an && document.fullscreenElement && document.exitFullscreen) { var q = document.exitFullscreen(); if (q && q.catch) q.catch(function () {}); }
-    } catch (e) { /* ohne Vollbild bleibt die große Ansicht */ }
+      if (an && el.requestFullscreen) {
+        var p = el.requestFullscreen();
+        if (p && p.then) { vollWartet = true; p.then(function () { vollWartet = false; }, function () { vollWartet = false; }); }
+      } else if (!an) vollAus();
+    } catch (e) { vollWartet = false; /* ohne Vollbild bleibt die große Ansicht */ }
     if (an) Z.ansicht = ansicht || "bauen";
     zeichne();
   }
@@ -19632,6 +19679,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       else if (c === "ft") player.start(+at(e.target, "data-t"));           // ein Tipp auf den Formteil spielt ab dieser Stelle
     });
     $("noten").addEventListener("click", function (e) { if (at(e.target, "class") === "ft") { var t = +at(e.target, "data-t"); if (Z.lin) player.start(Z.lin.aus[t], t); else player.start(t); } });   // seit Beta 30 genau dieser Durchgang
+    $("tafelinstr").addEventListener("click", function (e) {             // Instrumente an der Tafel (seit Beta 32)
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-ti")) { var id = at(b, "data-ti"); tafelInstrUm(id); var nb = $("tafelinstr").querySelector('[data-ti="' + id + '"]'); if (nb) nb.focus({ preventScroll: true }); return; }
+      var m = at(b, "data-tim");
+      if (m === "stimmen" || m === "partitur") {
+        Z.opt.orchsicht = m; sichern(); folge.zeile = null; zeichne();
+        var nm = $("tafelinstr").querySelector('[data-tim="' + m + '"]'); if (nm) nm.focus({ preventScroll: true });
+        toast(m === "partitur" ? (Z.ansicht === "noten" ? "Partitur: Röhren und Instrumente stehen untereinander, statt der Röhrennoten." : "Partitur: Röhren und Instrumente stehen untereinander unter dem Raster.") : "Einzelstimmen: Jedes Instrument hat seine eigene Stimme.");
+      } else if (m === "mitlesen") {                                      // groß im Mitlesen: oben die gezeigten Instrumente, unten das Raster
+        var zeigen = liste(Z.opt.orch).filter(function (k) { return !tafelWeg("o:" + k); });   // alle ausgeblendet: oben die Röhren als Noten
+        Z.opt.mlsel = (zeigen.length ? zeigen.map(function (k) { return "i:" + k; }) : tafelNur(sichtIdx()).map(function (i) { return "g" + i; })).join(",");
+        Z.opt.mltitel = Z.satz.titel; Z.opt.mlraster = true; sichern();
+        folge.zeile = null; Z.ansicht = "mitlesen"; zeichne();
+        toast("Mitlesen: oben die Instrumente, unten das Raster der Röhren. Zurück geht es unten über „Anzeigen“ und „Darstellung“.");
+      }
+    });
     $("v-mitlesen").addEventListener("click", function (e) {             // Reiter Mitlesen (seit Beta 30)
       var b = e.target.closest ? e.target.closest("button") : null;
       if (b && b.hasAttribute("data-ml")) { mlWahl(b); return; }
@@ -19713,7 +19777,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     document.addEventListener("pointerdown", function (e) {               // ein Tipp außerhalb schließt das Feld; die Leiste unten bleibt frei zum Abspielen
       if (klang.offen && e.target.closest && !e.target.closest("#klangfeld, .leiste, #schicht")) klangAuf(false);
     }, true);
-    document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && Z.tafel) { Z.tafel = false; Z.mitspiel = false; zeichne(); } });
+    document.addEventListener("fullscreenchange", function () {           // Esc oder Wischen beendet das Vollbild und damit die Tafel
+      if (document.fullscreenElement) { if (!Z.tafel) vollAus(); return; }
+      if (Z.tafel && !vollWartet) { Z.tafel = false; Z.mitspiel = false; if (hoer.m) hoerAus(); zeichne(); }
+    });
     var rs = null;
     window.addEventListener("resize", function () { clearTimeout(rs); rs = setTimeout(zeichne, 150); });
     zeichne();
