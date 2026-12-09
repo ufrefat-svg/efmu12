@@ -1184,7 +1184,7 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 32</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 33</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -14131,7 +14131,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   T.ansichten = {
     titel: "Zeilen, Streifen und Tafelansicht", kurz: "Von oben nach unten oder als durchlaufender Streifen",
     kern: "Raster und Noten laufen entweder in Zeilen von oben nach unten oder als ein Streifen von links nach rechts.",
-    html: "<ul><li><b>Zeilen.</b> Die Takte brechen um wie in einem Notenheft. Beim Abspielen blättert die Ansicht mit.</li>" +
+    html: "<ul><li><b>Zeilen.</b> Die Takte brechen um wie in einem Notenheft. Beim Abspielen blättert die Ansicht mit, und zwar in dem Feld, das beim Start am meisten zu sehen ist. Wer vorher zur Stimme der Trompete rollt, liest die Trompete mit.</li>" +
       "<li><b>Streifen.</b> Alle Takte stehen in einer Zeile. Der Streifen rückt weiter, sobald das Lauflicht die Mitte überschreitet. Die Nummern der Gruppen bleiben links stehen.</li>" +
       "<li><b>Umschalten.</b> Über Raster und Noten steht „Ansicht“ mit Zeilen und Streifen (früher hieß er Band).</li>" +
       "<li><b>Tafelansicht.</b> Der Knopf „Tafel“ steht unten in der Leiste neben dem Abspielen. Die Tafelansicht zeigt Raster, Mitlesen oder Noten groß und ohne Werkzeuge, wenn möglich im Vollbild. Im Reiter Mitlesen heißt der Knopf „Vollbild“. Die Knöpfe zum Abspielen, die Ablaufzeile und die Wahl der Ansicht bleiben erreichbar. „Anzeigen“ wählt, was die Klasse sieht.</li>" +
@@ -16446,7 +16446,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   /* ---------------------------------------------------------------- Mitlaufen beim Abspielen */
   // Band: Das Band gleitet gleichmäßig mit, die laufende Stelle steht bei einem Viertel der Breite, der Rest zeigt, was kommt.
   // Zeilen: Sobald eine neue Zeile beginnt, rückt sie nach oben. So steht die laufende Zeile oben und darunter die nächste zum Vorauslesen.
-  var ANKER = 0.25, folge = { zeile: null, zeit: 0, pauseBis: 0 };
+  var ANKER = 0.25, folge = { zeile: null, zeit: 0, pauseBis: 0, feld: null, feldSicht: "" };
   function linSicht() { return (Z.ansicht === "noten" || Z.ansicht === "mitlesen") && !!Z.lin; }   // der ganze Ablauf ausgeschrieben: die Takte zählen durch
   function laufArt() { return Z.ansicht === "mitlesen" ? Z.opt.mllauf : Z.opt.lauf; }             // Zeilen oder Streifen, im Reiter Mitlesen eigens gewählt (seit Beta 30)
   function jetztMs() { return window.performance && performance.now ? performance.now() : Date.now(); }
@@ -16487,11 +16487,33 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     });
   }
   function mlGeteilt() { return Z.ansicht === "mitlesen" && document.body.classList.contains("mlband"); }   // oben Noten, unten Raster: die Noten blättern in ihrem eigenen Feld
+  // Leitfeld (seit Beta 32, Uli am 09.12.2026: „es springt in der tafelansicht immer zwischen den Ansichten hin und her“): Raster,
+  // Röhrennoten, Griffe und Instrumente brechen ihre Zeilen verschieden um. Folgte die Ansicht allen zugleich, spränge sie zwischen
+  // ihnen hin und her. Sie folgt deshalb einem Feld, beim Start dem, das am meisten zu sehen ist, sonst dem ersten (Raster,
+  // Röhrennoten oder Partitur). Wer vor dem Start zur Trompete rollt, liest die Trompete mit. Das Lauflicht leuchtet weiter überall.
+  function folgeFelder(sicht) {
+    var erst = Z.ansicht === "bauen" ? $("raster") : Z.ansicht === "noten" ? $("noten") : null;
+    return (erst ? [erst] : []).concat(sicht ? alle(".ginstr", sicht) : []).filter(function (el) { return el.offsetParent !== null && !!el.querySelector(".zmarke"); });
+  }
+  function feldWahl(felder) {                                             // das Feld, das gerade am meisten zu sehen ist, bei Gleichstand das erste
+    var hr = $("haupt").getBoundingClientRect(), az = $("ablaufzeile"), oben = hr.top + (az && !az.hidden ? az.offsetHeight : 0), best = 0, max = 0;
+    felder.forEach(function (el, n) {
+      var r = el.getBoundingClientRect(), h = Math.min(r.bottom, hr.bottom) - Math.max(r.top, oben);
+      if (h > max + 24) { best = n; max = h; }
+    });
+    return best;
+  }
+  function leitfeld(sicht) {
+    var felder = folgeFelder(sicht);
+    if (!felder.length) return sicht;
+    if (!player.aktiv || folge.feld === null || folge.feld >= felder.length || folge.feldSicht !== Z.ansicht) { folge.feld = feldWahl(felder); folge.feldSicht = Z.ansicht; }
+    return felder[folge.feld];
+  }
   function folgeZeile(sicht, t) {                                         // die Zeile mit Takt t nach oben holen, sobald sie dran ist
-    var feld = Z.ansicht === "mitlesen" ? $("ml-noten") : sicht, marken = alle(".zmarke", feld), m = null;
+    var feld = Z.ansicht === "mitlesen" ? $("ml-noten") : leitfeld(sicht), marken = alle(".zmarke", feld), m = null;
     marken.forEach(function (el) { var v = +at(el, "data-t"); if (v <= t && (!m || v > +at(m, "data-t"))) m = el; });
     if (!m) return;
-    var key = Z.ansicht + ":" + at(m, "data-t") + ":" + marken.length;
+    var key = Z.ansicht + ":" + (Z.ansicht === "mitlesen" ? "" : folge.feld) + ":" + at(m, "data-t") + ":" + marken.length;
     if (folge.zeile === key) return;
     folge.zeile = key;
     var geteilt = mlGeteilt(), roll = geteilt ? feld : $("haupt"), az = $("ablaufzeile"), oben = !geteilt && az && !az.hidden ? az.offsetHeight : 0;
@@ -16512,7 +16534,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     m.scrollIntoView({ block: "start", inline: "nearest", behavior: ruhig ? "auto" : "smooth" });
   }
   function folgeStart() {                                                 // vor dem ersten Anschlag: die Stelle zeigen, an der es losgeht
-    folge.zeile = null; folge.zeit = jetztMs(); folge.pauseBis = 0;
+    folge.zeile = null; folge.zeit = jetztMs(); folge.pauseBis = 0; folge.feld = null;   // das Leitfeld neu wählen: das, was gerade zu sehen ist
     var s = Z.satz, spt = SB.spt(s), st = player.von || 0, ort = player.reihe ? player.reihe[Math.floor(st / spt)] * spt + st % spt : st, sicht = $("v-" + Z.ansicht);
     if (!sicht) return;
     alle(".bandlauf", sicht).forEach(function (b) { b._sbm = null; });    // vor dem Start neu messen
