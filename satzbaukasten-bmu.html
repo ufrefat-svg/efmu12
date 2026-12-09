@@ -1159,7 +1159,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 28</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 29</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1228,6 +1228,7 @@ body.vk .kopf{box-shadow:inset 0 -4px 0 #4FB962!important}
         <button type="button" data-h="4">schwarz</button>
       </div>
       <button type="button" class="btn" id="b-mitlesen" aria-pressed="false" title="Mitlesepartitur: jede Wiederholung ausgeschrieben, das Lauflicht folgt beim Abspielen" hidden>Ganzer Ablauf</button>
+      <span class="wahl schmal" id="n-nur" role="group" aria-label="Gruppe zum Mitlesen" hidden></span>
     </div>
     <div class="zeile nurbauen erw">
       <span id="n-lagel">Töne mit Oktavkappe</span>
@@ -4777,6 +4778,25 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var text = bau(true);
     return text.length <= 400 ? text : bau(false).length <= 400 ? bau(false) : satz.folge || "";
   };
+  // Variationenrad (seit Beta 29, Methode nach Ringel 2008, S. 55 f.): Der letzte Formteil des Ablaufs kommt noch einmal, jedes Mal anders besetzt oder
+  // in anderer Lautstärke. Ohne Reihenfolge beginnt sie mit allen Formteilen. Liefert { folge, eintrag, wort } oder null (keine Namen, Ablauf voll).
+  SB.variationenrad = function (satz, zufall) {
+    var ab = SB.ablauf(satz), r = typeof zufall === "function" ? zufall : Math.random;
+    if (!ab.benannt || !ab.schritte.length) return null;
+    var namen = satz.stimmen.map(function (st) { return String(st.name || "").trim(); }), mel = [], beg = [], rh = [];
+    function wer(l) { return l.map(function (i) { var n = namen[i]; return n && !/[\[\],;+|]|\bund\b|^\d/i.test(n) && namen.indexOf(n) === namen.lastIndexOf(n) ? n : String(i + 1); }).join(", "); }
+    satz.stimmen.forEach(function (st, i) { if (st.stumm || !st.z.some(Boolean)) return; (st.art === "r" ? rh : st.art === "m" ? mel : beg).push(i); });
+    var letzter = ab.schritte[ab.schritte.length - 1], zuletzt = ab.gesetzt ? letzter.maske || "" : "";
+    var rad = [["leise", "leise"], ["laut", "laut"], ["", "alle zusammen"]];
+    if (mel.length && beg.length + rh.length) rad.push(["nur " + wer(mel), "nur die Melodie"], ["ohne " + wer(mel), "ohne Melodie, die Klasse summt sie"]);
+    if (beg.length > 1) { var g = beg[Math.floor(r() * beg.length) % beg.length]; rad.push(["nur " + wer([g]), "Solo für " + (namen[g] || "Gruppe " + (g + 1))]); }
+    if (rh.length && mel.length + beg.length) rad.push(["nur " + wer(rh), "nur der Rhythmus"]);
+    var wahl = rad.filter(function (x) { return x[0] !== zuletzt; }), w = wahl[Math.floor(r() * wahl.length) % wahl.length];
+    var eintrag = letzter.name + (w[0] ? " [" + w[0] + "]" : "");
+    var vorn = ab.gesetzt ? String(satz.folge).trim().replace(/[,;\s]+$/, "") : ab.schritte.map(function (sc) { return sc.name; }).join(", ");
+    var folge = vorn + ", " + eintrag;
+    return folge.length > 400 ? null : { folge: folge, eintrag: eintrag, wort: w[1] };
+  };
   // Liedtext je Song (seit Beta 28): Die Lehrkraft fügt einen Text ein, den sie selbst hat, mit Überschriften wie „[Strophe 1]“, „Refrain:“ oder
   // „(Chorus)“. Jeder Block gehört zu einem Eintrag im Ablauf, seine Zeilen verteilen sich gleichmäßig auf dessen Takte, auch über alle Durchgänge.
   // Der Text bleibt auf dem Gerät (ui.js), er gehört nicht zum Satz und steht damit in keinem Link, keiner Datei und auf keinem Blatt.
@@ -6706,6 +6726,31 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     };
   };
   // Alle Stimmen für eine Besetzung. cfg: { instr: [keys], quelle: { key: quelle }, stufe, band }
+  // Partitur zum Mitlesen (seit Beta 29): oben die Röhren und Rhythmusstimmen der Klasse (Indizes in roehren), darunter die Instrumente nach Familien,
+  // notiert wie in den Einzelstimmen. Liefert einen Teil für SB.bloeckeStimme.
+  SB.orchPartiturTeil = function (satz, teile, roehren) {
+    var kT = SB.tonartVon(satz), systeme = [], gruppen = [], a = 0;
+    function gruppe() { if (systeme.length > a) gruppen.push([a, systeme.length - 1]); a = systeme.length; }
+    (roehren || []).forEach(function (i) {
+      var st = satz.stimmen[i];
+      if (!st || !SB.hatToene(st)) return;
+      if (st.art === "r") { systeme.push({ schl: "perc", art: "b", einlinig: true, zeichen: true, name: st.name || "Rhythmus", z: st.z }); return; }
+      var tief = st.z.some(function (f) { return f && f.some(function (q) { return q < 55; }); });
+      systeme.push({ schl: "g", art: st.art, roehre: tief, tonart: kT, name: st.name || "Gruppe " + (i + 1), z: st.z });
+    });
+    gruppe();
+    SB.ORCH_FAMILIEN.forEach(function (f) {
+      teile.forEach(function (tl) {
+        if (SB.ORCH[tl.key].familie !== f[0]) return;
+        tl.systeme.forEach(function (sys, j) {
+          if (sys.schl === "tab") return;                                  // die Griffschrift bleibt in der Einzelstimme
+          systeme.push({ schl: sys.schl, art: sys.art, z: sys.z, raus: sys.raus, tonart: tl.tonart, name: j ? "" : (tl.kurz || SB.ORCH[tl.key].kurz) });
+        });
+      });
+      gruppe();
+    });
+    return { zz: satz.zz, takte: satz.takte, teil: satz.teil, akk: satz.akk, tonart: kT, be: !!satz.be, systeme: systeme, gruppen: gruppen, rand: true };
+  };
   SB.orchTeile = function (satz, cfg) {
     cfg = cfg || {};
     var stufe = cfg.stufe === 2 ? 2 : 1, kx = SB.orchKontext(satz, stufe, cfg.band);
@@ -8073,7 +8118,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     // Partitur für die Leitung (seit Beta 18): oben die Röhren und der Rhythmus der Klasse, darunter die Instrumente nach Familien.
     // cfg.klingend: transponierende Instrumente klingend statt wie in ihren Stimmen, cfg.roehren === false: ohne Röhren und Rhythmus.
-    function gesamtpartitur(teile, cfg) {
+    function gesamtpartitur(teile, cfg, vorlage) {                        // vorlage: der Satz mit Ablauf, wenn satz der ausgeschriebene ist (seit Beta 29)
       var klingend = !!cfg.klingend, kT = SB.tonartVon(satz), systeme = [], gruppen = [], ringe = false, grau = false, transp = [], oktav = [], a = 0, spt = SB.spt(satz);
       function gruppe() { if (systeme.length > a) gruppen.push([a, systeme.length - 1]); a = systeme.length; }
       function mitte(z) { var l = []; z.forEach(function (f) { if (f) f.forEach(function (q) { l.push(q); }); }); l.sort(function (x, w) { return x - w; }); return l.length ? l[Math.floor(l.length / 2)] : 60; }
@@ -8105,8 +8150,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       });
       var teilP = { zz: satz.zz, takte: satz.takte, teil: satz.teil, akk: satz.akk, tonart: kT, be: !!satz.be, systeme: systeme, gruppen: gruppen, rand: true };
       titel("Partitur mit " + systeme.length + (systeme.length === 1 ? " System" : " Systemen") + (transp.length ? (klingend ? ", klingend notiert" : ", notiert wie in den Stimmen") : ""));
-      var hAb = SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw });
+      var hAb = SB.zeichneAblauf(g, vorlage || satz, rand, y, breite, { sw: sw });
       if (hAb) y += hAb + 8;
+      if (vorlage) SB.umbrechen(satz.takte + " Takte in der Reihenfolge des Ablaufs, jede Wiederholung ist ausgeschrieben. Die Zahl über jedem Takt zählt durch.", 9, false, breite)
+        .forEach(function (z) { g.text(rand, y + 7, z, { size: 9, fill: GT }); y += 12; });
       // Erklärungen stehen vor den Systemen, unter Überschrift und Ablauf. So bleibt am Ende keine Seite, auf der nur die Erklärungen stehen.
       var zeilen = [];
       if (ringe) zeilen.push("Ein Ring um den Ton bedeutet eine Röhre mit Oktavkappe, sie klingt eine Oktave tiefer.");
@@ -8179,7 +8226,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         }
       } finally { satz = vorlage; }
     }
-    function stimmeBlatt(tl) {                                              // ein Blatt für ein Instrument
+    function stimmeBlatt(tl, vorlage) {                                     // ein Blatt für ein Instrument; vorlage wie bei gesamtpartitur
       var ins = SB.ORCH[tl.key];
       g.text(rand, y + 14, tl.name, { size: 14, bold: true, fill: DARK });
       g.text(B - rand - 200, y + 14, "Namen", { size: 9, fill: GT });
@@ -8193,8 +8240,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (tl.key === "ebass") texte.push("Unter den Noten steht die Griffschrift. Jede Linie ist eine Saite, unten die tiefe E-Saite. Die Zahl sagt, in welchem Bund ihr greift, 0 heißt leere Saite.");
       texte.concat(tl.hinweise).forEach(function (tx) { SB.umbrechen(tx, 9, false, breite).forEach(function (z) { g.text(rand, y + 8, z, { size: 9, fill: DARK }); y += 12; }); });
       y += 6;
-      var hAb = SB.zeichneAblauf(g, satz, rand, y, breite, { sw: sw });
+      var hAb = SB.zeichneAblauf(g, vorlage || satz, rand, y, breite, { sw: sw });
       if (hAb) y += hAb + 8;
+      if (vorlage) SB.umbrechen("Der ganze Ablauf, jede Wiederholung ausgeschrieben (" + satz.takte + " Takte). Niemand muss springen.", 9, false, breite)
+        .forEach(function (z) { g.text(rand, y + 7, z, { size: 9, fill: GT }); y += 12; });
       SB.bloeckeStimme(tl, { B: breite, S: 6, sw: sw }).forEach(function (b) { platz(b.h); b.draw(g, rand, y); y += b.h; });
     }
     function auszug(si) {                                                  // ein Blatt für eine Gruppe
@@ -8238,7 +8287,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       }
       y += (hand ? 40 : 28) + unten;
       ablaufUndHinweis();
-      inhalt([si]);
+      var linA = opt.auszganz ? SB.ausgeschrieben(satz) : null, vorA = satz;   // seit Beta 29: auf Wunsch der ganze Ablauf, jede Wiederholung ausgeschrieben
+      if (linA && linA.takte !== satz.takte) {
+        SB.umbrechen("Der ganze Ablauf, jede Wiederholung ausgeschrieben (" + linA.takte + " Takte). Niemand muss springen.", 9, false, breite)
+          .forEach(function (z) { platz(12); g.text(rand, y + 7, z, { size: 9, fill: GT }); y += 12; });
+        satz = linA;
+      }
+      try { inhalt([si]); } finally { satz = vorA; }
       if (opt.checkliste !== false) checkliste(st);
       diffKaesten(st);
       selbst(st);
@@ -8714,11 +8769,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       try { auszug(si); } finally { satz = vorSatz; opt.raster = vor.raster; opt.noten = vor.noten; opt.hilfe = vor.hilfe; stufeText = ""; }
     }
     if (opt.druck === "instrumente") {                                     // seit Beta 15: je Instrument eine Seite, davor die Besetzung für die Lehrkraft
-      var cfgO = opt.orch || {}, teile = SB.orchTeile ? SB.orchTeile(satz, cfgO) : [];
+      var cfgO = opt.orch || {}, vorlageO = satz, linO = cfgO.ganz ? SB.ausgeschrieben(satz) : null;   // seit Beta 29: auf Wunsch der ganze Ablauf zum Mitlesen
+      if (linO && linO.takte === satz.takte) linO = null;
+      var teile = SB.orchTeile ? SB.orchTeile(linO || satz, cfgO) : [];
       seite(true, "Für die Lehrkraft");
       besetzung(teile, cfgO);
-      if (cfgO.partitur !== false && teile.length) { seite(true, "Partitur"); gesamtpartitur(teile, cfgO); }   // seit Beta 18
-      if (cfgO.einzeln !== false) teile.forEach(function (tl) { seite(true); stimmeBlatt(tl); });
+      if (linO) satz = linO;
+      try {
+        if (cfgO.partitur !== false && teile.length) { seite(true, "Partitur"); gesamtpartitur(teile, cfgO, linO ? vorlageO : null); }   // seit Beta 18
+        if (cfgO.einzeln !== false) teile.forEach(function (tl) { seite(true); stimmeBlatt(tl, linO ? vorlageO : null); });
+      } finally { satz = vorlageO; }
       return { seiten: seiten, B: B, H: H };
     }
     if (opt.druck === "mitlesen") {                                        // seit Beta 18: der ganze Ablauf zum Mitlesen
@@ -9059,6 +9119,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
           });
         }
         if (teil.klammer) { g.line(x0, oben[0], x0, unten[unten.length - 1], { stroke: tinte, w: 0.16 * S }); g.rect(x0 - 0.75 * S, oben[0] - 0.1 * S, 0.42 * S, unten[unten.length - 1] - oben[0] + 0.2 * S, { fill: tinte }); }
+        if (o.lauf) for (var jl = 0; jl < bis - von; jl++) for (var il = 0; il < spt; il++)   // Lauflicht beim Abspielen (seit Beta 29), ein Feld je Achtel über alle Systeme
+          g.rect(xNoten + jl * taktW + padL + il * slotW, oben[0] - 1.5 * S, slotW, unten[unten.length - 1] - oben[0] + 3 * S, { fill: akzent, op: 0, cls: "lauf", data: { s: (von + jl) * spt + il } });
         if (teil.rand) {                                                   // Partitur: Linie über alle Systeme, je Gruppe ein Balken davor
           g.line(x0, oben[0], x0, unten[unten.length - 1], { stroke: tinte, w: 0.16 * S });
           (teil.gruppen || []).forEach(function (gp) { if (gp[1] > gp[0]) g.rect(x0 - 0.62 * S, oben[gp[0]] - 0.1 * S, 0.32 * S, unten[gp[1]] - oben[gp[0]] + 0.2 * S, { fill: tinte }); });
@@ -10171,26 +10233,33 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return r;
   }
 
-  function brahms() {
-    var s = SB.neuerSatz({ titel: "Brahms: Hauptthema der 1. Sinfonie", unter: "Johannes Brahms, Sinfonie Nr. 1, 4. Satz", zz: 4, takte: 9, tempo: 88, stimmen: 0 });
-    var a = ["C . . . H, . C .", "A, . . . G, . C .", "D . E D E . C ."];
-    var melodie = [". . . . . . G, ."].concat(a, ["D . . . D . G, ."], a, ["D . . . C . . ."]);
+  function brahms() {                                                      // seit Beta 29 das ganze Thema mit erster und zweiter Klammer, Takt 8 mit E F E
+    var s = SB.neuerSatz({ titel: "Brahms: Hauptthema der 1. Sinfonie", unter: "Johannes Brahms, Sinfonie Nr. 1, 4. Satz", zz: 4, takte: 19, tempo: 88, stimmen: 0 });
+    var a = ["C . . . H, . C .", "A, . . . G, . C ."];
+    var melodie = [". . . . . . G, ."].concat(a, ["D . E D E . C .", "D . . . D . G, ."], a, ["D . E F E . C .", "D . . . C . . .",
+      "D . E F E . D .", ". . E F E . D .", ". . E F E . H, .", "C . . . A . . .", "G . D E F . G D", "E . D A, H, . G, .", ". . F . E . . .", ". . D C H, . . .",
+      "C . . . . . G, .", "C . . . . . . ."]);
     s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", melodie));
-    var r = mitLeertakten(ausFolge("C | F C | G C | G | C | F C | G C | G C", { zz: 4, gruppen: 2, stufe: 1, kappen: false }), 1, 8);
+    var r = mitLeertakten(ausFolge("C | F C | G C | G | C | F C | G C | G C | G | Dm | E7 Am | Am F | G G7 | D7 G | G7 | C G7 | C | C",
+      { zz: 4, gruppen: 2, stufe: 1, kappen: false }), 1, 8);
     r.stimmen.forEach(function (st, i) { st.name = "Begleitung " + (i + 1); s.stimmen.push(st); });
-    s.akk = r.akk; s.teil[1] = "Thema"; s.teil[5] = "Wiederholung";
-    s.ablauf = "Auftakt auf der Vier. Das Thema steht in der Lage des Originals, deshalb tragen G, A und H eine Oktavkappe.";
+    s.akk = r.akk; s.teil[0] = "Auftakt"; s.teil[1] = "Thema"; s.teil[17] = "Erste Klammer"; s.teil[18] = "Zweite Klammer";
+    s.folge = "Auftakt, Thema, Erste Klammer, Thema, Zweite Klammer";
+    s.ablauf = "Auftakt auf der Vier. Das Thema erklingt zweimal, beim zweiten Mal mit der zweiten Klammer. Es steht in C-Dur wie im Original, G, A und H unter dem C " +
+      "tragen eine Oktavkappe. Der Triller vor dem Schluss fehlt. Für E7 braucht die Begleitung ein Gis aus dem Ergänzungsset.";
     return s;
   }
 
-  function nachtmusik() {
-    var s = SB.neuerSatz({ titel: "Mozart: Eine kleine Nachtmusik", unter: "Wolfgang Amadeus Mozart, KV 525, Anfang des 1. Satzes, nach C-Dur versetzt", zz: 4, takte: 8, tempo: 112, stimmen: 0 });
-    var m = ["C . . G, C . . G,", "C G, C E G . . .", "F . . D F . . D", "F D H, D G, . . ."];
-    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", m.concat(m)));
-    var r = mitLeertakten(ausFolge("C C G7 G7", { zz: 4, gruppen: 2, stufe: 1, kappen: false }), 4, 8);
+  function nachtmusik() {                                                  // seit Beta 29 länger: Hauptthema mit Raketenmotiv, Takt 1 bis 10 der ersten Violine
+    var s = SB.neuerSatz({ titel: "Mozart: Eine kleine Nachtmusik", unter: "Wolfgang Amadeus Mozart, KV 525, Hauptthema des 1. Satzes, nach C-Dur versetzt", zz: 4, takte: 10, tempo: 112, stimmen: 0 });
+    var m = ["C . . G, C . . G,", "C G, C E G . . .", "F . . D F . . D", "F D H, D G, . . .", "C . C . . E D C", "C H, H, . . D F H,",
+      "D C C . . E D C", "C H, H, . . D F H,", "C C H, A, C C D C", "E E F E G . . ."];
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", m));
+    var r = mitLeertakten(ausFolge("C | G7 | C | G7 | C G | C", { zz: 4, gruppen: 2, stufe: 1, kappen: false }), 4, 8);
     r.stimmen.forEach(function (st, i) { st.name = "Begleitung " + (i + 1); s.stimmen.push(st); });
-    s.akk = ["C", "C", "G7", "G7"].concat(r.akk.slice(4)); s.teil[0] = "Thema"; s.teil[4] = "mit Begleitung";
-    s.ablauf = "Takt 1 bis 4 spielt die Melodie allein, ab Takt 5 kommt die Begleitung dazu.";
+    s.akk = ["C", "C", "G7", "G7"].concat(r.akk.slice(4)); s.teil[0] = "Thema"; s.teil[4] = "Raketenmotiv";
+    s.ablauf = "Takt 1 bis 4 spielen im Original alle Streicher dieselbe Melodie, ab Takt 5 mit dem aufsteigenden Raketenmotiv kommt die Begleitung dazu. " +
+      "Die Verzierungen sind weggelassen, Sechzehntel zu Achteln vereinfacht.";
     return s;
   }
 
@@ -10403,7 +10472,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Four-Chord-Song", text: "C, G, Am, F mit Intro, Strophe, Prechorus, Refrain", bau: fourChords },
     { name: "Blues in C", text: "Zwölf Takte mit fehlenden Septimen", bau: blues },
     { name: "Brahms: Hauptthema der 1. Sinfonie", text: "Thema mit Auftakt, drei Oktavkappen", bau: brahms, pilot: true },
-    { name: "Mozart: Eine kleine Nachtmusik", text: "Anfang des 1. Satzes in C-Dur", bau: nachtmusik, pilot: true },
+    { name: "Mozart: Eine kleine Nachtmusik", text: "Hauptthema mit Raketenmotiv in C-Dur", bau: nachtmusik, pilot: true },
     { name: "Jingle Bells", text: "Refrain mit fünf Röhren", bau: jingleBells, melodie: true },
     { name: "Grieg: Morgenstimmung", text: "6/8-Takt, Melodie aus fünf Tönen", bau: grieg, pilot: true },
     { name: "Cuncti simus concanentes", text: "6/8-Takt, Refrain und Strophe über einem Bordun", bau: cunctiSimus, pilot: true },
@@ -10712,13 +10781,23 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "F | Dm F | F C | F | F | Dm F | F C | F | F | F | F | F | F | Dm F | F C | F");
   }
 
-  function saints() {
-    var auf = ". . C . E . F .", lang = "G . . . . . . .";
-    return lied({ titel: "When the Saints Go Marching In", unter: "Spiritual aus den USA, überliefert", zz: 4, tempo: 120,
-      ablauf: "Auftakt aus drei Vierteln. Die Melodie braucht fünf Röhren von C bis G. Die ersten vier Töne kommen dreimal, beim dritten Mal führen sie weiter." },
-      [auf, lang, auf, lang, auf, "G . . . E . . .", "C . . . E . . .", "D . . . . . . .", ". . E . E . D .", "C . . . . . C .", "E . . . G . G .", "G . . . F . . .",
-        ". . . . E . F .", "G . . . E . . .", "C . . . D . . .", "C . . . . . . ."],
-      "- | C | C | C | C | C | C | G7 | G7 | C | C | F | F | C | C G7 | C");
+  function saints() {                                                      // seit Beta 29 Begleitung in festen Lagen nach Akkordblatt: ungerade Takte zwei Halbe, gerade eine Ganze
+    var auf = ". . C . E . F .", lang = "G . . . . . . .", leer = ". . . . . . . .";
+    var s = SB.neuerSatz({ titel: "When the Saints Go Marching In", unter: "Spiritual aus den USA, überliefert", zz: 4, takte: 17, tempo: 120, stimmen: 0 });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", [auf, lang, auf, lang, auf, "G . . . E . . .", "C . . . E . . .", "D . . . . . . .", ". . E . E . D .",
+      "C . . . . . C .", "E . . . G . G .", "G . . . F . . .", ". . . . E . F .", "G . . . E . . .", "C . . . D . . .", "C . . . . . . .", leer]));
+    var akk = ["", "C", "C", "C", "C", "C", "C", "G", "G", "C", "C", "F", "F", "C", "G", "C", "C"];
+    var lage = { C: ["C'", "G", "E", "C"], G: ["H", "G", "D", ""], F: ["C'", "A", "F", "C"] };
+    ["Oben", "Mitte", "Unten", "Grundton"].forEach(function (name, i) {
+      s.stimmen.push(SB.stimmeAusKurz(s, name, "b", akk.map(function (a, t) {
+        var ton = a && lage[a][i];
+        return !ton ? leer : t % 2 ? ton + " . . . " + ton + " . . ." : ton + " . . . . . . .";
+      })));
+    });
+    s.akk = akk;
+    s.ablauf = "Auftakt aus drei Vierteln. Die Melodie braucht fünf Röhren von C bis G, die ersten vier Töne kommen dreimal. Die Begleitung spielt vier feste Lagen, " +
+      "in den ungeraden Takten zwei Halbe, in den geraden eine Ganze. Beim G-Dur-Akkord pausiert der Grundton, der letzte Takt klingt nur mit Begleitung aus.";
+    return s;
   }
 
   function happyBirthday() {
@@ -10891,6 +10970,592 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* Satzbaukasten · Klassik und Lehrplan (Beta 29, Ulis Wunsch vom 09.12.2026: alle zehn Vorschläge zur Klassik und alle zehn zum Lehrplanentwurf).
+   Melodien aus gemeinfreien Ausgaben, je Stück geprüft an einer zweiten Quelle, wo es eine gab. Quellen und Abweichungen stehen in QUELLEN_NOTIZEN.md.
+   Eigene Sätze (Tonleitern, Blues, Bodypercussion, Pentatonik, Zwölftonreihe, Samba) sind für den Satzbaukasten geschrieben.
+   Ein Takt ist eine Zeichenkette mit einem Zeichen je Achtel, „.“ heißt kein neuer Ton, „A+C'“ zwei Röhren zugleich. */
+(function (root) {
+  "use strict";
+  var SB = root.SB, mitBegleitung = SB._bsp.mitBegleitung;
+  var GR = { gruppen: 2, stufe: 1 };
+
+  function satz(k, takte) { return SB.neuerSatz({ titel: k.titel, unter: k.unter, zz: k.zz, takte: takte, tempo: k.tempo, stimmen: 0 }); }
+  function stimme(s, name, art, takte) { var st = SB.stimmeAusKurz(s, name, art, takte); s.stimmen.push(st); return st; }
+  function teile(s, t) { Object.keys(t || {}).forEach(function (k) { s.teil[+k] = t[k]; }); }
+  function mal(takte, n) { var r = []; for (var i = 0; i < n; i++) r = r.concat(takte); return r; }
+  function leer(s) { var r = []; for (var i = 0; i < SB.spt(s); i++) r.push("."); return r.join(" "); }
+
+  // Bass auf den schweren Zeiten, Nachschlag dazwischen (Walzer, Schubert-Begleitung, Marsch). akk: ein Eintrag je Takt, zwei Akkorde mit Leerzeichen
+  // teilen den Takt in zwei Hälften. grund und klang ordnen jedem Akkord seine Röhren zu. Im letzten Takt klingt der Akkord nur auf der Eins.
+  function bassNachschlag(s, akk, grund, klang, bassAuf, nachAuf) {
+    var spt = SB.spt(s), bass = [], nach = [];
+    akk.forEach(function (x, t) {
+      var b = [], n = [], p = x ? x.split(" ") : [], ende = t === akk.length - 1, i;
+      for (i = 0; i < spt; i++) { b.push("."); n.push("."); }
+      var von = function (j) { return p[j < spt / 2 ? 0 : p.length - 1]; };
+      if (p.length && ende) { b[0] = grund[p[0]]; n[0] = klang[p[0]]; }
+      else if (p.length) {
+        bassAuf.forEach(function (j) { b[j] = grund[von(j)]; });
+        nachAuf.forEach(function (j) { n[j] = klang[von(j)]; });
+      }
+      bass.push(b.join(" ")); nach.push(n.join(" "));
+    });
+    stimme(s, "Bass", "b", bass); stimme(s, "Nachschlag", "b", nach);
+    s.akk = akk.slice();
+    return s;
+  }
+
+  /* ---------------------------------------------------------------- Klassik */
+
+  // Beethoven, 5. Sinfonie, 1. Satz, Takt 1 bis 21 nach der Partitur (Streicher), c-Moll nach a-Moll. Takt 1 bis 5 spielen alle das Motiv,
+  // dann wandert es durch Violine 2, Bratsche und Violine 1. Violine 1 liegt ab Takt 12 eine Oktave tiefer, die tiefsten Töne von Bratsche und Cello eine Oktave höher.
+  function beethoven5() {
+    var s = satz({ titel: "Beethoven: 5. Sinfonie", unter: "Ludwig van Beethoven, Sinfonie Nr. 5, Anfang des 1. Satzes, nach a-Moll versetzt", zz: 2, tempo: 116 }, 21);
+    var motiv = [". E E E", "C . . .", ". D D D", "H, . . .", ". . . ."];
+    stimme(s, "Violine 1", "m", motiv.concat([". . . .", ". . . .", ". C' C' C'", "A . . .", ". . . .", ". . . .", ". D D D", "H, . . .", ". E E D", "C . . .",
+      "H, E E D", "C . . .", "H, E E D", "C . . .", "A . . .", "E . . ."]));
+    stimme(s, "Violine 2", "m", motiv.concat([". E E E", "C . . .", ". . . .", ". . . .", ". E E E", "H, . . .", ". . . .", "E . . .", ". . . .", ". C C D",
+      "E . . .", ". C C D", "E H H E", "E . . .", "Dis . . .", "Gis . . ."]));
+    stimme(s, "Bratsche", "m", motiv.concat([". . . .", ". F F F", "E . . .", ". . . .", ". . . .", ". F F F", "E . . .", "H, . . .", ". . . .", "C C C D",
+      "E . . .", ". C C D", "E . . H,", "C . . .", "F, . . .", "E, . . ."]));
+    stimme(s, "Cello", "m", motiv.concat([". . . .", "A, . . .", ". . . .", ". . . .", ". . . .", "Gis, . . .", ". . . .", ". . . .", ". . . .", "A, . . .",
+      "Gis, . . .", "A, . . .", "Gis, Gis, Gis, Gis,", "A, . . .", "F, . . .", "E, . . ."]));
+    teile(s, { 0: "Motiv", 5: "Imitation", 18: "Schluss" });
+    s.ablauf = "Das Motiv aus drei kurzen Tönen und einem langen spielen erst alle, dann wandert es durch die Stimmen, jede setzt einen Takt später ein. Auf den " +
+      "Fermaten in Takt 2, 5 und 21 halten alle an. Der Schluss braucht Gis und Dis aus dem chromatischen Ergänzungsset, das tiefe Gis mit Oktavkappe.";
+    return s;
+  }
+
+  // Grieg, Peer Gynt, In der Halle des Bergkönigs: Thema und Begleitung nach einer gemeinfreien Klavierfassung, h-Moll nach a-Moll
+  function bergkoenig() {
+    var s = satz({ titel: "Grieg: In der Halle des Bergkönigs", unter: "Edvard Grieg, Peer Gynt, Thema und Steigerung, nach a-Moll versetzt", zz: 4, tempo: 96 }, 8);
+    stimme(s, "Thema", "m", ["A, H, C D E C E .", "Dis H, Dis . D B, D .", "A, H, C D E C E A", "G E C E G . . .",
+      "E Fis Gis A H Gis H .", "C' Gis C' . H Gis H .", "E Fis Gis A H Gis H .", "C' Gis C' . H . . ."]);
+    stimme(s, "Bass", "b", ["A, . E . A, . E .", "A, . E . A, . E .", "A, . E . A, . E .", "C . G . C . G .",
+      "E, . H, . E, . H, .", "C, . Gis, . E, . H, .", "E, . H, . E, . H, .", "C, . Gis, . E, . H, ."]);
+    teile(s, { 0: "A", 4: "B" });
+    s.folge = "A [nur Bass, leise], A [leise], B [leise], B [leise], A, A, B, B, A [laut], A [laut], B [laut], B [laut]";
+    s.ablauf = "Das Thema kehrt immer wieder und wird dabei lauter und schneller. Der Ablauf baut die Lautstärke auf, das Tempo erhöhen Sie nach jedem Durchgang am " +
+      "Regler. Der Bass wechselt zwischen Grundton und Quinte. Die Melodie braucht Dis, B, Fis und Gis aus dem Ergänzungsset.";
+    return s;
+  }
+
+  // Vivaldi, Der Frühling, Ritornell aus dem 1. Satz: Violine 1, Violine 2 und Bass nach einer gemeinfreien Partitur, E-Dur nach C-Dur,
+  // mit doppelten Notenwerten. Takt 7 bis 12 ist im Original das leise Echo.
+  function fruehling() {
+    var s = satz({ titel: "Vivaldi: Der Frühling", unter: "Antonio Vivaldi, Die vier Jahreszeiten, Konzert Nr. 1, Ritornell aus dem 1. Satz, nach C-Dur versetzt", zz: 4, tempo: 108 }, 20);
+    var a = ["E . E . E . D C", "G . . . . . G F"], b = ["C . C . C . C .", "E . . . . . E D"], bb = ["C . . . C . . .", "C . . . C . . ."];
+    var v1 = [". . . . . . C ."].concat(a, a, ["E . F G F . E .", "D . H, . G, . C ."], a, a, ["E . F G F . E .", "D . . . . . C ."],
+      mal(["G . F E F . G .", "A . G . . . C ."], 2), ["A . G . . . F .", "E . D C D . . .", "C . . . . . . ."]);
+    var v2 = [". . . . . . G, ."].concat(b, b, ["C . D E D . C .", "H, . . . . . G, ."], b, b, ["C . D E D . C .", "H, . . . . . E ."],
+      mal(["E . D C D . E .", "F . E . . . E ."], 2), ["F . E . . . D .", "C . . . H, . . .", "C . . . . . . ."]);
+    var ba = [". . . . . . C ."].concat(bb, bb, ["C . C . F, . Fis, .", "G, . . . . . C ."], bb, bb, ["C . C . F, . Fis, .", "G, . . . . . C ."],
+      bb, bb, ["C . . . C . G, .", "C . C, . G . G, .", "C, . . . . . . ."]);
+    stimme(s, "Violine 1", "m", v1); stimme(s, "Violine 2", "m", v2); stimme(s, "Bass", "b", ba);
+    teile(s, { 0: "Auftakt", 1: "Ritornell", 7: "Echo", 13: "Schluss" });
+    s.folge = "Auftakt, Ritornell, Echo [leise], Schluss";
+    s.ablauf = "Das Ritornell kehrt im Konzert zwischen den Solos der Violine immer wieder. Takt 8 bis 13 ist ein Echo und klingt leise. " +
+      "Notiert mit doppelten Notenwerten, aus den Sechzehnteln werden Achtel. Der Bass braucht ein Fis mit Oktavkappe.";
+    return s;
+  }
+
+  // Johann Strauß (Sohn), An der schönen blauen Donau, erster Walzer nach einer gemeinfreien Klavierfassung, nach D-Dur gesetzt.
+  // In Takt 19 bis 25 spielt die Melodie den unteren Ton der Akkorde, der obere läge über dem hohen C. Am Schluss ein Takt weniger.
+  function donau() {
+    var s = satz({ titel: "Strauß: An der schönen blauen Donau", unter: "Johann Strauß (Sohn), Walzer op. 314, erster Walzer, in D-Dur", zz: 3, tempo: 138 }, 33);
+    var auf = "D, . Fis, . A, .", b = "Cis, . E, . H, .";
+    stimme(s, "Melodie", "m", [". . . . D, .", auf, "A, . . . A .", "A . . . Fis .", "Fis . . . D, .", auf, "A, . . . A .", "A . . . G .", "G . . . Cis, .",
+      b, "H, . . . H .", "H . . . G .", "G . . . Cis, .", b, "H, . . . H .", "H . . . Fis .", "Fis . . . D, .", auf, "D . . . A .", "A . . . Fis .",
+      "Fis . . . D, .", auf, "D . . . H .", "H . . . G .", "G . . . E, .", "E, . G, . H, .", "H, . . . . .", "H, . Gis, . A, .", "Fis . . . . .",
+      ". . . . . .", "Fis . . . E .", "H . . . A .", "D . . . . ."]);
+    var akk = ["", ""].concat(mal(["D"], 4), mal(["A7"], 8), mal(["D"], 4), mal(["D/Fis"], 4), mal(["Em"], 4), ["A7", "A7/Cis", "D", "D/Fis", "G", "A", "D"]);
+    bassNachschlag(s, akk, { D: "D,", A7: "E,", "D/Fis": "Fis,", Em: "G,", "A7/Cis": "Cis,", G: "G,", A: "E," },
+      { D: "Fis+A", A7: "G+A", "D/Fis": "Fis+A", Em: "E+G", "A7/Cis": "G+A", G: "G+H", A: "E+A" }, [0], [2, 4]);
+    teile(s, { 0: "Auftakt", 1: "A", 17: "A'" });
+    s.ablauf = "Walzer im 3/4-Takt: Der Bass spielt auf der Eins, der Nachschlag auf Zwei und Drei. Die Begleitung setzt im dritten Takt ein. Die Melodie braucht Cis " +
+      "und Gis aus dem Ergänzungsset und viele Oktavkappen. In Takt 19 bis 25 spielt sie den unteren Ton der Akkorde, der obere läge über dem hohen C.";
+    return s;
+  }
+
+  // Händel, Messiah, Halleluja-Chor, Takt 4 bis 11 der Singstimmen Sopran, Alt und Tenor, D-Dur nach G-Dur, mit doppelten Notenwerten.
+  // Der Bass spielt die Grundtöne der Akkorde, die Sopran, Alt und Tenor bilden.
+  function halleluja() {
+    var s = satz({ titel: "Händel: Halleluja", unter: "Georg Friedrich Händel, Messiah (1742), Anfang des Halleluja-Chors, nach G-Dur versetzt", zz: 4, tempo: 132 }, 16);
+    stimme(s, "Sopran", "m", ["G . . . . . D .", "E . D . . . . .", "G . . . . . D .", "E . D . . . G G", "G . G . . . G G", "G . G . . . G .",
+      "Fis . G . . . Fis .", "G . . . . . . .", "A . . . . . D .", "H . A . . . . .", "A . . . . . D .", "H . A . . . A A", "H . A . . . A A",
+      "H . A . . . A .", "H . A . G . . .", "Fis . . . . . . ."]);
+    stimme(s, "Alt", "m", ["D . . . . . D .", "C . H, . . . . .", "D . . . . . D .", "C . H, . . . D D", "E . D . . . D D", "E . D . . . D .",
+      "C . H, . A, . A, .", "H, . . . . . . .", "D . . . . . D .", "D . D . . . . .", "D . . . . . D .", "D . D . . . D D", "D . D . . . D D",
+      "D . D . . . D .", "D . . . . . Cis .", "D . . . . . . ."]);
+    stimme(s, "Tenor", "m", ["H, . . . . . G, .", "G, . G, . . . . .", "H, . . . . . G, .", "G, . G, . . . G, G,", "C . H, . . . G, G,",
+      "C . H, . . . G, .", "A, . D, . . . D, .", "D, . . . . . . .", "Fis, . . . . . A, .", "G, . Fis, . . . . .", "Fis, . . . . . A, .",
+      "G, . Fis, . . . A, A,", "G, . Fis, . . . A, A,", "G, . Fis, . . . A, .", "G, . A, . H, . G, .", "A, . . . . . . ."]);
+    stimme(s, "Bass", "b", ["G, . . . . . G, .", "C, . G, . . . . .", "G, . . . . . G, .", "C, . G, . . . G, G,", "C, . G, . . . G, G,",
+      "C, . G, . . . G, .", "D, . G, . . . D, .", "G, . . . . . . .", "D, . . . . . D, .", "G, . D, . . . . .", "D, . . . . . D, .",
+      "G, . D, . . . D, D,", "G, . D, . . . D, D,", "G, . D, . . . D, .", "G, . D, . G, . A, .", "D, . . . . . . ."]);
+    teile(s, { 0: "Tonika", 8: "Dominante" });
+    s.ablauf = "Alle Stimmen rufen „Hal-le-lu-jah“ im selben Rhythmus, also homophon. Ab Takt 9 erklingt derselbe Ruf auf der Dominante. Notiert mit doppelten " +
+      "Notenwerten, aus den Sechzehnteln werden Achtel. Der Satz braucht Fis und Cis aus dem chromatischen Ergänzungsset, das tiefe Fis mit Oktavkappe.";
+    return s;
+  }
+
+  // Menuett G-Dur (BWV Anh. 114) nach einer gemeinfreien Ausgabe: Oberstimme eine Oktave tiefer, Bass in der Lage des Originals,
+  // die drei Töne unter dem tiefen C eine Oktave höher.
+  function menuett() {
+    var s = satz({ titel: "Menuett G-Dur aus dem Notenbüchlein", unter: "Christian Petzold zugeschrieben, Notenbüchlein für Anna Magdalena Bach (1725), BWV Anh. 114", zz: 3, tempo: 112 }, 32);
+    var a1 = ["D . G, A, H, C", "D . G, . G, .", "E . C D E Fis", "G . G, . G, .", "C . D C H, A,", "H, . C H, A, G,"];
+    stimme(s, "Melodie", "m", a1.concat(["Fis, . G, A, H, G,", "A, . . . . ."], a1, ["A, . H, A, G, Fis,", "G, . . . . .",
+      "H . G A H G", "A . D E Fis D", "G . E Fis G D", "Cis . H, Cis A, .", "A, H, Cis D E Fis", "G . Fis . E .", "Fis . A, . Cis .", "D . . . . .",
+      "D . G, Fis, G, .", "E . G, Fis, G, .", "D . C . H, .", "A, G, Fis, G, A, .", "D, E, Fis, G, A, H,", "C . H, . A, .", "H, D G, . Fis, .", "G, . . . . ."]));
+    stimme(s, "Bass", "b", ["G, . . . A, .", "H, . . . . .", "C . . . . .", "H, . . . . .", "A, . . . . .", "G, . . . . .", "D . H, . G, .", "D . D, C H, A,",
+      "H, . . . A, .", "G, . H, . G, .", "C . . . . .", "H, . C H, A, G,", "A, . . . Fis, .", "G, . . . H, .", "C . D . D, .", "G, . . . G, .",
+      "G, . . . . .", "Fis, . . . . .", "E, . G, . E, .", "A, . . . A, .", "A, . . . . .", "H, . D . Cis .", "D . Fis, . A, .", "D . D, . C .",
+      ". . D . . .", ". . E . . .", "H, . A, . G, .", "D . . . . .", ". . . . Fis, .", "E, . G, . Fis, .", "G, . H, . D, .", "G, . D, . G, ."]);
+    teile(s, { 0: "A", 16: "B" });
+    s.folge = "A 2x, B 2x";
+    s.ablauf = "Ein Menuett ist ein Tanz im 3/4-Takt. Der Satz hat zwei Stimmen, Melodie und Bass, beide Teile werden wiederholt. Die Melodie braucht Fis " +
+      "und im Teil B Cis aus dem chromatischen Ergänzungsset, dazu tiefe Röhren mit Oktavkappe.";
+    return s;
+  }
+
+  // Purcell, Rondeau aus Abdelazer: Melodie nach einer überlieferten Fassung, d-Moll nach e-Moll, der 3/2-Takt in zwei Takte zu 3/4 geteilt.
+  function rondeau() {
+    var s = satz({ titel: "Purcell: Rondeau aus Abdelazer", unter: "Henry Purcell, Bühnenmusik zu Abdelazer (1695), Rondeau, nach e-Moll versetzt", zz: 3, tempo: 120 }, 48);
+    var a = ["E, . . . G, .", ". . H, . . .", "E . Fis G A G", "Fis E Dis . . .", "H . E G H G", "E . C' . . .", "A . D Fis A Fis", "D . H . . .",
+      "G . C E G E", "C . A . . .", "Fis . H, Dis Fis Dis", "H, . G . . .", "Fis G Fis E Dis .", "G . Fis G Fis E", "H, . E . Dis E", "Fis E E . . ."];
+    var b = ["G, . . . H, .", ". . D . . .", "G . A H C' H", "A G Fis . . .", "H . C' H A .", "H A G . G, A,", "H, . C H, A, .", "H, A, G, . G Fis",
+      "E . Fis E D .", "E D C . A G", "Fis . G Fis E .", "Fis E D . H A", "G . A G Fis .", "G Fis E . A .", "D . G . Fis G", "A G G . . ."];
+    var c = ["D . . E D E", "Fis . G Fis E D", "Cis . . D Cis D", "E . Fis E D Cis", "D . . E D E", "Fis . G Fis E .", "D . . . . .", "Cis . H, . . .",
+      "Fis . . G Fis G", "A . H A G Fis", "G . . A G A", "H . C' H A G", "Fis . . G Fis G", "A . H A G Fis", "G . A . A .", ". G H . . ."];
+    stimme(s, "Melodie", "m", a.concat(b, c));
+    mitBegleitung(s, ["Em", "Em", "Em", "H7", "Em", "C", "D", "G", "C", "Am", "H", "Em", "H7", "Em", "Em H7", "Em",
+      "G", "G", "G", "D", "G D", "G", "G D", "G D", "Em D", "C", "D Em", "D", "G D", "Em D", "G D", "D G",
+      "D", "D", "A", "A", "D", "D", "G", "A Hm", "D", "D", "G", "G", "D", "D", "G", "H"].join(" | "), GR);
+    teile(s, { 0: "A", 16: "B", 32: "C" });
+    s.folge = "A 2x, B 2x, A, C 2x, A";
+    s.ablauf = "Rondo: Der Refrain A kehrt nach jedem Zwischenteil wieder, die Form heißt A B A C A. Im Original steht das Stück im 3/2-Takt, hier ist jeder Takt " +
+      "in zwei Takte zu 3/4 geteilt. Melodie und Begleitung brauchen Fis, Dis und Cis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  // Elgar, Pomp and Circumstance Marsch Nr. 1, Trio: Melodie und Akkorde nach einem Leadsheet, nach G-Dur gesetzt
+  function elgar() {
+    var s = satz({ titel: "Elgar: Pomp and Circumstance Nr. 1", unter: "Edward Elgar, Marsch op. 39 Nr. 1 (1901), Trio, in G-Dur", zz: 2, tempo: 84 }, 40);
+    var a = ["G . . .", "Fis G A .", "E . . .", "D . . .", "C . . .", "H, C D .", "A, . . .", ". . . .", "H, . . .", "Cis D . E", "A . . .", "D . . ."];
+    stimme(s, "Melodie", "m", a.concat(["G . . .", ". Fis . E", "D . . .", ". . . ."], a, ["C' . . .", "C' H . A", "H . . .", ". . . .",
+      "E . . .", "Fis G . A", "D . . .", "G . . .", "G, . . .", "C H, . A,", "G, . . .", ". . . ."]));
+    mitBegleitung(s, ["G", "D7", "Em", "G", "C", "G", "A7", "D", "G", "A", "D", "Hm", "Em7", "A7", "D", "D7", "G", "D7", "Em", "G", "C", "G", "A7", "D",
+      "G", "A", "D", "Hm", "C", "D7", "G", "G", "C", "D", "G", "Em7", "Am7", "D7", "G", "G"].join(" | "), GR);
+    teile(s, { 0: "A", 16: "A'", 32: "Schluss" });
+    s.ablauf = "Die Melodie des Trios ist als „Land of Hope and Glory“ bekannt und erklingt oft bei Abschlussfeiern. Sie braucht ein Cis, die Begleitung " +
+      "Fis und Cis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  /* ---------------------------------------------------------------- Lieder aus dem Lehrplan */
+
+  // Deutsche Nationalhymne: Melodie Joseph Haydn, dritte Strophe des Lieds der Deutschen. G-Dur nach C-Dur, ohne Auftakt wie in der zweiten Quelle.
+  function nationalhymne() {
+    var s = satz({ titel: "Deutsche Nationalhymne", unter: "Melodie Joseph Haydn (1797), Text August Heinrich Hoffmann von Fallersleben (1841), dritte Strophe, nach C-Dur versetzt", zz: 4, tempo: 76 }, 20);
+    var a = ["C . . D E . D .", "F . E . D H, C .", "A . G . F . E .", "D . E C G . . ."];
+    var b = ["D . E . D H, G, .", "F . E . D H, G, .", "G . F . E . . E", "Fis . . Fis G . . ."];
+    var c = ["C' . . H H A G .", "A . . G G F E .", "D . E F G A F D", "C . E D C . . ."];
+    stimme(s, "Melodie", "m", a.concat(a, b, c, c));
+    var fa = "C | G7 C | F C | Dm G", fc = "C | F C | Dm G7 | C";
+    mitBegleitung(s, [fa, fa, "G | G7 G | C Am | D7 G", fc, fc].join(" | "), GR);
+    teile(s, { 0: "A", 8: "B", 12: "C" });
+    s.ablauf = "Gesungen wird die dritte Strophe. Die erste Zeile erklingt zweimal, der Schluss ebenfalls. Die Melodie braucht in Takt 12 ein Fis aus dem " +
+      "chromatischen Ergänzungsset. In Takt 15 und 19 sind zwei Sechzehntel zu Achteln gedehnt.";
+    return s;
+  }
+
+  // Mozart, Die Zauberflöte, Arie des Papageno: Melodie nach Erks Liederschatz, geprüft am Themenverzeichnis, G-Dur nach C-Dur, Notenwerte verdoppelt
+  function vogelfaenger() {
+    var s = satz({ titel: "Mozart: Der Vogelfänger bin ich ja", unter: "Wolfgang Amadeus Mozart, Die Zauberflöte (1791), Arie des Papageno, Text Emanuel Schikaneder, nach C-Dur versetzt", zz: 4, tempo: 120 }, 21);
+    stimme(s, "Melodie", "m", [". . . . . . E D", "C . C . D C H, C", "D . E . D . D H,", "G, . . G, G . . G", "E . D . C . E .", "D C H, C D C H, C",
+      "D . E . D . . D", "G . . G D . . D", "H, . A, . G, . . .", ". . . . . . . .", ". . . . . . G, H,", "D . D . E D C D", "E . D . C . G .",
+      "H, . . H, D C H, C", "D . E . D . . .", ". . . . . . . .", ". . . . . . C D", "E . . E F E D E", "F . G . A . F D", "H, . . H, C H, A, H,",
+      "C . D H, C . . ."]);
+    bassNachschlag(s, ["", "C", "C G", "G", "C", "G7", "C G", "G D7", "D7 G", "G D7", "D7 G", "G C", "C", "G7 C", "C G7", "F G7", "F G7", "C", "F Dm", "G7", "C"],
+      { C: "C,", G: "G,", G7: "G,", D7: "D,", F: "F,", Dm: "D," }, { C: "E+G", G: "H,+D", G7: "H,+F", D7: "C+Fis", F: "C+F", Dm: "D+F" }, [0, 4], [2, 6]);
+    teile(s, { 0: "Auftakt", 1: "A", 10: "B", 16: "C" });
+    s.ablauf = "Papageno stellt sich vor. Notiert mit doppelten Notenwerten: Aus den Sechzehnteln der Arie werden Achtel. In den Pausen der Melodie spielt nur " +
+      "die Begleitung. Bass und Nachschlag brauchen ein Fis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  // Tonleitern und einfache Kadenz bis zwei Vorzeichen (eigener Satz): je Tonart vier Takte, aufwärts, abwärts, dann I, IV, V, I
+  function tonleitern(titel, unter, tonarten, ablauf) {
+    var s = satz({ titel: titel, unter: unter, zz: 4, tempo: 92 }, tonarten.length * 4), mel = [], folge = [], t = {};
+    tonarten.forEach(function (k, i) {
+      var auf = k[1].split(" ");
+      mel.push(auf.join(" "), auf.slice().reverse().join(" "), k[2][0] + " . . . " + k[2][1] + " . . .", k[2][2] + " . . . " + k[2][0] + " . . .");
+      folge.push(k[3][0], k[3][0], k[3][0] + " " + k[3][1], k[3][2] + " " + k[3][0]);
+      t[i * 4] = k[0];
+    });
+    stimme(s, "Tonleiter", "m", mel);
+    mitBegleitung(s, folge.join(" | "), GR);
+    teile(s, t);
+    s.ablauf = ablauf;
+    return s;
+  }
+  function tonleiternDur() {
+    return tonleitern("Tonleitern und Kadenz in Dur", "C-, G-, F-, D- und B-Dur mit der einfachen Kadenz, eigener Satz", [
+      ["C-Dur", "C D E F G A H C'", ["C", "F", "G"], ["C", "F", "G"]],
+      ["G-Dur", "G, A, H, C D E Fis G", ["G,", "C", "D"], ["G", "C", "D"]],
+      ["F-Dur", "F, G, A, B, C D E F", ["F,", "B,", "C"], ["F", "Bb", "C"]],
+      ["D-Dur", "D, E, Fis, G, A, H, Cis D", ["D,", "G,", "A,"], ["D", "G", "A"]],
+      ["B-Dur", "B, C D Es F G A B", ["B,", "Es", "F"], ["Bb", "Es", "F"]]],
+      "Je Tonart vier Takte: Tonleiter auf- und abwärts, dann die Kadenz I, IV, V, I. Dort spielt die Melodie die Grundtöne. Halbtonschritte liegen zwischen " +
+      "Stufe 3 und 4 und zwischen 7 und 8. Aus dem Ergänzungsset: Fis für G- und D-Dur, Cis für D-Dur, B für F- und B-Dur, Es für B-Dur.");
+  }
+  function tonleiternMoll() {
+    return tonleitern("Tonleitern und Kadenz in Moll", "a-, e- und d-Moll mit der einfachen Kadenz, eigener Satz", [
+      ["a-Moll", "A, H, C D E F G A", ["A,", "D", "E"], ["Am", "Dm", "E"]],
+      ["e-Moll", "E, Fis, G, A, H, C D E", ["E,", "A,", "H,"], ["Em", "Am", "H"]],
+      ["d-Moll", "D, E, F, G, A, B, C D", ["D,", "G,", "A,"], ["Dm", "Gm", "A"]]],
+      "Je Tonart vier Takte: natürliche Molltonleiter auf- und abwärts, dann die Kadenz. Halbtonschritte liegen zwischen Stufe 2 und 3 und zwischen 5 und 6. " +
+      "In der Kadenz ist die V ein Dur-Akkord mit Leitton, Gis in a-Moll, Dis in e-Moll, Cis in d-Moll. Vergleichen Sie mit den Dur-Tonleitern.");
+  }
+
+  // Blues mit Shuffle (eigener Satz): 12/8-Takt, je Bluestakt zwei Takte zu 6/8. Ruf in den Bluestakten 1, 5 und 9, in den übrigen Takten wird improvisiert.
+  function bluesShuffle() {
+    var s = satz({ titel: "Blues mit Shuffle", unter: "Zwölftaktiges Bluesschema im 12/8-Takt mit Ruf und Improvisation, eigener Satz", zz: 6, tempo: 76 }, 24);
+    var bass = { C: ["C, . C, E, . E,", "G, . G, A, . G,"], F: ["F, . F, A, . A,", "C . C D . C"], G: ["G, . G, H, . H,", "D . D E . D"] };
+    var schema = "C C C C F F C C G F C G".split(" "), b = [], akk = [], ruf = [], z = s.zz;
+    schema.forEach(function (x) { b = b.concat(bass[x]); akk.push(x, x); });
+    var licks = { 0: ["C . Es F . G", "Es . C . . ."], 4: ["F . Es C . Es", "C . . . . ."], 8: ["G . F Es . C", "D . . . . ."] };
+    schema.forEach(function (x, i) { ruf = ruf.concat(licks[i] || [leer(s), leer(s)]); });
+    stimme(s, "Ruf", "m", ruf);
+    stimme(s, "Bass", "b", b);
+    mitBegleitung(s, akk.join(" | "), GR);
+    s.zz = z;
+    teile(s, { 0: "Blues" });
+    s.ablauf = "Der Shuffle ist ternär: Jeder Schlag hat drei Achtel, gespielt wird lang und kurz. Ein 12/8-Takt steht hier als zwei 6/8-Takte. Der Ruf kommt in den " +
+      "Bluestakten 1, 5 und 9, in den leeren Takten antwortet jemand frei mit C, Es, F, G und B. Es kommt aus dem Ergänzungsset.";
+    return s;
+  }
+
+  // Corelli, Concerto grosso op. 6 Nr. 8, Pastorale: Violine 1, Violine 2 und Bass nach einer gemeinfreien Ausgabe, G-Dur nach C-Dur, 12/8 als zwei Takte zu 6/8
+  function pastorale() {
+    var s = satz({ titel: "Corelli: Pastorale aus dem Weihnachtskonzert", unter: "Arcangelo Corelli, Concerto grosso op. 6 Nr. 8, Pastorale, nach C-Dur versetzt", zz: 6, tempo: 50 }, 15);
+    stimme(s, "Violine 1", "m", ["E . F G . E", "A . G A G F", "G . F G . E", "F G E D . G", "E . F G . E", "H, . C D . H,", "E . D E D C", "D . C D . H,",
+      "C D H, A, . D", "H, . C D . H,", "C' . . . . .", "C' . . . . .", "C' . . . . .", "C' . . H . .", "C' . . . . ."]);
+    stimme(s, "Violine 2", "m", ["C . D E . C", "F . E F E D", "E . D E . C", "A, H, C G, C H,", "C . D E . C", "G, . A, H, . G,", "C . H, C H, A,",
+      "H, . A, H, . G,", "E, Fis, G, D, G, Fis,", "G, . A, H, . G,", "E . F G . E", "A . G A G F", "G . F G . E", "A G A D . G", "E . . . . ."]);
+    stimme(s, "Bass", "b", ["C, . . . . .", "C, . . . . .", "C, . . . . .", "F, . . G, . .", "C, . . . . .", "G, . . . . .", "G, . . . . .", "G, . . . . .",
+      "C, . . D, . .", "G, . . . . .", "C, . D, E, . C,", "F, . E, F, E, D,", "E, . D, E, . C,", "F, E, F, G, . G,", "C, . . . . ."]);
+    teile(s, { 0: "A", 10: "B" });
+    s.folge = "A [leise], B [laut]";
+    s.ablauf = "Eine Pastorale ahmt die Musik der Hirten nach: Der Bass hält lange Töne wie ein Dudelsack, die Violinen spielen in Terzen. Der 12/8-Takt des " +
+      "Originals steht hier in 6/8-Takten. Bis Takt 10 spielt eine kleine Gruppe leise, ab Takt 11 alle laut. Violine 2 braucht ein Fis mit Oktavkappe.";
+    return s;
+  }
+
+  // Heidenröslein: Volkslied nach Heinrich Werner (Erks Liederschatz, F-Dur, 6/8) und Kunstlied von Franz Schubert (D 257, G-Dur, 2/4), beide in C-Dur
+  function roesleinWerner() {
+    var s = satz({ titel: "Heidenröslein (Werner)", unter: "Melodie Heinrich Werner, Text Johann Wolfgang von Goethe, nach C-Dur versetzt", zz: 6, tempo: 60 }, 14);
+    stimme(s, "Melodie", "m", ["E . E G F E", "D . D D . .", "E . E F G A", "A . . G . .", "G . F E . E", "E . D C . .", "C . C C D E", "F . E D . .",
+      "E . E G F E", "E . . D . .", "E . G A . A", "G A H C' . .", "C' . A G . E", "D E D C . ."]);
+    mitBegleitung(s, "C | G | C F | F C | G7 Am | E7 Am | C | G7 G | C | C G | C F | G7 Am | F C | G7 C", GR);
+    teile(s, { 0: "Strophe", 10: "Refrain" });
+    s.ablauf = "Die volkstümliche Vertonung: jede Silbe auf einem Ton, schlichte Begleitung, alle Strophen auf dieselbe Melodie. Vergleichen Sie mit der " +
+      "Fassung von Franz Schubert. Die Begleitung braucht für E7 ein Gis aus dem chromatischen Ergänzungsset.";
+    s.klassen = "Klasse 9";
+    return s;
+  }
+  roesleinWerner.klassen = true;
+  function roesleinSchubert() {
+    var s = satz({ titel: "Heidenröslein (Schubert)", unter: "Franz Schubert, D 257 (1815), Text Johann Wolfgang von Goethe, nach C-Dur versetzt", zz: 2, tempo: 76 }, 14);
+    stimme(s, "Melodie", "m", ["E E E E", "G F D .", "D D E F", "G . C' .", "E E E E", "G Fis D .", "G G A G", "Fis A G .", "G A Fis E", "C' Fis G .",
+      "D D E F", "G A C' .", "A C' F A", "C E C ."]);
+    bassNachschlag(s, ["C", "Dm", "G7", "C", "C", "D7", "G Am", "D7 Em", "G Am", "D7 G", "G G7", "C", "F", "G7 C"],
+      { C: "C,", Dm: "D,", G7: "G,", D7: "D,", G: "G,", Am: "A,", Em: "E,", F: "F," },
+      { C: "E+G", Dm: "D+F", G7: "H,+F", D7: "C+Fis", G: "H,+D", Am: "C+E", Em: "E+G", F: "F+A" }, [0, 2], [1, 3]);
+    teile(s, { 0: "Strophe", 10: "Refrain" });
+    s.ablauf = "Das Kunstlied: Die Begleitung hat eigenen Charakter, Bass auf dem Schlag und Akkord im Nachschlag wie in Schuberts Klavierstimme. Bei „Röslein rot“ " +
+      "steigt die Melodie zum hohen Ton. Sechzehntel sind zu Achteln vereinfacht. Ein Fis kommt aus dem Ergänzungsset.";
+    s.klassen = "Klasse 9";
+    return s;
+  }
+  roesleinSchubert.klassen = true;
+
+  // Bodypercussion-Baukasten (eigener Satz): vier Bausteine, der Ablauf schichtet sie nacheinander
+  function bodypercussion() {
+    var s = satz({ titel: "Bodypercussion-Baukasten", unter: "Vier Bausteine zum Schichten, Verändern und Erfinden, eigener Satz", zz: 4, tempo: 96 }, 2);
+    var S = 10, P = 11, K = 1, SN = 12, BR = 26;
+    var st1 = SB.neueStimme(s, "Stampfen und Klatschen", "r"), st2 = SB.neueStimme(s, "Patschen", "r"), st3 = SB.neueStimme(s, "Klatschen", "r"), st4 = SB.neueStimme(s, "Brust und Schnipsen", "r");
+    SB.rhythmusSetzen(st1, s, [[0, S], [2, K], [4, S], [6, K]], 0, 2);
+    SB.rhythmusSetzen(st2, s, [[0, P], [1, P], [2, P], [3, P], [4, P], [5, P], [6, P], [7, P]], 0, 2);
+    SB.rhythmusSetzen(st3, s, [[0, K], [3, K], [6, K]], 0, 2);
+    SB.rhythmusSetzen(st4, s, [[0, BR], [2, SN], [4, BR], [5, BR], [6, SN]], 0, 2);
+    s.stimmen.push(st1, st2, st3, st4);
+    teile(s, { 0: "Baustein" });
+    s.folge = "Baustein [nur Stampfen], Baustein [nur Stampfen, Patschen], Baustein [nur Stampfen, Patschen, Klatschen], Baustein, Baustein [nur Klatschen, Brust], Baustein [laut]";
+    s.ablauf = "Erst jeden Baustein einzeln üben, dann schichten. Der Klatsch-Baustein teilt die acht Achtel in 3 + 3 + 2. Danach verändern Gruppen einen " +
+      "Baustein oder erfinden einen eigenen und präsentieren ihn.";
+    return s;
+  }
+
+  // Pentatonik und Ganztonleiter (eigener Satz): Melodie zum Vorspielen und Weitererfinden über einem Bordun, dann eine Klangfläche im Ganztonabstand
+  function pentatonik() {
+    var s = satz({ titel: "Pentatonik und Ganztonleiter", unter: "Fünftonleiter und Ganztonleiter zum Improvisieren, eigener Satz", zz: 4, tempo: 88 }, 8);
+    stimme(s, "Melodie", "m", ["C . D . E . G .", "A . G . E . D .", "E . G . A . C' .", "A . G . E . . .",
+      "C . D . E . Fis .", "Gis . B . C' . . .", "C' . B . Gis . Fis .", "E . D . C . . ."]);
+    stimme(s, "Klang", "b", ["C, . . . G, . . .", "C, . . . G, . . .", "C, . . . G, . . .", "C, . . . G, . . .",
+      "C+E . . . . . . .", "D+Fis . . . . . . .", "C+E . . . . . . .", "D+Fis . . . . . . ."]);
+    teile(s, { 0: "Pentatonik", 4: "Ganztonleiter" });
+    s.folge = "Pentatonik 2x, Ganztonleiter 2x";
+    s.ablauf = "Pentatonik: fünf Töne ohne Halbtonschritt, C, D, E, G und A. Über dem Bordun passt jede Tonfolge, die Melodie einmal vorspielen, dann frei " +
+      "weitererfinden. Ganztonleiter: sechs Töne im Ganztonabstand, C, D, E, Fis, Gis und B, schwebend wie bei Debussy. Fis, Gis und B kommen aus dem " +
+      "Ergänzungsset.";
+    s.klassen = "Klasse 10";
+    return s;
+  }
+  pentatonik.klassen = true;
+
+  // Zwölftonreihe (eigene Reihe): jeder der zwölf Töne genau einmal, dazu Krebs, Umkehrung und Krebsumkehrung, alle 13 Röhren
+  function zwoelfton() {
+    var s = satz({ titel: "Zwölftonreihe mit Krebs und Umkehrung", unter: "Eigene Reihe aus allen zwölf Tönen, zum Erforschen der Zwölftontechnik", zz: 4, tempo: 84 }, 12);
+    function zeile(t) { var r = [], w = t.split(" "); for (var i = 0; i < 12; i += 4) r.push(w.slice(i, i + 4).join(" . ") + " ."); return r; }
+    var g = "E C Cis Dis A Gis F Fis D B H G", u = "E Gis G F H C Dis D Fis B A Cis";
+    var krebs = function (x) { return x.split(" ").reverse().join(" "); };
+    stimme(s, "Reihe", "m", zeile(g).concat(zeile(krebs(g)), zeile(u), zeile(krebs(u))));
+    teile(s, { 0: "Grundgestalt", 3: "Krebs", 6: "Umkehrung", 9: "Krebsumkehrung" });
+    s.ablauf = "Eine Zwölftonreihe nutzt jeden der zwölf Töne genau einmal. Der Krebs spielt sie rückwärts, die Umkehrung spiegelt jeden Schritt, die Krebsumkehrung " +
+      "spielt die Umkehrung rückwärts. Gebraucht werden alle 13 Röhren mit dem Ergänzungsset. Danach die Reihe in Dreiergruppen teilen und als Klänge " +
+      "spielen.";
+    s.klassen = "Klasse 10";
+    return s;
+  }
+  zwoelfton.klassen = true;
+
+  /* ---------------------------------------------------------------- Musikkulturen der Welt */
+
+  // Sakura: Melodie nach zwei Quellen (die ältere Liedsammlung weicht nur im Schluss ab), in a-Moll in der Lage der Quellen
+  function sakura() {
+    var s = satz({ titel: "Sakura", unter: "Kirschblütenlied aus Japan, überliefert", zz: 4, tempo: 72 }, 14);
+    var a = ["A . A . H . . .", "A . A . H . . ."], b = ["A . H . C' . H .", "A . H A F . . .", "E . C . E . F .", "E . E C H, . . ."];
+    stimme(s, "Melodie", "m", a.concat(b, b.slice(0, 2), b.slice(2), a, ["E . F . H A F .", "E . . . . . . ."]));
+    stimme(s, "Bordun", "b", mal(["A, . . . E, . . ."], 14));
+    teile(s, { 0: "A", 2: "B", 10: "A'" });
+    s.ablauf = "Die Melodie steht in einer japanischen Fünftonleiter mit Halbtonschritten (Miyako-bushi): A, H, C, E und F. Der Bordun aus A und E " +
+      "bleibt liegen. Der Text ist Japanisch in lateinischer Umschrift.";
+    return s;
+  }
+
+  // Tumbalalaika: jiddisches Lied nach einem Leadsheet, d-Moll nach a-Moll, Strophe und Refrain
+  function tumbalalaika() {
+    var s = satz({ titel: "Tumbalalaika", unter: "Jiddisches Lied, überliefert, nach a-Moll versetzt", zz: 3, tempo: 132 }, 32);
+    var schluss = ["A, . C . E .", "A . . . A .", "C' . H . A .", "E . . . E .", "G . F . D .", "H, . . . H, .", "D . C . H, ."];
+    stimme(s, "Melodie", "m", ["E . . . E .", "E . . . E .", "E . D . C .", "H, . . . . .", "D . . . D .", "D . . . D .", "D . C . H, .", "A, . . . . ."]
+      .concat(schluss, ["A, . . . A, .", "E . E . E .", "E . E . E .", "E . D . C .", "H, . . . H, .", "D . D . D .", "D . D . D .", "D . C . H, .",
+        "A, . . . A, ."], schluss, ["A, . . . . ."]));
+    var hälfte = "Am | Am | Am | E7 | E7 | E7 | E7 | Am | Am | Am7 | F | C | Dm | E | E | Am";
+    mitBegleitung(s, hälfte + " | " + hälfte.replace("E | E", "E7 | E7"), GR);
+    teile(s, { 0: "Strophe", 16: "Refrain" });
+    s.ablauf = "Strophe und Refrain stehen nacheinander. Der Text ist Jiddisch in lateinischer Umschrift: Ein junger Mann überlegt die ganze Nacht, wen er " +
+      "heiraten soll. Die Begleitung braucht für E und E7 ein Gis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  // Samba-Schichten (eigener Satz): vier Muster, Samba-Instrumente mit Ersatz aus der Klassenkiste, doppelte Notenwerte
+  function samba() {
+    var s = satz({ titel: "Samba-Schichten", unter: "Samba aus Brasilien, Schichten zum Aufbauen, eigener Satz", zz: 4, tempo: 100 }, 2);
+    var surdo = SB.neueStimme(s, "Surdo (tiefe Trommel)", "r"), ganza = SB.neueStimme(s, "Ganzá (Shaker)", "r"),
+      tamborim = SB.neueStimme(s, "Tamborim (Klanghölzer)", "r"), agogo = SB.neueStimme(s, "Agogô (hohe Trommel)", "r");
+    SB.rhythmusSetzen(surdo, s, [[0, 16], [4, 16]], 0, 2);
+    SB.rhythmusSetzen(ganza, s, [[0, 13], [1, 13], [2, 13], [3, 13], [4, 13], [5, 13], [6, 13], [7, 13]], 0, 2);
+    SB.rhythmusSetzen(tamborim, s, [[0, 15], [2, 15], [3, 15], [5, 15], [6, 15]], 0, 2);
+    SB.rhythmusSetzen(agogo, s, [[1, 17], [3, 17], [4, 17], [6, 17]], 0, 2);
+    s.stimmen.push(surdo, ganza, tamborim, agogo);
+    teile(s, { 0: "Groove" });
+    s.folge = "Groove [nur Surdo], Groove [nur Surdo, Ganzá], Groove [nur Surdo, Ganzá, Tamborim], Groove, Groove [laut]";
+    s.ablauf = "Samba steht im 2/4-Takt mit Sechzehnteln, hier mit doppelten Notenwerten. Jede Schicht hat ein eigenes Muster: Die Surdo betont die Zwei des " +
+      "Originaltakts, der Ganzá läuft durch, Tamborim und Agogô spielen versetzt. Statt Samba-Instrumenten gehen Trommel, Shaker, Klanghölzer oder " +
+      "Körperklänge.";
+    return s;
+  }
+
+
+  /* ---------------------------------------------------------------- Beta 29, zweiter Teil (09.12.2026): Shantys, Lieder aus Schottland und Spanien, Tschaikowsky */
+
+  // Rhythmusstimme über den ganzen Satz, ab Takt „von“
+  function koerper(s, name, felder, von) {
+    var r = SB.neueStimme(s, name, "r");
+    SB.rhythmusSetzen(r, s, felder, von || 0, s.takte);
+    s.stimmen.push(r);
+    return r;
+  }
+
+  // Shantys (Ulis Wunsch: „ein paar Shanties“). Melodien nach gemeinfreien Quellen, Begleitung des Assistenten, Stampfen und Klatschen
+  function drunkenSailor() {
+    var s = satz({ titel: "Drunken Sailor", unter: "Shanty, überliefert, in a-Dorisch", zz: 4, tempo: 120 }, 16);
+    var schluss = ["G . E . D . H, .", "A, . . . A, . . ."], ruf = ["E . A, . C . E .", "D . G, . H, . D ."];
+    stimme(s, "Melodie", "m", ["E . E E E . E E", ruf[0], "D . D D D . D D", ruf[1], "E . E E E . E E", "E . Fis . G . A ."].concat(schluss,
+      ["E . . . E . . E", ruf[0], "D . . . D . . D", ruf[1], "E . . . E . . E", "E . Fis . G . A ."], schluss));
+    var f = "Am | Am | G | G | Am | Am | G | Am";
+    mitBegleitung(s, f + " | " + f, GR);
+    koerper(s, "Stampfen und Klatschen", [[0, 10], [2, 1], [4, 10], [6, 1]]);
+    teile(s, { 0: "Strophe", 8: "Refrain" });
+    s.folge = "Strophe, Refrain, Strophe, Refrain, Strophe, Refrain [laut]";
+    s.ablauf = "Shantys sind Arbeitslieder der Seeleute. Eine Person singt die Strophe vor, alle antworten im Refrain. Neue Strophen erfindet die Klasse, etwa „Put " +
+      "him in the long boat till he’s sober“. Die Melodie steht in a-Dorisch und braucht ein Fis aus dem Ergänzungsset. Stampfen und Klatschen halten den " +
+      "Puls.";
+    return s;
+  }
+
+  function veermaster() {
+    var s = satz({ titel: "Hamborger Veermaster", unter: "Shanty aus Norddeutschland, überliefert, Refrain auf Englisch, in C-Dur", zz: 4, tempo: 116 }, 17);
+    var a = "C . E E G . C' C'", b = "A . G G E . C D";
+    stimme(s, "Melodie", "m", [". . . . . . G .", a, b, "E . D . . . C D", "E . D . . . G .", a, b, "E . D . E . D .", "C . G . E . D .",
+      "C . . . E . G .", "C' . . . . . H .", "A . . H C' . A .", "G . . . . . C' .", "A A . A A . . A", "A . G . E . C D", "E . . G G . . E", "D . C . . . . ."]);
+    mitBegleitung(s, "- | C | C | G | G | C | C | G | C | C | C | F | C | F | C Am | C | G C", GR);
+    koerper(s, "Stampfen und Klatschen", [[0, 10], [2, 1], [4, 10], [6, 1]], 1);
+    teile(s, { 0: "Auftakt", 1: "Strophe", 9: "Refrain" });
+    s.folge = "Auftakt, Strophe, Refrain 2x";
+    s.ablauf = "Ein Seemannslied auf Plattdeutsch mit englischem Refrain. Es beginnt mit einem Auftakt auf der Vier, danach springt die Melodie nach unten. " +
+      "Viele Fassungen singen die Achtel punktiert, hier stehen sie gerade. Die Melodie braucht sieben Röhren vom C bis zum hohen C, das Grundset reicht.";
+    return s;
+  }
+
+  function haulAwayJoe() {
+    var s = satz({ titel: "Haul Away Joe", unter: "Shanty, überliefert, nach a-Moll versetzt", zz: 4, tempo: 100 }, 12);
+    var zeile = ["A A A E G G G E", "D D C D E G G ."], ruf = ["A . A E G . . E", "D D E . A, . . ."];
+    stimme(s, "Melodie", "m", [zeile[0], zeile[1], ruf[0], "D D E . A, . . E", zeile[0], zeile[1], ruf[0], ruf[1], ruf[0], zeile[1], ruf[0], ruf[1]]);
+    var f = "Am Em | Dm Em | Am Em | Dm Am";
+    mitBegleitung(s, f + " | " + f + " | " + f, GR);
+    var r = koerper(s, "Klatschen und Stampfen", [[2, 1], [6, 1]]);
+    [3, 7, 11].forEach(function (t) { SB.rhythmusSetzen(r, s, [[4, 10]], t, t + 1); });
+    teile(s, { 0: "Strophe", 8: "Refrain" });
+    s.folge = "Strophe, Refrain, Strophe, Refrain";
+    s.ablauf = "Ein Arbeitslied der Seeleute. Beim Wort „Joe“ ziehen alle am gedachten Tau und stampfen. Die Melodie kommt mit fünf Tönen aus, A, C, D, E und G, " +
+      "das ist die Pentatonik in a-Moll. Im Original sind einige Achtel punktiert, hier stehen sie gerade.";
+    return s;
+  }
+
+  // My Bonnie: Melodie und Akkorde nach Vorlage (09.12.2026), ohne das Vorspiel
+  function myBonnie() {
+    var s = satz({ titel: "My Bonnie Is Over the Ocean", unter: "Lied aus Schottland, überliefert, in G-Dur", zz: 6, tempo: 56 }, 17);
+    var b = "Fis Fis Fis Fis E Fis";
+    stimme(s, "Melodie", "m", [". . . . . D", "H A G A G E", "D H, . . . D", "H A G G Fis G", "A . . . . D", "H A G A G E", "D H, . . . D", "E A G Fis E Fis",
+      "G . . . . .", "D . . G . .", "E . . A . G", b, "G . A H . .", "D . . G . .", "E . . A . G", b, "G . . . . ."]);
+    mitBegleitung(s, "- | G C | G | G A7 | D | G C | G E7 | Am D | G | G G/H | C A7/Cis | D D7 | G | G G/H | C A7/Cis | D D7 | G", GR);
+    teile(s, { 0: "Auftakt", 1: "Strophe", 9: "Refrain" });
+    s.ablauf = "Ein Lied im 6/8-Takt mit Auftakt. Gezählt wird in zwei großen Schlägen: eins, zwei, drei, vier, fünf, sechs. Die Melodie braucht ein Fis, " +
+      "die Begleitung für A7 und E7 auch Cis und Gis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  // Un poquito cantas: Melodie und Akkorde nach Vorlage (09.12.2026), dazu zwei Rhythmusstimmen aus der Klassenkiste
+  function unPoquito() {
+    var s = satz({ titel: "Un poquito cantas", unter: "Lied aus Spanien, überliefert, in d-Moll", zz: 4, tempo: 132 }, 16);
+    var a = ". A . A A . A .", c = "D F . A . . . .", d = "G E . Cis . . . .", e = ". B . A B . A .";
+    stimme(s, "Melodie", "m", [a, "A . . G . . . .", a, "A . . F . . . .", a, "A . G A . . . .", ". A . A . G F E", "D . . . . . . .",
+      c, d, e, "B A . F . . . .", c, d, e, "D . . . . . . ."]);
+    mitBegleitung(s, "Dm | Gm | A7 | Dm | Dm | Gm | A | Dm | Dm | A | A | Dm | Dm | A | A | Dm", GR);
+    koerper(s, "Klanghölzer", [[0, 15], [3, 15], [6, 15]]);
+    koerper(s, "Bongos", [[0, 17], [3, 17], [4, 17], [6, 17]]);
+    teile(s, { 0: "Strophe", 8: "Refrain" });
+    s.folge = "Strophe, Refrain, Strophe, Refrain [laut]";
+    s.ablauf = "In jeder Strophe kommt ein neues Tun dazu: singen, tanzen, klatschen. Die Klanghölzer spielen 3 + 3 + 2 Achtel, die Bongos füllen auf. " +
+      "Die Melodie braucht B und Cis, die Begleitung für Gm und A auch B und Cis aus dem chromatischen Ergänzungsset.";
+    return s;
+  }
+
+  // Tschaikowsky, Marsch aus dem Nussknacker (Melodie nach Vorlage, 09.12.2026): Fanfare und Antwort, Takt 1 bis 8 und 33 bis 40 der Vorlage
+  function nussknacker() {
+    var s = satz({ titel: "Tschaikowsky: Marsch aus dem Nussknacker", unter: "Pjotr Iljitsch Tschaikowsky, Der Nussknacker op. 71, Marsch, nach C-Dur versetzt", zz: 6, tempo: 112 }, 32);
+    var fanfare = ["G . . G G G", "A . . A . .", "H . . G . .", "A . . . . .", "G . . G G G", "A . . A . .", "H . . G . .", "A . . . . A,"];
+    stimme(s, "Melodie", "m", fanfare.concat(["F . G F . E", "D . C H, . G,", "E . F E . D", "C . H, A, . C", "H, . A, Gis, . D", "C . H, A, . E", "F . E D . C", "G . . G . ."],
+      fanfare, ["F . G F . E", "D . C H, . D", "G . A G . F", "E . D C . E", "A . G F . A", "H . A G . H", "C' . H A . H", "C' . . C' . ."]));
+    var f = "C | F | Em C | F | C | F | Em C | F";
+    mitBegleitung(s, f + " | G7 | G7 | C | Am | E7 | Am | Dm | G7 | " + f + " | G7 | G7 | C | C | F | G | G | C", GR);
+    teile(s, { 0: "Fanfare", 8: "Antwort", 16: "Wiederkehr", 24: "Schluss" });
+    s.ablauf = "Im Original steht der Marsch im 4/4-Takt mit Triolen und punktierten Achteln. Hier ist ein Originaltakt auf zwei 6/8-Takte verteilt, so passen die " +
+      "Triolen genau. Fanfare und Antwort wechseln sich ab, teilen Sie dafür die Klasse in zwei Gruppen. Ein Gis kommt aus dem Ergänzungsset.";
+    return s;
+  }
+
+  [
+    { name: "Beethoven: 5. Sinfonie", text: "Schicksalsmotiv, das durch vier Stimmen wandert, 2/4-Takt", bau: beethoven5, melodie: true },
+    { name: "Grieg: In der Halle des Bergkönigs", text: "Thema in a-Moll, das immer lauter wird", bau: bergkoenig, melodie: true },
+    { name: "Vivaldi: Der Frühling", text: "Ritornell mit Echo, zwei Violinen und Bass", bau: fruehling, melodie: true },
+    { name: "Strauß: An der schönen blauen Donau", text: "Walzer mit Bass und Nachschlag, in D-Dur", bau: donau, melodie: true },
+    { name: "Händel: Halleluja", text: "Vierstimmiger Ruf, Sopran, Alt, Tenor und Bass", bau: halleluja, melodie: true },
+    { name: "Menuett G-Dur aus dem Notenbüchlein", text: "Melodie und Bass im 3/4-Takt, mit Fis", bau: menuett, melodie: true },
+    { name: "Purcell: Rondeau aus Abdelazer", text: "Rondo A B A C A in e-Moll", bau: rondeau, melodie: true },
+    { name: "Elgar: Pomp and Circumstance Nr. 1", text: "Trio-Melodie im 2/4-Takt, mit Cis", bau: elgar, melodie: true },
+    { name: "Deutsche Nationalhymne", text: "Dritte Strophe mit Text, in C-Dur", bau: nationalhymne, melodie: true },
+    { name: "Mozart: Der Vogelfänger bin ich ja", text: "Arie des Papageno mit Text, Bass und Nachschlag", bau: vogelfaenger, melodie: true },
+    { name: "Tonleitern und Kadenz in Dur", text: "Fünf Dur-Tonarten bis zwei Vorzeichen mit I, IV, V, I", bau: tonleiternDur, melodie: true },
+    { name: "Tonleitern und Kadenz in Moll", text: "a-, e- und d-Moll mit Leitton in der Kadenz", bau: tonleiternMoll, melodie: true },
+    { name: "Blues mit Shuffle", text: "12/8-Takt mit Ruf, Bass und Feldern zum Improvisieren", bau: bluesShuffle, melodie: true },
+    { name: "Corelli: Pastorale aus dem Weihnachtskonzert", text: "Zwei Violinen in Terzen über einem Bordun, 6/8-Takt", bau: pastorale, melodie: true },
+    { name: "Heidenröslein (Werner)", text: "Volkslied im 6/8-Takt, zum Vergleich mit Schubert", bau: roesleinWerner, melodie: true },
+    { name: "Heidenröslein (Schubert)", text: "Kunstlied im 2/4-Takt mit Bass und Nachschlag", bau: roesleinSchubert, melodie: true },
+    { name: "Bodypercussion-Baukasten", text: "Vier Bausteine zum Schichten, ohne Röhren", bau: bodypercussion },
+    { name: "Pentatonik und Ganztonleiter", text: "Improvisieren mit fünf Tönen, dann eine Klangfläche", bau: pentatonik, melodie: true },
+    { name: "Zwölftonreihe mit Krebs und Umkehrung", text: "Alle zwölf Töne, vier Gestalten der Reihe", bau: zwoelfton, melodie: true },
+    { name: "Sakura", text: "Japanisches Lied mit Text über einem Bordun", bau: sakura, melodie: true },
+    { name: "Tumbalalaika", text: "Jiddisches Lied mit Text, Strophe und Refrain", bau: tumbalalaika, melodie: true },
+    { name: "Samba-Schichten", text: "Vier Samba-Muster zum Aufbauen, ohne Röhren", bau: samba },
+    { name: "Drunken Sailor", text: "Shanty in a-Dorisch mit Text, Stampfen und Klatschen", bau: drunkenSailor, melodie: true },
+    { name: "Hamborger Veermaster", text: "Shanty mit Auftakt, plattdeutsch und englisch", bau: veermaster, melodie: true },
+    { name: "Haul Away Joe", text: "Shanty mit fünf Tönen, Stampfen bei „Joe“", bau: haulAwayJoe, melodie: true },
+    { name: "My Bonnie Is Over the Ocean", text: "Lied im 6/8-Takt mit Auftakt und Text", bau: myBonnie, melodie: true },
+    { name: "Un poquito cantas", text: "Spanisches Lied mit Text, Klanghölzern und Bongos", bau: unPoquito, melodie: true },
+    { name: "Tschaikowsky: Marsch aus dem Nussknacker", text: "Fanfare und Antwort im 6/8-Takt, mit Gis", bau: nussknacker, melodie: true }
+  ].forEach(function (b) { SB.BEISPIELE.push(b); });
+
+  SB.STILE.Klassik.push(["Moderne", "Moderne"]);
+  SB.STILE.Lied.push(["Japanisch", "Japanisch"], ["Jiddisch", "Jiddisch"], ["Spanisch", "Spanisch"]);
+  SB.STILE.Rhythmus.push(["Percussion", "Percussion"]);
+  SB._bsp.ordne({
+    "Beethoven: 5. Sinfonie": [2, "Klassik Wiener-Klassik"], "Grieg: In der Halle des Bergkönigs": [2, "Klassik Romantik"],
+    "Vivaldi: Der Frühling": [2, "Klassik Barock"], "Strauß: An der schönen blauen Donau": [3, "Klassik Romantik"], "Händel: Halleluja": [3, "Klassik Barock"],
+    "Menuett G-Dur aus dem Notenbüchlein": [2, "Klassik Barock"], "Purcell: Rondeau aus Abdelazer": [3, "Klassik Barock"],
+    "Elgar: Pomp and Circumstance Nr. 1": [2, "Klassik Romantik"], "Deutsche Nationalhymne": [1, "Lied"],
+    "Mozart: Der Vogelfänger bin ich ja": [3, "Lied Klassik Wiener-Klassik"], "Tonleitern und Kadenz in Dur": [1, "Akkordfolge"],
+    "Tonleitern und Kadenz in Moll": [2, "Akkordfolge"], "Blues mit Shuffle": [2, "Akkordfolge Blues"],
+    "Corelli: Pastorale aus dem Weihnachtskonzert": [2, "Klassik Barock"], "Heidenröslein (Werner)": [2, "Lied"],
+    "Heidenröslein (Schubert)": [3, "Lied Klassik Romantik"], "Bodypercussion-Baukasten": [2, "Rhythmus Koerper"],
+    "Pentatonik und Ganztonleiter": [2, "Klassik Moderne"], "Zwölftonreihe mit Krebs und Umkehrung": [3, "Klassik Moderne"],
+    "Sakura": [2, "Lied Japanisch"], "Tumbalalaika": [2, "Lied Jiddisch"], "Samba-Schichten": [2, "Rhythmus Percussion"],
+    "Drunken Sailor": [2, "Lied Englisch"], "Hamborger Veermaster": [2, "Lied Englisch"], "Haul Away Joe": [1, "Lied Englisch"],
+    "My Bonnie Is Over the Ocean": [2, "Lied Englisch"], "Un poquito cantas": [2, "Lied Spanisch"], "Tschaikowsky: Marsch aus dem Nussknacker": [3, "Klassik Romantik"]
+  });
+  SB._bsp.anlass({ "Vivaldi: Der Frühling": "Fruehling", "Corelli: Pastorale aus dem Weihnachtskonzert": "Weihnachten", "Elgar: Pomp and Circumstance Nr. 1": "Feiern",
+    "Tschaikowsky: Marsch aus dem Nussknacker": "Weihnachten" });
+  SB._bsp.liedtexte({
+    "Deutsche Nationalhymne": [[0], "Ei-nig-keit und Recht und Frei-_-heit für das deut-sche Va-ter-_-land! Da-nach lasst uns al-le stre-_-ben " +
+      "brü-der-lich mit Herz und _ Hand! Ei-nig-keit _ und Recht und Frei-_-heit sind des Glü-ckes Un-ter-pfand. " +
+      "Blüh im Glan-_-ze die-ses Glü-_-ckes, blü-he _ deut _ sches _ Va-ter _ land! Blüh im Glan-_-ze die-ses Glü-_-ckes, blü-he _ deut _ sches _ Va-ter _ land!"],
+    "Mozart: Der Vogelfänger bin ich ja": [[0], "Der _ Vo-gel-fän-_-ger _ bin ich ja, stets _ lus-tig, hei-ßa, hop-sa-sa! Der Vo-_-gel-_-fän-_-ger _ " +
+      "ist be-kannt bei Alt und Jung im gan-zen Land. Weiß mit dem Lo-cken _ um-_-zu-gehn _ und mich aufs Pfei-_-fen _ zu ver-stehn! " +
+      "Drum kann ich froh und _ lus-_-tig sein, denn al-le Vö-gel sind _ ja _ mein _ _ _"],
+    "Heidenröslein (Werner)": [[0], "Sah ein Knab _ ein Rös-lein stehn, Rös-lein auf der _ Hei-den, war so jung und mor-gen-schön, lief er schnell, es nah " +
+      "zu _ sehn, sah's mit vie-_-len Freu-den. Rös-lein, Rös-lein, Rös-lein _ rot, Rös-lein auf der Hei-_-_-den."],
+    "Heidenröslein (Schubert)": [[0], "Sah ein Knab ein Rös-lein stehn, Rös-lein auf der Hei-den, war so jung und mor-gen-schön, lief er schnell, es nah " +
+      "zu sehn, sah's mit vie-len Freu-_-den. Rös-lein, Rös-lein, Rös-lein rot, Rös-lein auf der Hei-_-den."],
+    "Sakura": [[0], "Sa-ku-ra, sa-ku-ra, ya-yo-i no so-ra _ wa, mi-wa-ta-su ka-gi _ ri, ka-su-mi ka ku-mo _ ka, ni-o-i zo i-zu _ ru. " +
+      "I-za-ya, i-za-ya, mi-ni yu _ ka n."],
+    "Tumbalalaika": [[0], "Shteyt a bo-kher, un _ er trakht, trakht un trakht a gan-_-tse nakht: ve-men tsu ne-men un nit far-she-men, ve-men tsu ne-men " +
+      "un nit far-she-men. Tum-ba-la, tum-ba-la, tum-ba-la-lay-ka, tum-ba-la, tum-ba-la, tum-ba-la-lay-ka, tum-ba-la-lay-ka, shpil ba-la-lay-ka, " +
+      "tum-ba-la-lay-ka, frey-lekh zol zayn!"],
+    "Drunken Sailor": [[0], "What shall we do with the drun-ken sai-lor, what shall we do with the drun-ken sai-lor, what shall we do with the drun-ken sai-lor " +
+      "ear-ly in the mor-ning? Hoo-ray and up she ri-ses, hoo-ray and up she ri-ses, hoo-ray and up she ri-ses ear-ly in the mor-ning!"],
+    "Hamborger Veermaster": [[0], "Ick heff mol en Ham-bor-ger Veer-mas-ter sehn, to my hoo-day, to my hoo-day! De Mas-ten so scheef as den Schip-per sien Been, " +
+      "to my hoo-day, hoo-day, ho _ _ _ Blow, boys _ blow, for Ca-li-for-ni-o, there’s plen-ty of gold, so I am told on the banks of Sa-cra-men-to."],
+    "Haul Away Joe": [[0], "When I was a lit-tle lad and so my mo-ther told _ me, way, haul a-way, we’ll haul a-way, Joe! That if I did not kiss the girls, my lips " +
+      "would grow all mould-_-y. Way, haul a-way, we’ll haul a-way, Joe! Way, haul a-way, we’ll haul for bet-ter wea-_-ther. Way, haul a-way, we’ll haul a-way, Joe!"],
+    "My Bonnie Is Over the Ocean": [[0], "My Bon-nie is o-ver the o-cean, my Bon-nie is o-ver the sea. My Bon-nie is o-ver the o-cean, oh bring back my Bon-nie to me! " +
+      "Bring back, bring back, oh bring back my Bon-nie to me, to me! Bring back, bring back, oh bring back my Bon-nie to me!"],
+    "Un poquito cantas": [[0], "Un po-qui-to can-tas, un po-qui-to bai-las, un po-qui-to le-lo-la, com’ un ca-na-ri-o. Le-lo-la, le-lo-la, le-lo-le-lo le-lo-la, " +
+      "le-lo-la, le-lo-la, le-lo-le-lo la."]
+  });
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* Bezug zum neuen Thüringer Lehrplan (seit Beta 26, Ulis Wunsch vom 08.12.2026: an jedem Satz ein Hinweis auf den Lehrplan mit passendem Zitat).
    Quelle: Lehrplan für das Gymnasium Musik, Entwurf, Stand 13.08.2026 (Thüringer Ministerium für Bildung, Wissenschaft und Kultur).
    Die Zitate stehen im Wortlaut des Entwurfs. Aufzählungspunkte sind zu Kommas zusammengezogen, Auslassungen mit […] markiert.
@@ -10931,7 +11596,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     penta10: { kl: "10", ab: "2.4.2.1 Elementare Musiklehre und musikalische Parameter", t: "Pentatonik und Ganztonleiter erklären, musizieren." },
     film10: { kl: "10", ab: "2.4.2.2 Musik und Form", t: "Gestaltungstechniken der Filmmusik erklären, hörend erfassen, exemplarisch musikalisch gestalten." },
     zwoelfton10: { kl: "10", ab: "2.4.2.2 Musik und Form", t: "die Verfahren der 12-Tontechnik erklären, in ausgewählten Formen anwenden." },
-    musical10: { kl: "10", ab: "2.4.3.2 Pflichtmodul 2a: Musiktheater", t: "den Aufbau und zentrale Merkmale des Musicals als Form des Musiktheaters beschreiben." }
+    musical10: { kl: "10", ab: "2.4.3.2 Pflichtmodul 2a: Musiktheater", t: "den Aufbau und zentrale Merkmale des Musicals als Form des Musiktheaters beschreiben." },
+    // seit Beta 29 (Klassik und Lehrplan-Sätze)
+    tanz56: { kl: "5/6", ab: "2.1.1.1 Musizieren und Gestalten", t: "Musik durch Bewegung und Tanz darstellen, indem sie […] einfache Tanzschritte imitieren, kombinieren, improvisieren, Bodypercussion ausführen" },
+    taktart56: { kl: "5/6", ab: "2.1.2.1 Elementare Musiklehre und musikalische Parameter", t: "Taktarten/Zählweise erklären, beim Musizieren anwenden." },
+    parameter56: { kl: "5/6", ab: "2.1.2.1 Elementare Musiklehre und musikalische Parameter", t: "die grundlegenden Parameter Artikulation, Dynamik, Tempo benennen und hörend erfassen." },
+    durmoll56: { kl: "5/6", ab: "2.1.2.1 Elementare Musiklehre und musikalische Parameter", t: "Dur/Moll hörend unterscheiden." },
+    musiktheater56: { kl: "5/6", ab: "2.1.3.2 Pflichtmodul 2: Musiktheater", t: "ein ausgewähltes Musikbeispiel aus dem Musiktheater kennenlernen, indem sie […] Inhalte mit eigenen Ideen gestalterisch darstellen." },
+    barock78: { kl: "7/8", ab: "2.2.3.2 Pflichtmodul 2: Begegnung mit historischen Klangwelten", t: "ein Instrumentalwerk des Barock am Beispiel des Concerto grosso exemplarisch erschließen" },
+    solokonzert9: { kl: "9", ab: "2.3.2.2 Musik und Form", t: "typische musikalische Merkmale eines Solokonzertes auszugsweise hörend erfassen, mithilfe der musikalischen Parameter beschreiben, mithilfe grafischer Notation verbildlichen." },
+    musiktext9: { kl: "9", ab: "2.3.2.2 Musik und Form", t: "das Zusammenwirken von Musik und Text beschreiben, in Grundzügen analysieren." },
+    impressionismus10: { kl: "10", ab: "2.4.2.1 Elementare Musiklehre und musikalische Parameter, Selbst- und Sozialkompetenz", t: "musikalische Besonderheiten des Impressionismus einzeln und in Gruppe gestalten." },
+    atonal10: { kl: "10", ab: "2.4.3.1 Pflichtmodul 1: Begegnung mit historischen Klangwelten", t: "die Entwicklung von tonaler zu atonaler Musik in historischen Kontext einordnen." },
+    popdiskurs78: { kl: "7/8", ab: "2.2.3.1 Pflichtmodul 1: Rock- und Popmusikstile", t: "einen Popsong […] als Mittel politischen und gesellschaftlichen Diskurses beschreiben." }
   };
   // Vorschlag je Beispiel. Begleitsätze tragen ihren Bezug selbst (Feld lp in der Liste), für alle übrigen Sätze gilt die Regel unten.
   SB.LEHRPLAN_TITEL = {
@@ -10942,7 +11619,22 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Becherspiel": ["alltag56", "rhythmen56"], "Rhythmus-Rondo mit Schulsachen": ["form56", "alltag56"], "Der Mond ist aufgegangen": ["volkslied9", "lieder56"],
     "Kein schöner Land": ["volkslied9", "lieder56"], "Die Gedanken sind frei": ["volkslied9", "lieder56"], "Komm, lieber Mai": ["volkslied9", "klassik56"],
     "Dvořák: Largo aus der 9. Sinfonie": ["motive78", "romantik56"], "The First Noel": ["lieder56", "harmonie78"], "Oh! Susanna": ["lieder78", "welt56"],
-    "Amazing Grace": ["lieder78", "welt56"], "When the Saints Go Marching In": ["lieder78", "welt56"]
+    "Amazing Grace": ["lieder78", "welt56"], "When the Saints Go Marching In": ["lieder78", "welt56"],
+    // seit Beta 29
+    "Beethoven: 5. Sinfonie": ["motive78", "klassik78"], "Grieg: In der Halle des Bergkönigs": ["parameter56", "programm56"],
+    "Vivaldi: Der Frühling": ["solokonzert9", "programm56"], "Strauß: An der schönen blauen Donau": ["tanz56", "taktart56"],
+    "Händel: Halleluja": ["musiktext9", "harmonie78"], "Menuett G-Dur aus dem Notenbüchlein": ["tanz56", "taktart56"],
+    "Purcell: Rondeau aus Abdelazer": ["form56", "motive78"], "Elgar: Pomp and Circumstance Nr. 1": ["harmonie78", "motive78"],
+    "Deutsche Nationalhymne": ["lieder56", "gruppenklang56"], "Mozart: Der Vogelfänger bin ich ja": ["musiktheater56", "klassik56"],
+    "Tonleitern und Kadenz in Dur": ["tonleiter56", "kadenz78"], "Tonleitern und Kadenz in Moll": ["durmoll56", "kadenz78"],
+    "Blues mit Shuffle": ["blues78", "rhythmen78"], "Corelli: Pastorale aus dem Weihnachtskonzert": ["concerto78", "barock78"],
+    "Heidenröslein (Werner)": ["volkslied9", "musiktext9"], "Heidenröslein (Schubert)": ["volkslied9", "musiktext9"],
+    "Bodypercussion-Baukasten": ["bodypercussion9", "rhythmen56"], "Pentatonik und Ganztonleiter": ["penta10", "impressionismus10"],
+    "Zwölftonreihe mit Krebs und Umkehrung": ["zwoelfton10", "atonal10"], "Sakura": ["welt56", "penta10"], "Tumbalalaika": ["welt56", "lieder78"],
+    "Samba-Schichten": ["welt56", "rhythmen56"],
+    "Drunken Sailor": ["lieder78", "rollen78"], "Hamborger Veermaster": ["lieder56", "gruppenklang56"], "Haul Away Joe": ["lieder78", "durmoll56"],
+    "My Bonnie Is Over the Ocean": ["lieder78", "taktart56"], "Un poquito cantas": ["welt56", "rhythmen56"],
+    "Tschaikowsky: Marsch aus dem Nussknacker": ["musiktheater56", "romantik56"]
   };
   function beispielZu(x) {
     if (x && x.bau) return x;
@@ -10998,6 +11690,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     tw: { kurz: "Terhag/Winter 2011", voll: "Terhag, Jürgen / Winter, Jörn-Kalle (2011): Live-Arrangement. Vom Pattern zur Performance. Mainz: Schott." },
     al: { kurz: "Allwardt 2026", voll: "Allwardt, Torsten (2026): Pop-Klassenmusizieren. Gemeinsam einen Song erarbeiten. In: mip-journal 77/2026, S. 6 ff. Innsbruck/Esslingen: Helbling." },
     fh: { kurz: "Friedrich/Hansen 2021", voll: "Friedrich, Tatjana / Hansen, Finn (2021): Cupsongs. 12 x Becher-Percussion für Klasse 5–7 von traditionell bis Pop. Handorf: Lugert (Reihe Unterstufe Musik)." },
+    ri: { kurz: "Ringel 2008", voll: "Ringel, Marco (2008): Klassenmusizieren. Eine Klasse wird zur Band. Hg. von Norbert Schläbitz. Reihe EinFach Musik. Paderborn: Schöningh." },
     gr: { kurz: "Grohé 2011", voll: "Grohé, Micaëla (2011): Der Musiklehrer-Coach. Professionelles Handeln in konflikthaften Unterrichtssituationen. Innsbruck/Esslingen: Helbling. Darin Kapitel 8.1 Instrumentalspiel und die Kopiervorlage Regeln zum Instrumentalspiel." },
     ko: { kurz: "Kounin 2006", voll: "Kounin, Jacob S. (2006): Techniken der Klassenführung. Münster: Waxmann." },
     fe: { kurz: "Fachliche Empfehlung 2026", voll: "Fachliche Empfehlung zur Leistungsbewertung an Thüringer Schulen der Primarstufe (ab Klassenstufe 3) und der Sekundarstufe I. Stand Juni 2026." },
@@ -11028,11 +11721,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       { titel: "Musiklehre für den Satzbau", themen: ["pulslehre", "satzlehre", "formlehre"] },
       { titel: "Grundlagen", themen: ["begriff", "warum", "motivation", "lernen", "ueben", "qualitaet"] },
       { titel: "Planen", themen: ["auswahl", "mitwahl", "differenzieren", "stunde", "einheit", "auftraege", "raum"] },
-      { titel: "Methoden mit der ganzen Klasse", themen: ["landkarte", "entscheiden", "echo", "instruktion", "koffer", "merksatz", "zeitlupe", "schichten", "kontext", "proben", "dirigat"] },
+      { titel: "Methoden mit der ganzen Klasse", themen: ["landkarte", "entscheiden", "echo", "instruktion", "koffer", "merksatz", "zeitlupe", "schichten", "kontext", "proben", "dirigat", "variationenrad"] },
       { titel: "Methoden in Paaren, Gruppen und allein", themen: ["tandem", "gruppen", "puzzle", "checkliste", "varianten", "wechsel"] },
       { titel: "Vom Körper zu Ton und Noten", themen: ["koerper", "melodie", "noten", "erfinden", "singen", "becher", "digital"] },
       { titel: "Anleiten und rückmelden", themen: ["anleiten", "nonverbal", "korrigieren", "auftrag", "feedback", "fehler"] },
-      { titel: "Klasse führen", themen: ["regeln", "material", "lautstaerke", "rollen", "praesenz", "alle"] },
+      { titel: "Klasse führen", themen: ["regeln", "rituale", "material", "lautstaerke", "rollen", "praesenz", "alle"] },
       { titel: "Auswerten", themen: ["reflexion", "praesentieren", "bewerten", "stolpersteine", "quellen"] },
       { titel: "Fachbegriffe lernen", themen: ["wortschatz", "vorentlasten", "wortspiele", "wortblatt"] }
     ],
@@ -11597,6 +12290,21 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     quellen: ["ev", "te"]
   };
 
+  D.variationenrad = {                                                     // seit Beta 29, nach Ringel 2008
+    titel: "Eine Übung immer neu: das Variationenrad", kurz: "Aus einer kurzen Übung ein Vortragsstück machen",
+    kern: "Ein Rad bestimmt, wie die Klasse die nächste Runde spielt. So bleibt das Wiederholen abwechslungsreich, und aus wenigen Übungen entsteht ein Stück für den ersten Auftritt.",
+    html: "<p>Marco Ringel beschreibt das Variationenrad für Musikklassen (Ringel 2008, S. 55 f.). Auf dem Rad stehen Spielweisen und Besetzungen, etwa leise, laut, langsam, kurz, gebunden, " +
+      "eine Gruppe allein oder alle zusammen. Reihum dreht ein Kind, die Klasse spielt dieselbe Übung in der gezeigten Art. Anfangs nennt die Klasse die erdrehte Spielweise laut. " +
+      "Zeigt das Rad einen Begriff, den die Klasse noch nicht kennt, erklären Sie ihn an dieser Stelle.</p>" +
+      "<p>Hintereinander gespielt klingen die Runden wie ein kleines Konzertstück. Ringel schlägt solche Stücke schon für das erste Konzert einer neuen Musikklasse vor (ebd., S. 88 f.).</p>",
+    tiefer: [["Im Satzbaukasten", "<p>Im Dialog Ablauf hängt der Knopf „Variationenrad“ den letzten Formteil noch einmal an, mit neuer Besetzung oder Lautstärke. Das Rad wählt aus leise, laut, " +
+      "nur die Melodie, ohne Melodie, eine Gruppe allein, nur der Rhythmus und alle zusammen. Tempo und Spielart wie kurz oder gebunden sagen Sie selbst an.</p>"],
+      ["Ein eigenes Rad", "<p>Vorschlag des Fachseminars: Ein Pappkreis mit einer Musterklammer genügt. Schreiben Sie nur Begriffe auf das Rad, die die Klasse umsetzen kann, " +
+      "und ergänzen Sie neue, sobald sie eingeführt sind.</p>"]],
+    tun: [["Thema In Varianten üben öffnen", "thema:didaktik:varianten"], ["Thema Rituale öffnen", "thema:didaktik:rituale"]],
+    quellen: ["ri"]
+  };
+
   /* ------------------------------------------------------------------ Methoden in Paaren, Gruppen und allein */
   D.tandem = {
     titel: "Zu zweit üben", kurz: "Vorspielen, Puls halten, prüfen, erklären",
@@ -11944,6 +12652,30 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       ["Ein Grundschlag für alle Gruppen", "<p>Lassen Sie das Abspielen der App in der Schleife und in geringer Lautstärke laufen, während die Gruppen üben. Alle haben denselben Puls im Ohr. Das ersetzt keine Ruhe, senkt aber das Durcheinander spürbar.</p>"]],
     tun: [["Thema Regeln öffnen", "thema:didaktik:regeln"], ["Thema Rollen öffnen", "thema:didaktik:rollen"]],
     quellen: ["ev", "gr", "fh"]
+  };
+
+  D.rituale = {                                                            // seit Beta 29, nach Ringel 2008
+    titel: "Rituale für die Musikklasse", kurz: "Ruhezeichen, Auf- und Abbau, Wunschkonzert, Ansagen, Kritikrunde",
+    kern: "Feste Abläufe sparen Zeit und geben der Klasse Sicherheit. Sie tragen, wenn die Klasse sie mitgestaltet hat und die Lehrkraft sie sparsam und verlässlich einsetzt.",
+    html: "<p>Marco Ringel stellt für Musikklassen eine Reihe von Ritualen vor (Ringel 2008, S. 42 ff.). Vier davon passen gut zum Röhrenmusizieren.</p><ul>" +
+      "<li><b>Generalpause als Ruhezeichen.</b> Auf ein Klatschen und ausgebreitete Arme erstarren alle, bis ein zweites Klatschen die Pause löst. Die Klasse lernt die Generalpause " +
+      "zuerst als Begriff der Musik kennen. Setzen Sie das Zeichen sparsam ein, etwa einmal je Stunde, sonst nutzt es sich ab (S. 42 f.).</li>" +
+      "<li><b>Auf- und Abbau auf Zeit.</b> Die Klasse vereinbart Regeln für das Austeilen und Einsammeln, Sie stoppen die Zeit, jeder Regelverstoß kostet Sekunden (S. 43 f.).</li>" +
+      "<li><b>Wunschkonzert.</b> Einige Minuten vor dem Aufräumen wünschen sich Lernende reihum ein Stück, das die Klasse schon kann. Die Stunde endet mit einem Erfolg, " +
+      "das Programm bleibt spielbereit (S. 45).</li>" +
+      "<li><b>Kritikrunde.</b> Die Klasse erarbeitet Regeln für hilfreiche Kritik und hält sie auf einem Plakat fest. Auf ein vereinbartes Zeichen beginnt danach die Kritikrunde (S. 51 f.).</li></ul>",
+    tiefer: [["Ansagen und Spontankonzert", "<p>Lernende sagen ein Stück an wie im Konzert: Wer hat es geschrieben, woher stammt es, welche Taktart, wer spielt welche Stimme. " +
+      "Im Spontankonzert legt die ansagende Person zusätzlich fest, wie oft gespielt wird und wer ein Solo übernimmt (Ringel 2008, S. 45 ff.). Im Satzbaukasten hilft dabei der Dialog Ablauf.</p>"],
+      ["Geordnetes Chaos", "<p>Die Klasse vereinbart Handzeichen für laut, leise, schnell, langsam, Pause und nur Luft. Eine Person dirigiert, alle spielen frei auf ihren Röhren nach den Zeichen, " +
+      "später dirigieren Lernende (Ringel 2008, S. 48). Das eignet sich als Eröffnung eines Konzerts.</p>"],
+      ["Rhythmen nachklatschen", "<p>Bei Ringel klatschen alle stehend einen vorgegebenen Rhythmus nach, wer ihn verfehlt, setzt sich (Ringel 2008, S. 50). Vorschlag des Fachseminars: " +
+      "Spielen Sie ohne Ausscheiden, damit gerade die Unsicheren weiter üben. Wer den Rhythmus verfehlt, holt sich eine Hilfe, etwa einen Merksatz.</p>"],
+      ["Lautlos mitspielen", "<p>Während Sie mit einer Gruppe arbeiten, üben die anderen ihre Stelle lautlos in der Luft. Ringel macht daraus ein Ratespiel: Eine Person spielt ein " +
+      "bekanntes Stück lautlos vor, die anderen erraten es (Ringel 2008, S. 52 f.).</p>"],
+      ["Schlagwörter für Rhythmen", "<p>Zu jedem Rhythmusbaustein erfindet die Klasse ein eigenes Merkwort. Je ungewöhnlicher und lustiger, desto besser bleibt es haften " +
+      "(Ringel 2008, S. 53 ff.). Das ergänzt die Merksätze im Satzbaukasten.</p>"]],
+    tun: [["Thema Regeln öffnen", "thema:didaktik:regeln"], ["Thema Rückmelden öffnen", "thema:didaktik:feedback"], ["Thema Variationenrad öffnen", "thema:didaktik:variationenrad"]],
+    quellen: ["ri"]
   };
 
   D.rollen = {
@@ -14464,6 +15196,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       bandan: false, band: "", bandlaut: 1,                               // seit Beta 14: Begleitband an oder aus, gewählter Stil (leer: der übliche der Taktart), Lautstärke (1 = Grundeinstellung)
       orch: "", orchq: "", orchstufe: 1,                                  // seit Beta 15: Instrumente für Stimmen, gewählte Quellen (instr=quelle), Stufe 1 Anfang oder 2 Fortgeschritten
       orchpart: true, orcheinz: true, orchroe: true, orchkling: false,    // seit Beta 18: Partitur und Einzelstimmen, Röhren in der Partitur, klingend statt transponiert
+      orchganz: false, orchsicht: "stimmen", auszganz: false, notennur: -1,   // seit Beta 29: ganzer Ablauf für Instrumente und Auszüge, Ansicht zum Mitlesen
       mlform: "raster", mitlesen: false, tafelaus: "",                     // seit Beta 22 tafelaus: was die Tafelansicht ausblendet;                                  // seit Beta 21 mitlesen: im Reiter Noten der ganze Ablauf ausgeschrieben, mit Lauflicht; seit Beta 18: Mitlesepartitur als Raster oder in Noten; druck nennt seitdem eine oder mehrere Blattarten
       mitklang: true,                                                     // seit Beta 15: beim Mitspielen klingen Röhren und Rhythmus der Klasse aus der App mit
       mitlagen: "akkord,text,roehren,rhythmus", mitgrund: true,           // Nachtrag zu Beta 15: Ebenen beim Mitspielen, Grundton markieren; seit Beta 25 mit Text
@@ -15139,21 +15872,42 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return false;
   }
   // Stimmen der gewählten Instrumente (seit Beta 20) unter dem Raster und unter den Noten, mit Transposition und Vorzeichen wie im Arbeitsblatt
+  // Stimmen für Instrumente unter Raster und Noten. Seit Beta 29 zum Mitlesen: „Alle Stimmen“ untereinander, „Partitur“ mit den Röhren der Klasse
+  // oder eine Einzelstimme groß. Im Reiter Noten folgen sie dem Knopf „Ganzer Ablauf“ (jede Wiederholung ausgeschrieben), das Lauflicht läuft mit.
+  // Partitur und Einzelstimme ersetzen dort die Notenschrift der Röhren, damit das Mitlaufen der Zeilen den Instrumenten folgt.
+  function orchSicht(teile) {
+    var w = Z.opt.orchsicht || "stimmen";
+    if (w !== "stimmen" && w !== "partitur" && !teile.some(function (tl) { return tl.key === w; })) w = "stimmen";
+    return teile.length < 2 && w !== "stimmen" ? (teile.length ? teile[0].key : "stimmen") : w;
+  }
   function zeichneInstr(el) {
-    var teile = liste(Z.opt.orch).length && SB.orchTeile ? SB.orchTeile(Z.satz, orchCfg()) : [];
+    var noten = el.id === "n-ostimmen", basis = noten && Z.lin ? Z.lin : Z.satz;
+    var teile = liste(Z.opt.orch).length && SB.orchTeile ? SB.orchTeile(basis, orchCfg()) : [];
     el.hidden = !teile.length;
     if (!teile.length) { el.innerHTML = ""; return; }
-    var B = breiteVon(el, Z.tafel ? 2200 : 1100), S = Math.max(5, Math.min(Z.tafel ? 12 : 8, B / 83)), spt = SB.spt(Z.satz);
+    var B = breiteVon(el, Z.tafel ? 2200 : 1100), spt = SB.spt(Z.satz), wahl = orchSicht(teile), einzeln = wahl !== "stimmen" && wahl !== "partitur";
+    var S = einzeln ? Math.max(6, Math.min(Z.tafel ? 18 : 11, B / 64)) : wahl === "partitur" ? Math.max(5, Math.min(Z.tafel ? 14 : 9, B / 76)) : Math.max(5, Math.min(Z.tafel ? 12 : 8, B / 83));
     var tpz = Math.max(2, Math.min(8, Math.floor(B / S / (spt <= 4 ? 13.8 : 20.8))));
+    var sicht = [["stimmen", "Alle Stimmen"], ["partitur", "Partitur"]].concat(teile.length > 1 ? teile.map(function (tl) { return [tl.key, tl.kurz || SB.ORCH[tl.key].kurz]; }) : []);
     var html = '<div class="gkopf"><span class="lbl">Instrumente</span><span class="wahl schmal" role="group" aria-label="Stufe der Instrumentenstimmen">' +
       [1, 2].map(function (n) { return '<button type="button" data-ostu="' + n + '" aria-pressed="' + (Z.opt.orchstufe === n) + '">' + SB.STUFE_NAME[n] + "</button>"; }).join("") + "</span>" +
-      '<span class="klein">Die Stimmen sind ein Vorschlag aus den Gruppen und Akkorden des Satzes. Quelle, Partitur und PDF stehen im Reiter Arbeitsblatt.</span></div>';
-    teile.forEach(function (tl) {
+      '<span class="wahl schmal" role="group" aria-label="Instrumente zum Mitlesen">' + sicht.map(function (x) {
+        return '<button type="button" data-osicht="' + x[0] + '" aria-pressed="' + (wahl === x[0] || (teile.length < 2 && x[0] === "partitur" && einzeln)) + '">' + esc(x[1]) + "</button>"; }).join("") + "</span>" +
+      '<span class="klein">' + (noten && Z.lin ? "Der ganze Ablauf, jede Wiederholung ausgeschrieben. " : "") + "Die Stimmen sind ein Vorschlag aus den Gruppen und Akkorden des Satzes. Quelle, Partitur und PDF stehen im Reiter Arbeitsblatt.</span></div>";
+    if (wahl === "partitur" || (einzeln && teile.length < 2 && Z.opt.orchsicht === "partitur")) {
+      var teilP = SB.orchPartiturTeil(basis, teile, tafelNur(sichtIdx())), lw = Math.min(96, Math.max(36, Math.max.apply(null, teilP.systeme.map(function (x) { return SB.textBreite(x.name || "", 1.3 * Math.max(0.95 * S, 4), true); })) + 1.6 * S));
+      html += '<div class="ginstr">' + SB.svgAusBloecken(SB.bloeckeStimme(teilP, { B: B, S: S, tpz: tpz, labelW: lw, tMin: 4, lauf: true }), B, ' role="img" aria-label="Partitur mit Röhren und Instrumenten"') + "</div>";
+    } else teile.forEach(function (tl) {
+      if (einzeln && tl.key !== wahl) return;
       var ins = SB.ORCH[tl.key], tr = SB.transpText ? SB.transpText(ins) : "", info = [tl.quelleName.replace(/^Gruppe \d+: /, "")].concat(tr ? [tr] : [], tl.hinweise);
       html += '<div class="ginstr"><h3>' + esc(tl.name) + '</h3><p class="klein">' + esc(info.join(" ")) + "</p>" +
-        SB.svgAusBloecken(SB.bloeckeStimme(tl, { B: B, S: S, tpz: tpz }), B, ' role="img" aria-label="Stimme für ' + esc(tl.name) + '"') + "</div>";
+        SB.svgAusBloecken(SB.bloeckeStimme(tl, { B: B, S: S, tpz: tpz, lauf: true }), B, ' role="img" aria-label="Stimme für ' + esc(tl.name) + '"') + "</div>";
     });
     el.innerHTML = html;
+    if (noten) {                                                           // Partitur oder Einzelstimme: die Instrumente stehen allein zum Mitlesen
+      $("noten").hidden = wahl !== "stimmen";
+      if (wahl !== "stimmen") $("n-nur").hidden = true;
+    }
   }
   // Griffe unter dem Raster (Bauen) und mit der ganzen Stimme unter den Noten
   function zeichneGriffe(el, mitSpur, tpz) {
@@ -15371,6 +16125,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   function zeichneNoten() {
     var el = $("noten"), B = breiteVon(el, Z.tafel ? 2200 : 1100), spt = SB.spt(Z.satz), nur = tafelNur(sichtIdx());
+    var gruppen = nur.filter(function (i) { return Z.satz.stimmen[i].art !== "r"; }), eine = gruppen.indexOf(Z.opt.notennur) >= 0;   // seit Beta 29: eine Gruppe allein zum Mitlesen
+    $("n-nur").hidden = gruppen.length < 2;
+    $("n-nur").innerHTML = gruppen.length < 2 ? "" : '<button type="button" data-nn="-1" aria-pressed="' + !eine + '">Alle Gruppen</button>' + gruppen.map(function (i) {
+      return '<button type="button" data-nn="' + i + '" aria-pressed="' + (Z.opt.notennur === i) + '">' + esc((i + 1) + " " + (Z.satz.stimmen[i].name || "")) + "</button>"; }).join("");
+    if (eine) nur = [Z.opt.notennur];
     var lin = SB.ausgeschrieben(Z.satz), lesbar = lin.takte !== Z.satz.takte, lesen = lesbar && Z.opt.mitlesen, sz = blende(lesen ? lin : Z.satz);   // seit Beta 21: Mitlesepartitur in der App
     Z.lin = lesen ? lin : null;
     $("b-mitlesen").hidden = !lesbar; $("b-mitlesen").setAttribute("aria-pressed", String(!!lesen));
@@ -15380,7 +16139,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var o = { lage: Z.opt.lage, hilfe: Z.opt.hilfe, hand: Z.opt.hand, lauf: true, ft: true, nur: nur };
     wahlSetzen($("n-lage"), "data-l", Z.opt.lage); wahlSetzen($("n-hilfe"), "data-h", Z.opt.hilfe);
     $("n-lage").parentNode.hidden = !SB.kappenImSatz(Z.satz);              // ohne Töne mit Oktavkappe braucht es die Wahl ihrer Schreibweise nicht
-    zeichneInstr($("n-ostimmen"));
+    $("noten").hidden = false;
+    zeichneInstr($("n-ostimmen"));                                         // kann die Notenschrift der Röhren für Partitur oder Einzelstimme ausblenden
     zeichneGriffe($("n-griffe"), true, tpz);                              // Gitarre, Ukulele und Klaviatur unter den Noten
     if (!nur.some(function (i) { return Z.satz.stimmen[i].art !== "r"; })) { el.innerHTML = '<p class="hinweis">Hier sind nur Rhythmusstimmen zu sehen. Sie stehen im Raster, die Notenschrift zeigt die Stimmen für Röhren.</p>'; return; }
     if (Z.opt.lauf === "band") {                                           // alle Takte in einer Zeile
@@ -15505,7 +16265,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function blattOpt() {
     return { raster: Z.opt.raster, noten: Z.opt.noten, roehren: Z.opt.roehren, sw: Z.opt.sw, lage: Z.opt.lage, hilfe: Z.opt.hilfe, kinder: Z.opt.kinder, proKind: Z.opt.proKind, bestand: bestand(), hand: Z.opt.hand, datum: heute(false),
-      zeige: Z.opt.ebenen, raus: Z.opt.raus, mit: liste(Z.opt.mit), leicht: Z.opt.leicht, druck: Z.opt.druck, checkliste: Z.opt.checkliste, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt(),
+      zeige: Z.opt.ebenen, raus: Z.opt.raus, mit: liste(Z.opt.mit), leicht: Z.opt.leicht, druck: Z.opt.druck, checkliste: Z.opt.checkliste, auszganz: Z.opt.auszganz, cktext: Z.opt.cktext, bg: Z.opt.bg && !!SB.begriffeAufgabe, bgo: bgOpt(),
       diff: { rhythmus: Z.opt.dfrh, darstellung: Z.opt.dfda, hilfen: Z.opt.dfhi, sterne: Z.opt.dfst, extra: Z.opt.dfex, selbst: Z.opt.dfse }, orch: orchCfg(), mlform: Z.opt.mlform };
   }
   // Stimmen für Instrumente (seit Beta 15): Besetzung, Quelle je Instrument, Stufe
@@ -15513,7 +16273,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var q = {};
     String(Z.opt.orchq || "").split(",").forEach(function (x) { var t = x.split("="); if (t.length === 2 && SB.ORCH && SB.ORCH[t[0]]) q[t[0]] = t[1]; });
     return { instr: liste(Z.opt.orch), quelle: q, stufe: Z.opt.orchstufe, band: Z.opt.band,
-      partitur: Z.opt.orchpart || !Z.opt.orcheinz, einzeln: Z.opt.orcheinz, roehren: Z.opt.orchroe, klingend: Z.opt.orchkling };   // eines von beiden bleibt: ohne Einzelstimmen die Partitur
+      partitur: Z.opt.orchpart || !Z.opt.orcheinz, einzeln: Z.opt.orcheinz, roehren: Z.opt.orchroe, klingend: Z.opt.orchkling, ganz: Z.opt.orchganz };   // eines von beiden bleibt: ohne Einzelstimmen die Partitur
   }
   function orchAus() {                                                     // Bedienfeld im Reiter Arbeitsblatt neu zeichnen
     var gew = liste(Z.opt.orch), teile = SB.orchTeile(Z.satz, orchCfg()), kx = SB.orchKontext(Z.satz, Z.opt.orchstufe);
@@ -15643,7 +16403,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<div class="zeile" id="bl-mlz"><span id="bl-mll">Mitlesepartitur</span><div class="wahl" id="bl-mlform" role="group" aria-labelledby="bl-mll">' +
         '<button type="button" data-ml="raster">als Raster</button><button type="button" data-ml="noten">in Noten</button></div></div>' +
         '<div class="zeile" id="bl-zz"><span id="bl-zl">Instrumente</span><div class="ebenen" id="bl-zeige" role="group" aria-labelledby="bl-zl"></div></div>' +
-        '<div class="zeile">' + [["raster", "Raster"], ["noten", "Noten"], ["roehren", "Röhrenliste"], ["checkliste", "Übe-Checkliste"], ["bg", "Fachbegriffe"], ["sw", "Schwarz-Weiß"]].map(function (x) {
+        '<div class="zeile">' + [["raster", "Raster"], ["noten", "Noten"], ["roehren", "Röhrenliste"], ["checkliste", "Übe-Checkliste"], ["auszganz", "Ganzer Ablauf"], ["bg", "Fachbegriffe"], ["sw", "Schwarz-Weiß"]].map(function (x) {
           return '<label class="check" id="bl-l-' + x[0] + '"><input type="checkbox" id="bl-' + x[0] + '" data-o="' + x[0] + '"> ' + x[1] + "</label>";
         }).join("") + '</div><div class="zeile" id="bl-hz"><span id="bl-hl">Hilfe in den Noten</span><div class="wahl" id="bl-hilfe" role="group" aria-labelledby="bl-hl">' +
         '<button type="button" data-h="1">farbig mit Buchstaben</button><button type="button" data-h="2">farbig</button><button type="button" data-h="3">schwarz mit Namen</button><button type="button" data-h="4">schwarz</button></div></div>' +
@@ -15658,7 +16418,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<button type="button" data-os="1">Anfang</button><button type="button" data-os="2">Fortgeschritten</button></div></div>' +
         '<div class="orch-liste" id="bl-oliste"></div><p class="klein" id="bl-otext" role="status"></p>' +
         '<div class="zeile"><label class="check"><input type="checkbox" id="bl-orchpart" data-o="orchpart"> Partitur</label><label class="check"><input type="checkbox" id="bl-orcheinz" data-o="orcheinz"> Einzelstimmen</label>' +
-        '<label class="check" id="bl-l-orchroe"><input type="checkbox" id="bl-orchroe" data-o="orchroe"> Röhren und Rhythmus der Klasse in der Partitur</label></div>' +
+        '<label class="check" id="bl-l-orchroe"><input type="checkbox" id="bl-orchroe" data-o="orchroe"> Röhren und Rhythmus der Klasse in der Partitur</label>' +
+        '<label class="check" id="bl-l-orchganz"><input type="checkbox" id="bl-orchganz" data-o="orchganz"> Ganzer Ablauf, jede Wiederholung ausgeschrieben</label></div>' +
         '<div class="zeile" id="bl-okz"><span id="bl-okl">Partitur</span><div class="wahl" id="bl-oklang" role="group" aria-labelledby="bl-okl">' +
         '<button type="button" data-ok="0">notiert wie in den Stimmen</button><button type="button" data-ok="1">klingend</button></div></div>' +
         '<div class="zeile">' + knopf("bl-ovor", "Vorschlag der App", "klein") + knopf("bl-omidi", "MIDI-Datei mit diesen Stimmen", "klein") + "</div></div>" +
@@ -15756,14 +16517,17 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var arten = druckArten(), hat = function (d) { return arten.indexOf(d) >= 0; }, eins = arten.length === 1;
     var beides = SB.hatBeides(Z.satz), par = hat("partitur") || hat("stimmen"), aus = hat("auszuege"), lk = hat("lehrkraft"), ins = hat("instrumente"), ml = hat("mitlesen");
     var bgDa = (par || aus) && !!SB.begriffeAufgabe, mlNoten = ml && Z.opt.mlform === "noten";
-    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex", "dfse", "orchpart", "orcheinz", "orchroe"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    ["raster", "noten", "roehren", "checkliste", "bg", "sw", "dfrh", "dfda", "dfhi", "dfst", "dfex", "dfse", "orchpart", "orcheinz", "orchroe", "orchganz", "auszganz"].forEach(function (k) { $("bl-" + k).checked = Z.opt[k]; });
+    $("bl-l-orchganz").hidden = SB.ausgeschrieben(Z.satz).takte === Z.satz.takte;   // nur mit Ablauf, der Wiederholungen hat
     $("bl-diff").hidden = !aus; $("bl-difftext").textContent = diffText();
     $("bl-l-bg").hidden = !bgDa; $("bl-bgp").hidden = !bgDa || !Z.opt.bg;
     if (!$("bl-bgp").hidden) bgAus();
     var bgArten = arten.filter(function (d) { return d === "partitur" || d === "stimmen" || d === "auszuege"; });   // bei mehreren Blattarten stehen die Fachbegriffe einmal
     $("bl-bgwo").textContent = bgArten.length > 1 ? "Bei mehreren Blattarten stehen die Fachbegriffe einmal im PDF, nach " + (bgArten[0] === "partitur" ? "der Partitur" : "dem Blatt „Melodie und Begleitung getrennt“") + "." : "";
     $("bl-bgwo").hidden = bgArten.length < 2;
-    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = !par; $("bl-ckd").hidden = !aus || !Z.opt.checkliste;
+    $("bl-l-checkliste").hidden = !aus; $("bl-l-roehren").hidden = !par;
+    $("bl-l-auszganz").hidden = !aus || SB.ausgeschrieben(Z.satz).takte === Z.satz.takte;   // seit Beta 29: Stimmenauszüge mit ganzem Ablauf
+    $("bl-ckd").hidden = !aus || !Z.opt.checkliste;
     $("bl-l-raster").hidden = !(par || aus); $("bl-l-noten").hidden = !(par || aus);   // Lehrkraft, Instrumente und Mitlesepartitur haben eigene Schalter
     $("bl-hz").hidden = !(((par || aus) && Z.opt.noten) || mlNoten);
     $("bl-zz").hidden = eins && ins && !((Z.opt.orchpart || !Z.opt.orcheinz) && Z.opt.orchroe);   // die Stimmen der Klasse zählen auch für die Partitur der Instrumente, solange sie dort stehen
@@ -16188,10 +16952,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<div id="ab-teile"></div>' +
       '<label for="ab-folge">Reihenfolge der Formteile</label><textarea id="ab-folge" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="400">' + esc(s.folge || "") + "</textarea>" +
       '<p class="klein">Beispiel: Intro 2x, Strophe 1 4x, Refrain 2x. Die Zahl vor dem x nennt die Durchgänge, eine Nummer hinter dem Namen zählt Strophen. Steht ein Formteil in Klammern, spielt der Eintrag dessen Takte, etwa Outro (B). Bleibt das Feld leer, läuft der Satz einmal von vorn bis hinten.</p>' +
-      '<p class="klein">Eckige Klammern legen Besetzung und Lautstärke eines Eintrags fest, etwa Strophe 1 [ohne 3], Intro [nur Bass, Körper] oder Bridge [leise]. Gruppen nennen Sie mit ihrer Nummer im Raster oder ihrem Namen. So lässt sich die Dramaturgie eines Songs nachbauen, mit dünnem Anfang und vollem Refrain. Ein Hörauftrag dazu: Wer spielt im Original wann, wo wird es voll, wo leise?</p>' +
+      '<p class="klein">Eckige Klammern legen Besetzung und Lautstärke eines Eintrags fest, etwa Strophe 1 [ohne 3], Intro [nur Bass, Körper] oder Bridge [leise]. Gruppen nennen Sie mit ihrer Nummer im Raster oder ihrem Namen. So lässt sich die Dramaturgie eines Songs nachbauen, mit dünnem Anfang und vollem Refrain. Ein Hörauftrag dazu: Wer spielt im Original wann, wo wird es voll, wo leise? Das Variationenrad hängt den letzten Formteil noch einmal an, jedes Mal anders besetzt oder in anderer Lautstärke. So wird aus einer kurzen Übung ein Vortragsstück.</p>' +
       '<div id="ab-vorschau"></div>' +
       '<label for="ab-hinweis">Hinweis für das Arbeitsblatt</label><textarea id="ab-hinweis" maxlength="300">' + esc(s.ablauf || "") + "</textarea>" +
-      '<div class="aktionen">' + knopf("ab-drama", "Besetzung vorschlagen") + knopf("ab-leer", "Reihenfolge leeren") + knopf("ab-ok", "Fertig", "akzent") + "</div>";
+      '<div class="aktionen">' + knopf("ab-drama", "Besetzung vorschlagen") + knopf("ab-rad", "Variationenrad") + knopf("ab-leer", "Reihenfolge leeren") + knopf("ab-ok", "Fertig", "akzent") + "</div>";
     var d = dialog("Ablauf", html, "", { wieder: ablaufDialog });
     function aendern(f) { if (!gemerkt) { merke(); gemerkt = true; } f(); sichern(); neu(); zeichneAblauf(); }
     function neu() {
@@ -16219,6 +16983,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var v = SB.dramaturgieVorschlag(s);
       if (v === (s.folge || "")) { toast(SB.ablauf(s).benannt ? "Jeder Eintrag hat schon eine Besetzung." : "Geben Sie zuerst den Formteilen Namen."); return; }
       aendern(function () { s.folge = v; $("ab-folge").value = v; });
+    });
+    $("ab-rad").addEventListener("click", function () {                   // seit Beta 29: Methode „Variationenrad“, der letzte Formteil kommt anders besetzt wieder
+      var v = SB.variationenrad(s);
+      if (!v) { toast(SB.ablauf(s).benannt ? "Die Reihenfolge ist voll. Kürzen Sie sie oder leeren Sie sie." : "Geben Sie zuerst den Formteilen Namen."); return; }
+      aendern(function () { s.folge = v.folge; $("ab-folge").value = v.folge; });
+      toast("Das Rad zeigt: " + v.wort + ". Neu im Ablauf: " + v.eintrag + ".");
     });
     $("ab-ok").addEventListener("click", function () { d.zu(); zeichne(); });
     neu();
@@ -17575,8 +18345,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (sichtKlick(b)) { Z.cursor = null; zeichne(); }
     });
     $("w-lauf").addEventListener("click", function (e) { var l = at(e.target, "data-l"); if (l) { Z.opt.lauf = l; sichern(); zeichne(); folge.zeile = null; } });
+    $("n-nur").addEventListener("click", function (e) {                   // seit Beta 29: alle Gruppen oder eine allein in den Noten
+      var b = e.target.closest ? e.target.closest("[data-nn]") : null;
+      if (!b) return;
+      Z.opt.notennur = +at(b, "data-nn"); sichern(); zeichne(); folge.zeile = null;
+      var w = $("n-nur").querySelector('[data-nn="' + Z.opt.notennur + '"]'); if (w) w.focus({ preventScroll: true });
+    });
     ["o-stimmen", "n-ostimmen"].forEach(function (id) {                   // Stufe der Instrumentenstimmen unter dem Raster und unter den Noten
       $(id).addEventListener("click", function (e) {
+        var v = e.target.closest ? e.target.closest("[data-osicht]") : null;   // seit Beta 29: alle Stimmen, Partitur oder eine Einzelstimme
+        if (v) { Z.opt.orchsicht = at(v, "data-osicht"); sichern(); zeichne(); folge.zeile = null; var w = $(id).querySelector('[data-osicht="' + Z.opt.orchsicht + '"]'); if (w) w.focus({ preventScroll: true }); return; }
         var b = e.target.closest ? e.target.closest("[data-ostu]") : null;
         if (!b) return;
         Z.opt.orchstufe = +at(b, "data-ostu"); sichern(); zeichne();
