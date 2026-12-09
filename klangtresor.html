@@ -721,6 +721,24 @@ button.fz:hover { background: #FFF1C7 !important; }
   .pin .lbl { padding: 3px 8px; }
   .fk-code span { width: 44px; height: 56px; font-size: 1.9rem; }
 }
+
+/* ============ Zurück: ein Knopf, immer oben links (Beta 2.1) ============ */
+.back-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 16px 0 10px; border-radius: 14px; border: 2px solid #2B2E8C !important; background: #FFFFFF !important; color: #2B2E8C !important; font-family: 'Nunito', system-ui, sans-serif; font-weight: 900; font-size: 1rem; line-height: 1; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 0 #D3D6EA !important; }
+.back-btn:hover { background: #EEF0FA !important; }
+.back-btn:active { transform: translateY(1px); }
+.back-btn .ic { width: 22px; height: 22px; }
+.back-btn.night { background: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.75) !important; color: #FFFFFF !important; box-shadow: none !important; }
+.back-btn.night:hover { background: rgba(255,255,255,0.2) !important; border-color: #FFB020 !important; }
+.back-btn:focus-visible { outline: 3px solid #FFB020 !important; outline-offset: 2px; }
+.modal { padding-top: 0; }
+.modal > :first-child:not(.modal-head) { margin-top: 18px; }
+.modal-head { position: sticky; top: 0; z-index: 3; margin: 0 -22px 12px; padding: 14px 22px 12px; background: #FFFFFF !important; border-bottom: 1px solid #EEF0FA !important; }
+.tafel-top { position: sticky; top: 0; z-index: 20; background: #1B1D57 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.25) !important; }
+.finale-top { position: sticky; top: 0; z-index: 5; flex-wrap: wrap; background: #1B1D57 !important; box-shadow: 0 6px 18px rgba(0,0,0,0.25) !important; }
+.win-card { padding-bottom: 0; }
+.win-card > .cta-row { position: sticky; bottom: 0; z-index: 2; margin: 16px -24px 0; padding: 12px 24px 18px; background: #23264F !important; border-top: 1px solid rgba(255,255,255,0.14) !important; }
+.back-btn.modal-close { width: auto; height: auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: flex-start; padding: 0 16px 0 10px; border-radius: 14px; }
+.back-btn.modal-close svg { width: 22px; height: 22px; }
 </style>
 </head>
 <body>
@@ -3047,7 +3065,7 @@ var qrcode = function() {
 })();
 
 /* ============ Inhalte: Die Halle des Bergkönigs ============ */
-const APP = { name: 'Klangtresor', stage: 'Stufe 1 · Beta 2', stand: '9. Dezember 2026', standIso: '2026-12-09' };
+const APP = { name: 'Klangtresor', stage: 'Stufe 1 · Beta 2.1', stand: '9. Dezember 2026', standIso: '2026-12-09' };
 const SEMINAR = 'STAATLICHES STUDIENSEMINAR FÜR LEHRERAUSBILDUNG – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien – Musik / Doppelfach Musik';
 const GROUP_COLORS = ['#1F8A96', '#C1502E', '#6A3BB5', '#2D7A4B', '#B7791F', '#4C4FD8', '#B83E6E', '#4A6075'];
 const KT_PUBLIC = true;
@@ -4223,9 +4241,55 @@ let downloadsNS = null, downloadsTried = false;
 
 /* ============ Ansicht wechseln ============ */
 function go(view, opt) {
+  opt = opt || {};
+  if (!opt.back) navTo(view === 'start' ? { v: 'start', step: opt.step || startStep } : { v: view });
+  if (opt.step) startStep = opt.step;
   stopSound(); PLAYING = null; SEL = null; closeModal(true);
   VIEW = view; if (view !== 'game') FB = null;
-  render(); if (!opt || !opt.keepScroll) toTop();
+  render(); if (!opt.keepScroll) toTop();
+}
+
+/* ============ Zurück: ein Knopf, immer oben links ============
+   Der Knopf steht in jeder Kopfleiste, die beim Scrollen oben bleibt. Er führt dorthin zurück, wo man vorher war.
+   Im Spiel führt er von jedem Ort in die Halle. Nur auf der ersten Seite direkt nach dem Öffnen gibt es kein Zurück. */
+const NAV = [];
+function navCur() { return VIEW === 'start' ? { v: 'start', step: startStep } : { v: VIEW }; }
+function navSame(a, b) { return a.v === b.v && (a.v !== 'start' || a.step === b.step); }
+function navOk(p) { return !((p.v === 'game' || p.v === 'intro') && !G) && !(p.v === 'teacher' && !teacherUnlocked); }
+function navTo(to) {
+  const from = navCur(); if (navSame(from, to)) return;
+  const i = NAV.findIndex(e => navSame(e, to));
+  if (i >= 0) NAV.length = i; else { NAV.push(from); if (NAV.length > 40) NAV.shift(); }
+}
+function navUp() {
+  if (VIEW === 'start') return startStep > 1 ? { v: 'start', step: startStep - 1 } : null;
+  return { v: 'start', step: VIEW === 'game' || VIEW === 'intro' ? 3 : 1 };
+}
+function navTarget() {
+  if (VIEW === 'game' && G && G.at !== 'hall') return { v: 'hall' };
+  for (let i = NAV.length - 1; i >= 0; i--) if (navOk(NAV[i])) return NAV[i];
+  return navUp();
+}
+function navLabel(t) {
+  const n = t.v === 'hall' ? 'zur Halle' : t.v === 'start' ? (t.step === 1 ? 'zur Startseite' : t.step === 2 ? 'zur Wahl der Spielform' : S.mode === 'blatt' ? 'zur Arbeitsblatt-Fassung' : 'zur Wahl der Gruppe')
+    : { intro: 'zur Einführung', game: 'ins Spiel', guide: 'zum Leitfaden', teacher: 'zu „Vorbereiten“', tafel: 'zur Tafelansicht', hoer: 'zur Hörstation' }[t.v];
+  return 'Zurück' + (n ? ' ' + n : '');
+}
+function backBtnHTML(label, night, act) {
+  return `<button class="back-btn${night ? ' night' : ''}" data-act="${act || 'back'}" aria-label="${esc(label)}" title="${esc(label)}">${icon('left')}<span class="t">Zurück</span></button>`;
+}
+function backBtn(night) { const t = navTarget(); return t ? backBtnHTML(navLabel(t), night) : ''; }
+function navBack() {
+  if ($('win')) return;
+  if ($('modal')) { closeModal(); return; }
+  if ($('ovl') || $('fin')) { ovlBack(); return; }
+  if (VIEW === 'game' && G && G.at !== 'hall') { ACT.toHall(); return; }
+  while (NAV.length) {
+    const p = NAV.pop(); if (!navOk(p)) continue;
+    if (p.v === 'tafel') loadT();
+    go(p.v, { back: true, step: p.step }); return;
+  }
+  const up = navUp(); if (up) go(up.v, { back: true, step: up.step });
 }
 function render() {
   const app = $('app'); if (!app) return;
@@ -4249,7 +4313,7 @@ function openModal(html, o) {
   o = o || {}; closeModal(true);
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap'; wrap.id = 'modal';
   wrap.innerHTML = `<div class="modal ${o.cls || ''}" role="dialog" aria-modal="true" aria-label="${esc(o.label || o.title || 'Fenster')}">
-${o.title ? `<div class="modal-head"><h2>${o.title}</h2>${o.noClose ? '' : `<button class="modal-close" data-act="closeModal" aria-label="Schließen">${icon('close')}</button>`}</div>` : ''}${html}</div>`;
+${o.noClose ? (o.title ? `<div class="modal-head"><h2>${o.title}</h2></div>` : '') : `<div class="modal-head"><button class="back-btn modal-close" data-act="closeModal" aria-label="Zurück" title="Zurück">${icon('left')}<span class="t">Zurück</span></button>${o.title ? `<h2>${o.title}</h2>` : ''}</div>`}${html}</div>`;
   wrap.addEventListener('click', e => { if (e.target === wrap && !o.sticky) closeModal(); });
   $('modal-root').appendChild(wrap); modalOnClose = o.onClose || null;
   const f = wrap.querySelector('.modal-close, button'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
@@ -4299,7 +4363,7 @@ function confirmBox(msg, okLabel, onOk, danger) {
 /* ============ Kopfzeile und Fuß ============ */
 function topbarStart(stepper) {
   return `<header class="topbar">
-<button class="brand" data-act="home" aria-label="Zur Startseite">${logoSVG(40)}<span class="bword">Klangtresor</span></button>
+${backBtn()}<button class="brand" data-act="home" aria-label="Zur Startseite">${logoSVG(40)}<span class="bword">Klangtresor</span></button>
 <button class="beta-chip" data-act="beta" aria-label="Hinweis zur Beta-Fassung">Beta</button>
 ${stepper || ''}
 <div class="icons">
@@ -4355,15 +4419,14 @@ ${card('hybrid', 'mix', '#DDF1F3', '#1F8A96', 'Hybrid', 'Tablet und Papier arbei
 ${card('kiste', 'box', '#FFF1C7', '#8A5A00', 'Echte Kisten', 'Echte Schlösser an echten Kisten.', ['Das Tablet ist eure Hörstation', 'Hilfen gibt es weiter in der App'])}
 ${card('blatt', 'paper', '#FBE3D9', '#8A3418', 'Arbeitsblatt', 'Rätselbögen, MP3 und eure Instrumente.', ['Musik als Tracks von der Hörstation', 'Codes prüft die Lehrkraft'])}
 </div>
-<div class="cta-row"><button class="btn" data-act="step" data-step="1">${icon('left')} Zurück</button><button class="btn cta" data-act="step" data-step="3">Weiter ${icon('right')}</button></div>`;
+<div class="cta-row"><button class="btn cta" data-act="step" data-step="3">Weiter ${icon('right')}</button></div>`;
   } else if (S.mode === 'blatt') {
     body = `<div class="hero"><h1>Arbeitsblatt-Fassung</h1><p>Die Gruppen arbeiten auf Papier und musizieren mit den Instrumenten im Raum. Die App hilft beim Hören und Prüfen.</p></div>
 <div class="form-grid">
 <button class="form-card" data-act="tafel"><span class="fic" style="background:#EEF0FA !important;color:#4C4FD8 !important">${icon('board')}</span><h3>Tafel und Prüfstation</h3><p>Fortschritt aller Gruppen, Klassenfinale und die Prüfstation für die Codes.</p></button>
 <button class="form-card" data-act="hoerStation"><span class="fic" style="background:#DDF1F3 !important;color:#1F8A96 !important">${icon('sound')}</span><h3>Hörstation</h3><p>Alle Tracks zum Abspielen, etwa an einem Tablet mit Lautsprecher.</p></button>
 <button class="form-card" data-act="teacherBlatt"><span class="fic" style="background:#FFF1C7 !important;color:#8A5A00 !important">${icon('print')}</span><h3>Vorbereiten und Drucken</h3><p>Instrumente wählen, Rätselbögen drucken, Hörpaket speichern.</p></button>
-</div>
-<div class="cta-row"><button class="btn" data-act="step" data-step="2">${icon('left')} Zurück</button></div>`;
+</div>`;
   } else {
     const resume = G && G.st !== 'intro' ? `<div class="panel" style="max-width:760px;margin:0 auto 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
 <span class="gbadge"><span class="dot" style="background:${gcol(G.group)} !important">${G.group}</span>Gruppe ${G.group}</span>
@@ -4377,7 +4440,7 @@ ${canMulti ? `<div class="panel devpick"><div><h3>Wie viele Geräte hat eure Gru
 <div class="seg big">${[1, 2, 3, 4].map(n => `<button class="seg-btn ${pickDev === n ? 'on' : ''}" data-act="pickDev" data-n="${n}" aria-pressed="${pickDev === n}">${n}</button>`).join('')}</div>
 <p class="small" style="grid-column:1/-1">${pickDev > 1 ? 'Startet auf <b>Gerät 1</b>. Die anderen Geräte scannen danach einen QR-Code oder geben einen Beitrittscode ein.' : ''} <button class="btn sm ghost" data-act="joinAsk">${icon('users')} Dieses Gerät tritt einer Gruppe bei</button></p></div>` : ''}
 <div class="center" style="margin-top:14px"><span class="chip">${icon('clock')} ${S.minutes} Minuten</span><span class="chip">${MODE_NAME[S.mode]}</span><span class="chip">${icon('users')} Gruppen zu 3–4</span></div>
-<div class="cta-row"><button class="btn" data-act="step" data-step="2">${icon('left')} Zurück</button><button class="btn cta" data-act="startGame" ${pickGroup ? '' : 'disabled'}>Abenteuer starten ${icon('right')}</button></div>`;
+<div class="cta-row"><button class="btn cta" data-act="startGame" ${pickGroup ? '' : 'disabled'}>Abenteuer starten ${icon('right')}</button></div>`;
   }
   return `<div class="app">${topbarStart(stepperHTML())}<main class="page">${body}</main>${footer()}</div>`;
 }
@@ -4570,12 +4633,11 @@ function viewGame() {
   const n = G.group, play = G.st === 'play' || G.st === 'bonus';
   const main = G.st === 'done' ? doneHTML() : G.at === 'hall' ? hallHTML() : placeHTML(G.at);
   return `<div class="app"><header class="gamebar">
-<button class="brand" data-act="homeAsk" aria-label="Zur Startseite">${logoSVG(36)}</button>
+${backBtn()}<button class="brand" data-act="homeAsk" aria-label="Zur Startseite">${logoSVG(36)}</button>
 <span class="gbadge"><span class="dot" style="background:${gcol(n)} !important">${n}</span>Gruppe ${n}${multi() ? `<span class="devn">Gerät ${G.dev.idx}/${G.dev.n}</span>` : ''}</span>
 ${placeChips()}
 ${timerHTML()}
 <div class="icons">
-${play && G.at !== 'hall' ? `<button class="icon-btn" data-act="toHall" aria-label="Zur Halle" title="Zur Halle">${icon('map')}</button>` : ''}
 <button class="icon-btn" data-act="bag" aria-label="Beutel mit Fundstücken" title="Beutel">${icon('bag')}${G.fetzen.length + Object.keys(G.items).length ? `<span class="badge">${G.fetzen.length + Object.keys(G.items).length}</span>` : ''}</button>
 <button class="icon-btn wide" data-act="hints" ${play ? '' : 'disabled'}>${icon('bulb')}<span class="t">Hilfe</span></button>
 ${multi() ? `<button class="icon-btn wide funk" data-act="funk">${icon('radio')}<span class="t">Funk</span></button>` : ''}
@@ -4632,7 +4694,7 @@ function placeHTML(k) {
   const note = G.mode !== 'online' && st.paper ? `<div class="paper-note">${icon('paper')}<span>${st.paper}</span></div>` : '';
   const task = k === 'tor' && G.tor.ok ? 'Übt die vier Rhythmen in dieser Reihenfolge. Spielt sie dann <b>viermal hintereinander</b>, von <b>leise und langsam</b> bis <b>laut und schnell</b>. Holt eure Lehrkraft, wenn ihr bereit seid.' : st.task;
   return `<section class="banner night"><div>
-<div class="kicker"><button class="btn sm night" data-act="toHall">${icon('left')} Zur Halle</button>${!multi() && k !== 'bonus' ? `<span class="chip night">${icon('users')} Rollen wechseln</span>` : ''}${multi() ? `<span class="chip night">Gerät ${G.dev.idx}: ${myRoles().map(r => ROLE(r).name).join(', ')}</span>` : ''}</div>
+${!multi() && k !== 'bonus' ? `<div class="kicker"><span class="chip night">${icon('users')} Rollen wechseln</span></div>` : ''}${multi() ? `<div class="kicker"><span class="chip night">Gerät ${G.dev.idx}: ${myRoles().map(r => ROLE(r).name).join(', ')}</span></div>` : ''}
 <h2>${st.title}</h2><p class="story">${st.story}</p></div>
 <div class="bart">${stationArt(st.art)}</div></section>
 <section class="task" id="task"><div class="task-head"><h3>Eure Aufgabe</h3><span class="spacer"></span>${hintsBtn()}</div>
@@ -4933,7 +4995,7 @@ function openHints() {
   const html = `<p class="lead" style="margin-bottom:12px">Sprecht zuerst in eurer Gruppe. Öffnet dann eine Hilfe nach der anderen.</p><div class="hints">${hs.list.map((h, i) => {
     const open = i < n, next = i === n;
     return `<div class="hint ${open ? 'open' : ''}"><span class="hn">${i + 1}</span><div class="ht"><h4>Hilfe ${i + 1}${i === 2 ? ' · verrät fast die Lösung' : ''}</h4>${open ? `<p>${h}</p>` : next ? `<button class="btn sm gold" data-act="openHint" data-i="${i}">${hintArm === i ? 'Wirklich öffnen?' : 'Hilfe ' + (i + 1) + ' öffnen'}</button>` : '<p class="muted small">Erst die Hilfe davor öffnen.</p>'}</div></div>`;
-  }).join('')}</div><div class="cta-row"><button class="btn primary" data-act="closeModal">Zurück</button></div>`;
+  }).join('')}</div>`;
   openModal(html, { title: `Hilfen · ${hs.title}`, onClose: () => { hintArm = null; rerender(); } });
 }
 function openHintNo(i) {
@@ -5233,7 +5295,7 @@ function viewTafel() {
   const groups = Array.from({ length: S.groups }, (_, i) => i + 1);
   const atGate = groups.filter(g => gprog(g).tor).length;
   return `<div class="tafel night">
-<div class="tafel-top"><button class="brand" data-act="home" aria-label="Zur Startseite" style="color:#FFFFFF !important">${logoSVG(42)}<span class="bword" style="color:#FFFFFF !important">Klangtresor</span></button>
+<div class="tafel-top">${backBtn(true)}<button class="brand" data-act="home" aria-label="Zur Startseite" style="color:#FFFFFF !important">${logoSVG(42)}<span class="bword" style="color:#FFFFFF !important">Klangtresor</span></button>
 <span class="chip night">Die Halle des Bergkönigs</span><span class="chip night">${atGate} von ${S.groups} Toren offen</span>${S.mode === 'blatt' ? '<span class="chip night">Arbeitsblatt</span>' : ''}
 <div class="big-timer ${T.left < 300 ? 'low' : ''}" id="tTimer" aria-live="off">${fmt(T.left)}</div>
 <button class="btn night" data-act="tRun">${icon(T.running ? 'pause' : 'play')} ${T.running ? 'Pause' : 'Start'}</button><button class="btn night" data-act="tAdd">${icon('plus')} 5 Min.</button></div>
@@ -5261,26 +5323,33 @@ function overlay(html, id) {
 }
 function removeOverlays() { stopSound(); ['ovl', 'fin'].forEach(id => { const e = $(id); if (e) e.remove(); }); }
 function closeOverlay() { removeOverlays(); if (VIEW === 'tafel') rerender(); }
+/* Zurück in Überlagerungen: in der Prüfstation einen Schritt zurück, sonst zur Tafel */
+function ovlTop(inner, label) { return `<div class="finale-top">${backBtnHTML(label || (VIEW === 'tafel' ? 'Zurück zur Tafelansicht' : 'Zurück'), true)}${inner}</div>`; }
+function ovlBack() {
+  const o = $('ovl');
+  if (o && o.querySelector('.pruef') && (PS.k || PS.g)) { if (PS.k) PS.k = null; else PS.g = null; PS.fb = null; pruefDraw(); return; }
+  closeOverlay();
+}
 function tafelStory() {
-  overlay(`<div class="finale-top"><span class="tafel-title">Die Halle des Bergkönigs</span><span style="flex:1"></span><button class="btn night" data-act="ovlClose">${icon('close')} Schließen</button></div>
+  overlay(`${ovlTop('<span class="tafel-title">Die Halle des Bergkönigs</span>')}
 <div class="finale-main"><div style="width:min(1100px,100%);border-radius:26px;overflow:hidden">${hallSVG()}</div>
 <div style="width:min(1000px,100%)"><p class="story" style="font-size:clamp(1.2rem,2.2vw,1.7rem)">Peer Gynt ist in die Halle des Bergkönigs geraten. Überall leuchten Trollaugen. Die Trolle lassen nur Gäste gehen, die ihre Musik verstehen.</p>
 <p class="story" style="font-size:clamp(1.2rem,2.2vw,1.7rem)">In der Halle gibt es <b>vier Rätselorte</b> und ein großes <b>Tor</b>. Nicht überall könnt ihr gleich anfangen. Sammelt Fundstücke und Notenfetzen. Am Tor spielt ihr zum Schluss die Musik der Trolle.</p>${rulesHTML(S.minutes, false)}</div></div>`);
 }
 function tafelRoles() {
-  overlay(`<div class="finale-top"><span class="tafel-title">Eure Rollen</span><span style="flex:1"></span><button class="btn night" data-act="ovlClose">${icon('close')} Schließen</button></div>
+  overlay(`${ovlTop('<span class="tafel-title">Eure Rollen</span>')}
 <div class="finale-main"><div style="width:min(1100px,100%)">${rolesHTML()}<p class="story" style="margin-top:16px;font-size:1.3rem">An jedem Ort wechselt ihr die Rollen im Uhrzeigersinn. Mit mehreren Geräten hat jedes Gerät feste Rollen.</p></div></div>`);
 }
 let dbOpen = {};
 function tafelDebrief() {
-  return overlay(`<div class="finale-top"><span class="tafel-title">Debriefing</span><span style="flex:1"></span><button class="btn night" data-act="ovlClose">${icon('close')} Schließen</button></div>
+  return overlay(`${ovlTop('<span class="tafel-title">Debriefing</span>')}
 <div class="finale-main"><div class="debrief">${DEBRIEF.map((d, i) => `<div class="dq"><span class="dn">${i + 1}</span><div><p>${d.q}</p>${dbOpen[i] ? `<div class="ans">${d.a}</div>` : `<button class="btn night sm" style="margin-top:8px" data-act="dbShow" data-i="${i}">Antwortidee zeigen</button>`}</div></div>`).join('')}</div>
 <p class="story" style="font-size:1.2rem">Zum Schluss: Exit-Ticket ausfüllen.</p></div>`);
 }
 let finState = { run: false };
 function tafelFinale() {
   const rounds = [['pp', 'sehr leise'], ['p', 'leise'], ['f', 'laut'], ['ff', 'sehr laut']];
-  overlay(`<div class="finale-top"><span class="tafel-title">Klassenfinale</span><span class="chip night">Viermal, immer schneller und lauter</span><span style="flex:1"></span><button class="btn night" data-act="ovlClose">${icon('close')} Schließen</button></div>
+  overlay(`${ovlTop('<span class="tafel-title">Klassenfinale</span><span class="chip night">Viermal, immer schneller und lauter</span>')}
 <div class="finale-main"><div class="fin-door" id="finDoor"><div class="inside">${keySVG()}</div><div class="door">${doorSVG({ ring: '#FFB020' })}</div></div><div class="round-row">${rounds.map((r, i) => `<div class="round" id="rnd${i}"><div class="dyn">${r[0]}</div>Runde ${i + 1}<br><span class="small">${r[1]}</span></div>`).join('')}</div>
 <div class="fin-big" id="finBig" aria-live="polite"></div>
 <div class="fin-pats">${PATTERNS.map((p, i) => `<div class="pat" id="fpat${i}"><span class="pn">${fzSym(FETZEN[i].sym, false, 26)} ${i + 1}</span>${rhythmSVG(p, { unit: 60, syl: true, noTime: i > 0 })}</div>`).join('')}</div>
@@ -5330,7 +5399,7 @@ function pruefDraw() {
 <div class="lockbox night" style="margin-top:12px"><div class="lock-art">${padlockSVG()}</div><div><div class="wheels">${PS.w.map((v, i) => wheelHTML('p' + k, i, v, ch)).join('')}</div></div><div class="lock-actions"><button class="btn cta gold mid" data-act="pCheck">${icon('unlock')} Prüfen</button></div></div>
 ${PS.fb ? `<div class="fb ${PS.fb.good ? 'good' : ''}" role="status"><span class="fb-ic">${icon(PS.fb.good ? 'check' : 'bulb')}</span><div class="fb-txt">${PS.fb.txt}</div></div>` : ''}</div>`;
   }
-  overlay(`<div class="finale-top"><span class="tafel-title">Prüfstation</span>${PS.g ? `<span class="chip night">Gruppe ${PS.g}</span>` : ''}<span style="flex:1"></span>${PS.g ? `<button class="btn night" data-act="pBack">${icon('left')} Zurück</button>` : ''}<button class="btn night" data-act="ovlClose">${icon('close')} Schließen</button></div>
+  overlay(`${ovlTop(`<span class="tafel-title">Prüfstation</span>${PS.g ? `<span class="chip night">Gruppe ${PS.g}</span>` : ''}${PS.g ? `<span style="flex:1"></span><button class="btn night" data-act="ovlClose">${icon('close')} Prüfstation schließen</button>` : ''}`, PS.k ? 'Zurück zur Wahl des Schlosses' : PS.g ? 'Zurück zur Wahl der Gruppe' : null)}
 <div class="finale-main"><div class="pruef">${body}</div></div>`);
 }
 function pruefPlace(k) { PS.k = k; PS.fb = null; PS.w = k === 'tor' ? [] : Array(P_LEN[k]).fill(0); pruefDraw(); }
@@ -5775,8 +5844,9 @@ const fidOf = v => v === 'x' ? 'x' : +v;
 function enterPlace(k) { stopSound(); PLAYING = null; SEL = null; FB = null; G.at = k; G.seen[k] = true; saveG(); render(); toTop(); }
 const ACT = {
   closeModal: () => closeModal(),
-  home: () => { startStep = 1; go('start'); },
-  homeAsk: () => confirmBox('Zur Startseite wechseln? Euer Spiel bleibt auf diesem Tablet gespeichert.', 'Zur Startseite', () => { startStep = 3; go('start'); }),
+  back: () => navBack(),
+  home: () => go('start', { step: 1 }),
+  homeAsk: () => confirmBox('Zur Startseite wechseln? Euer Spiel bleibt auf diesem Tablet gespeichert.', 'Zur Startseite', () => go('start', { step: 3 })),
   beta: () => openModal('<p>Das ist eine spielbare Erprobungsfassung des Klangtresors. Sie wird im Unterricht erprobt und danach weiterentwickelt. Fehler und Wünsche bitte an die Lehrkraft melden.</p><div class="cta-row"><button class="btn primary" data-act="closeModal">Verstanden</button></div>', { title: 'Beta-Fassung', cls: 'narrow' }),
   guide: () => go('guide'),
   tafel: () => { loadT(); go('tafel'); },
@@ -5784,7 +5854,7 @@ const ACT = {
   teacher: () => { if (teacherUnlocked) go('teacher'); else askPin(() => { teacherUnlocked = true; go('teacher'); }, 'Der Bereich „Vorbereiten“ zeigt die Lösungen. Bitte die PIN der Lehrkraft eingeben.'); },
   teacherBlatt: () => { const open = () => { teacherUnlocked = true; teacherTab = 'blatt'; go('teacher'); }; if (teacherUnlocked) open(); else askPin(open, 'Der Bereich „Vorbereiten“ zeigt die Lösungen. Bitte die PIN der Lehrkraft eingeben.'); },
   sound: () => { S.sound = !S.sound; Snd.on = S.sound; saveS(); stopSound(); PLAYING = null; if (S.sound) { Snd.ensure(); sfx('hint'); } rerender(); },
-  step: el => { const k = +el.dataset.step; if (k >= 1 && k <= 3) { startStep = k; rerender(); toTop(); } },
+  step: el => { const k = +el.dataset.step; if (k >= 1 && k <= 3 && k !== startStep) { navTo({ v: 'start', step: k }); startStep = k; rerender(); toTop(); } },
   mode: el => { S.mode = el.dataset.mode; saveS(); rerender(); },
   pickGroup: el => { pickGroup = +el.dataset.g; sfx('tap'); rerender(); },
   pickDev: el => { pickDev = +el.dataset.n; sfx('tap'); rerender(); },
@@ -5796,16 +5866,16 @@ const ACT = {
     if (G && G.st !== 'intro' && G.st !== 'done') confirmBox(`Auf diesem Tablet läuft noch das Spiel von Gruppe ${G.group}. Wirklich neu beginnen?`, 'Neu beginnen', start, true); else start();
   },
   resume: () => { Snd.ensure(); go(G.st === 'intro' ? 'intro' : 'game'); },
-  beginGame: () => { G.st = 'play'; G.at = 'hall'; saveG(); Snd.ensure(); go('game'); },
+  beginGame: () => { if (G.st === 'intro') { G.st = 'play'; G.at = 'hall'; } saveG(); Snd.ensure(); go('game'); },
   enter: el => enterPlace(el.dataset.k),
   toHall: () => { if (G.st === 'bonus') G.st = 'done'; enterPlace('hall'); },
-  bag: () => openModal(bagHTML(true) + '<div class="cta-row"><button class="btn primary" data-act="closeModal">Zurück</button></div>', { title: 'Euer Beutel', cls: 'wide', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }),
-  item: el => { const k = el.dataset.k; openModal(itemHTML(k) + '<div class="cta-row"><button class="btn primary" data-act="closeModal">Zurück</button></div>', { title: ITEMS[k].name, cls: k === 'telefonbuch' ? 'wide' : 'narrow', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }); },
-  fzShow: el => { const id = fidOf(el.dataset.f); openModal(`<div class="fz-big">${fetzenHTML(id, { notation: true, syl: true, unit: 64, sym: 54, cls: 'big' })}</div><div class="cta-row">${has('hoer') ? playBtn('fz' + id, 'Anhören') : ''}<button class="btn primary" data-act="closeModal">Zurück</button></div>`, { title: 'Notenfetzen ' + fzById(id).name, cls: 'narrow', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }); },
+  bag: () => openModal(bagHTML(true), { title: 'Euer Beutel', cls: 'wide', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }),
+  item: el => { const k = el.dataset.k; openModal(itemHTML(k), { title: ITEMS[k].name, cls: k === 'telefonbuch' ? 'wide' : 'narrow', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }); },
+  fzShow: el => { const id = fidOf(el.dataset.f); openModal(`<div class="fz-big">${fetzenHTML(id, { notation: true, syl: true, unit: 64, sym: 54, cls: 'big' })}</div>${has('hoer') ? `<div class="cta-row">${playBtn('fz' + id, 'Anhören')}</div>` : ''}`, { title: 'Notenfetzen ' + fzById(id).name, cls: 'narrow', onClose: () => { if (PLAYING) { stopSound(); PLAYING = null; } } }); },
   spot: el => spot(el.dataset.h),
   hints: () => { if (G && (G.st === 'play' || G.st === 'bonus')) openHints(); },
   openHint: el => openHintNo(+el.dataset.i),
-  roles: () => openModal((multi() ? `<p class="lead">Dieses Gerät: <b>Gerät ${G.dev.idx} von ${G.dev.n}</b></p>${rolesHTML(myRoles())}<div class="dev-map">${DEVICE_ROLES[G.dev.n].map((rs, i) => `<div class="dev-chip ${i + 1 === G.dev.idx ? 'me' : ''}"><b>Gerät ${i + 1}</b><span>${rs.map(r => ROLE(r).name).join(', ')}</span></div>`).join('')}</div>` : rolesHTML() + '<p class="lead" style="margin-top:12px">An jedem Ort wechselt ihr die Rollen im Uhrzeigersinn.</p>') + '<div class="cta-row"><button class="btn primary" data-act="closeModal">Zurück</button></div>', { title: 'Eure Rollen', cls: 'wide' }),
+  roles: () => openModal((multi() ? `<p class="lead">Dieses Gerät: <b>Gerät ${G.dev.idx} von ${G.dev.n}</b></p>${rolesHTML(myRoles())}<div class="dev-map">${DEVICE_ROLES[G.dev.n].map((rs, i) => `<div class="dev-chip ${i + 1 === G.dev.idx ? 'me' : ''}"><b>Gerät ${i + 1}</b><span>${rs.map(r => ROLE(r).name).join(', ')}</span></div>`).join('')}</div>` : rolesHTML() + '<p class="lead" style="margin-top:12px">An jedem Ort wechselt ihr die Rollen im Uhrzeigersinn.</p>'), { title: 'Eure Rollen', cls: 'wide' }),
   funk: () => { closeModal(true); if (isLeader()) funkSend(); else funkReceive(); },
   play: el => playById(el.dataset.id),
   wheel: el => turnWheel(el.dataset.w, +el.dataset.i, +el.dataset.d),
@@ -5831,7 +5901,7 @@ const ACT = {
   tmSkip: el => { const k = el.dataset.k; closeModal(true); solve(k, 'Lehrkraft'); },
   tmDevices: () => { closeModal(true); openModal(devicesPanelHTML() + '<div class="cta-row"><button class="btn primary" data-act="closeModal">Fertig</button></div>', { title: 'Geräte verbinden', cls: 'wide' }); },
   tmTeacher: () => { teacherUnlocked = true; go('teacher'); },
-  tmHome: () => { startStep = 3; go('start'); },
+  tmHome: () => go('start', { step: 3 }),
   tmReset: () => confirmBox(`Das Spiel von Gruppe ${G.group} auf diesem Gerät neu starten? Der Fortschritt wird gelöscht.`, 'Neu starten', () => { newGame(G.group, G.dev); go('intro'); }, true),
   acc: el => { const i = +el.dataset.i; guideOpen[i] = !guideOpen[i]; rerender(); },
   accAll: () => { GUIDE.forEach((_, i) => guideOpen[i] = true); rerender(); },
@@ -5870,7 +5940,7 @@ const ACT = {
   tAdd: () => { T.left += 300; saveT(); rerender(); },
   tStory: () => tafelStory(), tRoles: () => tafelRoles(), tDebrief: () => { dbOpen = {}; tafelDebrief(); }, tFinale: () => tafelFinale(),
   ovlClose: () => closeOverlay(),
-  dbShow: el => { dbOpen[+el.dataset.i] = true; tafelDebrief(); },
+  dbShow: el => { const o0 = $('ovl'), y = o0 ? o0.scrollTop : 0; dbOpen[+el.dataset.i] = true; const o = tafelDebrief(); if (o) o.scrollTop = y; },
   finStart: () => finaleStart(),
   finStop: () => { stopSound(); tafelFinale(); },
   finQuiet: () => { finState.wood = finState.wood === false; tafelFinale(); },
@@ -5878,7 +5948,7 @@ const ACT = {
   pruef: () => { PS = { g: null, k: null, w: [] }; pruefDraw(); },
   pGroup: el => { PS.g = +el.dataset.g; PS.k = null; pruefDraw(); },
   pPlace: el => { pruefPlace(el.dataset.k); },
-  pBack: () => { if (PS.k) PS.k = null; else PS.g = null; pruefDraw(); },
+  pBack: () => ovlBack(),
   pCheck: () => pruefCheck(),
   pMark: () => pruefMarkTor()
 };
