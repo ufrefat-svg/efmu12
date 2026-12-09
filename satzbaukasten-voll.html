@@ -480,7 +480,16 @@ body.aufml #ansichten{display:none}                                       /* die
 body.tafel #ml-voll{display:none}
 body.taus-schalter #ml-wahl,body.taus-ansicht #ml-darst{display:none}
 body.aufml .satzzeile{display:none}                                       /* zum Lesen: der Platz gehört den Noten, wie in Anleitung und Didaktik */
-body.aufml .ablaufzeile,body.aufml .tafeltitel{max-width:none}            /* über die ganze Breite wie die Noten */
+body.aufml .ablaufzeile,body.aufml .tafeltitel{max-width:none;margin-left:0;margin-right:0}   /* über die ganze Breite wie die Noten, auch im geteilten Mitlesen */
+/* Mitlesen mit Raster unten (seit Beta 31): die Seite rollt nicht, oben blättern die Noten in ihrem Feld, unten gleitet das Raster */
+body.mlband main{overflow:hidden;display:flex;flex-direction:column;padding-bottom:8px}
+body.mlband main>*{flex:none}
+body.mlband main>section#v-mitlesen{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%}
+body.mlband #ml-noten{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+body.mlband #ml-band{flex:none;margin-top:6px;padding-top:6px;border-top:2px solid #DCDFF0!important}
+body.mlband #v-mitlesen>p.klein{display:none}
+#ml-band svg{display:block;max-width:none;cursor:pointer}
+body.taus-ansicht #ml-raster{display:none}
 
 /* Satzbaukasten · Gestaltung „Vierklang“. Seit Beta 6 die einzige, der body trägt fest die Klasse vk.
    Übernommen aus Vierklang: Seite #F4F6FB, Fläche #FFFFFF, Tinte #23264F, gedämpft #5A5F86, Linie #DCDFF0, weiche Fläche #EEF0FA.
@@ -1171,7 +1180,7 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 30</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 31</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -1235,11 +1244,13 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
     <div class="mlkopf">
       <span class="mlwahl" id="ml-wahl" role="group" aria-label="Stimmen zum Mitlesen"></span>
       <span class="luecke"></span>
+      <button type="button" class="btn klein" id="ml-raster" aria-pressed="false" title="Oben laufen die gewählten Stimmen, unten gleitet das Raster der Röhren wie im Reiter Bauen mit">Raster unten</button>
       <button type="button" class="btn klein" id="ml-darst" title="Zeilen oder Streifen, ganzer Ablauf, Hilfe in den Noten">Darstellung</button>
       <button type="button" class="btn klein akzent" id="ml-voll" title="Groß und ohne Werkzeuge, für Tafel und Beamer">Vollbild</button>
     </div>
     <div id="ml-noten"></div>
-    <p class="klein nurbauen">Ein Tipp auf eine Stimme zeigt nur sie, weitere Tipps nehmen Stimmen dazu oder heraus. „Partitur“ zeigt wieder alle. Die Größe richtet sich nach dem Bildschirm, darum lässt sich nur dazuwählen, was noch lesbar groß Platz hat. Ein Tipp in die Noten spielt ab diesem Takt, die Leertaste spielt oder hält an.</p>
+    <div id="ml-band" hidden aria-label="Raster der Röhren"></div>
+    <p class="klein nurbauen">Ein Tipp auf eine Stimme zeigt nur sie, weitere Tipps nehmen Stimmen dazu oder heraus. „Partitur“ zeigt wieder alle. Die Größe richtet sich nach dem Bildschirm, darum lässt sich nur dazuwählen, was noch lesbar groß Platz hat. Ein Tipp in die Noten spielt ab diesem Takt, die Leertaste spielt oder hält an. „Raster unten“ lässt unter den Noten das Raster der Röhren mitlaufen.</p>
   </section>
   <section id="v-noten" hidden>
     <div class="zeile">
@@ -14101,14 +14112,16 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     html: "<ul><li><b>Stimmen wählen.</b> Zu Beginn steht die Partitur mit allen Gruppen da, dazu die Instrumente, die unter „Spielt mit“ eingeschaltet sind. Ein Tipp auf eine Stimme zeigt nur sie. Weitere Tipps nehmen Stimmen dazu oder wieder heraus, „Partitur“ zeigt wieder alle. Die Wahl gilt für den geöffneten Satz.</li>" +
       "<li><b>Größe.</b> Die App wählt die Größe nach dem Bildschirm. In Zeilen stehen die laufende und die nächste Zeile untereinander, solange die Noten dabei groß bleiben. Sonst füllt eine Zeile den Platz. Im Streifen steht ein System, das beim Abspielen durchläuft.</li>" +
       "<li><b>Nur, was Platz hat.</b> Eine Stimme, die nicht mehr lesbar groß dazupasst, lässt sich nicht dazuwählen. Hat eine gewählte Stimme keinen Platz, etwa nach dem Schließen des Vollbilds, steht sie gestrichelt da.</li>" +
+      "<li><b>Raster unten.</b> Der Knopf teilt die Fläche. Oben laufen die gewählten Stimmen, unten gleitet das Raster der Röhren als Streifen mit, wie im Reiter Bauen und mit dem ganzen Ablauf. So lesen etwa Bläser oben ihre Stimme und die Klasse mit den Röhren unten die Farben. Welche Gruppen im Raster stehen, steuert „Spielt mit“. Fehlt oben der Platz, weichen dort zuerst die Gruppen, die unten schon stehen.</li>" +
       "<li><b>Vollbild.</b> Der Knopf rechts oben öffnet die Tafelansicht mit dem Mitlesen. Dort ist Platz für mehr Stimmen. „Anzeigen“ unten wählt, was zu sehen ist.</li>" +
       "<li><b>Ab einer Stelle.</b> Ein Tipp in die Noten spielt ab diesem Takt, ein Tipp auf einen Formteil in der Ablaufzeile ab diesem Teil. Die Leertaste spielt oder hält an.</li></ul>" +
       "<p>Ohne Instrumente stehen die Röhren in der Notenschrift mit Hilfe wie im Reiter Noten, Rhythmusgruppen auf einer Linie. Mit Instrumenten entsteht eine Partitur, die Röhren darin farbig oder schwarz. Unter „Darstellung“ wählen Sie Zeilen oder Streifen, den ganzen Ablauf und die Hilfe in den Noten.</p>",
     tiefer: [
       ["Ganzer Ablauf", "<p>Hat der Satz eine Reihenfolge mit Wiederholungen, steht im Mitlesen jede Wiederholung ausgeschrieben da, die Takte zählen durch. So findet die Klasse jede Stelle über ihre Taktzahl. „Darstellung“ schaltet zurück auf jeden Takt einmal, wie im Raster.</p>"],
-      ["Wofür", "<p>Zum Einstudieren einer Gruppe zeigt das Mitlesen nur deren Stimme groß. Im Durchlauf steht die Partitur da, und alle sehen, wer wann dran ist. Mit Instrumenten der Bläserklasse oder Band lesen die Spielenden ihre umgeschriebene Stimme direkt am Beamer mit.</p>"]
+      ["Wofür", "<p>Zum Einstudieren einer Gruppe zeigt das Mitlesen nur deren Stimme groß. Im Durchlauf steht die Partitur da, und alle sehen, wer wann dran ist. Mit Instrumenten der Bläserklasse oder Band lesen die Spielenden ihre umgeschriebene Stimme direkt am Beamer mit.</p>"],
+      ["Farben und Noten zugleich", "<p>Ohne Instrumente und mit „Raster unten“ steht oben die Notenschrift der Röhren und unten das Raster mit denselben Tönen. Wer mit der Klasse vom Raster zu den Noten wechseln will, zeigt so beides nebeneinander, passend zur Karte „Von der Farbe zur Note“ im Reiter Didaktik.</p>"]
     ],
-    tun: [["Reiter Mitlesen", "reiter:mitlesen"], ["Thema Zeilen, Streifen und Tafelansicht", "thema:anleitung:ansichten"], ["Thema Stimmen für Instrumente", "thema:anleitung:orchester"]]
+    tun: [["Reiter Mitlesen", "reiter:mitlesen"], ["Thema Zeilen, Streifen und Tafelansicht", "thema:anleitung:ansichten"], ["Thema Stimmen für Instrumente", "thema:anleitung:orchester"], ["Thema Von der Farbe zur Note (Didaktik)", "thema:didaktik:noten"]]
   };
   T.ansichten = {
     titel: "Zeilen, Streifen und Tafelansicht", kurz: "Von oben nach unten oder als durchlaufender Streifen",
@@ -16166,6 +16179,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       orchpart: true, orcheinz: true, orchroe: true, orchkling: false,    // seit Beta 18: Partitur und Einzelstimmen, Röhren in der Partitur, klingend statt transponiert
       orchganz: false, orchsicht: "stimmen", auszganz: false, notennur: -1,   // seit Beta 29: ganzer Ablauf für Instrumente und Auszüge, Ansicht zum Mitlesen
       mlsel: "", mltitel: "", mlganz: true, mllauf: "zeilen",             // seit Beta 30, Reiter Mitlesen: gewählte Stimmen (leer: Partitur) mit dem Titel ihres Satzes, ganzer Ablauf, Zeilen oder Streifen
+      mlraster: false,                                                    // seit Beta 31: unter den Noten läuft das Raster der Röhren als Streifen mit
       mlform: "raster", mitlesen: false, tafelaus: "",                     // seit Beta 22 tafelaus: was die Tafelansicht ausblendet;                                  // seit Beta 21 mitlesen: im Reiter Noten der ganze Ablauf ausgeschrieben, mit Lauflicht; seit Beta 18: Mitlesepartitur als Raster oder in Noten; druck nennt seitdem eine oder mehrere Blattarten
       mitklang: true,                                                     // seit Beta 15: beim Mitspielen klingen Röhren und Rhythmus der Klasse aus der App mit
       mitlagen: "akkord,text,roehren,rhythmus", mitgrund: true,           // Nachtrag zu Beta 15: Ebenen beim Mitspielen, Grundton markieren; seit Beta 25 mit Text
@@ -16415,61 +16429,73 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var sicht = $("v-" + Z.ansicht), els = sicht ? alle('.lauf[data-s="' + ziel + '"]', sicht) : [];
     els.forEach(function (el) { el.classList.add("an"); });
     if (!els.length) return;
-    var band = sicht.querySelector(".bandlauf");
-    if (band) {                                                            // beim Abspielen gleitet das Band (folgeBand), Schritt für Schritt bleibt die Stelle sichtbar
-      if (!player.aktiv) {
-        var bm = bandMasse(band), x = bm.x[ziel];
-        if (x !== undefined && (x < band.scrollLeft + band.clientWidth * 0.08 || x > band.scrollLeft + band.clientWidth * 0.7)) { band.scrollLeft = Math.max(0, x - band.clientWidth * ANKER); bm.pos = band.scrollLeft; }
-      }
-    } else if (s % spt === 0 || folge.zeile === null || !player.aktiv) folgeZeile(sicht, tz);
+    if (!player.aktiv) baender(sicht).forEach(function (band) {          // beim Abspielen gleiten die Bänder (folgeBand), Schritt für Schritt bleibt die Stelle sichtbar
+      var bm = bandMasse(band), x = bm.x[ziel];
+      if (x !== undefined && (x < band.scrollLeft + band.clientWidth * 0.08 || x > band.scrollLeft + band.clientWidth * 0.7)) { band.scrollLeft = Math.max(0, x - band.clientWidth * ANKER); bm.pos = band.scrollLeft; }
+    });
+    if (laufArt() !== "band" && (s % spt === 0 || folge.zeile === null || !player.aktiv)) folgeZeile(sicht, tz);
   }
 
   /* ---------------------------------------------------------------- Mitlaufen beim Abspielen */
   // Band: Das Band gleitet gleichmäßig mit, die laufende Stelle steht bei einem Viertel der Breite, der Rest zeigt, was kommt.
   // Zeilen: Sobald eine neue Zeile beginnt, rückt sie nach oben. So steht die laufende Zeile oben und darunter die nächste zum Vorauslesen.
-  var ANKER = 0.25, folge = { band: null, zeile: null, zeit: 0, pauseBis: 0 };
+  var ANKER = 0.25, folge = { zeile: null, zeit: 0, pauseBis: 0 };
   function linSicht() { return (Z.ansicht === "noten" || Z.ansicht === "mitlesen") && !!Z.lin; }   // der ganze Ablauf ausgeschrieben: die Takte zählen durch
   function laufArt() { return Z.ansicht === "mitlesen" ? Z.opt.mllauf : Z.opt.lauf; }             // Zeilen oder Streifen, im Reiter Mitlesen eigens gewählt (seit Beta 30)
   function jetztMs() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  // Bänder, die mitgleiten: im Streifen alle der Ansicht, sonst nur das Raster unter dem Mitlesen (seit Beta 31). Jedes Band merkt sich
+  // die Lage seiner Felder und seine Stelle selbst (_sbm), damit zwei Bänder zugleich laufen können.
+  function baender(sicht) {
+    if (!sicht) return [];
+    return laufArt() === "band" ? alle(".bandlauf", sicht) : Z.ansicht === "mitlesen" ? alle("#ml-band .bandlauf") : [];
+  }
   function bandMasse(band) {                                              // Lage der Felder im Band, einmal je Zeichnung gemessen
-    if (folge.band && folge.band.el === band) return folge.band;
+    if (band._sbm) return band._sbm;
     var br = band.getBoundingClientRect(), x = {}, w = {};
     alle(".lauf", band).forEach(function (el) {
       var s = +at(el, "data-s"), r = el.getBoundingClientRect();
       if (!(s in x)) { x[s] = r.left - br.left + band.scrollLeft; w[s] = r.width; }
     });
-    return (folge.band = { el: band, x: x, w: w, pos: null });
+    return (band._sbm = { x: x, w: w, pos: null });
   }
   function folgeBand(lage) {
-    if (Z.vorschau || !lage || laufArt() !== "band") return;
-    var sicht = $("v-" + Z.ansicht), band = sicht && sicht.querySelector(".bandlauf"), jetzt = jetztMs();
-    if (!band || !band.clientWidth) return;
+    if (Z.vorschau || !lage) return;
+    var liste = baender($("v-" + Z.ansicht)).filter(function (b) { return b.clientWidth; }), jetzt = jetztMs();
+    if (!liste.length) return;
     if (linSicht() && lage.i !== undefined && lage.i !== null) {   // Mitlesepartitur: Felder zählen durch den ganzen Ablauf
       var spt0 = SB.spt(Z.satz), k0 = lage.i * spt0 + lage.s % spt0;
       lage = { s: k0, frac: lage.frac, naechste: k0 + 1 };
     }
-    var m = bandMasse(band), x0 = m.x[lage.s], dt = Math.min(0.1, Math.max(0, (jetzt - folge.zeit) / 1000));
+    var dt = Math.min(0.1, Math.max(0, (jetzt - folge.zeit) / 1000));    // einmal je Bild, für alle Bänder gleich
     folge.zeit = jetzt;
-    if (x0 === undefined) return;
-    if (jetzt < folge.pauseBis) { m.pos = band.scrollLeft; return; }        // wer gerade selbst im Band blättert, behält die Hand am Band
-    var weiter = lage.naechste === lage.s + 1 && m.x[lage.naechste] !== undefined ? m.x[lage.naechste] - x0 : m.w[lage.s];   // bis zum nächsten Feld, auch über den Taktstrich
-    var max = Math.max(0, band.scrollWidth - band.clientWidth), soll = Math.max(0, Math.min(max, x0 + weiter * lage.frac - band.clientWidth * ANKER));
-    if (m.pos === null || ruhig) m.pos = soll;
-    else m.pos += (soll - m.pos) * (1 - Math.exp(-dt / 0.06));          // weich nachführen: gleicht Taktstriche und Sprünge im Ablauf aus
-    band.scrollLeft = m.pos;
+    liste.forEach(function (band) {
+      var m = bandMasse(band), x0 = m.x[lage.s];
+      if (x0 === undefined) return;
+      if (jetzt < folge.pauseBis) { m.pos = band.scrollLeft; return; }    // wer gerade selbst im Band blättert, behält die Hand am Band
+      var weiter = lage.naechste === lage.s + 1 && m.x[lage.naechste] !== undefined ? m.x[lage.naechste] - x0 : m.w[lage.s];   // bis zum nächsten Feld, auch über den Taktstrich
+      var max = Math.max(0, band.scrollWidth - band.clientWidth), soll = Math.max(0, Math.min(max, x0 + weiter * lage.frac - band.clientWidth * ANKER));
+      if (m.pos === null || ruhig) m.pos = soll;
+      else m.pos += (soll - m.pos) * (1 - Math.exp(-dt / 0.06));        // weich nachführen: gleicht Taktstriche und Sprünge im Ablauf aus
+      band.scrollLeft = m.pos;
+    });
   }
+  function mlGeteilt() { return Z.ansicht === "mitlesen" && document.body.classList.contains("mlband"); }   // oben Noten, unten Raster: die Noten blättern in ihrem eigenen Feld
   function folgeZeile(sicht, t) {                                         // die Zeile mit Takt t nach oben holen, sobald sie dran ist
-    var marken = alle(".zmarke", sicht), m = null;
+    var feld = Z.ansicht === "mitlesen" ? $("ml-noten") : sicht, marken = alle(".zmarke", feld), m = null;
     marken.forEach(function (el) { var v = +at(el, "data-t"); if (v <= t && (!m || v > +at(m, "data-t"))) m = el; });
     if (!m) return;
     var key = Z.ansicht + ":" + at(m, "data-t") + ":" + marken.length;
     if (folge.zeile === key) return;
     folge.zeile = key;
-    var az = $("ablaufzeile"), oben = az && !az.hidden ? az.offsetHeight : 0;
+    var geteilt = mlGeteilt(), roll = geteilt ? feld : $("haupt"), az = $("ablaufzeile"), oben = !geteilt && az && !az.hidden ? az.offsetHeight : 0;
     if (Z.ansicht === "mitlesen") {                                       // seit Beta 30: nur blättern, wenn die laufende oder die nächste Zeile nicht ganz zu sehen ist
-      var t0 = +at(m, "data-t"), nx = null, rm = m.getBoundingClientRect(), hb = $("haupt").getBoundingClientRect();
+      var t0 = +at(m, "data-t"), nx = null, rm = m.getBoundingClientRect(), hb = roll.getBoundingClientRect();
       marken.forEach(function (el) { var v = +at(el, "data-t"); if (v > t0 && (!nx || v < +at(nx, "data-t"))) nx = el; });
       if (rm.top >= hb.top + oben - 1 && (nx ? nx.getBoundingClientRect().bottom : rm.bottom) <= hb.bottom + 1) return;
+      if (geteilt) {                                                      // seit Beta 31: oben blättert nur das Feld der Noten, das Raster unten bleibt stehen
+        roll.scrollTo({ top: Math.max(0, rm.top - hb.top + roll.scrollTop - 4), behavior: ruhig ? "auto" : "smooth" });
+        return;
+      }
     }
     if (marken.length < 2) {                                              // nur eine Zeile: bewegen, nur wenn sie nicht ganz zu sehen ist
       var r = m.getBoundingClientRect(), hr = $("haupt").getBoundingClientRect();
@@ -16479,12 +16505,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     m.scrollIntoView({ block: "start", inline: "nearest", behavior: ruhig ? "auto" : "smooth" });
   }
   function folgeStart() {                                                 // vor dem ersten Anschlag: die Stelle zeigen, an der es losgeht
-    folge.zeile = null; folge.band = null; folge.zeit = jetztMs(); folge.pauseBis = 0;
+    folge.zeile = null; folge.zeit = jetztMs(); folge.pauseBis = 0;
     var s = Z.satz, spt = SB.spt(s), st = player.von || 0, ort = player.reihe ? player.reihe[Math.floor(st / spt)] * spt + st % spt : st, sicht = $("v-" + Z.ansicht);
     if (!sicht) return;
+    alle(".bandlauf", sicht).forEach(function (b) { b._sbm = null; });    // vor dem Start neu messen
     if (linSicht() && player.reihe) ort = st;                               // ganzer Ablauf: die Stelle zählt in der Reihenfolge des Ablaufs
-    if (laufArt() === "band") folgeBand({ s: ort, frac: 0, naechste: null });
-    else folgeZeile(sicht, Math.floor(ort / spt));
+    folgeBand({ s: ort, frac: 0, naechste: null });                         // die Bänder, die mitgleiten (im Streifen alle, im Mitlesen auch das Raster unten)
+    if (laufArt() !== "band") folgeZeile(sicht, Math.floor(ort / spt));
   }
   function schrittWeiter() {                                              // Stop Motion: das Lauflicht geht von Anschlag zu Anschlag
     if (player.aktiv) player.stop();
@@ -16557,6 +16584,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     document.body.classList.toggle("lesen", lesen);
     document.body.classList.toggle("aufstart", Z.ansicht === "start");
     document.body.classList.toggle("aufml", Z.ansicht === "mitlesen");
+    document.body.classList.toggle("mlband", Z.ansicht === "mitlesen" && !!Z.opt.mlraster && !mitAn());   // seit Beta 31: oben Noten, unten Raster
     $("b-zurueck").hidden = Z.ansicht === "start" && !wege.length && !wegOffen();   // auf der Startseite ohne Vorgeschichte gibt es kein Zurück, außer in einem Weg
     var leiste = lesen && Z.ansicht !== "start" && !!arbeit;              // in Anleitung, Didaktik und Feedback: ein Knopf zurück an die Arbeit am Satz
     $("rueckbar").hidden = !leiste;
@@ -17205,13 +17233,31 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     return { S: Math.max(4, w.S), tpz: w.n, B: W, zeilen: zwei ? 2 : 1, passt: w.S >= sMin - 0.01 };
   }
   var mlFehlt = "";
+  // Raster unten (seit Beta 31, Uli am 09.12.2026: „oben läuft die Partitur und unten das Band für die Boomwhacker“): das Raster der Gruppen,
+  // die unter „Spielt mit“ an sind, als Streifen wie im Reiter Bauen, mit dem ganzen Ablauf wie oben. Es nimmt etwa zwei Fünftel der Höhe,
+  // die Noten oben bekommen den Rest und blättern in ihrem eigenen Feld. Liefert die Gruppen im Raster (leer: kein Raster).
+  function zeichneMlRaster(k, Hges) {
+    var feld = $("ml-band"), an = !!Z.opt.mlraster && document.body.classList.contains("mlband");
+    var nur = an ? sichtIdx().filter(function (i) { return k.sz.stimmen[i] && SB.hatToene(k.sz.stimmen[i]); }) : [];
+    feld.hidden = !nur.length;
+    if (!nur.length) { feld.innerHTML = ""; return []; }
+    var spt = k.spt, takte = k.sz.takte, labelW = 38, text = (k.sz.tx || []).some(function (x) { return x; }) ? 0.5 : 0;
+    var cw = Math.max(30, Math.min(84, (Hges * 0.42 - 20) / (nur.length + 1.44 + text))), gap = cw * 0.35, breit = takte * spt * cw + (takte - 1) * gap;
+    var o = { editor: false, lauf: true, ft: true, hand: Z.opt.hand, nur: nur, labelW: labelW }, stelle = bandStelle(feld);
+    var rand = SB.svgAusBloecken(SB.bloeckeRaster(k.sz, mix(o, { cw: cw, gap: gap, tpz: takte, nurRand: true, B: labelW })), labelW, ' aria-hidden="true"');
+    feld.innerHTML = '<div class="band"><div class="bandrand">' + rand + '</div><div class="bandlauf">' +
+      SB.svgAusBloecken(SB.bloeckeRaster(k.sz, mix(o, { cw: cw, gap: gap, tpz: takte, labelW: 0, B: breit })), breit, ' role="img" aria-label="Raster der Röhren als Streifen' + (k.lin ? ", ganzer Ablauf" : "") + '"') + "</div></div>";
+    bandSetzen(feld, stelle);
+    return nur;
+  }
   function zeichneMitlesen() {
     var el = $("ml-noten"), haupt = $("haupt"), k = mlKontext(), band = Z.opt.mllauf === "band";
     Z.lin = k.lin;
+    $("ml-raster").setAttribute("aria-pressed", String(!!Z.opt.mlraster));
     if (Z.opt.mlsel && Z.opt.mltitel !== Z.satz.titel) Z.opt.mlsel = "";  // die Wahl gilt für den Satz, in dem sie getroffen wurde
     var gew = liste(Z.opt.mlsel).filter(function (id) { return k.ids.indexOf(id) >= 0; });
     if (!k.ids.length) {
-      $("ml-wahl").innerHTML = "";
+      $("ml-wahl").innerHTML = ""; $("ml-band").hidden = true; $("ml-band").innerHTML = "";
       el.innerHTML = '<p class="hinweis">Hier gibt es noch nichts mitzulesen. Setzen Sie im Reiter Bauen die ersten Töne.</p>';
       return;
     }
@@ -17222,10 +17268,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     function waehle(H) {                                                  // so viele der gewünschten Stimmen, wie lesbar groß Platz haben
       zeigen = soll.slice(); plan = mlPlan(k, zeigen, W, H, band);
-      while (!plan.passt && zeigen.length > 1) { zeigen.pop(); plan = mlPlan(k, zeigen, W, H, band); }
+      // was zuerst weicht: von hinten, bei Raster unten zuerst die Gruppen, die unten schon stehen (seit Beta 31)
+      var unten = soll.filter(function (id) { return id.charAt(0) === "g" && imRaster.indexOf(+id.slice(1)) >= 0; }).reverse();
+      var weg = unten.concat(soll.slice().reverse().filter(function (id) { return unten.indexOf(id) < 0; }));
+      while (!plan.passt && zeigen.length > 1) { zeigen.splice(zeigen.indexOf(weg.shift()), 1); plan = mlPlan(k, zeigen, W, H, band); }
     }
     function name(id) { return k.namen[id]; }
-    var H = platz();
+    if (document.body.classList.contains("mlband")) haupt.scrollTop = 0;
+    var imRaster = zeichneMlRaster(k, platz());                             // erst das Raster unten, dann bekommen die Noten den Platz darüber
+    var H = imRaster.length ? el.clientHeight - 8 : platz();
     waehle(H);
     var fehlt = soll.filter(function (id) { return zeigen.indexOf(id) < 0; }), fkey = Z.satz.titel + "|" + fehlt.join() + "|" + Z.tafel;
     if (fehlt.length && fkey !== mlFehlt) toast((fehlt.length === 1 ? name(fehlt[0]) + " hat" : fehlt.map(name).join(", ") + " haben") + " hier keinen Platz, um lesbar groß zu bleiben, und " +
@@ -19391,6 +19442,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!ohneVerlauf) merkeWeg(ansicht);
     Z.ansicht = ansicht; zeichne();
     var h = $("haupt"), y = zurueckSpringen || ARBEIT.indexOf(ansicht) >= 0 ? stand[ansicht] || 0 : 0;
+    if (document.body.classList.contains("mlband")) y = 0;                  // oben Noten, unten Raster: die Seite selbst rollt nicht
     h.scrollTop = y;
     if (y && window.requestAnimationFrame) requestAnimationFrame(function () { if (Z.ansicht === ansicht) h.scrollTop = y; });   // falls die Seite erst danach ihre Höhe hat
   }
@@ -19587,9 +19639,14 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       var b = e.target.closest ? e.target.closest("button") : null;
       if (b && b.hasAttribute("data-ml")) { mlWahl(b); return; }
       if (b && b.id === "ml-darst") { mlDarstellung(); return; }
+      if (b && b.id === "ml-raster") {                                    // seit Beta 31: oben Noten, unten das Raster der Röhren
+        Z.opt.mlraster = !Z.opt.mlraster; sichern(); folge.zeile = null; zeichne();
+        toast(Z.opt.mlraster ? "Raster unten: Oben laufen die gewählten Stimmen, unten gleitet das Raster der Röhren mit. Welche Gruppen dort stehen, steuert „Spielt mit“ im Reiter Bauen." : "Wieder nur die Noten.");
+        return;
+      }
       if (b && b.id === "ml-voll") { tafel(true, "mitlesen"); return; }
       if (b) return;
-      var noten = e.target.closest ? e.target.closest("#ml-noten") : null;
+      var noten = e.target.closest ? e.target.closest("#ml-noten, #ml-band") : null;   // auch ein Tipp ins Raster unten spielt ab diesem Takt
       if (noten) mlAbHier(e, noten);
     });
     $("b-mitlesen").addEventListener("click", function () {
