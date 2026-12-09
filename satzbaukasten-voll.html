@@ -1261,6 +1261,12 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
 .fb-teil:hover{border-color:#8A8FB5!important}
 .fb-teil.an{border-color:#23264F!important;box-shadow:0 0 0 3px #FFB020!important}
 .fb-wahl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 10px}
+.fb-ratenzeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.fb-ratenzeile .lbl{font-size:13px;font-weight:800;color:#5A5F86!important;margin-right:4px}
+.fb-tipp{min-width:46px;min-height:44px;border:0!important;border-radius:12px;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-size:22px;color:#23264F!important;background:#ffffff!important;box-shadow:0 3px 0 #D3D6EA!important;cursor:pointer}
+.fb-tipp.ok{box-shadow:0 0 0 3px #1F8A96!important}
+.fb-tipp.nein{box-shadow:0 0 0 3px #C1502E!important}
+.fb-ergebnis{font-weight:800;margin-left:6px}
 .fb-wahl .luecke{flex:1}
 .fb-wahl .lbl{font-size:13px;font-weight:800;color:#5A5F86!important}
 .fb-akk{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}
@@ -1282,7 +1288,7 @@ body.besauf #toast{z-index:40}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 34</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 35</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -6595,7 +6601,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function id(tl) { return /^[a-h]$/.test(tl.basis) ? tl.basis : String(tl.anzeige || tl.name).toLowerCase(); }
     var seq = kern.map(function (tl) { return tl.basis; }), ids = kern.map(id), strophe = /strophe|verse/i, refrain = /refrain|chorus/i, eng = seq.filter(function (b, i) { return i === 0 || b !== seq[i - 1]; });
     var engId = ids.filter(function (b, i) { return i === 0 || b !== ids[i - 1]; }), verschieden = eng.filter(function (b, i) { return eng.indexOf(b) === i; });
-    var form = { name: "", text: "" }, perioden = [], i;
+    var form = { name: "", text: "" }, perioden = [], i, rest = seq.slice(2);
+    var barform = kern.length >= 3 && seq[0] === seq[1] && rest.indexOf(seq[0]) < 0 && !(rest.length > 1 && rest.every(function (b) { return b === rest[0]; }));
     // Perioden: zwei gleich lange Teile nacheinander, der erste endet offen (Halbschluss oder unvollkommener Ganzschluss), der zweite schließt auf dem Grundton
     for (i = 0; i + 1 < teile.length; i++) {
       var a = teile[i], b2 = teile[i + 1], namen = a.basis === "vordersatz" && b2.basis === "nachsatz";
@@ -6623,9 +6630,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     else if (!buchstaben) form = { name: "", text: "" };
     else if (eng.length === 3 && eng[0] === eng[2]) form = { name: "Dreiteilige Liedform", text: "Auf den ersten Teil folgt ein Mittelteil, dann kehrt der Anfang wieder." + (seq[0] === seq[1] ? " Der erste Teil erklingt zu Beginn zweimal." : "") };
-    else if (kern.length === 3 && kern[0].name === kern[1].name && kern[0].von === kern[1].von && seq[2] !== seq[0]) {
-      form = { name: "Barform", text: "Zwei gleiche Teile, die Stollen, und ein anderer Schlussteil, der Abgesang." };
-      kern[0].rolle = kern[0].rolle || "Stollen"; kern[1].rolle = kern[1].rolle || "Stollen"; kern[2].rolle = kern[2].rolle || "Abgesang";
+    else if (barform) {
+      // seit Beta 35: Der Abgesang darf aus mehreren Teilen bestehen (A, A, B, C wie in „Die Gedanken sind frei“), die Stollen dürfen auf
+      // verschiedenen Takten stehen. Kehrt A wieder oder wiederholt sich nur ein Teil (A, A, B, B wie im Menuett), ist es keine Barform.
+      var ab = kern.slice(2).map(function (tl) { return tl.anzeige || tl.name; });
+      form = { name: "Barform", text: "Zwei gleiche Teile, die Stollen, und ein anderer Schlussteil, der Abgesang." + (ab.length > 1 ? " Der Abgesang besteht hier aus den Teilen " + ab.slice(0, -1).join(", ") + " und " + ab[ab.length - 1] + "." : "") };
+      kern.forEach(function (tl, k) { if (!tl.rolle) tl.rolle = k < 2 ? "Stollen" : "Abgesang"; });
     }
     else if (eng.length === 2) form = { name: "Zweiteilige Liedform", text: "Zwei verschiedene Teile folgen aufeinander." };
     else if (verschieden.length === 1) form = { name: "", text: "Ein Formteil, der sich wiederholt." };
@@ -7673,7 +7683,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ------------------------------------------------------------------ Textbreite (Helvetica-Maße) */
   var WIN = { 8364: 128, 8218: 130, 8222: 132, 8230: 133, 8216: 145, 8217: 146, 8220: 147, 8221: 148, 8226: 149, 8211: 150, 8212: 151,
-              352: 138, 353: 154, 381: 142, 382: 158, 338: 140, 339: 156, 376: 159 };   // Š, š, Ž, ž, Œ, œ, Ÿ
+              352: 138, 353: 154, 381: 142, 382: 158, 338: 140, 339: 156, 376: 159, 8242: 146 };   // Š, š, Ž, ž, Œ, œ, Ÿ; der Strich in A′ (seit Beta 35) als ’
   // Zeichen außerhalb von WinAnsi (seit Beta 17): Ein Buchstabe mit fremdem Akzent steht im PDF ohne Akzent (ř als r), alles andere als Fragezeichen.
   function winCode(c) {
     var k = c.charCodeAt(0);
@@ -7831,7 +7841,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       obj[seitenObj - 1] = "<< /Type /Pages /Count " + kids.length + " /Kids [" + kids.map(function (k) { return k + " 0 R"; }).join(" ") + "] >>";
       var hex = "FEFF";
       for (var i = 0; i < titel.length; i++) hex += ("000" + titel.charCodeAt(i).toString(16)).slice(-4).toUpperCase();
-      var info = add("<< /Title <" + hex + "> /Creator (Satzbaukasten) >>");
+      var info = add("<< /Title <" + hex + "> /Creator (" + pdfText(this.creator || "Satzbaukasten") + ") >>");   // creator: Form’o’mat (seit Beta 35)
       var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", offsets = [];
       obj.forEach(function (o, k) { offsets.push(out.length); out += (k + 1) + " 0 obj\n" + o + "\nendobj\n"; });
       var xref = out.length;
@@ -10228,7 +10238,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (!this.schleife && st >= total - spt) {                            // Schluss: ein langer Akkord auf der Eins des letzten Takts
       var a = band.akk[ort];
       if (st !== total - spt || !a) return;
-      this.trommel("kick", t, BAND.schlagzeug * 1.6 * lb); this.trommel("crash", t, BAND.schlagzeug * 1.2 * lb);
+      if (!band.ohneSz) { this.trommel("kick", t, BAND.schlagzeug * 1.6 * lb); this.trommel("crash", t, BAND.schlagzeug * 1.2 * lb); }   // ohneSz: Klavier und Bass ohne Schlagzeug (Form’o’mat)
       this.bassTon(a.bass, t, spt * dauer, BAND.bass * lb);
       a.toene.forEach(function (p) { self.klavier(p, t, BAND.klavier * 0.8 * lb); });
       return;
@@ -10277,6 +10287,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       if (endeTeil !== null) this.bis = endeTeil * spt;
     }
     this.vor = this.einzaehlen && !this.vorStart ? spt * (SB.schlaege(s.zz) < 3 ? 2 : 1) : 0;    // bei zwei Schlägen je Takt zwei Takte vorzählen; beim Mithören nicht
+    // Ausschnitt mit Auftakt (Form’o’mat, seit Beta 35): versatz Achtel des ersten Takts sind leer. Das Spiel beginnt beim ersten Ton,
+    // das Vorzählen endet dort, wo der Auftakt einsetzt. Ohne versatz bleibt alles wie bisher.
+    var vz = !this.reihe && !t0 && this.versatz > 0 && this.versatz < spt ? this.versatz : 0;
+    if (vz) { this.von += vz; this.schritt = this.von; if (this.vor) this.vor = Math.max(0, this.vor - (spt - vz)); }
     this.vorRest = this.vor;
     var st0 = this.vorStart ? this.vorStart(ctx) : null;                 // Mithören (seit Beta 23): Einsatz auf dem nächsten Schlag des Originals
     this.naechste = st0 && st0 > ctx.currentTime + 0.03 ? st0 : ctx.currentTime + 0.12; this.warte = []; this.aktiv = true; this.fertig = false; this.jetzt = null;
@@ -13427,6 +13441,567 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* Satzbaukasten · Formquiz (seit Beta 35) und Kern des Form’o’mat (Beta 1). Uli am 09.12.2026 auf die Frage, ob das Formenlernen eine eigene
+   App wird oder im Satzbaukasten bleibt: „Beides bitte“. Zielgruppen Klasse 5/6, 7/8, 9/10 und das Fachseminar.
+   Die Aufgaben entstehen aus Stücken der Bibliothek, deren Form feststeht, und aus Modellstücken, die hier geschrieben sind (Formbausteine,
+   Kadenzen, Akkordfolgen). Was richtig ist, liest der Kern aus dem Satz selbst: Buchstaben und Schlüsse aus SB.formbild, gleich oder ähnlich aus
+   den Tönen der Melodie. Die Listen unten wählen nur aus, welche Stellen sich zum Hören eignen. tests/test_formquiz.js prüft jede Lösung.
+   Aufgabenarten (typ):
+     gleich    zwei Teile nacheinander: gleich, ähnlich oder anders
+     schluss2  ein Teil: klingt er offen oder fertig (Halbschluss oder Ganzschluss)
+     form      ein ganzes Stück: welche Form
+     bauplan   ein ganzes Stück: welcher Bauplan in Buchstaben
+     satz      eine Hälfte einer Periode: Vordersatz oder Nachsatz
+     periode   ein Vordersatz und drei Enden: welches schließt die Periode
+     schluss4  eine Kadenz: Ganz-, Halb-, Trug- oder Plagalschluss
+     folge     vier Akkorde: welche Folge von Funktionen
+     mitlegen  ein Stück Teil für Teil hören und den Bauplan mitlegen (nur beim Üben)
+     legen     eine Form aus Bausteinen legen und anhören (nur beim Üben)
+     kadenz    vier Akkorde legen, die mit einem bestimmten Schluss enden (nur beim Üben)
+   Stufen: 1 Klasse 5/6, 2 Klasse 7/8, 3 Klasse 9/10, 4 Fachseminar. Jede Aufgabe hat eine feste Kennung (etwa „schluss2.od.1“), aus der sie sich
+   wieder bauen lässt: für Links, QR-Codes auf dem Arbeitsblatt und die Hörstation. */
+(function (root) {
+  "use strict";
+  var SB = root.SB, FQ = SB.FQ = {};
+
+  /* ---------------------------------------------------------------- Hilfen */
+  function kopie(x) { return JSON.parse(JSON.stringify(x)); }
+  FQ.hash = function (t) { var h = 2166136261; t = String(t); for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  FQ.zufall = function (seed) {                                           // kleiner Zufallsgenerator mit Startwert: dieselbe Kennung gibt dieselben Antworten
+    var x = (seed >>> 0) || 0x9E3779B9;
+    return function () { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+  };
+  FQ.mische = function (a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+  var PRIM = "′";
+  function strichlos(b) { return String(b).replace(/['’′]+$/, ""); }
+
+  /* ---------------------------------------------------------------- Stücke */
+  // Kurzzeichen für die Kennungen. Alle Stücke stehen auch in der öffentlichen Fassung des Satzbaukastens.
+  var S = FQ.STUECKE = {
+    lf: "Lasst uns froh und munter sein", en: "Alle meine Entchen", ho: "Horch, was kommt von draußen rein", bu: "Bunt sind schon die Wälder",
+    wg: "Wem Gott will rechte Gunst erweisen", co: "Corelli: Pastorale aus dem Weihnachtskonzert", fu: "Fuchs, du hast die Gans gestohlen", ks: "Kein schöner Land",
+    ad: "Ade zur guten Nacht", mw: "Morgen kommt der Weihnachtsmann", hk: "Hänschen klein", su: "Summ, summ, summ", kk: "Kuckuck, Kuckuck",
+    av: "Alle Vögel sind schon da", bb: "Es tanzt ein Bi-Ba-Butzemann", om: "Old MacDonald Had a Farm", bk: "Auf einem Baum ein Kuckuck", wa: "Winter ade",
+    km: "Komm, lieber Mai", ot: "O Tannenbaum", kg: "Kling, Glöckchen", ac: "Au clair de la lune", wv: "Der Winter ist vergangen", mi: "Muss i denn",
+    mg: "Der Mai ist gekommen", st: "Weißt du, wie viel Sternlein stehen", od: "Ode an die Freude", pu: "Purcell: Rondeau aus Abdelazer",
+    kv: "Kommt ein Vogel geflogen", kf: "Kein Feuer, keine Kohle", mz: "Mozart: Thema aus der Klaviersonate A-Dur", cc: "Offenbach: Cancan",
+    td: "Charpentier: Prélude aus dem Te Deum", dv: "Dvořák: Largo aus der 9. Sinfonie", jb: "Jingle Bells", ag: "Amazing Grace", mo: "Der Mond ist aufgegangen",
+    je: "Joplin: The Entertainer", fe: "Beethoven: Für Elise", us: "Jetzt fahrn wir übern See", ga: "Guten Abend, gut Nacht", gf: "Die Gedanken sind frei",
+    ik: "Ihr Kinderlein, kommet", ds: "Drunken Sailor", hj: "Haul Away Joe", up: "Un poquito cantas", hv: "Hamborger Veermaster", ko: "Korobeiniki",
+    r1: "Rondo aus Formbausteinen", r2: "Kettenrondo aus Formbausteinen", r3: "Bogenrondo aus Formbausteinen", fb: "Formbausteine"
+  };
+  // Stücke, die nur der Form’o’mat kennt: Formbausteine und drei Rondos daraus. Die Melodie ist für den Form’o’mat geschrieben.
+  function formbausteine() {
+    var s = SB.neuerSatz({ titel: "Formbausteine", unter: "Vier Teile zum Legen von Formen, für den Form’o’mat geschrieben", zz: 4, takte: 17, tempo: 104, stimmen: 0 });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", [
+      "C . E . G . E .", "F . A . C' . A .", "G . F . D . F .", "E . . . C . . .",        // A: Refrain in C-Dur, schließt mit einem Ganzschluss
+      "A . . . C' . A .", "F . . . D . F .", "E . G . H . G .", "G . F . D . . .",        // B: beginnt in a-Moll, lange Töne, endet offen
+      "F F A . F F A .", "E E G . E E G .", "F F A . C' . A .", "G . . . . . . .",        // C: hüpfend in Achteln, endet offen
+      "E . . . . . . .", "C . . . . . . .", "D . . . F . . .", "G . . . . . . .",        // D: ruhig, ganze Noten, endet offen
+      "C . . . . . . ."]));                                                               // Schluss: ein Takt auf der Tonika, wenn die Form nicht mit A endet
+    SB._bsp.mitBegleitung(s, "C | F | G7 | C | Am | Dm | Em | G7 | F | C | F | G | C | Am | Dm | G7 | C", { art: 3, stufe: 1 });
+    s.teil[0] = "A"; s.teil[4] = "B"; s.teil[8] = "C"; s.teil[12] = "D"; s.teil[16] = "Schluss";
+    s.ablauf = "Vier Teile zu je vier Takten. A schließt mit einem Ganzschluss, B, C und D enden offen auf der Dominante. Endet eine Form nicht mit A, folgt der Schlusstakt.";
+    return s;
+  }
+  function rondoAus(titel, folge) { return function () { var s = formbausteine(); s.titel = titel; s.unter = "Aus den Formbausteinen des Form’o’mat"; s.folge = folge; return s; }; }
+  var EIGENE = { fb: formbausteine, r1: rondoAus("Rondo aus Formbausteinen", "A, B, A, C, A"), r2: rondoAus("Kettenrondo aus Formbausteinen", "A, B, A, C, A, D, A"),
+    r3: rondoAus("Bogenrondo aus Formbausteinen", "A, B, A, C, A, B, A") };
+  var ANDERS = { pu: { folge: "A, B, A, C, A", unter: "ohne die Wiederholungen der Teile" } };   // fürs Hören kürzer als im Satzbaukasten
+  var gebaut = {};
+  FQ.satz = function (key) {
+    if (!(key in gebaut)) {
+      var name = S[key], b = name && !EIGENE[key] ? SB.BEISPIELE.filter(function (x) { return x.name === name; })[0] : null, s = b ? b.bau() : EIGENE[key] ? EIGENE[key]() : null;
+      if (s && ANDERS[key]) { s.folge = ANDERS[key].folge; s.unter = (s.unter ? s.unter + ", " : "") + ANDERS[key].unter; }
+      gebaut[key] = s;
+    }
+    return gebaut[key] ? kopie(gebaut[key]) : null;
+  };
+  FQ.istEigen = function (key) { return !!EIGENE[key]; };
+
+  /* ---------------------------------------------------------------- Blöcke eines Stücks */
+  // Die Teile so, wie sie erklingen, jede Wiederholung einzeln. Ein Auftakt-Teil gehört zum folgenden Teil. klasse: gleiche Klasse heißt gleicher Teil
+  // (A und A′ gehören zusammen), buchstabe: A, B, C in der Reihenfolge, in der die Klassen auftauchen, variante: der Name trägt einen Strich.
+  FQ.bloecke = function (s) {
+    var f = SB.formbild(s), out = [], vor = null, klassen = [];
+    f.teile.forEach(function (tl) {
+      if (tl.basis === "auftakt") { vor = tl; return; }
+      var name = String(tl.anzeige || tl.name || ""), klasse = /^[a-h]$/.test(tl.basis) ? tl.basis : tl.basis.replace(/\s+\d+$/, "");
+      if (klassen.indexOf(klasse) < 0) klassen.push(klasse);
+      out.push({ name: name.replace(/['’′]+$/, PRIM), klasse: klasse, variante: /['’′]$/.test(name), von: vor ? vor.von : tl.von, bis: tl.bis, start: vor ? vor.start : tl.start,
+        takte: tl.takte + (vor ? vor.takte : 0), schluss: tl.schluss, rolle: tl.rolle, farbe: tl.farbe, rahmen: tl.rahmen });
+      vor = null;
+    });
+    out.forEach(function (b) { b.buchstabe = "ABCDEFGH".charAt(klassen.indexOf(b.klasse)) + (b.variante ? PRIM : ""); });
+    return { bloecke: out, form: f };
+  };
+  // Bauplan als Liste von Buchstaben; mitStrich: A′ bleibt A′, sonst A
+  FQ.plan = function (bloecke, mitStrich) { return bloecke.filter(function (b) { return !b.rahmen; }).map(function (b) { return mitStrich ? b.buchstabe : strichlos(b.buchstabe); }); };
+  // Buchstaben in die Reihenfolge des ersten Auftretens bringen: „A C A“ wird „A B A“, „B B C“ wird „A A B“. Striche bleiben am Buchstaben.
+  FQ.normalisiere = function (plan) {
+    var map = {}, n = 0;
+    return plan.map(function (x) {
+      var b = strichlos(x), s = String(x).slice(b.length) ? PRIM : "";
+      if (!(b in map)) map[b] = "ABCDEFGH".charAt(n++);
+      return map[b] + s;
+    });
+  };
+
+  /* ---------------------------------------------------------------- Ausschnitte */
+  // Takte von bis bis eines Satzes als neuer Satz ohne Ablauf. Hat das Stück einen Auftakt, beginnt der Ausschnitt mit dem Auftakt aus dem Takt davor
+  // und endet ohne den Auftakt zum nächsten Teil. versatz: leere Achtel vor dem ersten Ton, der Player beginnt dort.
+  FQ.ausschnitt = function (s, von, bis) {
+    var spt = SB.spt(s), auf = SB.auftaktLaenge(s), vorne = auf > 0 && von > 0, n = (bis - von) + (vorne ? 1 : 0);
+    var neu = SB.neuerSatz({ titel: s.titel, unter: s.unter, zz: s.zz, takte: n, tempo: s.tempo, stimmen: 0 }), t, i;
+    function raster(st, feld) {
+      var z = [], k;
+      if (vorne) for (i = 0; i < spt; i++) z.push(st.art === "m" && i >= spt - auf && st[feld][(von - 1) * spt + i] ? kopie(st[feld][(von - 1) * spt + i]) : 0);
+      for (k = von * spt; k < bis * spt; k++) z.push(st[feld][k] ? kopie(st[feld][k]) : 0);
+      if (auf > 0 && bis < s.takte && st.art === "m") for (k = z.length - auf; k < z.length; k++) z[k] = 0;
+      return z;
+    }
+    neu.stimmen = s.stimmen.map(function (st) {
+      var c = { name: st.name, art: st.art, z: raster(st, "z"), stumm: !!st.stumm };
+      if (st.zk) c.zk = raster(st, "zk");
+      if (st.art === "r") c.ms = "";
+      return c;
+    });
+    var eff = SB.akkordeDesSatzes ? SB.akkordeDesSatzes(s) : null;           // ein leerer Takt setzt im Satz den vorigen Akkord fort: der erste Takt bekommt ihn ausdrücklich
+    for (t = 0; t < n; t++) {
+      var q = t - (vorne ? 1 : 0) + von, text = q >= von ? s.akk[q] || "" : "-";   // „-“: im Auftakttakt klingt kein Akkord
+      if (q === von && !String(text).trim() && eff && eff.takte[q] && eff.takte[q].length && !eff.erkannt) text = eff.takte[q].map(function (sg) { return sg.a.text; }).join(" ");
+      neu.akk[t] = text;
+      neu.teil[t] = "";
+    }
+    neu.versatz = auf > 0 && (von === 0 || vorne) ? spt - auf : 0;
+    return neu;
+  };
+  // Mehrere Ausschnitte desselben Stücks hintereinander, mit pause leeren Takten dazwischen. Liefert den Satz und die Lage der Teile in Takten.
+  FQ.verbinde = function (saetze, pause) {
+    var a = saetze[0], spt = SB.spt(a), n = 0, lage = [];
+    saetze.forEach(function (x, k) { lage.push({ start: n, takte: x.takte }); n += x.takte + (k < saetze.length - 1 ? pause : 0); });
+    var neu = SB.neuerSatz({ titel: a.titel, unter: a.unter, zz: a.zz, takte: n, tempo: a.tempo, stimmen: 0 });
+    neu.stimmen = a.stimmen.map(function (st, si) {
+      var z = [];
+      saetze.forEach(function (x, k) { z = z.concat(x.stimmen[si].z.map(function (f) { return f ? kopie(f) : 0; })); if (k < saetze.length - 1) for (var i = 0; i < pause * spt; i++) z.push(0); });
+      return { name: st.name, art: st.art, z: z, stumm: !!st.stumm };
+    });
+    var akk = [];
+    saetze.forEach(function (x, k) { akk = akk.concat(x.akk); if (k < saetze.length - 1) for (var i = 0; i < pause; i++) akk.push("-"); });   // in der Pause klingt kein Akkord
+    neu.akk = akk; neu.versatz = a.versatz || 0;
+    return { satz: neu, lage: lage };
+  };
+  // Melodie eines Blocks als Folge von Tönen und Abständen; gleich heißt: dieselben Töne im selben Rhythmus
+  function melodie(s, b) {
+    var x = FQ.ausschnitt(s, b.von, b.bis), out = [], letzte = -1;
+    x.stimmen.forEach(function (st) { if (st.art !== "m") return; st.z.forEach(function (f, i) { if (f) { out.push((letzte < 0 ? 0 : i - letzte) + ":" + f.join("+")); letzte = i; } }); out.push("|"); });
+    return out.join(" ");
+  }
+  FQ.vergleich = function (s, a, b) {                                     // „gleich“, „aehnlich“ oder „anders“
+    if (a.klasse !== b.klasse) return "anders";
+    return melodie(s, a) === melodie(s, b) ? "gleich" : "aehnlich";
+  };
+
+  /* ---------------------------------------------------------------- Kadenzen und Akkordfolgen */
+  var TONARTEN = { C: 0, G: 7, F: 5, D: 2 }, TONNAME = { C: "C-Dur", G: "G-Dur", F: "F-Dur", D: "D-Dur" };
+  var KADENZ = {                                                          // in C-Dur; der erste Takt ist bei allen gleich
+    ganz: { akk: "C | F | G7 | C", m: ["E . E . D . C .", "F . F . A . A .", "G . F . D . H, .", "C . . . . . . ."] },
+    halb: { akk: "C | F | C | G", m: ["E . E . D . C .", "F . F . A . A .", "G . E . C . E .", "D . . . . . . ."] },
+    trug: { akk: "C | F | G7 | Am", m: ["E . E . D . C .", "F . F . A . A .", "G . F . D . H, .", "C . . . . . . ."] },
+    plagal: { akk: "C | Am | F | C", m: ["E . E . D . C .", "C . C . E . E .", "F . A . C' . . .", "C' . . . . . . ."] }
+  };
+  FQ.SCHLUSS = {
+    ganz: { name: "Ganzschluss", kurz: "Dominante, dann Tonika", text: "Nach der Dominante kommt die Tonika. Das klingt fertig." },
+    halb: { name: "Halbschluss", kurz: "endet auf der Dominante", text: "Der Teil hört auf der Dominante auf. Das klingt offen, als müsste es weitergehen." },
+    trug: { name: "Trugschluss", kurz: "Dominante, dann die Parallele der Tonika", text: "Nach der Dominante erwartet das Ohr die Tonika. Es kommt aber ihre Parallele, in Dur ein Mollakkord. Das klingt überraschend." },
+    plagal: { name: "Plagalschluss", kurz: "Subdominante, dann Tonika", text: "Nach der Subdominante kommt die Tonika. Das klingt fertig, aber weicher als der Ganzschluss, wie ein Amen." }
+  };
+  function zuTonart(s, ton) { var t = TONARTEN[ton] || 0; if (t > 6) t -= 12; return t ? SB.transponiere(s, t) : s; }
+  FQ.kadenzSatz = function (ton, art) {
+    var k = KADENZ[art], s = SB.neuerSatz({ titel: FQ.SCHLUSS[art].name + " in " + TONNAME[ton], unter: "Kadenz für den Form’o’mat", zz: 4, takte: 4, tempo: 76, stimmen: 0 });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", k.m));
+    SB._bsp.mitBegleitung(s, k.akk, { art: 3, stufe: 1 });
+    s = zuTonart(s, ton);
+    s.titel = FQ.SCHLUSS[art].name + " in " + TONNAME[ton];
+    return s;
+  };
+  var FUNKTION = { T: "C", S: "F", D: "G", D7: "G7", Tp: "Am", Sp: "Dm", Dp: "Em" };
+  FQ.FOLGEN = ["T S D T", "T Tp S D", "T S T D", "T D Tp S", "T Sp D T", "T Tp Sp D7", "T S D Tp", "T D S T"];
+  FQ.folgeSatz = function (ton, folge) {
+    var f = folge.split(" "), s = SB.neuerSatz({ titel: "Akkordfolge in " + TONNAME[ton], unter: "für den Form’o’mat", zz: 4, takte: f.length, tempo: 72, stimmen: 0 });
+    SB._bsp.mitBegleitung(s, f.map(function (x) { return FUNKTION[x]; }).join(" | "), { art: 3, stufe: 1 });
+    s = zuTonart(s, ton);
+    s.titel = "Akkordfolge in " + TONNAME[ton];
+    return s;
+  };
+  // Akkorde legen: Schluss einer Folge in C-Dur aus den letzten beiden Akkorden, wie im Fenster Form des Satzbaukastens
+  FQ.KADENZ_AKKORDE = ["C", "Dm", "Em", "F", "G", "G7", "Am"];
+  FQ.schlussVon = function (akkorde) {
+    var a = akkorde.map(function (x) { return x ? SB.parseAkkord(x) : null; }), t = { wurzel: 0, moll: false };
+    if (a.some(function (x) { return !x || x.fehler; })) return { art: "", text: "" };
+    return SB.schlussArt(a[a.length - 1], a.length > 1 ? a[a.length - 2] : null, t, null);
+  };
+  FQ.kadenzLegenSatz = function (akkorde) {
+    var s = SB.neuerSatz({ titel: "Meine Kadenz", unter: "gelegt im Form’o’mat", zz: 4, takte: akkorde.length, tempo: 72, stimmen: 0 });
+    SB._bsp.mitBegleitung(s, akkorde.join(" | "), { art: 3, stufe: 1 });
+    return s;
+  };
+
+  /* ---------------------------------------------------------------- Formen */
+  FQ.FORMEN = {
+    ab: { name: "Zweiteilige Liedform", plan: "A B", text: "Zwei verschiedene Teile folgen aufeinander." },
+    aba: { name: "Dreiteilige Liedform", plan: "A B A", text: "Nach einem anderen Teil kommt der Anfang wieder." },
+    aaba: { name: "Liedform A A B A", plan: "A A B A", text: "Der erste Teil erklingt zweimal, dann kommt ein neuer Teil, dann wieder der erste. In Jazz und Pop heißt diese Form auch Songform." },
+    rondo: { name: "Rondo", plan: "A B A C A", text: "Der Refrain A kommt immer wieder. Dazwischen stehen verschiedene Teile, die Couplets." },
+    kette: { name: "Kettenrondo", plan: "A B A C A D A", text: "Ein Rondo, in dem jedes Couplet neu ist." },
+    bogen: { name: "Bogenrondo", plan: "A B A C A B A", text: "Ein Rondo, in dem das erste Couplet am Ende wiederkommt. Die Form ist um die Mitte gespiegelt." },
+    barform: { name: "Barform", plan: "A A B", text: "Zwei gleiche Teile, die Stollen, und ein anderer Schlussteil, der Abgesang." },
+    song: { name: "Strophenlied mit Refrain", plan: "Strophe Refrain", text: "Strophe und Refrain wechseln sich ab. Die Strophen haben dieselbe Melodie mit neuem Text, der Refrain kehrt mit gleichem Text wieder." }
+  };
+  // Prüft einen gelegten Bauplan gegen eine Form. Liefert { ok, normal, hinweis }.
+  FQ.pruefeForm = function (plan, k) {
+    var n = FQ.normalisiere(plan.map(strichlos)), p = n.join(" "), hinweis = "";
+    if (plan.join(" ") !== p && plan.length) hinweis = "Neue Teile bekommen der Reihe nach die Buchstaben A, B, C und D. Dein Plan heißt dann " + p + ".";
+    var ok = false;
+    if (k === "rondo" || k === "kette" || k === "bogen") {
+      var gerade = n.every(function (x, i) { return (i % 2 === 0) === (x === "A"); }), couplets = n.filter(function (x, i) { return i % 2 === 1; });
+      var verschieden = couplets.filter(function (x, i) { return couplets.indexOf(x) === i; }).length;
+      ok = n.length >= 5 && n.length % 2 === 1 && gerade && verschieden >= 2;
+      if (k === "kette") ok = ok && verschieden === couplets.length && n.length >= 7;
+      if (k === "bogen") ok = p === "A B A C A B A";
+    } else if (k === "barform") ok = p === "A A B" || p === "A A B C";
+    else ok = p === FQ.FORMEN[k].plan;
+    return { ok: ok, normal: p, hinweis: hinweis };
+  };
+  // Satz zu einem gelegten Plan aus den Formbausteinen; endet der Plan nicht mit A, kommt der Schlusstakt dazu
+  FQ.planSatz = function (plan) {
+    var s = FQ.satz("fb"), p = plan.map(strichlos);
+    s.titel = "Meine Form: " + p.join(" ");
+    s.folge = p.join(", ") + (p.length && p[p.length - 1] !== "A" ? ", Schluss" : "");
+    return s;
+  };
+
+  /* ---------------------------------------------------------------- Auswahl der Stellen */
+  // gleich: [Stück, Block, Block]. Die Lösung liest FQ.vergleich, tests/test_formquiz.js prüft sie gegen die Liste ERWARTET dort.
+  var PAARE = {
+    1: [["ac", 0, 1], ["ac", 0, 2], ["su", 0, 2], ["su", 0, 1], ["av", 0, 2], ["av", 1, 2], ["kk", 0, 2], ["kk", 0, 1], ["mw", 0, 2], ["mw", 0, 1], ["wv", 1, 2], ["r1", 0, 1], ["r1", 1, 3]],
+    2: [["od", 0, 1], ["od", 1, 3], ["od", 0, 2], ["jb", 0, 1], ["ag", 0, 1], ["wa", 0, 2], ["km", 0, 2], ["mi", 0, 3], ["mi", 0, 1], ["mg", 0, 3], ["st", 0, 3], ["kg", 1, 2], ["ac", 0, 3], ["wv", 0, 3]]
+  };
+  PAARE[3] = PAARE[2]; PAARE[4] = PAARE[2];
+  // schluss2: [Stück, Block]; offen heißt Halbschluss, fertig heißt Ganzschluss mit dem Grundton oben
+  var SCHLUSS2 = [["od", 0], ["od", 1], ["jb", 0], ["jb", 1], ["ag", 0], ["ag", 1], ["su", 0], ["su", 1], ["av", 0], ["av", 1], ["mw", 0], ["mw", 1], ["kf", 0], ["kf", 1],
+    ["dv", 0], ["dv", 1], ["mz", 0], ["mz", 1], ["cc", 0], ["cc", 1], ["td", 0], ["td", 1], ["mo", 0], ["mo", 1], ["lf", 0], ["lf", 1], ["bu", 0], ["bu", 1],
+    ["ks", 0], ["ac", 0], ["ac", 2], ["wv", 0], ["wv", 2], ["hk", 0], ["ho", 0]];
+  // satz: Stücke mit einer Periode; die schweren (Vordersatz mit unvollkommenem Ganzschluss) erst ab Stufe 3
+  var PERIODEN = { leicht: ["jb", "ag", "od", "kf", "dv", "mz", "cc", "td", "mo", "je", "us"], schwer: ["kv", "fe", "ga"] };
+  // form: Stücke je Form; die Stufe sagt, ab wann die Form zur Auswahl steht
+  var FORMSTUECKE = { ab: ["lf", "en", "ho", "bu", "wg", "co"], aba: ["mw", "hk", "su", "kk", "av", "bb", "om", "bk", "ot"], rondo: ["r1", "pu"],
+    kette: ["r2"], bogen: ["r3"], barform: ["gf", "ik"], song: ["ds", "hj", "up", "hv"] };
+  var FORMWAHL = { 1: ["ab", "aba", "rondo"], 2: ["ab", "aba", "rondo"], 3: ["ab", "aba", "rondo", "barform", "song"], 4: ["ab", "aba", "rondo", "kette", "bogen", "barform", "song"] };
+  // bauplan und mitlegen: Stücke mit Buchstaben; ab Stufe 2 mit Strich (A′)
+  var PLAENE = { 1: ["lf", "en", "bu", "fu", "ks", "mw", "su", "kk", "av", "ac", "wv", "kg", "r1", "ko"],
+    2: ["lf", "bu", "fu", "ks", "ad", "mw", "su", "av", "wa", "km", "ac", "wv", "mi", "mg", "st", "od", "kg", "r1", "ko"] };
+  PLAENE[3] = PLAENE[2].concat(["gf", "ik", "r2", "r3"]); PLAENE[4] = PLAENE[3];
+  var PERIODE_VOLL = ["jb", "ag", "od", "kf", "dv", "mz", "cc", "td", "mo"];
+  var LEGEN = { 1: ["ab", "aba", "rondo"], 2: ["ab", "aba", "aaba", "rondo"], 3: ["aaba", "barform", "rondo", "kette", "bogen"], 4: ["aaba", "barform", "kette", "bogen"] };
+  var SCHLUSS4 = { 2: ["ganz", "halb"], 3: ["ganz", "halb", "trug", "plagal"], 4: ["ganz", "halb", "trug", "plagal"] };
+  FQ.TYPEN = {
+    gleich: { name: "Gleich oder anders?", stufen: [1, 2, 3, 4], tafel: true, blatt: true },
+    schluss2: { name: "Offen oder fertig?", stufen: [1, 2], tafel: true, blatt: true },
+    form: { name: "Welche Form?", stufen: [1, 2, 3, 4], tafel: true, blatt: true },
+    bauplan: { name: "Welcher Bauplan?", stufen: [1, 2, 3, 4], tafel: true, blatt: true },
+    satz: { name: "Vordersatz oder Nachsatz?", stufen: [2, 3, 4], tafel: true, blatt: true },
+    periode: { name: "Welches Ende passt?", stufen: [2, 3, 4], tafel: true, blatt: true },
+    schluss4: { name: "Welcher Schluss?", stufen: [2, 3, 4], tafel: true, blatt: true },
+    folge: { name: "Welche Akkordfolge?", stufen: [3, 4], tafel: true, blatt: true },
+    mitlegen: { name: "Bauplan mitlegen", stufen: [1, 2, 3, 4], tafel: false, blatt: false },
+    legen: { name: "Form bauen", stufen: [1, 2, 3, 4], tafel: false, blatt: false },
+    kadenz: { name: "Akkorde legen", stufen: [3, 4], tafel: false, blatt: false }
+  };
+  FQ.STUFEN = { 1: "Klasse 5/6", 2: "Klasse 7/8", 3: "Klasse 9/10", 4: "Fachseminar" };
+
+  // Alle Kennungen einer Aufgabenart für eine Stufe
+  FQ.kennungen = function (typ, stufe) {
+    var out = [];
+    if (typ === "gleich") (PAARE[stufe] || []).forEach(function (p) { out.push("gleich." + p.join(".")); });
+    else if (typ === "schluss2") SCHLUSS2.forEach(function (p) { out.push("schluss2." + p.join(".")); });
+    else if (typ === "form") FORMWAHL[stufe].forEach(function (k) { (FORMSTUECKE[k] || []).forEach(function (st) { out.push("form." + st + "." + stufe); }); });
+    else if (typ === "bauplan" || typ === "mitlegen") (PLAENE[stufe] || []).forEach(function (st) { out.push(typ + "." + st + "." + stufe); });
+    else if (typ === "satz") PERIODEN.leicht.concat(stufe >= 3 ? PERIODEN.schwer : []).forEach(function (st) { out.push("satz." + st + ".0", "satz." + st + ".1"); });
+    else if (typ === "periode") PERIODE_VOLL.forEach(function (st) { out.push("periode." + st); });
+    else if (typ === "schluss4") Object.keys(TONARTEN).forEach(function (t) { (SCHLUSS4[stufe] || []).forEach(function (a) { out.push("schluss4." + t + "." + a + "." + stufe); }); });
+    else if (typ === "folge") ["C", "G", "F"].forEach(function (t) { FQ.FOLGEN.forEach(function (f) { out.push("folge." + t + "." + f.replace(/ /g, "-")); }); });
+    else if (typ === "legen") (LEGEN[stufe] || []).forEach(function (k) { out.push("legen." + k + "." + stufe); });
+    else if (typ === "kadenz") ["ganz", "halb", "trug", "plagal"].forEach(function (a) { out.push("kadenz." + a); });
+    return out;
+  };
+  // Eine Folge von n Aufgaben aus den gewählten Arten: reihum je eine Art, jede Art aus einem gemischten Vorrat, möglichst nicht zweimal
+  // hintereinander dasselbe Stück
+  FQ.serie = function (stufe, typen, n, seed) {
+    var r = FQ.zufall(seed), toepfe = FQ.mische(typen.filter(function (t) { return FQ.TYPEN[t] && FQ.TYPEN[t].stufen.indexOf(stufe) >= 0; }), r)
+      .map(function (t) { return FQ.mische(FQ.kennungen(t, stufe), r); }).filter(function (t) { return t.length; });
+    var out = [], k = 0, letztes = "";
+    while (out.length < n && toepfe.some(function (t) { return t.length; })) {
+      var topf = toepfe[k++ % toepfe.length];
+      if (!topf.length) continue;
+      var w = 0;
+      while (w < topf.length - 1 && topf[w].split(".")[1] === letztes) w++;
+      var id = topf.splice(w, 1)[0];
+      out.push(id); letztes = id.split(".")[1];
+    }
+    return out;
+  };
+
+  /* ---------------------------------------------------------------- Aufgaben bauen */
+  function hoerStueck(key, text) {                                        // das ganze Stück mit seinen Blöcken
+    return { text: text || "Ganzes Stück", satz: function () { return FQ.satz(key); }, bloecke: function () { return FQ.bloecke(FQ.satz(key)).bloecke; } };
+  }
+  // Blöcke für die Anzeige: buchstabe und farbe gelten nach dem Auflösen, offen heißt sichtbar von Anfang an (etwa die Nummern der Akkorde),
+  // auf ersetzt beim Auflösen die Beschriftung eines Ausschnitts durch den Teil, aus dem er stammt
+  function auf(b) { return { buchstabe: b.buchstabe, farbe: b.farbe, name: b.name, schluss: b.schluss, rolle: b.rolle }; }
+  function hoerBlock(key, i, text) {                                      // ein einzelner Block als Ausschnitt
+    return { text: text, satz: function () { var s = FQ.satz(key), b = FQ.bloecke(s).bloecke[i]; return FQ.ausschnitt(s, b.von, b.bis); },
+      bloecke: function () { var s = FQ.satz(key), b = FQ.bloecke(s).bloecke[i], x = FQ.ausschnitt(s, b.von, b.bis); return [{ name: "?", buchstabe: "?", start: 0, takte: x.takte, farbe: 6, auf: auf(b) }]; } };
+  }
+  // Nummern 1 bis n für Kadenzen und Akkordfolgen; nach dem Auflösen stehen dort die Funktionen
+  var FFARBE = { T: 0, D: 1, D7: 1, S: 2, Dp: 3, Tp: 4, Sp: 5 };
+  function nummern(n, fkt) { var out = []; for (var k = 0; k < n; k++) out.push({ name: String(k + 1), buchstabe: String(k + 1), start: k, takte: 1, farbe: 6, offen: true, auf: fkt ? { buchstabe: fkt[k], farbe: FFARBE[fkt[k]] } : undefined }); return out; }
+  var KADENZ_FKT = { ganz: ["T", "S", "D7", "T"], halb: ["T", "S", "T", "D"], trug: ["T", "S", "D7", "Tp"], plagal: ["T", "Tp", "S", "T"] };
+  function optionen(liste) { return liste.map(function (x) { return { k: x[0], text: x[1] }; }); }
+  var PLAN_FORMEN = { "A B": "ab", "A B A": "aba", "A A B A": "aaba", "A B A C A": "rondo", "A B A C A D A": "kette", "A B A C A B A": "bogen", "A A B": "barform", "A A B C": "barform" };
+
+  FQ.aufgabe = function (id) {
+    var p = String(id).split("."), typ = p[0], r = FQ.zufall(FQ.hash(id)), a = { id: id, typ: typ, titel: (FQ.TYPEN[typ] || {}).name || "", art: "mc", hilfen: [] };
+    var key = p[1], s, info, b;
+    if (!FQ.TYPEN[typ]) return null;
+    if (typ === "gleich") {
+      s = FQ.satz(key); if (!s) return null;
+      info = FQ.bloecke(s); var i = +p[2], j = +p[3], b1 = info.bloecke[i], b2 = info.bloecke[j];
+      if (!b1 || !b2) return null;
+      var v = FQ.vergleich(s, b1, b2);
+      a.stueck = key; a.frage = "Zwei Teile erklingen nacheinander. Ist der zweite gleich, ähnlich oder anders?";
+      a.hoeren = [{ text: "Beide Teile", satz: function () { var t = FQ.satz(key), bb = FQ.bloecke(t).bloecke; return FQ.verbinde([FQ.ausschnitt(t, bb[i].von, bb[i].bis), FQ.ausschnitt(t, bb[j].von, bb[j].bis)], 1).satz; },
+        bloecke: function () { var t = FQ.satz(key), bb = FQ.bloecke(t).bloecke, l = FQ.verbinde([FQ.ausschnitt(t, bb[i].von, bb[i].bis), FQ.ausschnitt(t, bb[j].von, bb[j].bis)], 1).lage;
+          return [{ name: "1", buchstabe: "1", start: l[0].start, takte: l[0].takte, farbe: 6, offen: true, auf: auf(bb[i]) }, { name: "2", buchstabe: "2", start: l[1].start, takte: l[1].takte, farbe: 6, offen: true, auf: auf(bb[j]) }]; } },
+        hoerBlock(key, i, "Erster Teil"), hoerBlock(key, j, "Zweiter Teil")];
+      a.optionen = optionen([["gleich", "gleich"], ["aehnlich", "ähnlich: der Anfang gleich, dann etwas anders"], ["anders", "anders: ein neuer Teil"]]);
+      a.richtig = v;
+      a.erklaerung = v === "gleich" ? "Beide Teile sind gleich. Ein Teil, der wiederkommt, behält seinen Buchstaben, hier " + strichlos(b1.buchstabe) + "." :
+        v === "aehnlich" ? "Die Teile beginnen gleich, dann ändert sich etwas, oft der Schluss. So ein Teil bekommt einen Strich: " + strichlos(b1.buchstabe) + " und " + strichlos(b1.buchstabe) + PRIM + "." :
+        "Der zweite Teil ist neu. Er bekommt einen neuen Buchstaben, hier " + strichlos(b1.buchstabe) + " und " + strichlos(b2.buchstabe) + ".";
+      a.hilfen = ["Hör auf den Anfang der beiden Teile. Beginnen sie gleich?", "Hör jetzt auf das Ende. Hören beide Teile gleich auf?"];
+      a.loesungBloecke = [b1, b2];
+    }
+    else if (typ === "schluss2") {
+      s = FQ.satz(key); if (!s) return null;
+      b = FQ.bloecke(s).bloecke[+p[2]]; if (!b) return null;
+      var offen = b.schluss.art === "halb";
+      a.stueck = key; a.frage = "Wie klingt das Ende dieses Teils?";
+      a.hoeren = [hoerBlock(key, +p[2], "Teil anhören")];
+      a.optionen = optionen([["offen", "offen: es müsste weitergehen"], ["fertig", "fertig: das Stück könnte hier enden"]]);
+      a.richtig = offen ? "offen" : "fertig";
+      a.erklaerung = offen ? "Der Teil endet auf der Dominante, einem Halbschluss. Das klingt wie ein Komma oder eine Frage: Es geht noch weiter." :
+        "Der Teil endet mit einem Ganzschluss: Nach der Dominante kommt die Tonika, und die Melodie landet auf dem Grundton. Das klingt wie ein Punkt.";
+      a.hilfen = ["Sing den letzten Ton mit und halte ihn. Fühlt er sich wie ein Ende an?", "Stell dir vor, danach ist Stille. Fehlt etwas?"];
+      a.loesungBloecke = [b];
+    }
+    else if (typ === "form") {
+      s = FQ.satz(key); if (!s) return null;
+      var stufe = +p[2], wahl = FORMWAHL[stufe] || FORMWAHL[1], richtig = Object.keys(FORMSTUECKE).filter(function (k) { return FORMSTUECKE[k].indexOf(key) >= 0; })[0];
+      var nah = { rondo: ["kette", "bogen"], kette: ["rondo"], bogen: ["rondo"] };   // A B A C A ist auch ein kurzes Kettenrondo: diese Paare stehen nie zusammen zur Wahl
+      var andere = FQ.mische(wahl.filter(function (k) { return k !== richtig && (nah[richtig] || []).indexOf(k) < 0; }), r).slice(0, 3);
+      a.stueck = key; a.frage = "Hör das ganze Stück. Welche Form hat es?";
+      a.hoeren = [hoerStueck(key, "Ganzes Stück")];
+      a.optionen = FQ.mische([richtig].concat(andere), r).map(function (k) { return { k: k, text: FQ.FORMEN[k].name + (k === "song" ? "" : " (" + FQ.FORMEN[k].plan.replace(/ /g, "\u00a0") + ")") }; });
+      a.verdeckt = true;
+      a.richtig = richtig;
+      info = FQ.bloecke(s);
+      a.erklaerung = FQ.FORMEN[richtig].text + " Der Bauplan hier: " + FQ.plan(info.bloecke, stufe >= 2).join(" ") + ".";
+      a.hilfen = ["Merk dir den Anfang. Hebe die Hand, wenn er wiederkommt.", "Die Leiste zeigt jetzt, wo ein neuer Teil beginnt. Hör noch einmal und vergleiche die Teile."];
+      a.loesungBloecke = info.bloecke;
+    }
+    else if (typ === "bauplan") {
+      s = FQ.satz(key); if (!s) return null;
+      var st2 = +p[2], mit = st2 >= 2; info = FQ.bloecke(s);
+      var plan = FQ.plan(info.bloecke, mit), richtigP = plan.join(" ");
+      var pool = planVarianten(plan, mit, r), wahlP = [richtigP].concat(pool.slice(0, 3));
+      a.stueck = key; a.frage = "Hör das ganze Stück. Welcher Bauplan passt?";
+      a.hoeren = [hoerStueck(key, "Ganzes Stück")];
+      a.optionen = FQ.mische(wahlP, r).map(function (x) { return { k: x, text: x }; });
+      a.verdeckt = true;
+      a.richtig = richtigP;
+      var fname = PLAN_FORMEN[plan.map(strichlos).join(" ")];
+      a.erklaerung = "Der Bauplan heißt " + richtigP + "." + (fname ? " Das ist die Form " + FQ.FORMEN[fname].name + "." : "") + (mit && richtigP.indexOf(PRIM) >= 0 ? " Der Strich zeigt einen Teil, der zurückkommt und dabei etwas verändert ist." : "");
+      a.hilfen = ["Der erste Teil heißt immer A. Hör bei jedem weiteren Teil: Kenne ich ihn schon?", "Die Leiste zeigt jetzt, wo ein neuer Teil beginnt. Zähl die Teile und vergleiche sie mit A."];
+      a.loesungBloecke = info.bloecke;
+    }
+    else if (typ === "satz") {
+      s = FQ.satz(key); if (!s) return null;
+      info = FQ.bloecke(s);
+      var paar = periodenPaar(info.bloecke); if (!paar) return null;
+      var welche = +p[2], blk = info.bloecke[paar[welche]];
+      a.stueck = key; a.frage = "Diese Hälfte stammt aus einer Periode. Ist es der Vordersatz oder der Nachsatz?";
+      a.hoeren = [hoerBlock(key, paar[welche], "Hälfte anhören")];
+      a.optionen = optionen([["vorder", "Vordersatz: endet offen, wie eine Frage"], ["nach", "Nachsatz: schließt ab, wie eine Antwort"]]);
+      a.richtig = welche === 0 ? "vorder" : "nach";
+      a.erklaerung = welche === 0 ? "Das ist der Vordersatz. Er endet offen" + (blk.schluss.art === "halb" ? " mit einem Halbschluss auf der Dominante" : ", die Melodie landet nicht auf dem Grundton") + ". Der Nachsatz beginnt ähnlich und schließt mit einem Ganzschluss." :
+        "Das ist der Nachsatz. Er schließt mit einem Ganzschluss, die Melodie landet auf dem Grundton.";
+      a.hilfen = ["Hör nur auf den letzten Ton. Steht er fest, oder schwebt er?", "Sing danach den Grundton. Klingt der letzte Ton genauso?"];
+      a.loesungBloecke = [info.bloecke[paar[0]], info.bloecke[paar[1]]];
+    }
+    else if (typ === "periode") {
+      s = FQ.satz(key); if (!s) return null;
+      info = FQ.bloecke(s);
+      var pp = periodenPaar(info.bloecke); if (!pp) return null;
+      var enden = FQ.mische(["echt", "offen", "frage"], r);
+      a.stueck = key; a.frage = "Der Vordersatz endet offen. Welches Ende schließt die Periode ab?";
+      a.hoeren = [hoerBlock(key, pp[0], "Vordersatz")].concat(enden.map(function (e, n) {
+        return { text: "Ende " + (n + 1), satz: function () { return periodeEnde(key, e); }, bloecke: function () { var x = periodeEnde(key, e);
+          return [{ name: "Vordersatz", buchstabe: "V", start: 0, takte: x.vorTakte, farbe: 0, offen: true },
+            { name: "Ende " + (n + 1), buchstabe: String(n + 1), start: x.vorTakte, takte: x.takte - x.vorTakte, farbe: 6, offen: true,
+              auf: { buchstabe: String(n + 1), farbe: e === "echt" ? 2 : 3, name: e === "echt" ? "Nachsatz" : e === "offen" ? "Vordersatz noch einmal" : "endet auf der Dominante" } }]; } };
+      }));
+      a.optionen = enden.map(function (e, n) { return { k: e, text: "Ende " + (n + 1) }; });
+      a.richtig = "echt";
+      a.erklaerung = "Das passende Ende ist der Nachsatz mit einem Ganzschluss: Die Melodie landet auf dem Grundton. " +
+        "Eines der anderen Enden wiederholt den Vordersatz und bleibt deshalb offen, beim anderen hört die Melodie auf der Dominante auf.";
+      a.hilfen = ["Hör nacheinander alle drei Enden. Bei welchem bist du sicher, dass Schluss ist?", "Der Nachsatz beginnt oft wie der Vordersatz. Wichtig ist nur der Schluss."];
+      a.loesungBloecke = [info.bloecke[pp[0]], info.bloecke[pp[1]]];
+    }
+    else if (typ === "schluss4") {
+      var ton = key, kart = p[2], st4 = +p[3] || 3, arten = SCHLUSS4[st4] || SCHLUSS4[3];
+      if (!KADENZ[kart] || !TONARTEN.hasOwnProperty(ton)) return null;
+      a.frage = "Hör die vier Akkorde. Mit welchem Schluss endet die Kadenz?";
+      a.hoeren = [{ text: "Kadenz", satz: function () { return FQ.kadenzSatz(ton, kart); }, bloecke: function () { return nummern(4, KADENZ_FKT[kart]); } }];
+      a.optionen = arten.map(function (k) { return { k: k, text: FQ.SCHLUSS[k].name }; });
+      a.richtig = kart; a.tonart = TONNAME[ton];
+      a.erklaerung = FQ.SCHLUSS[kart].name + ": " + FQ.SCHLUSS[kart].text;
+      a.hilfen = ["Hör auf den letzten Akkord. Klingt er fertig, offen oder überraschend?", "Hör auf den Bass in den letzten beiden Akkorden. Springt er nach unten zum Grundton, steigt er einen Schritt, oder bleibt er stehen?"];
+    }
+    else if (typ === "folge") {
+      var ton2 = key, folge = (p[2] || "").replace(/-/g, " ");
+      if (FQ.FOLGEN.indexOf(folge) < 0 || !TONARTEN.hasOwnProperty(ton2)) return null;
+      var weit = FQ.FOLGEN.filter(function (f) { if (f === folge) return false; var x = f.split(" "), y = folge.split(" "), d = 0; x.forEach(function (q, k) { if (q.replace("7", "") !== y[k].replace("7", "")) d++; }); return d >= 2; });
+      a.frage = "Hör die vier Akkorde. Welche Folge von Funktionen ist es?";
+      a.hoeren = [{ text: "Akkordfolge", satz: function () { return FQ.folgeSatz(ton2, folge); }, bloecke: function () { return nummern(4, folge.split(" ")); } }];
+      a.optionen = FQ.mische([folge].concat(FQ.mische(weit, r).slice(0, 2)), r).map(function (f) { return { k: f, text: f }; });
+      a.richtig = folge; a.tonart = TONNAME[ton2];
+      a.erklaerung = "Die Folge heißt " + folge + ". T steht für die Tonika, S für die Subdominante, D für die Dominante, ein kleines p für die Parallele, also den Mollakkord eine kleine Terz tiefer.";
+      a.hilfen = ["Der erste Akkord ist immer die Tonika. Sing ihren Grundton und halte ihn leise mit.", "Die Dominante klingt gespannt und will zur Tonika. Die Subdominante klingt weicher, wie ein Schritt weg vom Zuhause."];
+    }
+    else if (typ === "mitlegen") {
+      s = FQ.satz(key); if (!s) return null;
+      info = FQ.bloecke(s);
+      var st3 = +p[2];
+      a.art = "mitlegen"; a.stueck = key; a.mitStrich = st3 >= 2;
+      a.frage = "Hör Teil für Teil. Ist der Teil neu, oder kennst du ihn schon? Leg so den Bauplan.";
+      a.bloeckeListe = info.bloecke.filter(function (x) { return !x.rahmen; });
+      a.richtig = FQ.plan(info.bloecke, a.mitStrich);
+      a.hoeren = [hoerStueck(key, "Ganzes Stück")];
+      a.teilHoeren = function (n) { var t = FQ.satz(key), bb = FQ.bloecke(t).bloecke.filter(function (x) { return !x.rahmen; })[n]; return FQ.ausschnitt(t, bb.von, bb.bis); };
+      a.erklaerung = "Der Bauplan heißt " + a.richtig.join(" ") + ".";
+      a.loesungBloecke = info.bloecke;
+    }
+    else if (typ === "legen") {
+      if (!FQ.FORMEN[key]) return null;
+      a.art = "legen"; a.ziel = key;
+      a.frage = "Bau diese Form aus den Bausteinen A, B, C und D: " + FQ.FORMEN[key].name + ". " + FQ.FORMEN[key].text;
+      a.richtig = FQ.FORMEN[key].plan.split(" ");
+      a.erklaerung = "Ein Bauplan dafür: " + FQ.FORMEN[key].plan + ".";
+      a.hilfen = ["Der erste Teil heißt immer A.", "Ein Beispiel: " + FQ.FORMEN[key].plan + "."];
+      a.hoeren = [];
+    }
+    else if (typ === "kadenz") {
+      if (!FQ.SCHLUSS[key]) return null;
+      a.art = "kadenz"; a.ziel = key;
+      a.frage = "Leg vier Akkorde in C-Dur. Die Folge beginnt mit C und endet mit einem " + FQ.SCHLUSS[key].name + ".";
+      a.richtig = null;
+      a.erklaerung = FQ.SCHLUSS[key].name + ": " + FQ.SCHLUSS[key].kurz + ".";
+      a.hilfen = ["Für den Schluss zählen nur die letzten beiden Akkorde.", "C ist die Tonika, F die Subdominante, G oder G7 die Dominante, Am die Parallele der Tonika."];
+      a.hoeren = [];
+    }
+    return a;
+  };
+
+  // Erste Periode eines Stücks: Indizes der Blöcke mit der Rolle Vordersatz und Nachsatz
+  function periodenPaar(bl) {
+    for (var i = 0; i + 1 < bl.length; i++) if (bl[i].rolle === "Vordersatz" && bl[i + 1].rolle === "Nachsatz") return [i, i + 1];
+    return null;
+  }
+  // Vordersatz und ein Ende: echt (der Nachsatz), offen (der Vordersatz noch einmal), frage (der Nachsatz, der auf der Dominante aufhört)
+  function periodeEnde(key, art) {
+    var s = FQ.satz(key), bl = FQ.bloecke(s).bloecke, pp = periodenPaar(bl), v = FQ.ausschnitt(s, bl[pp[0]].von, bl[pp[0]].bis), e = bl[pp[art === "offen" ? 0 : 1]];
+    var n = FQ.ausschnitt(s, e.von, e.bis);
+    if (art === "frage") macheOffen(s, n);
+    var x = FQ.verbinde([v, n], 0).satz;
+    if (n.versatz && n.takte > 1) {                                        // n beginnt mit einem Auftakttakt: er teilt sich den Takt mit dem Ende des Vordersatzes
+      var spt = SB.spt(s), vt = v.takte;
+      x.stimmen.forEach(function (st) { for (var q = 0; q < spt; q++) { var a1 = st.z[(vt - 1) * spt + q], a2 = st.z[vt * spt + q]; if (!a1 && a2) st.z[(vt - 1) * spt + q] = a2; } st.z.splice(vt * spt, spt); });
+      x.akk.splice(vt, 1); x.takte -= 1;
+    }
+    x.vorTakte = v.takte;
+    return x;
+  }
+  // Der letzte Takt endet auf der Dominante: die Melodie auf der Quinte des Dominantakkords oder der Sekunde, die Begleitung auf den nächsten Akkordtönen
+  function macheOffen(orig, n) {
+    var ton = SB.tonartDesSatzes(orig), spt = SB.spt(n), t = n.takte - 1, w = ton ? ton.wurzel : 0, dom = [(w + 7) % 12, (w + 11) % 12, (w + 2) % 12];
+    var akk = ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"][(w + 7) % 12];
+    n.akk[t] = akk;
+    n.stimmen.forEach(function (st) {
+      if (st.art === "r") return;
+      for (var q = t * spt; q < (t + 1) * spt; q++) {
+        var f = st.z[q]; if (!f) continue;
+        st.z[q] = f.map(function (p) { var best = p, d = 99; for (var k = -5; k <= 5; k++) if (dom.indexOf(((p + k) % 12 + 12) % 12) >= 0 && Math.abs(k) < d) { d = Math.abs(k); best = p + k; } return best; })
+          .filter(function (x, i, arr) { return arr.indexOf(x) === i; });
+      }
+    });
+    if (n.stimmen.some(function (st) { return st.zk; })) n.stimmen.forEach(function (st) { delete st.zk; });
+  }
+  FQ._periodeEnde = periodeEnde;
+
+  // Drei andere Baupläne zur Auswahl: einer mit einem Unterschied, einer mit mehr Unterschieden, einer mit einem Teil mehr oder weniger.
+  // Alle beginnen mit A, neue Buchstaben kommen der Reihe nach. Hat der richtige Plan einen Strich, steht derselbe Plan ohne Strich mit zur Wahl.
+  function plaene(laenge) {
+    var alle = [];
+    (function rek(prefix, max) {
+      if (prefix.length === laenge) { alle.push(prefix); return; }
+      for (var c = 0; c <= Math.min(max + 1, 4); c++) rek(prefix.concat("ABCDE".charAt(c)), Math.max(max, c));
+    })(["A"], 0);
+    return alle;
+  }
+  function planVarianten(plan, mitStrich, r) {
+    var n = plan.length, ohne = plan.map(strichlos), richtig = plan.join(" "), out = [];
+    function frei(x) { return x !== richtig && out.indexOf(x) < 0; }
+    if (mitStrich && ohne.join(" ") !== richtig) out.push(ohne.join(" "));
+    var gleich = FQ.mische(plaene(n), r).filter(function (x) { return x.join(" ") !== ohne.join(" "); }), abstand = function (x) { return x.filter(function (c, i) { return c !== ohne[i]; }).length; };
+    var nah = gleich.filter(function (x) { return abstand(x) === 1; }).map(function (x) { return x.join(" "); }).filter(frei)[0];
+    if (nah && out.length < 2) out.push(nah);
+    var weit = gleich.filter(function (x) { return abstand(x) >= 2; }).map(function (x) { return x.join(" "); }).filter(frei)[0];
+    if (weit && out.length < 2) out.push(weit);
+    var laenger = FQ.mische(plaene(n + (n <= 2 ? 1 : n > 5 || r() < 0.5 ? -1 : 1)), r).map(function (x) { return x.join(" "); }).filter(frei);   // nie ein Plan aus nur einem Teil
+    if (laenger.length) out.push(laenger.shift());
+    gleich.map(function (x) { return x.join(" "); }).filter(frei).concat(laenger.filter(frei)).forEach(function (x) { if (out.length < 3) out.push(x); });
+    return out.slice(0, 3);
+  }
+  FQ._planVarianten = planVarianten;
+
+  // Bewertung einer Antwort: mc vergleicht den Schlüssel, mitlegen vergleicht die normalisierten Pläne (A′ zählt bei Stufe 1 als A)
+  FQ.bewerte = function (a, antwort) {
+    if (a.art === "mc") return { ok: antwort === a.richtig };
+    if (a.art === "mitlegen") {
+      var soll = FQ.normalisiere(a.richtig.map(strichlos)), ist = FQ.normalisiere(antwort.map(strichlos)), proTeil = soll.map(function (x, i) { return ist[i] === x; });
+      var strich = a.mitStrich ? a.richtig.map(function (x, i) { return /′$/.test(x) === /′$/.test(antwort[i] || ""); }) : soll.map(function () { return true; });
+      return { ok: proTeil.every(Boolean), teile: proTeil, strich: strich };
+    }
+    if (a.art === "legen") return FQ.pruefeForm(antwort, a.ziel);
+    if (a.art === "kadenz") {
+      var sl = FQ.schlussVon(antwort), anfang = antwort[0] === "C";
+      return { ok: anfang && antwort.length === 4 && antwort.every(Boolean) && sl.art === a.ziel, schluss: sl, anfang: anfang };
+    }
+    return { ok: false };
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* Bezug zum neuen Thüringer Lehrplan (seit Beta 26, Ulis Wunsch vom 08.12.2026: an jedem Satz ein Hinweis auf den Lehrplan mit passendem Zitat).
    Quelle: Lehrplan für das Gymnasium Musik, Entwurf, Stand 13.08.2026 (Thüringer Ministerium für Bildung, Wissenschaft und Kultur).
    Die Zitate stehen im Wortlaut des Entwurfs. Aufzählungspunkte sind zu Kommas zusammengezogen, Auslassungen mit […] markiert.
@@ -13939,7 +14514,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Hören.</b> Im Fenster Form die Namen verdecken und den Satz abspielen. Die Klasse zeigt an, wann etwas wiederkehrt und wann etwas Neues beginnt.</li>" +
       "<li><b>Benennen.</b> Block für Block aufdecken. Gleiche Farbe heißt gleicher Teil. Erst jetzt fallen die Fachwörter.</li>" +
       "<li><b>Spielen.</b> Jede Gruppe übernimmt einen Formteil. Wer gerade nicht spielt, zeigt den Teil mit einer Buchstabenkarte an.</li>" +
-      "<li><b>Bauen.</b> Die Modellstücke lassen eine Lücke, einen Schluss oder ein Couplet. Die Klasse füllt sie und hört, ob die Form trägt.</li></ol>",
+      "<li><b>Bauen.</b> Die Modellstücke lassen eine Lücke, einen Schluss oder ein Couplet. Die Klasse füllt sie und hört, ob die Form trägt.</li></ol>" +
+      "<p>Mit „Raten“ im Fenster Form legt die Klasse den Bauplan selbst, bevor die Namen erscheinen. Mehr Übung bietet der Form’o’mat, eine eigene App zum Satzbaukasten: Aufgaben für die Klassen 5 bis 10 mit Tipps, ein Tafelspiel für zwei Teams und ein Hörblatt im PDF mit QR-Codes zu Hörstationen.</p>",
     tiefer: [
       ["Periode: Frage und Antwort", "<p>Eine Periode besteht aus zwei gleich langen Hälften, die gleich beginnen. Der Vordersatz endet offen, meist auf der Dominante. Der Nachsatz schließt auf dem Grundton. Viele Klassen beschreiben das als Frage und Antwort.</p><ul>" +
         "<li>Den Vordersatz spielen und auf dem letzten Ton stehen bleiben. „Ist das Stück zu Ende?“</li>" +
@@ -13959,7 +14535,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       ["Wo das Schema an Grenzen kommt", "<p>Matthias Schwabe berichtet von einer Gruppe, der er die Rondoform vorgab. Die einzelnen Teile gelangen, als Ganzes wirkten sie nicht, weil musikalisch nichts die Rückkehr des Anfangs begründete. " +
         "Eine Form trage erst, wenn sie „in ihrer Folgerichtigkeit überzeugt“ (Schwabe 2019, S. 124).</p>" +
         "<p>Für den Unterricht folgt daraus: nach dem Bauen hören. Führt das Couplet zum Refrain zurück? Ein offener Schluss am Ende des Couplets hilft, ebenso ein gemeinsames Zeichen vor dem Einsatz.</p>"]],
-    tun: [["Fenster Form öffnen", "form"], ["Periode zum Weiterbauen", "bsp:Periode zum Weiterbauen"], ["Schlüsse im Vergleich", "bsp:Schlüsse im Vergleich"],
+    tun: [["Fenster Form öffnen", "form"], ["Form’o’mat öffnen", "fom"], ["Periode zum Weiterbauen", "bsp:Periode zum Weiterbauen"], ["Schlüsse im Vergleich", "bsp:Schlüsse im Vergleich"],
       ["Rondo zum Weiterbauen", "bsp:Rondo zum Weiterbauen"], ["Thema Form erkennen (Anleitung)", "thema:anleitung:formbild"]],
     quellen: ["lp", "bw", "hr", "ev", "sw"]
   };
@@ -15956,6 +16532,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (code === "ablauf") { U.zeige("bauen"); U.ablaufDialog(); }
     else if (code === "trans") { U.zeige("bauen"); U.transDialog(); }
     else if (code === "form") { U.zeige("bauen"); U.formDialog(); }      // seit Beta 34: Fenster Form
+    else if (code === "fom") { var w = window.open("https://ufrefat-svg.github.io/efmu12/formomat.html", "_blank", "noopener"); if (!w) U.toast("Der Browser hat das neue Fenster gesperrt. Die Adresse: ufrefat-svg.github.io/efmu12/formomat.html"); }   // seit Beta 35: Form’o’mat
     else if (code === "start") U.zeige("start");
     else if (code === "import") U.importDialog();
     else if (code === "tafel") U.tafel(true);
@@ -19401,10 +19978,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
      Zeigt, was SB.formbild aus Formteilen, Ablauf und Akkorden liest: die Teile als farbige Blöcke in der Breite ihrer Takte, gleiche Buchstaben in
      gleicher Farbe, darunter Rolle (Refrain, Vordersatz) und Schluss (Halbschluss, Ganzschluss). Zum Hören lassen sich die Namen verdecken.
      Ein Tipp auf einen Block spielt ihn, mit „Schleife“ im Kreis. */
-  var formStand = { verdeckt: false, auf: {}, zeige: "akk", titel: "" };
+  // raten (seit Beta 35, mit dem Form’o’mat): Bei verdeckten Namen gibt die Klasse jedem Teil einen Buchstaben, „Prüfen“ vergleicht den Bauplan
+  var formStand = { verdeckt: false, auf: {}, zeige: "akk", titel: "", raten: false, tipp: {}, geprueft: null };
+  var FOM_LINK = "https://ufrefat-svg.github.io/efmu12/formomat.html";
   function formDialog(ersetzt) {
     var s = Z.satz, f = SB.formbild(s), ton = f.tonartName ? f.tonart : null, per = {};
-    if (formStand.titel !== s.titel) { formStand.auf = {}; formStand.verdeckt = false; formStand.titel = s.titel; }
+    if (formStand.titel !== s.titel) { formStand.auf = {}; formStand.verdeckt = false; formStand.titel = s.titel; formStand.raten = false; formStand.tipp = {}; formStand.geprueft = null; }
     if (!ton && formStand.zeige !== "akk") formStand.zeige = "akk";
     f.perioden.forEach(function (p) { per[p[0]] = "auf"; per[p[1]] = "zu"; });
     function block(tl, i) {
@@ -19426,29 +20005,56 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }).join("");
     function wahl(w, name, aus) { return '<button type="button" class="btn klein" data-fz="' + w + '" aria-pressed="' + (formStand.zeige === w) + '"' + (aus ? ' disabled title="Dafür braucht die App eine sichere Tonart"' : "") + ">" + name + "</button>"; }
     var kopf = '<p class="fb-form">' + (formStand.verdeckt ? "<b>Hören und erkennen</b>" : (f.form.name ? "<b>" + esc(f.form.name) + "</b>" : "<b>Form</b>") + (f.benannt ? " <span>" + esc(f.buchstaben) + "</span>" : "")) + "</p>" +
-      (formStand.verdeckt ? '<p class="klein">Die Namen sind verdeckt. Spielen Sie den Satz ab: Welcher Teil kehrt wieder, wo klingt etwas Neues? Ein Tipp deckt einen Teil auf.</p>' :
+      (formStand.verdeckt && formStand.raten ? '<p class="klein">Ein Tipp auf einen Teil spielt ihn. Geben Sie unter „Ihr Bauplan“ jedem Teil einen Buchstaben: gleiche Musik, gleicher Buchstabe. Dann prüfen.</p>' :
+        formStand.verdeckt ? '<p class="klein">Die Namen sind verdeckt. Spielen Sie den Satz ab: Welcher Teil kehrt wieder, wo klingt etwas Neues? Ein Tipp deckt einen Teil auf. Mit „Raten“ legt die Klasse den Bauplan selbst.</p>' :
         (f.form.text ? "<p>" + esc(f.form.text) + "</p>" : "") + (f.perioden.length && f.form.name !== "Periode" ? '<p class="klein">Die Klammer zeigt eine Periode: Der Vordersatz endet offen, der Nachsatz schließt auf dem Grundton.</p>' : "") +
         (ton ? '<p class="klein">Tonart ' + esc(f.tonartName) + ", aus den Akkorden gelesen" + (f.erkannt ? ". Die Akkorde hat die App aus den Tönen erkannt, prüfen Sie die Schlüsse am Stück" : "") + ".</p>" :
           f.benannt && f.tonart ? '<p class="klein">Schlüsse nennt die App hier nicht: ' + (/Songform/.test(f.form.name) || f.form.name === "Blues-Schema" ? "In Songs und im Blues kreisen die Akkorde meist." : "Die Tonart lässt sich aus den Akkorden nicht sicher lesen.") + "</p>" : ""));
-    var html = '<div class="fb-kopf">' + kopf + "</div>" + '<div class="fb-band" id="fb-band">' + band + "</div>" +
+    var raten = formStand.verdeckt && formStand.raten, gp = formStand.geprueft;
+    var ratenZeile = !raten ? "" : '<div class="fb-ratenzeile" id="fb-ratenzeile" role="group" aria-label="Ihr Bauplan"><span class="lbl">Ihr Bauplan</span>' + f.teile.map(function (tl, i) {
+      var x = formStand.tipp[i] || "?";
+      return '<button type="button" class="fb-tipp' + (gp ? (gp.teile[i] ? " ok" : " nein") : "") + '" data-tipp="' + i + '" aria-label="Teil ' + (i + 1) + ": " + (x === "?" ? "noch kein Buchstabe" : x) + '">' + x + "</button>";
+    }).join("") + '<button type="button" class="btn klein stark" id="fb-pruef">Prüfen</button>' + (gp ? '<span class="fb-ergebnis">' + esc(gp.text) + "</span>" : "") + "</div>";
+    var html = '<div class="fb-kopf">' + kopf + "</div>" + '<div class="fb-band" id="fb-band">' + band + "</div>" + ratenZeile +
       '<div class="fb-wahl"><button type="button" class="btn klein" id="fb-verdeckt" aria-pressed="' + formStand.verdeckt + '"' + (f.benannt ? "" : " disabled") + ">Namen verdecken</button>" +
+      (formStand.verdeckt ? '<button type="button" class="btn klein" id="fb-raten" aria-pressed="' + formStand.raten + '" title="Jedem Teil einen Buchstaben geben und prüfen">Raten</button>' : "") +
       (zeilen ? '<span class="luecke"></span><span class="lbl" id="fb-zl">Akkorde zeigen als</span><span class="mit-wahl" role="group" aria-labelledby="fb-zl">' + wahl("akk", "Namen") + wahl("stufe", "Stufen", !ton) + wahl("fkt", "Funktionen", !ton) + "</span>" : "") + "</div>" +
       (zeilen && !formStand.verdeckt ? '<div class="fb-akk" id="fb-akk">' + zeilen + "</div>" +
         (formStand.zeige === "fkt" ? '<p class="klein">T Tonika, S Subdominante, D Dominante. Ein kleines p steht für die Parallele, etwa Tp. In Moll stehen t und s klein.</p>' :
           formStand.zeige === "stufe" ? '<p class="klein">Die Stufe zählt vom Grundton der Tonart: I ist die Tonika, IV die Subdominante, V die Dominante.</p>' : "") : "") +
       '<p class="klein">Ein Tipp auf einen Teil spielt ab dieser Stelle. Mit „Schleife“ wiederholt sich der Teil, bis Sie anhalten.</p>' +
-      '<div class="aktionen">' + knopf("fb-ablauf", "Ablauf ändern") + knopf("fb-halt", "Anhalten") + knopf("fb-ok", "Fertig", "akzent") + "</div>";
+      '<div class="aktionen">' + knopf("fb-ablauf", "Ablauf ändern") + knopf("fb-halt", "Anhalten") +
+      '<a class="btn" href="' + FOM_LINK + '" target="_blank" rel="noopener" title="Formen hören, erkennen und bauen: Aufgaben für Klasse 5 bis 10, Tafelspiel und Hörblatt">Im Form’o’mat üben</a>' + knopf("fb-ok", "Fertig", "akzent") + "</div>";
     var d = dialog("Form", html, "breit formbild", { wieder: formDialog, ersetzt: ersetzt === true });
     function neu() { var q = ".dlg.formbild .inhalt", alt = document.querySelector(q), roll = alt ? alt.scrollTop : 0; d.zu(); formDialog(true); var el = document.querySelector(q); if (el) el.scrollTop = roll; }
     $("fb-band").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest(".fb-teil") : null;
       if (!b) return;
       var idx = +at(b, "data-i"), tl = f.teile[idx];
-      if (formStand.verdeckt && !formStand.auf[idx]) { formStand.auf[idx] = true; neu(); return; }
+      if (formStand.verdeckt && !formStand.raten && !formStand.auf[idx]) { formStand.auf[idx] = true; neu(); return; }
       Z.ab = SB.ablauf(Z.satz);
       player.start(tl.von, Z.ab.gesetzt ? tl.start : undefined, true);
     });
-    $("fb-verdeckt").addEventListener("click", function () { formStand.verdeckt = !formStand.verdeckt; formStand.auf = {}; neu(); });
+    $("fb-verdeckt").addEventListener("click", function () { formStand.verdeckt = !formStand.verdeckt; formStand.auf = {}; formStand.raten = false; formStand.tipp = {}; formStand.geprueft = null; neu(); });
+    if ($("fb-raten")) $("fb-raten").addEventListener("click", function () { formStand.raten = !formStand.raten; formStand.tipp = {}; formStand.geprueft = null; formStand.auf = {}; neu(); });
+    if ($("fb-ratenzeile")) $("fb-ratenzeile").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-tipp")) {                                   // Buchstaben der Reihe nach: ?, A, B, C … bis zu so vielen wie Teile
+        var i = +at(b, "data-tipp"), folge = ["?"].concat("ABCDEFGH".slice(0, Math.min(8, f.teile.length)).split("")), jetzt = formStand.tipp[i] || "?";
+        formStand.tipp[i] = folge[(folge.indexOf(jetzt) + 1) % folge.length]; formStand.geprueft = null; neu(); return;
+      }
+      if (b.id === "fb-pruef") {
+        var tipps = f.teile.map(function (tl, k) { return formStand.tipp[k] || "?"; });
+        if (tipps.indexOf("?") >= 0) { toast("Geben Sie zuerst jedem Teil einen Buchstaben."); return; }
+        // gleiche Klasse heißt gleicher Teil: Buchstaben aus dem Namen ohne Strich, sonst der ganze Name (Refrain, Strophe 1)
+        var soll = SB.FQ.normalisiere(f.teile.map(function (tl) { return /^[a-h]$/.test(tl.basis) ? tl.basis.toUpperCase() : String(tl.anzeige || tl.name || "?").toLowerCase(); })),
+          ist = SB.FQ.normalisiere(tipps), proTeil = soll.map(function (x, k) { return x === ist[k]; }), n = proTeil.filter(Boolean).length;
+        formStand.geprueft = { teile: proTeil, text: n === soll.length ? "Alles richtig." + (f.form.name ? " Die Form: " + f.form.name + "." : "") : n + " von " + soll.length + " Teilen stimmen." };
+        f.teile.forEach(function (tl, k) { formStand.auf[k] = true; });
+        neu();
+      }
+    });
     alle("[data-fz]", d.el).forEach(function (b) { b.addEventListener("click", function () { formStand.zeige = at(b, "data-fz"); neu(); }); });
     $("fb-ablauf").addEventListener("click", function () { d.zu(); ablaufDialog(); });
     $("fb-halt").addEventListener("click", function () { if (player.aktiv) player.stop(); });
