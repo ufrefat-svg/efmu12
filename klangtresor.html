@@ -600,6 +600,96 @@ table.obstab td { height: 16mm; } table.obstab td:last-child, table.obstab th:la
 .pmg .osvg svg { width: 100% !important; height: auto !important; max-height: 18mm; }
 .pmg-h { margin: 0 0 0.5mm; font-size: 10pt; } .pmg-h b { color: #23264F !important; }
 .pmg-o { display: flex !important; flex-wrap: wrap; gap: 0.5mm 3.5mm; font-size: 9.5pt; margin: 1mm 0 0; }
+
+/* ---------- Eigene Abenteuer, Anpassen, Baukasten, Werkstatt ---------- */
+.ownlib { margin-top: 1.6rem; padding-top: 1rem; border-top: 2px dashed #E2D8C3 !important; }
+.libtools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0 1rem; }
+.ownbadge { display: inline-block; margin: 0.2rem 0.3rem 0 0; padding: 0.15em 0.6em; border-radius: 999px; font-size: 0.78rem; font-weight: 900; background: #E7E8F7 !important; color: #2B2E8C !important; border: 1px solid #C9CBEB !important; }
+.pathcard.gift { border-style: dashed !important; background: #FFFBEF !important; } .pathcard.gift .pc-id { background: #B08A2E !important; }
+.instrline { font-weight: 700; color: #5E6288 !important; }
+.fhint { margin: -0.2rem 0 0.6rem; font-size: 0.86rem; font-weight: 600; color: #5E6288 !important; }
+.warnline { display: block; margin-top: 0.2rem; font-size: 0.82rem; font-weight: 700; color: #8A4A00 !important; }
+.field textarea { min-height: 70px; padding: 0.5em 0.8em; border-radius: 12px; border: 1.5px solid #D9CFBA !important; background: #FFFFFF !important; resize: vertical; font-weight: 500; line-height: 1.4; }
+.field input:focus, .field select:focus, .field textarea:focus, .anpf input:focus, .anpf textarea:focus { outline: 3px solid #FFD166 !important; outline-offset: 1px; }
+label.ck { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.35rem 0; font-weight: 600; cursor: pointer; }
+label.ck input { width: 22px; height: 22px; flex: none; margin-top: 0.1rem; accent-color: #2B2E8C; }
+.radios { display: grid; gap: 0.2rem; margin: 0.4rem 0 0.6rem; }
+.anp-list { display: grid; gap: 0.6rem; margin: 0.6rem 0; }
+.anp-paths { display: grid; gap: 0.2rem; margin: 0.4rem 0; }
+.anp-head h2 { margin-top: 0; }
+details.anpg { border: 1.5px solid #E2D8C3 !important; border-radius: 14px; margin: 0.6rem 0; background: #FFFFFF !important; }
+details.anpg > summary { cursor: pointer; padding: 0.7rem 0.9rem; font-weight: 900; list-style-position: inside; }
+details.anpg[open] > summary { border-bottom: 1px solid #F0E8D6 !important; }
+.anpg-b { padding: 0.3rem 0.9rem 0.8rem; }
+.anpf { position: relative; margin: 0.7rem 0; padding: 0.5rem 0.6rem; border-radius: 12px; border: 1.5px solid transparent !important; }
+.anpf.changed { border-color: #FFD166 !important; background: #FFFBEF !important; }
+.anpf label { display: block; font-weight: 800; margin-bottom: 0.25rem; }
+.anpf input, .anpf textarea { width: 100%; min-height: 44px; padding: 0.45em 0.7em; border-radius: 10px; border: 1.5px solid #D9CFBA !important; background: #FFFFFF !important; line-height: 1.4; }
+.anpf .anp-rs { margin-top: 0.4rem; }
+.chg { display: inline-block; margin-left: 0.3rem; padding: 0.05em 0.5em; border-radius: 999px; font-size: 0.74rem; font-weight: 900; background: #FFD166 !important; color: #23264F !important; }
+.chg[hidden], .anp-rs[hidden] { display: none !important; }
+.builder .b-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.8rem; margin: 0.4rem 0 1rem; }
+.builder .b-head h1 { margin: 0.1em 0; }
+.b-grid { display: grid; grid-template-columns: 230px 1fr; gap: 1rem; align-items: start; }
+.b-nav { display: grid; gap: 0.3rem; position: sticky; top: 74px; }
+.bstep { display: flex; align-items: center; gap: 0.5rem; text-align: left; min-height: 42px; padding: 0.35em 0.8em; border-radius: 10px; border: 1.5px solid #E2D8C3 !important; background: #FFFFFF !important; font-weight: 800; }
+.bstep.on { background: #23264F !important; border-color: #23264F !important; color: #FFFFFF !important; }
+.bdot { width: 11px; height: 11px; flex: none; border-radius: 50%; background: #2D7A4B !important; }
+.bstep.warn .bdot { background: #E8A317 !important; } .bstep.err .bdot { background: #C1502E !important; }
+.b-body h2 { margin-top: 0.2rem; }
+.issues { display: grid; gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+.iss { margin: 0; padding: 0.45rem 0.7rem; border-radius: 10px; font-weight: 700; font-size: 0.92rem; }
+.iss.err { background: #FBE3D9 !important; color: #6E2410 !important; border: 1.5px solid #E9A68D !important; }
+.iss.warn { background: #FFF4D6 !important; color: #5C4300 !important; border: 1.5px solid #F0D38A !important; }
+.iss svg.inl { width: 1em; height: 1em; vertical-align: -0.12em; }
+.scenepick { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.scenebtn { display: grid; gap: 0.2rem; padding: 0.3rem; border-radius: 12px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; font-weight: 800; font-size: 0.82rem; }
+.scenebtn svg { width: 100%; height: auto; border-radius: 8px; }
+.scenebtn.on { border-color: #2B2E8C !important; box-shadow: 0 0 0 3px #C9CBEB; }
+.lplist { max-height: 340px; overflow: auto; border: 1.5px solid #E2D8C3 !important; border-radius: 12px; padding: 0.3rem 0.7rem; margin: 0.4rem 0 0.6rem; background: #FFFFFF !important; }
+.tplpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.tplb { display: grid; gap: 0.2rem; justify-items: start; text-align: left; padding: 0.6rem 0.7rem; border-radius: 12px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; }
+.tplb span { font-size: 0.82rem; font-weight: 600; color: #5E6288 !important; }
+.tplb.on { border-color: #2B2E8C !important; background: #EEEFFA !important; }
+.oprow, .rowbox { border: 1.5px solid #E2D8C3 !important; border-radius: 12px; padding: 0.4rem 0.7rem 0.6rem; margin: 0.5rem 0; background: #FFFDF8 !important; }
+.opbtns { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+.rowline { display: flex; align-items: flex-end; gap: 0.5rem; } .rowline .field { flex: 1; }
+.rowline > .btn { margin-bottom: 0.6rem; }
+.okck { font-weight: 900 !important; }
+.clippick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; } .clippick .field { flex: 1 1 220px; } .clippick .play { margin-bottom: 0.6rem; }
+.notespick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0.6rem; }
+.np-l { font-weight: 800; min-width: 7em; }
+.np-prev { max-width: 100%; background: #FFFFFF !important; border-radius: 10px; }
+.np-prev svg { max-height: 120px; }
+.sheet-prev { padding: 0.8rem 1rem; border-radius: 12px; border: 1.5px dashed #D9CFBA !important; background: #FFFDF8 !important; line-height: 1.6; }
+.chkgroup { margin: 0.6rem 0 1rem; }
+.bclip .ht .field { margin: 0; }
+.ni-staff { min-height: 110px; padding: 0.4rem; border-radius: 12px; border: 1.5px solid #E2D8C3 !important; background: #FFFFFF !important; margin-bottom: 0.6rem; }
+.ni-durs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.nkbd { overflow-x: auto; margin: 0.4rem 0; touch-action: manipulation; }
+.nkbd .key { cursor: pointer; }
+.ni-clip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 0.6rem; }
+.cta-row.left { justify-content: flex-start; }
+.werk h1 { margin: 0.1em 0 0.5em; }
+.wsteps { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+.wsteps li { display: flex; align-items: center; gap: 0.4rem; padding: 0.3em 0.8em 0.3em 0.35em; border-radius: 999px; border: 1.5px solid #E2D8C3 !important; background: #FFFFFF !important; font-weight: 800; font-size: 0.9rem; }
+.wsteps li span { width: 1.7em; height: 1.7em; border-radius: 50%; display: grid; place-items: center; background: #E2D8C3 !important; color: #23264F !important; font-weight: 900; }
+.wsteps li.on { border-color: #23264F !important; } .wsteps li.on span { background: #23264F !important; color: #FFFFFF !important; }
+ol.plain { padding-left: 1.3em; line-height: 1.5; }
+.fbcard { border-color: #FFD166 !important; background: #FFFBEF !important; }
+.fbitem + .fbitem { border-top: 1px solid #F0E8D6 !important; margin-top: 0.6rem; padding-top: 0.6rem; }
+ul.fbq { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.2rem; }
+ul.fbq li { display: flex; justify-content: space-between; gap: 0.6rem; }
+.fbv { padding: 0 0.6em; border-radius: 999px; } .fbv.v2 { background: #DDF1E3 !important; color: #1E5434 !important; } .fbv.v1 { background: #FFF4D6 !important; color: #5C4300 !important; } .fbv.v0 { background: #FBE3D9 !important; color: #6E2410 !important; }
+.fbrow { margin: 0.5rem 0 0.8rem; } .fbrow p { margin: 0 0 0.3rem; }
+.seggroup { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.codebox { width: 100%; padding: 0.6em; border-radius: 12px; border: 1.5px solid #D9CFBA !important; background: #FFFDF8 !important; font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; word-break: break-all; }
+.mrgrow select { min-height: 44px; border-radius: 10px; border: 1.5px solid #D9CFBA !important; background: #FFFFFF !important; padding: 0 0.6em; }
+@media (max-width: 860px) { .b-grid { grid-template-columns: 1fr; } .b-nav { position: static; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+@media print { .ownlib, .builder, .werk { display: none !important; } }
+.issues:empty { display: none; }
+.hrow .ht small { display: block; font-weight: 600; font-size: 0.82rem; color: #5E6288 !important; }
+details.opmore { margin: 0.2rem 0 0.4rem; } details.opmore > summary { cursor: pointer; font-weight: 800; font-size: 0.9rem; color: #2B2E8C !important; padding: 0.3rem 0; }
 </style>
 </head>
 <body>
@@ -1090,6 +1180,7 @@ const Player = {
   cur: null,
   play(id, def, o) {
     o = o || {}; this.stop();
+    if (def && def.rec) return playRec(id, def, o);
     if (!Snd.ensure()) { toast('Hier gibt es keinen Ton.', 'bad'); return 0; }
     const c = def.tracks && def.bpm && def.tracks[0] && def.tracks[0].seq ? def : compileClip(def);
     Snd.bus(); const t0 = Snd.now() + 0.08 + (c.count ? c.count * 60 / c.bpm : 0);
@@ -1651,7 +1742,7 @@ function lpCite(id) { const r = LP[id]; return r ? `${r.lp === 'LP26' ? 'LP 2026
 const DID_META = {
   titel: ['Klangtresor', 'Escape-Spiele im Musikunterricht'],
   untertitel: 'Was das Format leisten kann, wo seine Grenzen liegen und wie die Stunde gelingt',
-  tagline: 'Grundlagen · Konstruktionsprinzip · Einbettung · Durchführung · Auswertung · Grenzen',
+  tagline: 'Grundlagen · Konstruktionsprinzip · Einbettung · Durchführung · Auswertung · Selbst bauen · Grenzen',
   leitgedanke: 'Ein Escape-Spiel motiviert fast immer. Gelernt wird erst, wenn die Musik selbst der Schlüssel ist und die Klasse das Erlebte anschließend sichert.'
 };
 const DID_BLOCKS = [
@@ -1811,22 +1902,39 @@ const DID_BLOCKS = [
   ['bullets', ['**Gestufte Hilfen** führen auf unterschiedlichen Wegen zur gleichen Lösung: Denkanstoß, Strategie, Lösung.', '**Wege in freier Reihenfolge:** Die Gruppe beginnt dort, wo sie sich sicher fühlt.', '**Rollen** geben auch Lernenden mit wenig Deutsch oder mit Förderbedarf eine tragende Aufgabe, etwa das Bedienen des Geräts, das Sammeln der Karten oder das Notieren (vgl. Scheller 2022, S. 26).', '**Einfache Sprache:** Die Texte für Lernende sind kurz gehalten, die Fachwörter stehen auf den Wissenskarten.', '**Profi-Siegel:** Schnelle Gruppen erfinden etwas Eigenes und bekommen dafür ein Siegel.']],
   ['para', 'Für Lernende mit Hörbeeinträchtigung empfiehlt der Arbeitskreis Unterricht des BDH sprachlich angepasstes Material, Piktogramme, Nebenräume, eine Lärmampel und vorab vereinbarte Regeln (Schneider, Schulz & Schwartz 2023, S. 3). In Klangtresor laufen die Noten beim Hören mit, viele Schlösser lassen sich auch lesend lösen, und die Klangprobe funktioniert mit Körperinstrumenten. Reine Höraufgaben bleiben eine Hürde. Planen Sie dafür Kopfhörer, einen ruhigen Platz und eine Aufgabenteilung in der Gruppe ein.'],
 
-  ['h1', '9 Grenzen und offene Fragen', 'Grenzen'],
-  ['bullets', ['**Nicht erprobt:** Die Abenteuer sind technisch geprüft, aber noch nicht mit Lerngruppen gespielt. Zeiten und Schwierigkeit sind Schätzungen. Ob die drei Wege gleich schwer sind, zeigt erst die Erprobung.', '**Einmal spielbar:** Wie jedes Escape-Spiel ist ein Abenteuer verbraucht, wenn die Lösungen bekannt sind (Scheller 2022, S. 6).', '**Synthetische Klänge:** Alle Hörbeispiele entstehen im Browser. Für den Höreindruck des Originals ergänzen Sie eine Aufnahme.', '**Raten:** Rückmeldungen ohne Lösung und die Hör-Pause bremsen das Ausprobieren. Verhindern können sie es nicht.', '**Zeitdruck:** Er spornt manche an und blockiert andere. Für jüngere Klassen empfiehlt sich der Entdeckermodus ohne Uhr.', '**Beteiligung:** In Gruppen ab fünf Personen bleibt leicht jemand ohne Aufgabe (Scheller 2022, S. 26).']],
+  ['h1', '9 Anpassen, selbst bauen, Werkstatt', 'Selbst bauen'],
+  ['para', 'Klangtresor lässt sich auf drei Stufen an die eigene Klasse anpassen. Alle drei liegen nur auf dem Gerät und lassen sich als Datei sichern und an Kolleg:innen weitergeben. Eigene Aufnahmen stecken mit in der Datei. Die Lernenden brauchen dafür kein Konto.'],
+  ['table3', [
+    ['Stufe', 'Was sich ändern lässt', 'Wo'],
+    ['Eigene Fassung', 'Texte, Hilfen, Wissenskarten, Merkblatt und Klangprobe eines vorhandenen Abenteuers; Wege weglassen; Instrumente des Raums; eigene Aufnahmen statt Klangsynthese. Die Rätsel bleiben gleich.', 'Für Lehrkräfte, Reiter „Anpassen“'],
+    ['Baukasten', 'Ein ganzes Abenteuer mit Einstieg, drei Wegen, Tresor, Merkblatt, Klangprobe und Auswertung. Sechs Rätselarten: Auswahl, Reihenfolge, Zuordnen, Notenwort, Klaviatur, Zahlencode. Hörbeispiele als eingegebene Melodie, eigene Aufnahme oder aus einem vorhandenen Abenteuer.', 'Bibliothek, „Eigenes Abenteuer bauen“'],
+    ['Werkstatt', 'Eine Gruppe baut ein Schloss für eine andere Gruppe, lässt es testen, verbessert es und gibt es als Code oder Datei ab. Die Lehrkraft setzt Schlösser aus der Werkstatt in ein eigenes Abenteuer ein.', 'Bibliothek, „Werkstatt“, ohne PIN']
+  ]],
+  ['para', 'Der Baukasten prüft beim Schreiben mit. Rot markiert er, was ein sinnvolles Spiel verhindert, etwa ein Schloss ohne Musik, bei dem nur geraten werden kann. Gelb markiert er Empfehlungen, etwa einen Merksatz ohne das Fachwort oder einen Auftrag, der die Lösung verrät. Jedes Schloss lässt sich einzeln ausprobieren. Ersetzen Sie in einer eigenen Fassung ein Hörbeispiel, das zu einem Rätsel gehört, nur durch eine Aufnahme mit derselben Musik in Ausschnitt, Tonart und Tempo. Sonst stimmt die Lösung nicht mehr.'],
+  ['h2', '9.1 Die Werkstatt als Sicherung'],
+  ['para', 'Wer ein Schloss baut, muss die Sache selbst durchdringen. Die Gruppe wählt eine Rätselart, die zum Fachbegriff passt, schreibt einen Hörauftrag, der nichts verrät, formuliert drei Hilfen von Denkanstoß bis Lösung und eine Wissenskarte mit Merksatz. Das ICAP-Modell ordnet solche erzeugenden Tätigkeiten der konstruktiven Ebene zu. Sie gehen über das bloße Bearbeiten einer vorgegebenen Aufgabe hinaus und gehen nach dem Modell mit größerem Lernzuwachs einher (Chi & Wylie 2014). Eine Übersicht über Trainingsstudien zum Selbststellen von Fragen fand positive Wirkungen auf das Verstehen von Texten (Rosenshine, Meister & Chapman 1996). Ob sich das auf das Bauen musikalischer Rätsel übertragen lässt, ist nicht untersucht.'],
+  ['para', 'Die Werkstatt folgt deshalb einem festen Ablauf: bauen, selbst ausprobieren, von einer anderen Gruppe testen lassen, Rückmeldung lesen, verbessern, abgeben. Die Testgruppe beantwortet drei Fragen. War der Auftrag klar? Musste man genau hinhören oder Noten lesen? Hat die Wissenskarte etwas erklärt? Die zweite Frage ist der Prüfstein aus Kapitel 3: Ein Schloss, das sich ohne Musik öffnen lässt, trainiert kein Musikverstehen.'],
+  ['stolper', 'Basteln statt Musik', ['Gruppen verlieren sich leicht in Geschichte und Gestaltung. Geben Sie eine Zeit vor und fragen Sie bei jedem Rundgang: Woran hört man die Lösung? Der Baukasten warnt bei einem Schloss ohne Hörbeispiel oder Noten.']],
+  ['merksatz', ['Ein gutes Schloss aus der Werkstatt öffnet sich nur, wenn man genau hinhört. Diese Frage gehört in jede Rückmeldung.'], 'Werkstatt'],
+
+  ['h1', '10 Grenzen und offene Fragen', 'Grenzen'],
+  ['bullets', ['**Nicht erprobt:** Die Abenteuer sind technisch geprüft, aber noch nicht mit Lerngruppen gespielt. Zeiten und Schwierigkeit sind Schätzungen. Ob die drei Wege gleich schwer sind, zeigt erst die Erprobung.', '**Einmal spielbar:** Wie jedes Escape-Spiel ist ein Abenteuer verbraucht, wenn die Lösungen bekannt sind (Scheller 2022, S. 6).', '**Synthetische Klänge:** Die Hörbeispiele entstehen im Browser. In einer eigenen Fassung lassen sie sich durch Aufnahmen ersetzen, die Sie im Unterricht nutzen dürfen.', '**Eigene Abenteuer ungeprüft:** Was im Baukasten oder in der Werkstatt entsteht, prüft die App nur auf Vollständigkeit. Texte, Lösungen und Lehrplanbezug prüfen Sie selbst.', '**Raten:** Rückmeldungen ohne Lösung und die Hör-Pause bremsen das Ausprobieren. Verhindern können sie es nicht.', '**Zeitdruck:** Er spornt manche an und blockiert andere. Für jüngere Klassen empfiehlt sich der Entdeckermodus ohne Uhr.', '**Beteiligung:** In Gruppen ab fünf Personen bleibt leicht jemand ohne Aufgabe (Scheller 2022, S. 26).']],
   ['h3', 'Erprobungsbogen für Ihre Rückmeldung'],
   ['check', ['Wie lange hat die schnellste, wie lange die langsamste Gruppe für die drei Wege gebraucht?', 'Welcher Weg war deutlich schwerer oder leichter als die anderen?', 'Bei welchem Schloss wurde geraten?', 'Welche Hilfe war missverständlich?', 'Hat die Klangprobe musikalisch getragen?', 'Welche Begriffe standen am Ende richtig im Merkblatt?']],
 
-  ['h1', '10 Literatur', 'Literatur'],
+  ['h1', '11 Literatur', 'Literatur'],
   ['literatur', [
     'Adam, Marcus (2024): Ein musikalisches Escape-Room-Spiel. Außerirdische Hörrätsel zu Musikparametern und mehr. In: Einfach musikalisch, September 2024. Stuttgart: Raabe. [Ausgewertet wurde die Vorschau.]',
     'Beiderwieden, Ralf (2008): Musik unterrichten. Eine systematische Methodenlehre. Kassel: Bosse.',
     'Belova, Nadja; Neufeld, Käthi; Lathwesen, Chantal (2025): Educational Escape Rooms in heterogenen Lerngruppen. Tagungsbeitrag der Gesellschaft für Didaktik der Chemie und Physik, online als PDF. [Der Bandtitel ist im PDF nicht ausgewiesen.]',
+    'Chi, Michelene T. H.; Wylie, Ruth (2014): The ICAP Framework. Linking Cognitive Engagement to Active Learning Outcomes. In: Educational Psychologist 49 (4), S. 219–243.',
     'Evelein, Frits (2015): Kooperative Lernmethoden im Musikunterricht. 188 Partner- und Gruppenaktivitäten für die Klassen 5 bis 12. Innsbruck, Esslingen, Bern-Belp: Helbling.',
     'Fotaris, Panagiotis; Mastoras, Theodoros (2019): Escape Rooms for Learning. A Systematic Review. In: Proceedings of the 13th European Conference on Games Based Learning.',
     'Habgood, M. P. Jacob; Ainsworth, Shaaron E. (2011): Motivating children to learn effectively. Exploring the value of intrinsic integration in educational games. In: Journal of the Learning Sciences 20 (2).',
     'Lathwesen, Chantal; Belova, Nadja (2021): Escape Rooms in STEM Teaching and Learning. Prospective Field or Declining Trend? A Literature Review. In: Education Sciences 11 (6), 308.',
     'Makri, Agoritsa; Vlachopoulos, Dimitrios; Martina, Richard A. (2021): Digital Escape Rooms as Innovative Pedagogical Tools in Education. A Systematic Literature Review. In: Sustainability 13 (8), 4587.',
     'Mathe-Treff der Bezirksregierung Düsseldorf (2022): Fundgrube Escape Room. PDF vom 30.03.2022.',
+    'Rosenshine, Barak; Meister, Carla; Chapman, Saul (1996): Teaching Students to Generate Questions. A Review of the Intervention Studies. In: Review of Educational Research 66 (2), S. 181–221.',
     'Sanchez, Eric; Plumettaz-Sieber, Maud (2019): Teaching and Learning with Escape Games from Debriefing to Institutionalization of Knowledge. In: Games and Learning Alliance. Cham: Springer.',
     'Scheller, Anne (2022): Escape-Rooms und Breakouts in der Schule einsetzen. Themenwahl, Erstellung und Ablauf mit praktischen Beispielen in der Sekundarstufe I. Hamburg: Persen.',
     'Schneider, O.; Schulz, W.; Schwartz, F. (2023): Escape-Room. In: Leitlinien guter Unterricht. Arbeitskreis Unterricht, Berufsverband Deutscher Hörgeschädigtenpädagogen.',
@@ -1871,7 +1979,7 @@ const LETTERS_ABC = 'ABCDEFGH';
 function clipDef(id) { const a = ADV_CUR; return a && a.clips ? a.clips[id] : null; }
 function clipKey(id) { return (ADV_CUR ? ADV_CUR.id : 'x') + ':' + id; }
 function playBtn(id, label, o) { o = o || {}; return `<button class="play${o.big ? ' big' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="play" data-clip="${esc(clipKey(id))}" data-cid="${esc(id)}"${o.staff ? ` data-staff="${esc(o.staff)}"` : ''}><span class="pi">${icon('play')}</span><span class="pl">${esc(label || 'Anhören')}</span></button>`; }
-function trackSeq(clipId, track) { const d = clipDef(clipId); if (!d) return []; const c = compileClip(d); const t = c.tracks[track || 0]; return t ? t.seq : []; }
+function trackSeq(clipId, track) { const d0 = clipDef(clipId), d = d0 && d0.rec ? d0.orig : d0; if (!d) return []; const c = compileClip(d); const t = c.tracks[track || 0]; return t ? t.seq : []; }
 /* Medien */
 function mediaHTML(m, L) {
   if (!m) return '';
@@ -2049,13 +2157,15 @@ const G = { screen: 'home', adv: null, run: null, lockId: null, filter: Store.ge
 const PATH_NAMES = { A: 'Weg A', B: 'Weg B', C: 'Weg C' };
 
 function runKey(id) { return 'run.' + id; }
-function newRun(a, o) { return { adv: a.id, team: o.team || '', mode: o.mode || 'one', path: o.path || null, t0: Date.now(), done: {}, hints: {}, wrong: {}, keys: {}, m: {}, stage: 'intro', merk: null, teamQ: null, profi: null, probe: false, finished: false, tEnd: null }; }
-function saveRun() { if (G.run) Store.set(runKey(G.run.adv), G.run); }
-function allLocks(a) { return [a.intro].concat(a.paths, [a.tresor]); }
+function newRun0(a, o) { return { adv: a.id, team: o.team || '', mode: o.mode || 'one', path: o.path || null, t0: Date.now(), done: {}, hints: {}, wrong: {}, keys: {}, m: {}, stage: 'intro', merk: null, teamQ: null, profi: null, probe: false, finished: false, tEnd: null }; }
+/* ausgelassene Wege einer eigenen Fassung: Schlüsselteil geschenkt */
+function newRun(a, o) { const r = newRun0(a, o); a.paths.forEach(p => { if (p.off) { r.done[p.id] = { gift: true, t: 0, h: 0, w: 0 }; if (p.key) r.keys[p.id] = p.key.v; } }); return r; }
+function saveRun() { if (G.run && !G.run.test) Store.set(runKey(G.run.adv), G.run); }
+function allLocks(a) { return [a.intro].concat(a.paths.filter(p => !p.off), [a.tresor]); }
 function lockById(a, id) { return allLocks(a).find(L => L.id === id); }
 function elapsed() { if (!G.run) return 0; return ((G.run.tEnd || Date.now()) - G.run.t0) / 1000; }
 function hintsUsed() { return G.run ? Object.values(G.run.hints).reduce((s, n) => s + n, 0) : 0; }
-function pathsVisible() { const a = G.adv, r = G.run; if (r.mode === 'multi' && r.path && r.path !== 'T') return a.paths.filter(p => p.id === r.path); return a.paths; }
+function pathsVisible() { const a = G.adv, r = G.run; if (r.mode === 'multi' && r.path && r.path !== 'T') return a.paths.filter(p => p.id === r.path && !p.off); return a.paths.filter(p => !p.off); }
 function pathsDone() { return pathsVisible().every(p => G.run.done[p.id]); }
 
 /* ---------- Grundgerüst ---------- */
@@ -2076,16 +2186,19 @@ function show(html, o) { Player.stop(); closeModal(true); const m = $('main'); m
 
 /* ---------- Bibliothek ---------- */
 function screenHome() {
-  G.screen = 'home'; G.adv = null; G.run = null; ADV_CUR = null;
-  const f = G.filter, list = ADV_ORDER.map(id => ADV[id]).filter(a => f === 'alle' || a.kl === f);
+  G.screen = 'home'; G.adv = null; G.run = null; ADV_CUR = null; G.ret = null;
+  const f = G.filter, all = ADV_ORDER.map(id => ADV[id]).filter(a => f === 'alle' || a.kl === f), list = all.filter(a => !a.custom), own = all.filter(a => a.custom);
   show(`<section class="hero"><div class="hero-art">${sceneSVG('berg', { cls: 'hero-scene', aria: 'Papierbühne' })}</div><div class="hero-txt"><p class="kicker">Escape-Abenteuer für den Musikunterricht</p><h1>Klangtresor</h1><p class="lead">Jedes Schloss öffnet sich nur mit Musik: genau hinhören, Noten lesen, gemeinsam spielen und erfinden.</p></div></section>
   <section class="lib"><div class="chips" role="tablist">${['alle'].concat(KL_ORDER).map(k => `<button class="chipf${f === k ? ' on' : ''}" data-act="filter" data-k="${k}">${k === 'alle' ? 'Alle' : 'Klasse ' + k}</button>`).join('')}</div>
   <div class="cards">${list.map(a => advCard(a)).join('')}</div>
+  <div class="ownlib"><h2>Eigene Abenteuer</h2><p class="small muted">Eigene Fassungen und Abenteuer aus dem Baukasten liegen nur auf diesem Gerät. Als Datei lassen sie sich weitergeben.</p>
+  <div class="libtools"><button class="btn" data-act="buildNew">${icon('pen')} Eigenes Abenteuer bauen</button><button class="btn" data-act="cusImport">${icon('download')} Datei laden</button><button class="btn" data-act="werkstatt">${icon('scissors')} Werkstatt: ein Schloss für eine andere Gruppe bauen</button></div>
+  ${own.length ? `<div class="cards">${own.map(a => advCard(a)).join('')}</div>` : ''}</div>
   <p class="small muted center foot">Für die Lehrkraft: Handreichung, Verlaufsplan, Lehrplanbezug, Lösungen und Druckmaterial über ${icon('book', 'inl')} oben rechts (PIN).</p></section>`, { title: '', back: 'Start', hideBack: true });
 }
 function advCard(a) {
   const saved = Store.get(runKey(a.id), null), lp = a.lp === 'LP12' ? 'Lehrplan 2012 (Oberstufe)' : 'Lehrplan 2026';
-  return `<article class="advcard"><button class="ac-art" data-act="start" data-id="${a.id}" aria-label="${esc(a.title)} spielen">${sceneSVG(a.scene, { anim: false, cls: 'thumb' })}<span class="kl">Klasse ${esc(a.kl)}</span></button><div class="ac-body"><h2>${esc(a.title)}</h2><p class="ac-topic">${esc(a.short)}</p><p class="small muted">${a.min} oder 90 Minuten · ${lp}</p><div class="ac-cta"><button class="btn primary" data-act="start" data-id="${a.id}">${icon('play')} ${saved && !saved.finished ? 'Weiterspielen' : 'Spielen'}</button><button class="btn" data-act="teacherAdv" data-id="${a.id}">${icon('book')} Für Lehrkräfte</button></div></div></article>`;
+  return `<article class="advcard"><button class="ac-art" data-act="start" data-id="${a.id}" aria-label="${esc(a.title)} spielen">${sceneSVG(a.scene, { anim: false, cls: 'thumb' })}<span class="kl">Klasse ${esc(a.kl)}</span></button><div class="ac-body"><h2>${esc(a.title)}</h2><p class="ac-topic">${esc(a.short)}</p><p class="small muted">${a.custom ? `<span class="ownbadge">${a.own ? 'Eigenes Abenteuer' : 'Eigene Fassung'}</span> ` : ''}${a.min} oder 90 Minuten · ${lp}</p><div class="ac-cta"><button class="btn primary" data-act="start" data-id="${a.id}">${icon('play')} ${saved && !saved.finished ? 'Weiterspielen' : 'Spielen'}</button><button class="btn" data-act="teacherAdv" data-id="${a.id}">${icon('book')} Für Lehrkräfte</button>${a.custom ? `<button class="btn" data-act="cusEdit" data-id="${a.id}">${icon('pen')} Bearbeiten</button>` : ''}</div></div></article>`;
 }
 
 /* ---------- Start eines Abenteuers ---------- */
@@ -2097,7 +2210,7 @@ function screenStart(id) {
     ${saved && !saved.finished ? `<div class="card resume"><p><b>Hier wurde schon gespielt</b>${saved.team ? ' (Team ' + esc(saved.team) + ')' : ''}. Ihr könnt weitermachen oder neu beginnen.</p><div class="cta-row left"><button class="btn primary" data-act="resume">${icon('play')} Weiterspielen</button><button class="btn" data-act="restart">${icon('reset')} Neu beginnen</button></div></div>` : ''}
     <div class="card"><h2>Euer Team</h2><label class="field"><span>Teamname</span><input id="teamName" maxlength="24" placeholder="zum Beispiel Die Trollflüsterer" autocomplete="off"></label>
     <h3>Wie spielt ihr?</h3><div class="modepick"><button class="modeb on" data-act="mode" data-m="one">${icon('users')}<b>Ein Gerät für die Gruppe</b><span>Ihr löst alle Wege nacheinander oder teilt euch die Aufgaben am Tisch.</span></button><button class="modeb" data-act="mode" data-m="multi">${icon('map')}<b>Mehrere Geräte</b><span>Jedes Gerät übernimmt einen Weg. Für den Tresor braucht ihr die Schlüsselteile aller Geräte.</span></button></div>
-    <div id="pathPick" class="pathpick" hidden><p class="small">Welchen Weg übernimmt dieses Gerät?</p>${a.paths.map(p => `<button class="pp" data-act="ppick" data-p="${p.id}"><b>${p.id}</b><span>${esc(p.title)}</span></button>`).join('')}</div>
+    <div id="pathPick" class="pathpick" hidden><p class="small">Welchen Weg übernimmt dieses Gerät?</p>${a.paths.filter(p => !p.off).map(p => `<button class="pp" data-act="ppick" data-p="${p.id}"><b>${p.id}</b><span>${esc(p.title)}</span></button>`).join('')}</div>
     <div class="cta-row"><button class="btn primary big" data-act="go">${icon('door')} Abenteuer starten</button></div>
     <p class="small muted">Hilfen gibt es in drei Stufen. Sie kosten nichts, werden aber gezählt.${Settings.timer ? ` Ihr habt ${Settings.timer} Minuten.` : ' Heute ohne Zeitdruck.'}</p></div>
   </section>`, { title: a.title, back: 'Bibliothek' });
@@ -2106,7 +2219,7 @@ function screenStart(id) {
 function startRun() {
   const a = G.adv, team = ($('teamName') || {}).value || '';
   if (G.startMode === 'multi' && !G.startPath) { toast('Wählt zuerst den Weg für dieses Gerät.', 'bad'); return; }
-  G.run = newRun(a, { team: team.trim(), mode: G.startMode, path: G.startPath }); saveRun();
+  G.run = newRun(a, { team: team.trim(), mode: G.startMode, path: G.startPath }); if (G.ret) G.run.test = true; saveRun();
   sfx('door'); screenLock(a.intro.id);
 }
 
@@ -2118,7 +2231,7 @@ function screenHub() {
   const spots = a.paths.map(p => vis.includes(p) ? tag(p.id, sp[p.id][0], sp[p.id][1], p.title, r.done[p.id] ? 'done' : 'open') : '').join('') + tag('T', sp.T[0], sp.T[1], a.tresor.title, r.done.T ? 'done' : tOpen ? 'open' : 'locked');
   show(`<section class="hub"><div class="hub-scene">${sceneSVG(a.scene, { cls: 'hub-svg', chest: true })}${spots}</div>
   <div class="hub-list">${vis.map(p => `<button class="pathcard${r.done[p.id] ? ' done' : ''}" data-act="lock" data-id="${p.id}"><span class="pc-id">${r.done[p.id] ? icon('check') : esc(p.id)}</span><span class="pc-t"><b>${esc(p.title)}</b><span>${esc(p.place || '')}</span></span>${r.done[p.id] && r.keys[p.id] ? `<span class="pc-key">${icon('key')} ${esc(r.keys[p.id])}</span>` : `<span class="pc-go">${icon('right')}</span>`}</button>`).join('')}
-  <button class="pathcard tresor${tOpen ? '' : ' locked'}${r.done.T ? ' done' : ''}" data-act="tresor"><span class="pc-id">${icon(r.done.T ? 'check' : tOpen ? 'key' : 'lock')}</span><span class="pc-t"><b>${esc(a.tresor.title)}</b><span>${tOpen ? 'Bereit: Jetzt braucht ihr alle Schlüsselteile.' : r.mode === 'multi' ? 'Öffnet sich, wenn euer Weg geschafft ist.' : 'Öffnet sich, wenn alle drei Wege geschafft sind.'}</span></span><span class="pc-go">${icon('right')}</span></button></div>
+  <button class="pathcard tresor${tOpen ? '' : ' locked'}${r.done.T ? ' done' : ''}" data-act="tresor"><span class="pc-id">${icon(r.done.T ? 'check' : tOpen ? 'key' : 'lock')}</span><span class="pc-t"><b>${esc(a.tresor.title)}</b><span>${tOpen ? 'Bereit: Jetzt braucht ihr alle Schlüsselteile.' : r.mode === 'multi' ? 'Öffnet sich, wenn euer Weg geschafft ist.' : `Öffnet sich, wenn ${vis.length === 3 ? 'alle drei Wege' : vis.length === 2 ? 'beide Wege' : 'der Weg'} geschafft ${vis.length > 1 ? 'sind' : 'ist'}.`}</span></span><span class="pc-go">${icon('right')}</span></button>${a.paths.filter(p => p.off).map(p => `<div class="pathcard gift"><span class="pc-id">${icon('key')}</span><span class="pc-t"><b>${esc(p.title)}</b><span>Heute ausgelassen, das Schlüsselteil ist geschenkt.</span></span>${p.key ? `<span class="pc-key">${icon('key')} ${esc(p.key.v)}</span>` : ''}</div>`).join('')}</div>
   ${r.mode === 'multi' ? `<p class="small muted center">Dieses Gerät spielt ${esc(PATH_NAMES[r.path] || r.path)}. Die anderen Wege laufen auf den anderen Geräten eurer Gruppe.</p>` : ''}</section>`, { title: a.title, back: 'Abenteuer verlassen' });
 }
 
@@ -2134,7 +2247,7 @@ function screenLock(id) {
   <div class="lock-banner">${sceneSVG(a.scene, { cls: 'banner-scene', par: 'xMidYMax slice' })}<div class="lb-txt"><span class="badge">${esc(badge)}</span><h1>${esc(L.title)}</h1>${L.place ? `<p>${esc(L.place)}</p>` : ''}</div></div>
   <div class="lock-grid${L.layout === 'wide' ? ' wide' : ''}">
     <div class="lock-side">${isT ? `<div class="vaultbox">${vaultSVG({ accent: SCENES[a.scene].pal.accent, parts })}<p class="small center">${parts.some(x => !x) ? 'Fehlende Schlüsselteile bekommt ihr von den anderen Geräten eurer Gruppe.' : 'Alle Schlüsselteile sind da.'}</p></div>` : ''}
-      <div class="card paper story"><p>${L.story}</p></div>
+      ${L.story ? `<div class="card paper story"><p>${L.story}</p></div>` : ''}
       ${(L.media || []).map(m => mediaHTML(m, L)).join('')}</div>
     <div class="lock-main card"><h2>${icon('pen')} Euer Auftrag</h2><p class="task">${L.task}</p>
       <div id="mech" class="mech">${MECH[L.mech.type].render(L.mech, mstate(L))}</div>
@@ -2170,8 +2283,8 @@ function solveLock() {
   r.done[L.id] = { t: Math.round(elapsed()), h: r.hints[L.id] || 0, w: r.wrong[L.id] || 0 }; if (L.key) r.keys[L.id] = L.key.v; saveRun(); sfx('unlock');
   const isT = L.id === 'T', isIntro = L.id === a.intro.id;
   if (isT) { const vb = qs('.vaultbox svg'); if (vb) vb.classList.add('open'); }
-  setTimeout(() => openModal(`<div class="win"><div class="win-burst">${icon(isT ? 'unlock' : 'check')}</div><h2 class="center">${esc(L.win || (isT ? 'Der Tresor ist offen!' : 'Geschafft!'))}</h2>${L.wissen ? wissenCard(L.wissen) : ''}${isT ? `<p class="center after">${L.after || 'Im Tresor liegt ein Blatt mit Lücken. Füllt es mit eurem Wissen aus. Danach wartet die Klangprobe.'}</p>` : ''}${L.key ? `<div class="keypart"><span>${icon('key')} Schlüsselteil</span><b>${esc(L.key.v)}</b>${L.key.label ? `<small>${esc(L.key.label)}</small>` : ''}</div>${r.mode === 'multi' && !isT && !isIntro ? '<p class="small center">Sagt euer Schlüsselteil den anderen aus eurer Gruppe.</p>' : ''}` : ''}<div class="cta-row"><button class="btn primary big" id="winGo">${icon('right')} ${isT ? 'Zum Merkblatt' : 'Weiter'}</button></div></div>`, { title: L.title, noClose: true, cls: 'wide' }), isT ? 900 : 250);
-  setTimeout(() => { const b = $('winGo'); if (b) b.onclick = () => { closeModal(true); isT ? screenMerk() : screenHub(); }; }, isT ? 950 : 300);
+  setTimeout(() => openModal(`<div class="win"><div class="win-burst">${icon(isT ? 'unlock' : 'check')}</div><h2 class="center">${esc(L.win || (isT ? 'Der Tresor ist offen!' : 'Geschafft!'))}</h2>${L.wissen ? wissenCard(L.wissen) : ''}${isT ? `<p class="center after">${L.after || 'Im Tresor liegt ein Blatt mit Lücken. Füllt es mit eurem Wissen aus. Danach wartet die Klangprobe.'}</p>` : ''}${L.key ? `<div class="keypart"><span>${icon('key')} Schlüsselteil</span><b>${esc(L.key.v)}</b>${L.key.label ? `<small>${esc(L.key.label)}</small>` : ''}</div>${r.mode === 'multi' && !isT && !isIntro ? '<p class="small center">Sagt euer Schlüsselteil den anderen aus eurer Gruppe.</p>' : ''}` : ''}<div class="cta-row"><button class="btn primary big" id="winGo">${icon('right')} ${r.testLock ? 'Zurück zum Bearbeiten' : isT ? 'Zum Merkblatt' : 'Weiter'}</button></div></div>`, { title: L.title, noClose: true, cls: 'wide' }), isT ? 900 : 250);
+  setTimeout(() => { const b = $('winGo'); if (b) b.onclick = () => { closeModal(true); if (r.testLock) return testReturn(); isT ? screenMerk() : screenHub(); }; }, isT ? 950 : 300);
 }
 function wissenCard(w) { return `<div class="wcard"><div class="wc-head">${icon('book')} Wissenskarte</div><div class="wc-t">${esc(w.t)}</div>${w.a ? `<p class="wc-a"><span>${ADV_CUR && ['5/6', '7/8'].includes(ADV_CUR.kl) ? 'Im Alltag sagt man:' : 'Kurz gesagt:'}</span> ${esc(w.a)}</p>` : ''}<p class="wc-m">${w.m}</p>${w.b ? `<p class="wc-b">${w.b}</p>` : ''}</div>`; }
 function useHint() {
@@ -2188,7 +2301,7 @@ function screenProbe() {
   const a = G.adv, P = a.probe, r = G.run; G.screen = 'probe'; r.stage = 'probe'; saveRun(); r.probeCk = r.probeCk || [];
   show(`<section class="probe"><div class="lock-banner">${sceneSVG(a.scene, { cls: 'banner-scene', par: 'xMidYMax slice' })}<div class="lb-txt"><span class="badge">Klangprobe</span><h1>${esc(P.title)}</h1></div></div>
   <div class="card paper story"><p>${P.text}</p></div>
-  <div class="probe-play">${playBtn(P.clip, P.clipLabel || 'Begleitung starten', { big: true })}${P.clip2 ? playBtn(P.clip2, P.clip2Label || 'Ohne Hilfe', {}) : ''}</div>
+  ${a.teacher && a.teacher.plan && a.teacher.plan.instr ? `<p class="instrline">${icon('note', 'inl')} <b>Instrumente:</b> ${esc(a.teacher.plan.instr)}</p>` : ''}${P.clip || P.clip2 ? `<div class="probe-play">${P.clip ? playBtn(P.clip, P.clipLabel || 'Begleitung starten', { big: true }) : ''}${P.clip2 ? playBtn(P.clip2, P.clip2Label || 'Ohne Hilfe', {}) : ''}</div>` : ''}
   <div class="parts">${P.parts.map(p => `<div class="part card${p.wide ? ' wide' : ''}"><h3>${esc(p.name)}</h3>${p.what ? `<p>${p.what}</p>` : ''}${p.media ? mediaHTML(p.media) : ''}</div>`).join('')}</div>
   <div class="card checklist"><h2>${icon('check')} Unsere Klangprobe</h2><p class="small muted">${Settings.perfCheck === 'lehrkraft' ? 'Spielt der Lehrkraft vor. Sie bestätigt mit ihrer PIN.' : 'Spielt mindestens zweimal. Hakt dann ehrlich ab, was schon klappt.'}</p>${P.check.map((c, i) => `<label class="ck"><input type="checkbox" data-act="pck" data-i="${i}"${r.probeCk.includes(i) ? ' checked' : ''}><span>${c}</span></label>`).join('')}
   <div class="cta-row"><button class="btn primary big" data-act="probeDone" id="probeDone"${r.probeCk.length === P.check.length ? '' : ' disabled'}>${icon('unlock')} Klangprobe bestanden</button></div></div></section>`, { title: a.title, back: 'Merkblatt' });
@@ -2224,7 +2337,7 @@ function screenTeam() {
   <div class="cta-row"><button class="btn primary big" data-act="finish"${r.teamQ.a ? '' : ' disabled'}>${icon('check')} Abenteuer abschließen</button></div></div></section>`, { title: a.title, back: 'Klangprobe' });
 }
 function finishRun() {
-  const a = G.adv, r = G.run; if (!r.finished) { r.finished = true; r.tEnd = Date.now(); saveRun(); const res = Store.get('results', []); res.unshift({ adv: a.id, team: r.team, date: todayDE(), sec: Math.round(elapsed()), hints: hintsUsed(), wrong: Object.values(r.wrong).reduce((s, n) => s + n, 0), teamA: r.teamQ ? r.teamQ.a : null, teamB: r.teamQ ? r.teamQ.b : [], profi: !!r.profi }); Store.set('results', res.slice(0, 120)); }
+  const a = G.adv, r = G.run; if (!r.finished) { r.finished = true; r.tEnd = Date.now(); saveRun(); if (r.test) return screenEnd(); const res = Store.get('results', []); res.unshift({ adv: a.id, team: r.team, date: todayDE(), sec: Math.round(elapsed()), hints: hintsUsed(), wrong: Object.values(r.wrong).reduce((s, n) => s + n, 0), teamA: r.teamQ ? r.teamQ.a : null, teamB: r.teamQ ? r.teamQ.b : [], profi: !!r.profi }); Store.set('results', res.slice(0, 120)); }
   screenEnd();
 }
 function starsFor() { const h = hintsUsed(), lim = (Settings.timer || 0) * 60, late = lim && elapsed() > lim; let s = 3; if (h > 3) s--; if (h > 7) s--; if (late) s--; return Math.max(1, s); }
@@ -2264,7 +2377,7 @@ const ACT = {
   resume() { G.run = Store.get(runKey(G.adv.id), null); if (!G.run) return startRun(); resumeRun(); },
   restart() { confirmBox('Der alte Spielstand wird gelöscht. Neu beginnen?', 'Neu beginnen', () => { Store.del(runKey(G.adv.id)); screenStart(G.adv.id); }); },
   lock(el) { screenLock(el.dataset.id); },
-  tresor() { if (!pathsDone()) { toast(G.run.mode === 'multi' ? 'Löst zuerst euren Weg.' : 'Der Tresor bleibt zu, bis alle drei Wege geschafft sind.', 'bad'); return; } if (G.run.done.T) return afterTresor(); screenLock('T'); },
+  tresor() { if (!pathsDone()) { toast(G.run.mode === 'multi' ? 'Löst zuerst euren Weg.' : 'Der Tresor bleibt zu, bis alle Wege geschafft sind.', 'bad'); return; } if (G.run.done.T) return afterTresor(); screenLock('T'); },
   check() { doCheck(); },
   hint() { useHint(); },
   play(el) { const id = el.dataset.cid, key = el.dataset.clip; if (Player.playing(key)) { Player.stop(); return; } const d = clipDef(id); if (!d) return; const stEl = el.dataset.staff ? $(el.dataset.staff) : null; const tr = +(stEl && stEl.dataset.track || 0); Player.play(key, d, { onNote: stEl ? (ti, ni, n) => { if (ti !== tr) return; const g = stEl.querySelector(`.nt[data-i="${ni}"]`); if (!g) return; g.classList.add('on'); setTimeout(() => g.classList.remove('on'), Math.max(120, tickTime(compileClip(d), n.d) * 1000 * 0.9)); } : null }); },
@@ -2293,7 +2406,7 @@ function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y);
 function screenMerkKeep() { keepScroll(screenMerk); }
 function screenTeamKeep() { keepScroll(screenTeam); }
 function screenProfiKeep() { keepScroll(screenProfi); }
-function curTopbar() { const a = G.adv; const map = { home: { hideBack: true }, start: { title: a && a.title, back: 'Bibliothek' }, hub: { title: a && a.title, back: 'Abenteuer verlassen' }, lock: { title: a && a.title, back: 'Übersicht' }, tresor: { title: a && a.title, back: 'Übersicht' }, probe: { title: a && a.title, back: 'Merkblatt' }, merk: { title: a && a.title, back: 'Übersicht' }, team: { title: a && a.title, back: 'Klangprobe' }, end: { title: a && a.title, back: 'Bibliothek' }, profi: { title: a && a.title, back: 'Ende' } }; return map[G.screen] || {}; }
+function curTopbar() { const a = G.adv; const map = { home: { hideBack: true }, start: { title: a && a.title, back: 'Bibliothek' }, hub: { title: a && a.title, back: 'Abenteuer verlassen' }, lock: { title: a && a.title, back: 'Übersicht' }, tresor: { title: a && a.title, back: 'Übersicht' }, probe: { title: a && a.title, back: 'Merkblatt' }, merk: { title: a && a.title, back: 'Übersicht' }, team: { title: a && a.title, back: 'Klangprobe' }, end: { title: a && a.title, back: 'Bibliothek' }, profi: { title: a && a.title, back: 'Ende' }, build: { title: 'Baukasten', back: 'Bibliothek' }, werk: { title: 'Werkstatt', back: 'Bibliothek' } }; return map[G.screen] || {}; }
 function resumeRun() { const r = G.run, a = G.adv; if (r.finished) return screenEnd(); if (!r.done[a.intro.id]) return screenLock(a.intro.id); if (r.done.T) return afterTresor(); screenHub(); }
 /* Nach dem Tresor: Merkblatt (Sicherung) → Klangprobe (Gestaltung) → Teamfrage */
 function afterTresor() { const r = G.run; if (!(r.merk && r.merk.ok)) return screenMerk(); return r.probe ? screenTeam() : screenProbe(); }
@@ -2302,6 +2415,11 @@ function goBack() {
   if ($('tafel')) { closeTafel(); return; }
   if ($('modal')) { closeModal(); return; }
   const s = G.screen;
+  if (G.run && G.run.testLock && ['lock', 'tresor', 'hub'].includes(s)) return testReturn();
+  if (s === 'start' && G.ret) return testReturn();
+  if (G.ret && G.run && G.run.test && s !== 'home') return testReturn();
+  if (s === 'build') return buildBack();
+  if (s === 'werk') return werkBack();
   if (s === 'teacher') return closeTeacher();
   if (s === 'home') return;
   if (s === 'start') return screenHome();
@@ -2340,7 +2458,7 @@ function onKey(e) {
 /* ============ Bereich für Lehrkräfte ============ */
 const SEMINAR = '';
 const TCH = { adv: null, tab: 'blick', prev: null };
-const TABS = [['blick', 'Auf einen Blick'], ['komm', 'Didaktischer Kommentar'], ['plan', 'Verlaufsplan'], ['lp', 'Lehrplan'], ['loes', 'Lösungen'], ['debrief', 'Auswertung'], ['druck', 'Material und Druck'], ['hoer', 'Hörpaket'], ['tafel', 'Tafel'], ['erg', 'Ergebnisse'], ['set', 'Einstellungen'], ['did', 'Handreichung']];
+const TABS = [['blick', 'Auf einen Blick'], ['komm', 'Didaktischer Kommentar'], ['plan', 'Verlaufsplan'], ['lp', 'Lehrplan'], ['loes', 'Lösungen'], ['debrief', 'Auswertung'], ['druck', 'Material und Druck'], ['hoer', 'Hörpaket'], ['tafel', 'Tafel'], ['anp', 'Anpassen'], ['erg', 'Ergebnisse'], ['set', 'Einstellungen'], ['did', 'Handreichung']];
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 function openTeacher(id) {
   if (!TEACHER_OK) { askPin(() => openTeacher(id)); return; }
@@ -2359,9 +2477,11 @@ function renderTeacher() {
   <nav class="tabs">${TABS.map(([k, l]) => `<button class="tab${TCH.tab === k ? ' on' : ''}" data-act="ttab" data-k="${k}">${esc(l)}</button>`).join('')}</nav>
   <div class="t-body">${tBody(a)}</div></section>`, { title: 'Für Lehrkräfte', back: (!TCH.prev || TCH.prev.screen === 'home') ? 'Bibliothek' : TCH.prev.screen === 'start' ? 'Abenteuer' : 'Zurück zum Spiel', teacher: false });
   const sel = $('tAdv'); if (sel) sel.onchange = () => { TCH.adv = sel.value; ADV_CUR = ADV[TCH.adv]; renderTeacher(); };
+  if (TCH.tab === 'anp') anpBind(a);
 }
 function tBody(a) {
   switch (TCH.tab) {
+    case 'anp': return tAnp(a);
     case 'blick': return tBlick(a);
     case 'komm': return tKomm(a);
     case 'plan': return `<div class="bwpick"><label><input type="radio" name="pm" value="45"${TCH.pm === 90 ? '' : ' checked'} data-act="pmin"> 45 Minuten (straff)</label><label><input type="radio" name="pm" value="90"${TCH.pm === 90 ? ' checked' : ''} data-act="pmin"> 90 Minuten (empfohlen für die erste Durchführung)</label></div>` + tPlan(a, TCH.pm || 45);
@@ -2429,9 +2549,10 @@ function tPlan(a, min) {
 }
 /* Lehrplan mit Wortlaut */
 function tLP(a) {
-  const ids = a.lpRefs, src = new Set(ids.map(id => LP[id].lp));
-  return `<div class="card"><h2>Lehrplanbezug</h2>${ids.map(id => { const r = LP[id]; return `<div class="lpq"><div class="lpq-h"><b>${esc(r.titel)}</b><span class="muted small">${esc(lpCite(id))}</span></div>${r.zit.map(z => `<blockquote>„${esc(z)}“</blockquote>`).join('')}</div>`; }).join('')}
-  <p class="small muted">Quellen: ${Array.from(src).map(s => esc(LP_SRC[s])).join('; ')}. Zitiert wird wörtlich aus der Textfassung; Aufzählungspunkte stehen als •.</p></div>`;
+  const ids = a.lpRefs || [], src = new Set(ids.map(id => LP[id].lp));
+  if (!ids.length && !a.lpFree) return `<div class="card"><h2>Lehrplanbezug</h2><p class="muted">Für dieses Abenteuer ist noch kein Lehrplanbezug gewählt. Er lässt sich im Baukasten unter „Grunddaten“ eintragen.</p></div>`;
+  return `<div class="card"><h2>Lehrplanbezug</h2>${a.lpFree ? `<div class="lpq"><div class="lpq-h"><b>Eigener Lehrplanbezug</b><span class="muted small">von der Lehrkraft eingetragen</span></div><p>${esc(a.lpFree)}</p></div>` : ''}${ids.map(id => { const r = LP[id]; return `<div class="lpq"><div class="lpq-h"><b>${esc(r.titel)}</b><span class="muted small">${esc(lpCite(id))}</span></div>${r.zit.map(z => `<blockquote>„${esc(z)}“</blockquote>`).join('')}</div>`; }).join('')}
+  <p class="small muted">${src.size ? `Quellen: ${Array.from(src).map(s => esc(LP_SRC[s])).join('; ')}. ` : ''}Zitiert wird wörtlich aus der Textfassung; Aufzählungspunkte stehen als •.</p></div>`;
 }
 /* Lösungen */
 function tLoes(a) {
@@ -2458,7 +2579,7 @@ function tHoer(a) {
   const ids = Object.keys(a.clips).filter(k => !k.startsWith('_'));
   return `<div class="card"><h2>Hörpaket und Hörstation</h2><p>Alle Klangbeispiele werden im Browser erzeugt. Für die Papierfassung könnt ihr sie hier abspielen oder als WAV-Dateien speichern.</p>
   <div class="cta-row left"><button class="btn primary" data-act="zip">${icon('download')} Alle als ZIP</button></div>
-  <div class="hoerlist">${ids.map((k, i) => `<div class="hrow"><span class="hn">${i + 1}</span><span class="ht">${esc(a.clips[k].label || k)}</span>${playBtn(k, 'Abspielen', { cls: 'sm' })}<button class="btn sm" data-act="wav" data-k="${k}">${icon('download')} WAV</button></div>`).join('')}</div></div>`;
+  <div class="hoerlist">${ids.map((k, i) => `<div class="hrow"><span class="hn">${i + 1}</span><span class="ht">${esc(a.clips[k].label || k)}${a.clips[k].rec ? ' <span class="ownbadge">eigene Aufnahme</span>' : ''}</span>${playBtn(k, 'Abspielen', { cls: 'sm' })}<button class="btn sm" data-act="wav" data-k="${k}">${icon('download')} WAV</button></div>`).join('')}</div></div>`;
 }
 function tErg(a) {
   const res = Store.get('results', []).filter(r => r.adv === a.id);
@@ -2509,7 +2630,7 @@ function openTafel() {
 }
 function closeTafel() { Player.stop(); const w = $('tafel'); if (w) w.remove(); }
 /* ---------- Hörpaket ---------- */
-async function wavFor(a, k) { const r = await renderClipWav(a.clips[k]); return r && r.bytes ? r.bytes : null; }
+async function wavFor(a, k) { const r = await clipFile(a.clips[k]); return r ? r.bytes : null; }
 function dl(name, bytes, type) { const b = new Blob([bytes], { type: type || 'application/octet-stream' }); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove(); }, 1500); }
 const fname = s => String(s).replace(/[^A-Za-z0-9ÄÖÜäöüß _.-]/g, '').replace(/\s+/g, '_').slice(0, 60);
 Object.assign(ACT, {
@@ -2519,8 +2640,8 @@ Object.assign(ACT, {
   tafel() { openTafel(); }, tafelClose() { closeTafel(); },
   bw(el) { Settings.bw = el.value === '1'; saveSettings(); },
   print(el) { printPack(TCH.adv, el.dataset.k, {}); },
-  async wav(el) { const a = ADV[TCH.adv], k = el.dataset.k; toast('Die Datei wird berechnet …'); const b = await wavFor(a, k); if (b) dl(fname(`${a.id}_${a.clips[k].label || k}`) + '.wav', b, 'audio/wav'); else toast('Dieser Browser kann keine Audiodateien erzeugen.', 'bad'); },
-  async zip() { const a = ADV[TCH.adv], ids = Object.keys(a.clips).filter(k => !k.startsWith('_')); toast('Das Hörpaket wird berechnet …'); const files = []; for (let i = 0; i < ids.length; i++) { const b = await wavFor(a, ids[i]); if (b) files.push({ name: `${String(i + 1).padStart(2, '0')}_${fname(a.clips[ids[i]].label || ids[i])}.wav`, data: b }); } if (!files.length) { toast('Dieser Browser kann keine Audiodateien erzeugen.', 'bad'); return; } dl(`Klangtresor_${a.id}_Hoerpaket.zip`, zipStore(files), 'application/zip'); },
+  async wav(el) { const a = ADV[TCH.adv], k = el.dataset.k; toast('Die Datei wird berechnet …'); const f = await clipFile(a.clips[k]); if (f) dl(fname(`${a.id}_${a.clips[k].label || k}`) + '.' + f.ext, f.bytes, f.ext === 'wav' ? 'audio/wav' : 'audio/mpeg'); else toast('Dieser Browser kann keine Audiodateien erzeugen.', 'bad'); },
+  async zip() { const a = ADV[TCH.adv], ids = Object.keys(a.clips).filter(k => !k.startsWith('_')); toast('Das Hörpaket wird berechnet …'); const files = []; for (let i = 0; i < ids.length; i++) { const f = await clipFile(a.clips[ids[i]]); if (f) files.push({ name: `${String(i + 1).padStart(2, '0')}_${fname(a.clips[ids[i]].label || ids[i])}.${f.ext}`, data: f.bytes }); } if (!files.length) { toast('Dieser Browser kann keine Audiodateien erzeugen.', 'bad'); return; } dl(`Klangtresor_${a.id}_Hoerpaket.zip`, zipStore(files), 'application/zip'); },
   clearRes() { confirmBox('Alle Ergebnisse dieses Abenteuers auf diesem Gerät löschen?', 'Löschen', () => { Store.set('results', Store.get('results', []).filter(r => r.adv !== TCH.adv)); renderTeacher(); }); },
   saveSet() { const pin = ($('sPin').value || '').replace(/\D/g, ''); if (pin.length !== 4) { toast('Die PIN braucht vier Ziffern.', 'bad'); return; } Settings.timer = +$('sTimer').value; Settings.stars = $('sStars').value === '1'; Settings.perfCheck = $('sPerf').value; Settings.hintAsk = $('sAsk').value === '1'; Settings.pin = pin; saveSettings(); toast('Gespeichert.', 'good'); },
   clearRuns() { confirmBox('Alle Spielstände auf diesem Gerät löschen?', 'Löschen', () => { ADV_ORDER.forEach(id => Store.del(runKey(id))); toast('Spielstände gelöscht.', 'good'); }); }
@@ -2588,7 +2709,7 @@ function printPack(id, kind, o) {
     const one = `<div class="urk"><div class="urk-art">${sceneSVG(a.scene, { anim: false, bw, aria: '' })}</div><div class="urk-seal">${sealSVG('TRESOR OFFEN', SCENES[a.scene].pal.accent)}</div><p class="ph-k">Klangtresor · Urkunde</p><h2>${esc(a.title)}</h2><p>Team <span class="gapline"></span> hat am <span class="gapline short"></span> alle drei Wege gelöst, den Tresor geöffnet und die Klangprobe bestanden.</p><p class="urk-k"><b>Das können wir jetzt:</b> ${a.teacher.urkunde ? esc(a.teacher.urkunde) : a.merk.gaps.map(esc).join(' · ')}</p><p class="urk-s">Unterschrift: <span class="gapline"></span></p></div>`;
     pages.push(`<section class="page urkpage">${one}${one}</section>`);
   }
-  if (kind === 'raetsel') locks.forEach(L => pages.push(flowPage(`${pageHead(a, L.title, lname(L) + (L.place ? ' · ' + L.place : ''), bw)}<div class="pstory">${L.story}</div>${paperMediaBlock(a, L)}<h2 class="ptask">Auftrag</h2><p>${L.paper && L.paper.text ? L.paper.text : L.task}</p>${paperMech(a, L)}<p class="pcheck">${icon('key', 'inl')} Prüft euren Code: Öffnet den Umschlag, auf dem euer Code steht. ${L.id === 'T' ? 'Wenn er stimmt, liegt darin euer Merkblatt.' : L.key ? 'Wenn er stimmt, findet ihr darin eure Wissenskarte und das Schlüsselteil.' : 'Wenn er stimmt, findet ihr darin eure Wissenskarte.'}</p>`)));
+  if (kind === 'raetsel') locks.forEach(L => pages.push(flowPage(`${pageHead(a, L.title, lname(L) + (L.place ? ' · ' + L.place : ''), bw)}${L.story ? `<div class="pstory">${L.story}</div>` : ''}${L.id === 'T' && a.paths.some(p => p.off) ? `<p class="hs">${icon('key', 'inl')} Geschenkt, weil heute ausgelassen: ${a.paths.filter(p => p.off && p.key).map(p => `${esc(p.title)}: <b>${esc(p.key.v)}</b>`).join(' · ')}</p>` : ''}${paperMediaBlock(a, L)}<h2 class="ptask">Auftrag</h2><p>${L.paper && L.paper.text ? L.paper.text : L.task}</p>${paperMech(a, L)}<p class="pcheck">${icon('key', 'inl')} Prüft euren Code: Öffnet den Umschlag, auf dem euer Code steht. ${L.id === 'T' ? 'Wenn er stimmt, liegt darin euer Merkblatt.' : L.key ? 'Wenn er stimmt, findet ihr darin eure Wissenskarte und das Schlüsselteil.' : 'Wenn er stimmt, findet ihr darin eure Wissenskarte.'}</p>`)));
   if (kind === 'hilfe') { const rows = locks.map(L => `<div class="hrow3">${L.hints.map((h, i) => `<div class="hcard"><div class="hc-front"><b>${esc(lname(L))}</b><span>Hilfe ${i + 1}: ${['Denkanstoß', 'Strategie', 'Lösung'][i]}</span><small>hier falten</small></div><div class="hc-back">${h}</div></div>`).join('')}</div>`); for (let i = 0; i < rows.length; i += 3) pages.push(`<section class="page">${i === 0 ? pageHead(a, 'Hilfekarten', 'Ausschneiden, in der Mitte falten. Die Rückseite zeigt die Hilfe.', bw) : ''}<div class="cutgrid">${rows.slice(i, i + 3).join('')}</div>${pageFoot(a)}</section>`); }
   if (kind === 'wissen') { const cards = locks.filter(L => L.wissen).map(L => `<div class="wprint">${wissenCard(L.wissen)}</div>`); pages.push(flowPage(`${pageHead(a, 'Wissenskarten', 'Zum Ausschneiden. Sie liegen in den richtigen Umschlägen.', bw)}<div class="cutgrid w2">${cards.join('')}</div>`)); }
   if (kind === 'umschlag') {
@@ -3385,9 +3506,830 @@ const beats = (n, d, p, t0) => Array.from({ length: n }, (_, i) => ({ t: (t0 || 
   });
 })();
 
+/* ============ Eigene Fassungen und eigene Abenteuer: Daten, Speicher, Datei ============
+   Eintrag e: { id, kind: 'fassung' | 'eigen', base?, created, updated, ov: {Pfad: Wert}, off: ['B'], rec: {clipId: recKey}, data? }
+   Fassung = eingebautes Abenteuer mit Änderungen, das Original bleibt unverändert.
+   Eigen = Abenteuer aus dem Baukasten, nur Daten (keine Funktionen, kein HTML).
+   Nutzertexte werden nie als HTML gespeichert: ut() maskiert und erlaubt nur **fett**, *kursiv* und Zeilenumbruch. */
+const CUS_FORMAT = 'klangtresor-1';
+const BASE_IDS = ADV_ORDER.slice();
+const BASE = {}; BASE_IDS.forEach(id => { BASE[id] = ADV[id]; });
+const CUS = { list: Store.get('custom', []) };
+if (!Array.isArray(CUS.list)) CUS.list = [];
+
+/* ---------- Texte ---------- */
+function ut(s) {
+  return esc(String(s == null ? '' : s).trim()).replace(/\*\*([^*\n]+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, '$1<i>$2</i>').replace(/\n/g, '<br>');
+}
+function toUT(h) {
+  return String(h == null ? '' : h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?(b|strong)\b[^>]*>/gi, '**').replace(/<\/?(i|em)\b[^>]*>/gi, '*').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+}
+const tclean = s => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/[\u0000-\u0008\u000B-\u001F]/g, '').trim();
+const cid36 = p => (p || 'u') + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+const safeId = s => String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+
+/* Kopie eines Abenteuers: Funktionen, Mengen und Zahlen bleiben Verweise */
+function cloneAdv(x) {
+  if (Array.isArray(x)) return x.map(cloneAdv);
+  if (x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype) { const o = {}; Object.keys(x).forEach(k => { o[k] = cloneAdv(x[k]); }); return o; }
+  return x;
+}
+/* Pfade wie 'lock:A.hints.1' oder 'probe.parts.0.what' */
+function pathTarget(a, k) {
+  let parts = String(k).split('.'), o = a;
+  if (parts[0].startsWith('lock:')) { const id = parts[0].slice(5); o = (a.intro && a.intro.id === id) ? a.intro : id === 'T' ? a.tresor : (a.paths || []).find(p => p.id === id); parts = parts.slice(1); }
+  for (let i = 0; i < parts.length - 1; i++) { if (!o || typeof o !== 'object') return null; const p = parts[i]; o = o[/^\d+$/.test(p) ? +p : p]; }
+  return o && typeof o === 'object' ? [o, /^\d+$/.test(parts[parts.length - 1]) ? +parts[parts.length - 1] : parts[parts.length - 1]] : null;
+}
+function getPath(a, k) { const t = pathTarget(a, k); return t ? t[0][t[1]] : undefined; }
+function setPath(a, k, v) { const t = pathTarget(a, k); if (t) t[0][t[1]] = v; }
+
+/* ---------- Was sich an einem eingebauten Abenteuer anpassen lässt ---------- */
+/* kind: t = Text (wird beim Anzeigen maskiert), h = Text mit **fett**, list = Wörter */
+function lockName(a, L) { return L.id === a.intro.id ? 'Einstieg' : L.id === 'T' ? 'Tresor' : 'Weg ' + L.id; }
+function anpGroups(b) {
+  const F = (k, l, kind, o) => Object.assign({ k, l, kind }, o || {}), G = [];
+  G.push({ id: 'grund', t: 'Titel und Geschichte', f: [F('title', 'Titel', 't'), F('short', 'Kurzbeschreibung', 't'), F('story.intro', 'Geschichte zum Start', 'h', { rows: 4 }), F('story.outroTitle', 'Überschrift am Ende', 't'), F('story.outro', 'Geschichte am Ende', 'h', { rows: 3 })] });
+  G.push({ id: 'auftakt', t: 'Auftakt im Musizieren', f: [F('auftakt.title', 'Titel', 't'), F('auftakt.text', 'Ablauf für die Lehrkraft', 'h', { rows: 4 }), F('teacher.plan.instr', 'Instrumente im Raum (erscheinen im Verlaufsplan und bei der Klangprobe)', 't')] });
+  [b.intro].concat(b.paths, [b.tresor]).forEach(L => {
+    const p = 'lock:' + L.id + '.', f = [F(p + 'title', 'Titel', 't'), F(p + 'place', 'Ort', 't'), F(p + 'story', 'Geschichte', 'h', { rows: 3 }), F(p + 'task', 'Auftrag', 'h', { rows: 3 })];
+    (L.hints || []).forEach((h, i) => f.push(F(p + 'hints.' + i, ['Hilfe 1: Denkanstoß', 'Hilfe 2: Strategie', 'Hilfe 3: Lösung'][i] || 'Hilfe ' + (i + 1), 'h', { rows: 2 })));
+    if (L.nope) f.push(F(p + 'nope', 'Rückmeldung bei falscher Lösung', 't'));
+    if (L.wissen) { f.push(F(p + 'wissen.t', 'Wissenskarte: Fachwort', 't', { note: 'Wenn ihr ein Fachwort ändert, passt auch das Merkblatt an.' })); f.push(F(p + 'wissen.a', b.kl === '5/6' || b.kl === '7/8' ? 'Wissenskarte: im Alltag sagt man' : 'Wissenskarte: kurz gesagt', 't')); f.push(F(p + 'wissen.m', 'Wissenskarte: Merksatz', 'h', { rows: 2 })); f.push(F(p + 'wissen.b', 'Wissenskarte: Beispiel aus dem Stück', 'h', { rows: 2 })); }
+    if (L.id === 'T') { f.push(F(p + 'win', 'Ruf beim Öffnen', 't')); f.push(F(p + 'after', 'Text nach dem Öffnen', 'h', { rows: 2 })); }
+    G.push({ id: 'L' + L.id, t: lockName(b, L) + ': ' + stripTags(L.title), f, lock: L.id });
+  });
+  G.push({ id: 'merk', t: 'Merkblatt', f: [F('merk.title', 'Überschrift', 't'), F('merk.text', 'Lückentext, __ steht für eine Lücke', 'h', { rows: 6 }), F('merk.gaps', 'Lösungswörter der Lücken, der Reihe nach, durch Komma getrennt', 'list'), F('merk.extra', 'Zusätzliche Wörter in der Auswahl, durch Komma getrennt', 'list')] });
+  const pf = [F('probe.title', 'Titel', 't'), F('probe.text', 'Auftrag', 'h', { rows: 4 })];
+  (b.probe.parts || []).forEach((pt, i) => { pf.push(F('probe.parts.' + i + '.name', 'Stimme ' + (i + 1) + ': Name', 't')); pf.push(F('probe.parts.' + i + '.what', 'Stimme ' + (i + 1) + ': was gespielt wird', 'h', { rows: 2 })); });
+  (b.probe.check || []).forEach((c, i) => pf.push(F('probe.check.' + i, 'Checkliste ' + (i + 1), 'h', { rows: 1 })));
+  if (b.probe.classText) pf.push(F('probe.classText', 'Fassung für die ganze Klasse', 'h', { rows: 2 }));
+  G.push({ id: 'probe', t: 'Klangprobe', f: pf });
+  const df = [F('team', 'Teamfrage', 't')]; (b.debrief || []).forEach((d, i) => { df.push(F('debrief.' + i + '.q', 'Fachfrage ' + (i + 1), 'h', { rows: 2 })); df.push(F('debrief.' + i + '.eh', 'Erwartung zu Frage ' + (i + 1), 'h', { rows: 3 })); });
+  G.push({ id: 'aus', t: 'Auswertung', f: df });
+  G.push({ id: 'ziel', t: 'Ziele (Verlaufsplan und Auf einen Blick)', f: [F('teacher.ziel.haupt', 'Hauptlernziel', 'h', { rows: 3 })].concat((b.teacher.ziel.teil || []).map((x, i) => F('teacher.ziel.teil.' + i, 'Teilkompetenz ' + (i + 1), 'h', { rows: 2 }))) });
+  return G;
+}
+function anpFieldMap(b) { const m = {}; anpGroups(b).forEach(g => g.f.forEach(f => { m[f.k] = f; })); return m; }
+/* Wert eines Feldes, so wie er im Editor erscheint */
+function anpOrig(b, f) { const v = getPath(b, f.k); if (f.kind === 'list') return (v || []).join(', '); return f.kind === 'h' ? toUT(v) : String(v == null ? '' : v); }
+
+/* ---------- Fassung ableiten ---------- */
+function deriveAdv(e) {
+  const b = BASE[e.base]; if (!b) return null;
+  const a = cloneAdv(b), fm = anpFieldMap(b); a.id = e.id; a.custom = e; a.baseId = b.id;
+  Object.keys(e.ov || {}).forEach(k => {
+    const f = fm[k]; if (!f) return; const v = e.ov[k];
+    if (f.kind === 'list') setPath(a, k, String(v || '').split(',').map(tclean).filter(Boolean));
+    else setPath(a, k, f.kind === 'h' ? ut(v) : tclean(v));
+  });
+  if (!e.ov || !e.ov.title) a.title = b.title + ' · eigene Fassung';
+  const n = (a.merk.text.match(/__/g) || []).length; if (n !== a.merk.gaps.length) { a.merk.text = b.merk.text; a.merk.gaps = b.merk.gaps.slice(); a.merkWarn = true; }
+  (e.off || []).forEach(pid => { const p = a.paths.find(x => x.id === pid); if (p) p.off = true; });
+  if (a.paths.every(p => p.off)) a.paths.forEach(p => { p.off = false; });
+  Object.keys(e.rec || {}).forEach(cid => { if (b.clips[cid] && e.rec[cid]) a.clips[cid] = { rec: e.rec[cid], label: b.clips[cid].label, orig: b.clips[cid] }; });
+  return a;
+}
+
+/* ---------- Eigene Abenteuer aus dem Baukasten ---------- */
+const INST_OK = ['piano', 'epiano', 'harp', 'marimba', 'flute', 'clarinet', 'oboe', 'bassoon', 'horn', 'trumpet', 'brass', 'vln', 'cello', 'strings', 'pizz', 'choir', 'organ', 'glock', 'celesta', 'musicbox', 'harpsi', 'bass', 'pluck', 'lead', 'pad', 'voice'];
+const INST_DE = { piano: 'Klavier', epiano: 'E-Piano', harp: 'Harfe', marimba: 'Marimba', flute: 'Flöte', clarinet: 'Klarinette', oboe: 'Oboe', bassoon: 'Fagott', horn: 'Horn', trumpet: 'Trompete', brass: 'Blechbläser', vln: 'Violine', cello: 'Cello', strings: 'Streicher', pizz: 'Streicher gezupft', choir: 'Chor', organ: 'Orgel', glock: 'Glockenspiel', celesta: 'Celesta', musicbox: 'Spieluhr', harpsi: 'Cembalo', bass: 'Bass', pluck: 'Zupfklang', lead: 'Synthesizer', pad: 'Klangfläche', voice: 'Stimme' };
+const TOK_RE = /^(r|[A-G](#|b)?[1-7](\+[A-G](#|b)?[1-7])*)(:(w|h|q|e|s)\.?!?)?$/;
+/* Notenzeile aus dem Baukasten prüfen: nur bekannte Zeichen, höchstens 96 Töne */
+function safeSeqStr(s) { return String(s || '').trim().split(/\s+/).filter(t => t === '|' || TOK_RE.test(t)).slice(0, 96).join(' '); }
+function seqOK(s) { try { return seq(safeSeqStr(s)).some(n => n.p != null); } catch (e) { return false; } }
+function notesSVG(s, S, o) { const str = safeSeqStr(s); if (!str) return ''; try { const sq = seq(str); return sq.length ? staffSVG(sq, Object.assign({ S: S || 8, aria: 'Noten' }, o || {})) : ''; } catch (e) { return ''; } }
+/* deutsche Notennamen für das Notenwort: H = englisch B, B = englisch Bb */
+const WORD_LET = 'CDEFGAHB';
+function wordSeq(word) {
+  const pcs = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11, B: 10 }; let prev = 71; const out = [];
+  String(word || '').toUpperCase().split('').filter(c => pcs[c] != null).forEach(c => { let best = null; for (let p = 64; p <= 77; p++) if (((p % 12) + 12) % 12 === pcs[c]) { if (best == null || Math.abs(p - prev) < Math.abs(best - prev)) best = p; } prev = best; out.push(best); });
+  return out.map(p => midiTok(p, p % 12 === 10 ? 'b' : null) + ':q').join(' ');
+}
+const TOK_PC = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+function midiTok(p, pref) { const pc = ((p % 12) + 12) % 12, oct = Math.floor(p / 12) - 1; let n = TOK_PC[pc]; if (pref === 'b' && pc === 10) n = 'Bb'; return n + oct; }
+function autoDecoys(code, n) {
+  code = String(code || ''); const out = new Set(); n = n || 2;
+  const sep = code.includes('-') ? '-' : code.includes(' ') ? ' ' : '', parts = sep ? code.split(sep) : code.split('');
+  if (parts.length > 1) { for (let i = 0; i < parts.length - 1 && out.size < n; i++) { const q = parts.slice(); [q[i], q[i + 1]] = [q[i + 1], q[i]]; const s = q.join(sep); if (s !== code) out.add(s); } if (out.size < n) { const s = parts.slice().reverse().join(sep); if (s !== code) out.add(s); } }
+  else { const pool = /^\d$/.test(code) ? '0123456789' : 'ABCDEF'; for (const c of pool) { if (out.size >= n) break; if (c !== code) out.add(c); } }
+  return Array.from(out).slice(0, n);
+}
+/* Grundgerüst eines neuen eigenen Abenteuers */
+function ownTemplate() {
+  const L = (tpl, title) => ({ tpl, title, place: '', story: '', task: '', clip: '', notes: '', hints: ['', '', ''], wissen: { t: '', a: '', m: '', b: '' }, key: '', opts: [{ t: '', ok: true }, { t: '' }, { t: '' }], items: [{ t: '' }, { t: '' }, { t: '' }], slots: [], left: [{ t: '', r: 0 }, { t: '', r: 1 }], right: ['', ''], word: '', play: '', show: 'notes', code: '' });
+  return {
+    title: '', short: '', kl: '5/6', scene: 'berg', lpRefs: [], lpFree: '',
+    story: { intro: '', outroTitle: 'Geschafft!', outro: '' },
+    auftakt: { title: '', text: '', clip: '' },
+    clips: [],
+    locks: { 0: L('choice', 'Einstieg'), A: L('choice', 'Weg A'), B: L('order', 'Weg B'), C: L('letters', 'Weg C'), T: L('letters', 'Tresor') },
+    merk: { auto: true, title: '', text: '', gaps: '', extra: '' },
+    probe: { title: 'Klangprobe', text: '', clip: '', parts: [{ name: '', what: '' }, { name: '', what: '' }, { name: '', what: '' }], check: ['Wir haben nach dem Einzählen gemeinsam begonnen.', 'Alle haben bis zum Schluss mitgespielt.', '', ''] },
+    team: 'Was hat eurem Team beim Lösen am meisten geholfen?',
+    debrief: [{ q: '', eh: '' }, { q: '', eh: '' }],
+    teacher: { haupt: '', teil: ['', '', ''], sache: '', davor: '', danach: '', instr: '', quellen: '' }
+  };
+}
+/* Hörbeispiel-Definition eines eigenen Abenteuers */
+function ownClipDef(c) {
+  if (!c) return null;
+  if (c.kind === 'rec') return c.rec ? { rec: c.rec, label: tclean(c.label) || 'Eigene Aufnahme' } : null;
+  if (c.kind === 'base') { const b = BASE[c.base], d = b && b.clips[c.cid]; return d ? Object.assign(cloneAdv(d), { label: tclean(c.label) || d.label }) : null; }
+  const s = safeSeqStr(c.s); if (!s) return null;
+  return { label: tclean(c.label) || 'Melodie', bpm: Math.max(40, Math.min(200, +c.bpm || 96)), count: c.count ? 4 : 0, tracks: [{ inst: INST_OK.includes(c.inst) ? c.inst : 'piano', s, vol: 0.5 }] };
+}
+const LOCK_KEYS = ['0', 'A', 'B', 'C', 'T'];
+function ownLockCompile(key, L, clips, a) {
+  L = L || {}; const vc = id => (id && clips[id]) ? id : undefined;
+  const nm = key === '0' ? 'Einstieg' : key === 'T' ? 'Tresor' : 'Weg ' + key;
+  const out = { id: key, title: tclean(L.title) || nm, place: tclean(L.place), story: ut(L.story), task: ut(L.task) || 'Löst das Rätsel.', media: [], hints: [0, 1, 2].map(i => ut((L.hints || [])[i]) || ['Hört das Beispiel noch einmal genau.', 'Geht Schritt für Schritt vor und vergleicht.', 'Fragt eure Lehrkraft.'][i]), paper: { decoys: [] } };
+  const w = L.wissen || {}; if (tclean(w.t)) out.wissen = { t: tclean(w.t), a: tclean(w.a) || undefined, m: ut(w.m) || ut(w.t), b: ut(w.b) || undefined };
+  if (['A', 'B', 'C'].includes(key)) out.key = { v: tclean(L.key) || key, label: 'Schlüsselteil' };
+  if (key === 'T') { out.win = 'Der Tresor ist offen!'; out.after = 'Im Tresor liegt ein Merkblatt mit Lücken. Füllt es mit eurem Wissen aus. Danach wartet die Klangprobe.'; }
+  const clip = vc(L.clip), notes = safeSeqStr(L.notes);
+  const tpl = ['choice', 'order', 'match', 'letters', 'keys', 'digits'].includes(L.tpl) ? L.tpl : 'choice';
+  if (tpl === 'letters') { const word = String(L.word || '').toUpperCase().split('').filter(c => WORD_LET.includes(c)).join('').slice(0, 10) || 'ADE'; out.media.push({ type: 'staff', s: wordSeq(word), opts: { S: 10 }, aria: 'Notenwort' }); if (clip) out.media.push({ type: 'clip', clip, label: 'Anhören' }); out.mech = { type: 'letters', ok: word, keys: 'CDEFGAH' + (word.includes('B') ? 'B' : '') }; out.solTxt = word; }
+  else if (tpl === 'keys') {
+    const ps = pitchesOf(seq(safeSeqStr(L.play) || 'C4 D4 E4')).slice(0, 16), lo = Math.min(...ps), hi = Math.max(...ps);
+    let mclip = clip; if (!mclip) { const id = 'mel' + key; clips[id] = { label: 'Melodie zu ' + nm, bpm: 90, tracks: [{ inst: 'piano', s: safeSeqStr(L.play) || 'C4 D4 E4', vol: 0.5 }] }; mclip = id; }
+    if (L.show === 'hear') out.media.push({ type: 'clip', clip: mclip, label: 'Melodie anhören', big: true }); else out.media.push({ type: 'staff', s: safeSeqStr(L.play) || 'C4 D4 E4', clip: mclip, opts: { S: 10 }, label: 'Anhören und mitlesen', aria: 'Melodie zum Nachspielen' });
+    out.mech = { type: 'keys', ok: ps, from: Math.min(60, lo - lo % 12), to: Math.max(76, hi + 2), inst: 'piano' };
+  } else {
+    if (notes) out.media.push({ type: 'staff', s: notes, clip, play: !!clip, opts: { S: 9 }, label: 'Anhören und mitlesen', aria: 'Notenbeispiel' });
+    else if (clip) out.media.push({ type: 'clip', clip, label: 'Anhören', big: true });
+    if (tpl === 'choice') {
+      const raw = (L.opts || []).filter(o => tclean(o.t) || safeSeqStr(o.notes) || vc(o.clip)).slice(0, 6), opts = raw.length >= 2 ? raw : [{ t: 'Ja', ok: true }, { t: 'Nein' }];
+      let ok = opts.map((o, i) => o.ok ? i : -1).filter(i => i >= 0); if (!ok.length) ok = [0];
+      out.mech = { type: 'choice', opts: opts.map(o => ({ t: ut(o.t), clip: vc(o.clip), cl: 'Anhören', svg: safeSeqStr(o.notes) ? notesSVG(o.notes, 7) : undefined })), ok: ok.length > 1 ? ok : ok[0], multi: ok.length > 1, cols: opts.length > 2 ? 2 : undefined, big: opts.some(o => safeSeqStr(o.notes)) };
+    } else if (tpl === 'order') {
+      const raw = (L.items || []).filter(o => tclean(o.t) || safeSeqStr(o.notes) || vc(o.clip)).slice(0, 6), items = raw.length >= 2 ? raw : [{ t: 'Erstens' }, { t: 'Zweitens' }];
+      const idx = shuffle(items.map((_, i) => i), 11 + items.length); if (idx.every((x, i) => x === i)) idx.reverse();
+      const idOf = {}; idx.forEach((orig, j) => { idOf[orig] = 'ABCDEF'[j]; });
+      const slots = (L.slots || []).map(tclean); out.mech = { type: 'order', items: idx.map(orig => ({ id: idOf[orig], t: ut(items[orig].t), clip: vc(items[orig].clip), cl: 'Anhören', svg: safeSeqStr(items[orig].notes) ? notesSVG(items[orig].notes, 7) : undefined })), ok: items.map((_, i) => idOf[i]), slots: slots.length === items.length && slots.every(Boolean) ? slots : undefined, wide: items.some(o => safeSeqStr(o.notes)) };
+    } else if (tpl === 'match') {
+      const right = (L.right || []).map(tclean).filter(Boolean).slice(0, 6), r2 = right.length >= 2 ? right : ['ja', 'nein'];
+      const left = (L.left || []).filter(o => tclean(o.t) || safeSeqStr(o.notes) || vc(o.clip)).slice(0, 6), l2 = left.length ? left : [{ t: 'Beispiel', r: 0 }];
+      const ok = {}; l2.forEach((o, i) => { ok[String(i + 1)] = 'r' + Math.max(0, Math.min(r2.length - 1, +o.r || 0)); });
+      out.mech = { type: 'match', left: l2.map((o, i) => ({ id: String(i + 1), t: ut(o.t) || (vc(o.clip) ? 'Hörbeispiel ' + (i + 1) : ''), clip: vc(o.clip), cl: 'Anhören', show: true, svg: safeSeqStr(o.notes) ? notesSVG(o.notes, 7) : undefined })), right: r2.map((t, j) => ({ id: 'r' + j, t })), ok };
+    } else { const code = String(L.code || '').replace(/\D/g, '').slice(0, 8) || '123'; out.mech = { type: 'digits', ok: code }; }
+  }
+  const code = lockCode(out); out.paper.decoys = autoDecoys(code || out.solTxt || 'A', 2);
+  if (out.mech.type === 'letters') out.paper.code = out.mech.ok;
+  return out;
+}
+/* Merkblatt aus den Wissenskarten: im Merksatz wird das Fachwort zur Lücke */
+function ownMerk(d, locks) {
+  const M = d.merk || {};
+  if (M.auto !== false) {
+    const parts = [], gaps = [];
+    locks.forEach(L => { const w = (d.locks[L.id] || {}).wissen || {}; const t = tclean(w.t); if (!t) return; let m = String(w.m || '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim() || t; const i = m.toLowerCase().indexOf(t.toLowerCase()); if (i >= 0) m = m.slice(0, i) + '__' + m.slice(i + t.length); else m = m + ' (__)'; parts.push(m); gaps.push(t); });
+    return { title: tclean(M.title) || 'Merkblatt', text: ut(parts.join(' ')), gaps, extra: String(M.extra || '').split(',').map(tclean).filter(Boolean).slice(0, 6) };
+  }
+  const gaps = String(M.gaps || '').split(',').map(tclean).filter(Boolean), text = String(M.text || '');
+  const n = (text.match(/__/g) || []).length;
+  return { title: tclean(M.title) || 'Merkblatt', text: n === gaps.length && n ? ut(text) : ut('Hier fehlt noch der Lückentext. Zahl der Lücken und Lösungswörter stimmen nicht überein.'), gaps: n === gaps.length ? gaps : [], extra: String(M.extra || '').split(',').map(tclean).filter(Boolean).slice(0, 6) };
+}
+function compileOwn(e) {
+  const d = Object.assign(ownTemplate(), e.data || {}), id = e.id, clips = {};
+  (d.clips || []).forEach(c => { const cid = safeId(c.id); const def = ownClipDef(c); if (cid && def) clips[cid] = def; });
+  const lk = k => ownLockCompile(k, (d.locks || {})[k], clips);
+  const intro = lk('0'), paths = ['A', 'B', 'C'].map(lk), tresor = lk('T'), all = [intro].concat(paths, [tresor]);
+  const kl = KL_ORDER.includes(d.kl) ? d.kl : '5/6', P = d.probe || {}, T = d.teacher || {};
+  const parts = (P.parts || []).filter(p => tclean(p.name) || tclean(p.what)).slice(0, 4);
+  const checks = (P.check || []).map(ut).filter(Boolean).slice(0, 6);
+  const deb = (d.debrief || []).filter(x => tclean(x.q)).slice(0, 4).map(x => ({ q: ut(x.q), eh: ut(x.eh) || 'Noch keine Erwartung eingetragen.' }));
+  const instr = tclean(T.instr) || 'Instrumente des Raums, Stimme und Bodypercussion';
+  const terms = all.filter(L => L.wissen).map(L => L.wissen.t);
+  const a = {
+    id, own: true, custom: e, title: tclean(d.title) || 'Eigenes Abenteuer', short: tclean(d.short) || 'Eigenes Abenteuer aus dem Baukasten', kl, lp: kl === '11/12' ? 'LP12' : 'LP26', min: 45, scene: SCENES[d.scene] ? d.scene : 'berg',
+    story: { intro: ut((d.story || {}).intro) || 'Ein Tresor wartet auf euch. Er öffnet sich nur mit Musik.', outroTitle: tclean((d.story || {}).outroTitle) || 'Geschafft!', outro: ut((d.story || {}).outro) || 'Ihr habt den Tresor geöffnet.' },
+    clips, auftakt: { title: tclean((d.auftakt || {}).title) || 'Auftakt', text: ut((d.auftakt || {}).text) || 'Die Klasse musiziert gemeinsam, bevor ein Fachwort fällt.', clip: clips[(d.auftakt || {}).clip] ? d.auftakt.clip : undefined },
+    intro, paths, tresor,
+    probe: { title: tclean(P.title) || 'Klangprobe', text: ut(P.text) || 'Spielt gemeinsam, was ihr gelernt habt.', clip: clips[P.clip] ? P.clip : undefined, clipLabel: 'Begleitung starten', parts: parts.length ? parts.map(p => ({ name: tclean(p.name) || 'Stimme', what: ut(p.what) })) : [{ name: 'Alle', what: 'Spielt gemeinsam.' }], check: checks.length ? checks : ['Wir haben gemeinsam begonnen.', 'Alle haben mitgespielt.'] },
+    merk: ownMerk(d, all), profi: null,
+    team: tclean(d.team) || 'Was hat eurem Team beim Lösen am meisten geholfen?',
+    debrief: deb.length ? deb : [{ q: 'Was habt ihr heute gelernt, und woran habt ihr es gehört?', eh: 'Die Gruppen nennen die Fachbegriffe ihrer Wissenskarten und belegen sie am Hörbeispiel.' }],
+    lpRefs: (d.lpRefs || []).filter(k => LP[k]), lpFree: tclean(d.lpFree),
+    teacher: {
+      ziel: { haupt: ut(T.haupt) || 'Noch kein Hauptlernziel eingetragen.', teil: [0, 1, 2].map(i => ut((T.teil || [])[i]) || 'Noch nicht eingetragen.') },
+      plan: { szene: stripTags(ut((d.story || {}).intro)).slice(0, 180) || 'Szene aus der Geschichte vorlesen.', instr, wege: paths.map(p => stripTags(p.task).slice(0, 140)), tresor: stripTags(tresor.task).slice(0, 140), probe: stripTags(ut(P.text)).slice(0, 160) || 'gemeinsames Musizieren mit Checkliste', beleg: 'das passende Hörbeispiel noch einmal vorspielen und die Begriffe zuordnen', klasse: 'die ganze Klasse spielt die Klangprobe gemeinsam' },
+      sache: ut(T.sache) || 'Noch keine Sachinformation eingetragen.', reduktion: [], voraus: [], stolper: [], davor: ut(T.davor) || 'Noch nicht eingetragen.', danach: ut(T.danach) || 'Noch nicht eingetragen.',
+      quellen: String(T.quellen || '').split('\n').map(tclean).filter(Boolean),
+      urkunde: terms.length ? terms.join(' · ') : 'Musik hören, lesen und spielen',
+      prep: ['App auf den Tablets öffnen oder das Druckpaket vorbereiten', 'Alle Schlösser einmal selbst lösen, eigene Aufnahmen vorher abspielen', 'Instrumente bereitlegen: ' + instr],
+      material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Lautsprecher oder Kopfhörer je Gruppe', instr],
+      hints: ['Eigenes Abenteuer aus dem Baukasten. Texte, Lösungen und Lehrplanbezug vor dem Einsatz selbst prüfen.']
+    }
+  };
+  return a;
+}
+
+/* ---------- Eintragen in die Bibliothek ---------- */
+function cusRegister() {
+  Object.keys(ADV).forEach(id => { if (!BASE[id]) delete ADV[id]; });
+  ADV_ORDER.length = 0; BASE_IDS.forEach(id => ADV_ORDER.push(id));
+  CUS.list.forEach(e => {
+    try { const a = e.kind === 'eigen' ? compileOwn(e) : deriveAdv(e); if (a) { ADV[a.id] = a; ADV_ORDER.push(a.id); } }
+    catch (err) { try { console.warn('Klangtresor: eigener Eintrag fehlerhaft', e.id, err); } catch (x) {} }
+  });
+  if (G.adv && ADV[G.adv.id]) { G.adv = ADV[G.adv.id]; if (ADV_CUR && ADV_CUR.id === G.adv.id) ADV_CUR = G.adv; }
+}
+function cusSave() { CUS.list.forEach(e => { e.updated = todayDE(); }); Store.set('custom', CUS.list); }
+function cusSaveOne(e) { e.updated = todayDE(); Store.set('custom', CUS.list); cusRegister(); }
+function cusGet(id) { return CUS.list.find(e => e.id === id) || null; }
+function cusNewFassung(baseId) {
+  const e = { id: cid36('f'), kind: 'fassung', base: baseId, created: todayDE(), updated: todayDE(), ov: {}, off: [], rec: {} };
+  CUS.list.push(e); cusSaveOne(e); return e;
+}
+function cusNewOwn(data) {
+  const e = { id: cid36('e'), kind: 'eigen', created: todayDE(), updated: todayDE(), data: data || ownTemplate() };
+  CUS.list.push(e); cusSaveOne(e); return e;
+}
+function cusRecKeys(e) { return e.kind === 'eigen' ? ((e.data || {}).clips || []).filter(c => c.kind === 'rec' && c.rec).map(c => c.rec) : Object.values(e.rec || {}); }
+async function cusDelete(id) {
+  const e = cusGet(id); if (!e) return; CUS.list = CUS.list.filter(x => x.id !== id);
+  const still = new Set(); CUS.list.forEach(x => cusRecKeys(x).forEach(k => still.add(k)));
+  for (const k of cusRecKeys(e)) if (!still.has(k)) await RecDB.del(k);
+  Store.del(runKey(id)); Store.set('custom', CUS.list); cusRegister();
+}
+
+/* ---------- Eigene Aufnahmen: IndexedDB, im Notfall nur im Speicher ---------- */
+const RecDB = {
+  db: null, mem: {}, failed: false,
+  open() {
+    return new Promise(res => {
+      if (this.db) return res(this.db); if (this.failed) return res(null);
+      try { const r = indexedDB.open('klangtresor3', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('rec'); } catch (e) {} }; r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => { this.failed = true; res(null); }; r.onblocked = () => res(null); }
+      catch (e) { this.failed = true; res(null); }
+    });
+  },
+  async put(key, rec) { this.mem[key] = rec; const db = await this.open(); if (!db) return false; return new Promise(res => { try { const tx = db.transaction('rec', 'readwrite'); tx.objectStore('rec').put(rec, key); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (e) { res(false); } }); },
+  async get(key) { if (this.mem[key]) return this.mem[key]; const db = await this.open(); if (!db) return null; return new Promise(res => { try { const q = db.transaction('rec').objectStore('rec').get(key); q.onsuccess = () => { if (q.result) this.mem[key] = q.result; res(q.result || null); }; q.onerror = () => res(null); } catch (e) { res(null); } }); },
+  async del(key) { delete this.mem[key]; delete RecBuf[key]; const db = await this.open(); if (!db) return; return new Promise(res => { try { const tx = db.transaction('rec', 'readwrite'); tx.objectStore('rec').delete(key); tx.oncomplete = () => res(); tx.onerror = () => res(); } catch (e) { res(); } }); }
+};
+const RecBuf = {};
+function decodeAB(ctx, ab) { return new Promise((res, rej) => { try { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } }); }
+async function recBuffer(key) {
+  if (RecBuf[key]) return RecBuf[key];
+  const rec = await RecDB.get(key); if (!rec || !rec.data) return null;
+  const ctx = Snd.ensure(); if (!ctx) return null;
+  try { const b = await decodeAB(ctx, rec.data.slice(0)); RecBuf[key] = b; return b; } catch (e) { return null; }
+}
+/* Datei des Nutzers als Aufnahme speichern; Rückgabe: Schlüssel oder Fehlertext */
+const REC_MAX = 20 * 1024 * 1024;
+async function recFromFile(file) {
+  if (!file) return { err: 'Keine Datei gewählt.' };
+  if (file.size > REC_MAX) return { err: 'Die Datei ist größer als 20 MB. Kürzt die Aufnahme oder speichert sie als MP3.' };
+  const data = await file.arrayBuffer(), ctx = Snd.ensure(); if (!ctx) return { err: 'Dieser Browser kann keine Audiodateien abspielen.' };
+  let buf; try { buf = await decodeAB(ctx, data.slice(0)); } catch (e) { return { err: 'Diese Datei lässt sich nicht als Audio lesen. Gut geeignet sind MP3, M4A und WAV.' }; }
+  const key = cid36('r'); RecBuf[key] = buf;
+  const ok = await RecDB.put(key, { name: tclean(file.name).slice(0, 80), type: String(file.type || 'audio/mpeg').slice(0, 40), size: file.size, sec: Math.round(buf.duration), data });
+  return { key, sec: buf.duration, stored: ok };
+}
+/* Wiedergabe einer eigenen Aufnahme über den Player */
+function playRec(id, def, o) {
+  o = o || {}; const c = Snd.ensure(); if (!c) { toast('Hier gibt es keinen Ton.', 'bad'); return 0; }
+  const buf = RecBuf[def.rec];
+  if (!buf) { recBuffer(def.rec).then(b => { if (b) Player.play(id, def, o); else toast('Die eigene Aufnahme fehlt auf diesem Gerät. Ladet sie unter Anpassen neu.', 'bad'); }); return 0; }
+  const bus = Snd.bus(), src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 0.62; src.connect(g); g.connect(bus ? bus.dry : Snd.out);
+  const t0 = Snd.now() + 0.05; src.start(t0); Snd.track(src);
+  const dur = buf.duration + 0.15; Player.cur = { id, end: t0 + dur, onEnd: o.onEnd };
+  Snd.at(t0 + dur, () => { const cu = Player.cur; if (cu && cu.id === id) { Player.cur = null; if (cu.onEnd) cu.onEnd(); syncPlayButtons(); } });
+  syncPlayButtons(); return dur;
+}
+/* Datei für das Hörpaket: eigene Aufnahme im Original, sonst WAV aus der Synthese */
+async function clipFile(def) {
+  if (def && def.rec) { const r = await RecDB.get(def.rec); if (!r) return null; const ext = /mpeg|mp3/.test(r.type) ? 'mp3' : /mp4|m4a|aac/.test(r.type) ? 'm4a' : /wav/.test(r.type) ? 'wav' : /ogg/.test(r.type) ? 'ogg' : (String(r.name).split('.').pop() || 'mp3').toLowerCase().slice(0, 4); return { bytes: new Uint8Array(r.data), ext }; }
+  const w = await renderClipWav(def); return w && w.bytes ? { bytes: w.bytes, ext: 'wav' } : null;
+}
+/* Wo ein Hörbeispiel gebraucht wird (für Warnungen beim Ersetzen) */
+function clipUsage(a, cid) {
+  const hit = o => { let f = false; const walk = x => { if (f || !x || typeof x !== 'object' || x instanceof Set) return; if (Array.isArray(x)) { x.forEach(walk); return; } Object.keys(x).forEach(k => { const v = x[k]; if ((k === 'clip' || k === 'clip2') && v === cid) f = true; else if (v && typeof v === 'object') walk(v); }); }; walk(o); return f; };
+  const where = []; [a.intro].concat(a.paths, [a.tresor]).forEach(L => { if (hit(L)) where.push({ t: lockName(a, L), lock: true }); });
+  if (hit(a.auftakt)) where.push({ t: 'Auftakt', lock: false }); if (hit(a.probe)) where.push({ t: 'Klangprobe', lock: false });
+  return where;
+}
+
+/* ---------- Datei: speichern und laden ---------- */
+function abToB64(ab) { const u = new Uint8Array(ab); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToAb(b64) { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
+function utf8B64(str) { return abToB64(new TextEncoder().encode(str).buffer); }
+function b64Utf8(b) { return new TextDecoder().decode(new Uint8Array(b64ToAb(b))); }
+async function cusExport(id) {
+  const e = cusGet(id); if (!e) return; const a = ADV[id], rec = {};
+  for (const k of cusRecKeys(e)) { const r = await RecDB.get(k); if (r) rec[k] = { name: r.name, type: r.type, sec: r.sec, b64: abToB64(r.data) }; }
+  const out = { format: CUS_FORMAT, app: 'Klangtresor ' + KT_VERSION, saved: todayDE(), entries: [cloneAdv(e)], rec };
+  const missing = cusRecKeys(e).filter(k => !rec[k]).length;
+  dl(fname((a ? a.title : 'Klangtresor') + '_' + new Date().toISOString().slice(0, 10)) + '.klangtresor.json', new TextEncoder().encode(JSON.stringify(out)), 'application/json');
+  toast(missing ? `Gespeichert. ${missing} Aufnahme${missing > 1 ? 'n fehlen' : ' fehlt'} auf diesem Gerät und ist nicht in der Datei.` : 'Die Datei liegt in euren Downloads. Ihr könnt sie weitergeben.', missing ? 'bad' : 'good');
+}
+/* Werte aus fremden Dateien: nur Text, Zahlen, Wahrheitswerte, Listen und einfache Objekte */
+function cleanData(x, depth) {
+  depth = depth || 0; if (depth > 12) return null;
+  if (typeof x === 'string') return x.slice(0, 6000).replace(/[\u0000-\u0008\u000B-\u001F]/g, '');
+  if (typeof x === 'number') return isFinite(x) ? x : 0;
+  if (typeof x === 'boolean') return x;
+  if (Array.isArray(x)) return x.slice(0, 200).map(v => cleanData(v, depth + 1));
+  if (x && typeof x === 'object') { const o = {}; Object.keys(x).slice(0, 200).forEach(k => { if (/^[A-Za-z0-9_:.-]{1,60}$/.test(k) && !['__proto__', 'constructor', 'prototype'].includes(k)) o[k] = cleanData(x[k], depth + 1); }); return o; }
+  return null;
+}
+async function cusImportText(txt) {
+  let obj; try { obj = JSON.parse(txt); } catch (e) { return { err: 'Die Datei ist keine Klangtresor-Datei.' }; }
+  if (!obj || obj.format !== CUS_FORMAT || !Array.isArray(obj.entries)) {
+    if (obj && obj.format === CUS_FORMAT && obj.kind === 'schloss') return { err: 'Das ist ein Schloss aus der Werkstatt. Fügt es im Baukasten unter „Schlösser aus der Werkstatt“ ein.' };
+    return { err: 'Die Datei ist keine Klangtresor-Datei.' };
+  }
+  const recMap = {}, added = [];
+  for (const k of Object.keys(obj.rec || {})) {
+    const r = obj.rec[k]; if (!r || typeof r.b64 !== 'string') continue;
+    try { const data = b64ToAb(r.b64); if (data.byteLength > REC_MAX) continue; const nk = cid36('r'); await RecDB.put(nk, { name: tclean(r.name).slice(0, 80), type: String(r.type || 'audio/mpeg').slice(0, 40), size: data.byteLength, sec: +r.sec || 0, data }); recMap[k] = nk; } catch (e) {}
+  }
+  for (const raw of obj.entries.slice(0, 20)) {
+    const e = cleanData(raw); if (!e || !['fassung', 'eigen'].includes(e.kind)) continue;
+    if (e.kind === 'fassung' && !BASE[e.base]) { added.push({ err: 'Ein Abenteuer in der Datei gehört zu einer anderen Klangtresor-Fassung und fehlt hier.' }); continue; }
+    const ne = { id: cid36(e.kind === 'eigen' ? 'e' : 'f'), kind: e.kind, created: todayDE(), updated: todayDE(), imported: tclean(obj.saved) || todayDE() };
+    if (e.kind === 'fassung') { ne.base = e.base; ne.ov = e.ov && typeof e.ov === 'object' ? e.ov : {}; ne.off = Array.isArray(e.off) ? e.off.filter(x => ['A', 'B', 'C'].includes(x)) : []; ne.rec = {}; Object.keys(e.rec || {}).forEach(c => { if (recMap[e.rec[c]]) ne.rec[safeId(c)] = recMap[e.rec[c]]; }); }
+    else { ne.data = Object.assign(ownTemplate(), e.data || {}); (ne.data.clips || []).forEach(c => { c.id = safeId(c.id) || cid36('h'); if (c.kind === 'rec') c.rec = recMap[c.rec] || ''; }); }
+    CUS.list.push(ne); added.push({ id: ne.id });
+  }
+  Store.set('custom', CUS.list); cusRegister();
+  const ok = added.filter(x => x.id), bad = added.filter(x => x.err);
+  return ok.length ? { ids: ok.map(x => x.id), warn: bad.length ? bad[0].err : '' } : { err: bad.length ? bad[0].err : 'In der Datei steht kein Abenteuer.' };
+}
+function pickFile(accept, cb) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.style.display = 'none';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; inp.remove(); if (f) cb(f); };
+  document.body.appendChild(inp); inp.click();
+}
+
+cusRegister();
+
+/* ============ Anpassen und Baukasten (Lehrkraft) ============ */
+
+/* ---------- Kleine Hilfen für Formulare ---------- */
+function dget(o, path) { return String(path).split('.').reduce((x, k) => x == null ? undefined : x[/^\d+$/.test(k) ? +k : k], o); }
+function dset(o, path, v) {
+  const ps = String(path).split('.'); let x = o;
+  for (let i = 0; i < ps.length - 1; i++) { const k = /^\d+$/.test(ps[i]) ? +ps[i] : ps[i]; if (x[k] == null || typeof x[k] !== 'object') x[k] = /^\d+$/.test(ps[i + 1]) ? [] : {}; x = x[k]; }
+  const l = ps[ps.length - 1]; x[/^\d+$/.test(l) ? +l : l] = v;
+}
+const fid = p => 'f_' + String(p).replace(/[^A-Za-z0-9]/g, '_');
+const fIn = (p, label, v, o) => { o = o || {}; return `<label class="field" for="${fid(p)}"><span>${esc(label)}</span><input id="${fid(p)}" data-b="${esc(p)}" value="${esc(v == null ? '' : v)}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.max ? ` maxlength="${o.max}"` : ''}${o.num ? ' inputmode="numeric" data-bt="num"' : ''}${o.rr ? ' data-br="1"' : ''}></label>${o.hint ? `<p class="fhint">${o.hint}</p>` : ''}`; };
+const fTa = (p, label, v, o) => { o = o || {}; return `<label class="field" for="${fid(p)}"><span>${esc(label)}</span><textarea id="${fid(p)}" data-b="${esc(p)}" rows="${o.rows || 3}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}>${esc(v == null ? '' : v)}</textarea></label>${o.hint ? `<p class="fhint">${o.hint}</p>` : ''}`; };
+const fSel = (p, label, v, opts, o) => { o = o || {}; return `<label class="field" for="${fid(p)}"><span>${esc(label)}</span><select id="${fid(p)}" data-b="${esc(p)}"${o.rr ? ' data-br="1"' : ''}>${opts.map(([k, l]) => `<option value="${esc(k)}"${String(v) === String(k) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${o.hint ? `<p class="fhint">${o.hint}</p>` : ''}`; };
+const TPL = {
+  choice: ['Auswahl', 'check', 'Eine oder mehrere richtige Antworten. Gut für: ein Hörbeispiel einordnen, den passenden Begriff wählen.', 'Wer zuhört, wählt die richtige Antwort.'],
+  order: ['Reihenfolge', 'flipv', 'Karten in die richtige Reihenfolge legen. Gut für: Formteile, Abläufe, Steigerungen.', 'Karten in die richtige Reihenfolge legen.'],
+  match: ['Zuordnen', 'flip', 'Jedem Beispiel einen Begriff zuordnen. Gut für: Hörbeispiele und Fachbegriffe.', 'Jedem Beispiel das passende Wort geben.'],
+  letters: ['Notenwort', 'pen', 'Noten lesen: Die Notennamen ergeben ein Wort.', 'Noten lesen, die Namen ergeben ein Wort.'],
+  keys: ['Klaviatur', 'note', 'Eine Melodie auf der Klaviatur spielen, nach Noten oder nach Gehör.', 'Eine Melodie auf der Klaviatur spielen.'],
+  digits: ['Zahlencode', 'lock', 'Eine Zahl mit musikalischem Sinn, etwa die Zahl der Einsätze eines Themas oder die Taktart.', '']
+};
+const KID_TPL = ['choice', 'order', 'letters', 'keys'];
+function lockDefault(tpl, title) { return { tpl, title: title || '', place: '', story: '', task: '', clip: '', notes: '', hints: ['', '', ''], wissen: { t: '', a: '', m: '', b: '' }, key: '', opts: [{ t: '', ok: true }, { t: '' }, { t: '' }], items: [{ t: '' }, { t: '' }, { t: '' }], slots: [], left: [{ t: '', r: 0 }, { t: '', r: 1 }], right: ['', ''], word: '', play: '', show: 'notes', code: '' }; }
+
+/* ---------- Noten eingeben (Fenster) ---------- */
+const NI = { toks: [], dur: 'q', dot: false, base: 60, cb: null, o: {} };
+function niParse(str) { return safeSeqStr(str).split(/\s+/).filter(t => t && t !== '|').map(t => { const [ps, ds] = t.split(':'); const d = (ds || 'q').replace('!', ''); let p = null; if (ps !== 'r') { try { p = midiOf(ps.split('+')[0]); } catch (e) { p = null; } } return { p, d }; }); }
+function niStr() { return NI.toks.map(t => (t.p == null ? 'r' : midiTok(t.p)) + ':' + t.d).join(' '); }
+function niBody() {
+  const str = niStr(), pre = str ? notesSVG(str, 9, { names: !NI.o.noNames }) : '<p class="muted small">Noch keine Noten. Wählt einen Notenwert und tippt dann auf die Tasten.</p>';
+  const durs = [['w', 'Ganze'], ['h', 'Halbe'], ['q', 'Viertel'], ['e', 'Achtel'], ['s', 'Sechzehntel']];
+  return `<div class="ni"><div class="ni-staff staffscroll">${pre}</div>
+  <div class="ni-durs" role="group" aria-label="Notenwert">${durs.map(([k, l]) => `<button class="seg${NI.dur === k ? ' on' : ''}" data-ni="dur" data-v="${k}">${esc(l)}</button>`).join('')}<button class="seg${NI.dot ? ' on' : ''}" data-ni="dot">punktiert</button><button class="seg" data-ni="rest">Pause einfügen</button></div>
+  <div class="nkbd">${keyboardSVG({ from: NI.base, to: NI.base + 16, ww: 32, wh: 112 })}</div>
+  <div class="cta-row left"><button class="btn sm" data-ni="oct" data-v="-12">${icon('minus')} Oktave tiefer</button><button class="btn sm" data-ni="oct" data-v="12">${icon('plus')} Oktave höher</button><button class="btn sm" data-ni="back">${icon('left')} Letzte Note löschen</button><button class="btn sm" data-ni="clear">${icon('reset')} Alles löschen</button><button class="btn sm" data-ni="play">${icon('play')} Anhören</button></div>
+  ${NI.o.clipOpts ? `<div class="ni-clip"><label class="field"><span>Instrument</span><select id="niInst">${INST_OK.map(k => `<option value="${k}"${NI.o.inst === k ? ' selected' : ''}>${esc(INST_DE[k] || k)}</option>`).join('')}</select></label><label class="field"><span>Tempo (Schläge pro Minute)</span><input id="niBpm" inputmode="numeric" value="${esc(NI.o.bpm || 96)}"></label><label class="field"><span>Name des Hörbeispiels</span><input id="niLab" value="${esc(NI.o.label || '')}"></label></div>` : ''}
+  <div class="cta-row"><button class="btn primary" data-ni="ok">${icon('check')} Übernehmen</button></div></div>`;
+}
+function openNotes(title, str, cb, o) {
+  NI.toks = niParse(str); NI.dur = 'q'; NI.dot = false; NI.cb = cb; NI.o = o || {};
+  const first = NI.toks.find(t => t.p != null); NI.base = first ? Math.max(36, Math.min(72, first.p - ((first.p % 12) + 12) % 12)) : 60;
+  const w = openModal(niBody(), { title: esc(title || 'Noten eingeben'), cls: 'wide' }); const body = w.querySelector('.modal-body');
+  const redraw = () => { const keep = NI.o.clipOpts ? { inst: ($('niInst') || {}).value, bpm: ($('niBpm') || {}).value, label: ($('niLab') || {}).value } : null; if (keep) Object.assign(NI.o, keep); body.innerHTML = niBody(); };
+  w.addEventListener('pointerdown', ev => { const k = ev.target.closest('.nkbd .key'); if (!k) return; ev.preventDefault(); const p = +k.dataset.p; NI.toks.push({ p, d: NI.dur + (NI.dot ? '.' : '') }); try { Snd.note(NI.o.inst || 'piano', p, Snd.now() + 0.01, 0.45, 0.5); } catch (e) {} redraw(); });
+  w.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-ni]'); if (!b) return; ev.preventDefault(); const k = b.dataset.ni;
+    if (k === 'dur') NI.dur = b.dataset.v; else if (k === 'dot') NI.dot = !NI.dot; else if (k === 'rest') NI.toks.push({ p: null, d: NI.dur + (NI.dot ? '.' : '') });
+    else if (k === 'oct') NI.base = Math.max(36, Math.min(72, NI.base + +b.dataset.v)); else if (k === 'back') NI.toks.pop(); else if (k === 'clear') NI.toks = [];
+    else if (k === 'play') { const s = niStr(); if (s) { const inst = NI.o.clipOpts ? ($('niInst') || {}).value : NI.o.inst; const bpm = NI.o.clipOpts ? +($('niBpm') || {}).value : NI.o.bpm; Player.play('ni', { bpm: Math.max(40, Math.min(200, bpm || 96)), tracks: [{ inst: INST_OK.includes(inst) ? inst : 'piano', s, vol: 0.5 }] }); } return; }
+    else if (k === 'ok') { const s = niStr(), extra = NI.o.clipOpts ? { inst: ($('niInst') || {}).value, bpm: +($('niBpm') || {}).value || 96, label: ($('niLab') || {}).value || '' } : {}; closeModal(true); Player.stop(); if (NI.cb) NI.cb(s, extra); return; }
+    redraw();
+  });
+}
+
+/* ---------- Anpassen: eigene Fassung eines eingebauten Abenteuers ---------- */
+const ANP = { open: { grund: true } };
+function tAnp(a) {
+  if (a.own) return `<div class="card"><h2>Eigenes Abenteuer</h2><p>Dieses Abenteuer stammt aus dem Baukasten. Dort lassen sich alle Teile ändern, auch die Rätsel selbst.</p><div class="cta-row left"><button class="btn primary" data-act="buildOpen" data-id="${a.id}">${icon('pen')} Im Baukasten bearbeiten</button><button class="btn" data-act="cusExport" data-id="${a.id}">${icon('download')} Als Datei speichern</button><button class="btn" data-act="cusDel" data-id="${a.id}">${icon('reset')} Abenteuer löschen</button></div></div>`;
+  if (!a.custom) {
+    const mine = CUS.list.filter(e => e.kind === 'fassung' && e.base === a.id);
+    return `<div class="card"><h2>Eigene Fassung anlegen</h2><p>Ihr könnt dieses Abenteuer an eure Klasse anpassen: Texte, Hilfen und Wissenskarten ändern, einzelne Wege weglassen, die Instrumente eures Raums eintragen und eigene Aufnahmen statt der Klangsynthese verwenden. Das Original bleibt unverändert.</p>
+    <p class="small muted">Die Fassung liegt nur auf diesem Gerät. Als Datei lässt sie sich sichern und an Kolleg:innen weitergeben, eigene Aufnahmen stecken mit in der Datei. Die Rätsel selbst bleiben gleich, neue Rätsel entstehen im Baukasten.</p>
+    <div class="cta-row left"><button class="btn primary" data-act="anpNew" data-id="${a.id}">${icon('plus')} Eigene Fassung anlegen</button><button class="btn" data-act="buildNew">${icon('pen')} Neues Abenteuer im Baukasten</button></div>
+    ${mine.length ? `<h3>Eure Fassungen dieses Abenteuers</h3><div class="anp-list">${mine.map(e => `<button class="pathcard" data-act="anpGo" data-id="${e.id}"><span class="pc-id">${icon('pen')}</span><span class="pc-t"><b>${esc((ADV[e.id] || {}).title || e.id)}</b><span>zuletzt geändert am ${esc(e.updated || e.created || '')}</span></span><span class="pc-go">${icon('right')}</span></button>`).join('')}</div>` : ''}</div>`;
+  }
+  const e = a.custom, b = BASE[e.base]; if (!b) return '<div class="card"><p>Das Original dieser Fassung fehlt in dieser Klangtresor-Version.</p></div>';
+  const ov = e.ov || {}, has = k => Object.prototype.hasOwnProperty.call(ov, k);
+  const field = f => { const v = has(f.k) ? ov[f.k] : anpOrig(b, f), id = 'anp_' + f.k.replace(/[^A-Za-z0-9]/g, '_'), big = f.kind === 'h' || (f.rows || 0) > 1;
+    return `<div class="anpf${has(f.k) ? ' changed' : ''}"><label for="${id}">${esc(f.l)} <span class="chg"${has(f.k) ? '' : ' hidden'}>geändert</span></label>${big ? `<textarea id="${id}" rows="${f.rows || 2}" data-anp="${esc(f.k)}">${esc(v)}</textarea>` : `<input id="${id}" data-anp="${esc(f.k)}" value="${esc(v)}">`}${f.note ? `<p class="fhint">${esc(f.note)}</p>` : ''}<button class="btn sm anp-rs" data-act="anpReset" data-k="${esc(f.k)}"${has(f.k) ? '' : ' hidden'}>${icon('reset')} Original</button></div>`; };
+  const clips = Object.keys(b.clips).filter(k => !k.startsWith('_'));
+  const merkN = (String(has('merk.text') ? ov['merk.text'] : toUT(b.merk.text)).match(/__/g) || []).length, merkG = String(has('merk.gaps') ? ov['merk.gaps'] : b.merk.gaps.join(', ')).split(',').map(s => s.trim()).filter(Boolean).length;
+  return `<div class="card anp-head"><h2>Eigene Fassung von „${esc(b.title)}“</h2><p class="small muted">Angelegt am ${esc(e.created || '')}${e.imported ? ', aus einer Datei geladen' : ''}. Änderungen werden sofort gespeichert. Das Original bleibt unverändert.</p>
+  <div class="cta-row left"><button class="btn primary" data-act="start" data-id="${a.id}">${icon('play')} Spielen</button><button class="btn" data-act="cusExport" data-id="${a.id}">${icon('download')} Als Datei speichern</button><button class="btn" data-act="cusDel" data-id="${a.id}">${icon('reset')} Fassung löschen</button></div></div>
+  <div class="card"><h2>Ablauf</h2><p>Welche Wege spielt eure Klasse? Bei einem ausgelassenen Weg bekommt die Gruppe das Schlüsselteil geschenkt, und seine Wissenskarte liegt beim Merkblatt bereit.</p>
+  <div class="anp-paths">${b.paths.map(p => `<label class="ck"><input type="checkbox" data-act="anpOff" data-p="${p.id}"${(e.off || []).includes(p.id) ? '' : ' checked'}><span><b>Weg ${p.id}</b>: ${esc(stripTags(p.title))}</span></label>`).join('')}</div>
+  <p class="fhint">Mit zwei Wegen passt das Abenteuer leichter in 45 Minuten.</p></div>
+  <div class="card"><h2>Hörbeispiele</h2><p>Ihr könnt jedes Hörbeispiel durch eine eigene Aufnahme ersetzen, etwa durch eine Orchesteraufnahme aus der Schulmediathek. Gut geeignet sind MP3, M4A und WAV bis 20 MB. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p><p class="fhint"><span class="ownbadge">Rätsel</span> Dieses Hörbeispiel gehört zu einem Rätsel. Ersetzt es nur durch eine Aufnahme mit genau derselben Musik (Ausschnitt, Tonart, Tempo), sonst stimmt die Lösung nicht mehr.</p>
+  <div class="hoerlist">${clips.map((k, i) => { const u = clipUsage(b, k), inLock = u.some(x => x.lock), rec = e.rec && e.rec[k];
+    return `<div class="hrow anp-rec"><span class="hn">${i + 1}</span><span class="ht">${esc(b.clips[k].label || k)}${inLock ? ' <span class="ownbadge">Rätsel</span>' : ''}<small>${u.length ? 'gebraucht in: ' + u.map(x => esc(x.t)).join(', ') : 'nur im Hörpaket'}</small>${rec ? `<span class="ownbadge">eigene Aufnahme</span>` : ''}</span>
+    ${playBtn(rec ? '_o_' + k : k, 'Original', { cls: 'sm' })}${rec ? playBtn(k, 'Eigene', { cls: 'sm' }) + `<button class="btn sm" data-act="anpRecDel" data-k="${k}">${icon('reset')} Original verwenden</button>` : `<button class="btn sm" data-act="anpRec" data-k="${k}">${icon('download')} Aufnahme wählen</button>`}</div>`; }).join('')}</div></div>
+  <div class="card"><h2>Texte</h2><p class="small muted">Fett: **Wort**, kursiv: *Wort*. Schreibt für Kinder in einfacher Sprache.</p>${a.merkWarn || merkN !== merkG ? `<p class="fb bad">Im Merkblatt stehen ${merkN} Lücken, aber ${merkG} Lösungswörter. Bis beides übereinstimmt, zeigt die App das ursprüngliche Merkblatt.</p>` : ''}
+  ${anpGroups(b).map(g => `<details class="anpg" data-g="${g.id}"${ANP.open[g.id] ? ' open' : ''}><summary>${esc(g.t)}${g.f.some(f => has(f.k)) ? ' <span class="chg">geändert</span>' : ''}</summary><div class="anpg-b">${g.f.map(field).join('')}</div></details>`).join('')}</div>`;
+}
+function anpBind(a) {
+  const e = a && a.custom; if (!e || e.kind !== 'fassung') return; const b = BASE[e.base], fm = anpFieldMap(b);
+  qsa('[data-anp]').forEach(el => el.addEventListener('change', () => {
+    const k = el.dataset.anp, f = fm[k]; if (!f) return; const v = el.value, orig = anpOrig(b, f);
+    e.ov = e.ov || {}; if (v.trim() === orig.trim()) delete e.ov[k]; else e.ov[k] = v;
+    cusSaveOne(e); ADV_CUR = ADV[e.id];
+    const box = el.closest('.anpf'), on = Object.prototype.hasOwnProperty.call(e.ov, k); if (box) { box.classList.toggle('changed', on); const c = box.querySelector('.chg'), r = box.querySelector('.anp-rs'); if (c) c.hidden = !on; if (r) r.hidden = !on; }
+    toast('Gespeichert.', 'good');
+  }));
+  qsa('details.anpg').forEach(d => d.addEventListener('toggle', () => { ANP.open[d.dataset.g] = d.open; }));
+}
+Object.assign(ACT, {
+  anpNew(el) { const e = cusNewFassung(el.dataset.id); TCH.adv = e.id; TCH.tab = 'anp'; ADV_CUR = ADV[e.id]; renderTeacher(); toast('Eigene Fassung angelegt.', 'good'); },
+  anpGo(el) { TCH.adv = el.dataset.id; TCH.tab = 'anp'; ADV_CUR = ADV[TCH.adv]; renderTeacher(); },
+  anpReset(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; delete e.ov[el.dataset.k]; cusSaveOne(e); keepScroll(renderTeacher); },
+  anpOff(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const p = el.dataset.p; e.off = (e.off || []).filter(x => x !== p); if (!el.checked) e.off.push(p); if (e.off.length >= 3) { e.off = e.off.filter(x => x !== p); el.checked = true; toast('Mindestens ein Weg bleibt im Spiel.', 'bad'); return; } cusSaveOne(e); Store.del(runKey(e.id)); keepScroll(renderTeacher); },
+  anpRec(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const k = el.dataset.k; pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } e.rec = e.rec || {}; e.rec[k] = r.key; cusSaveOne(e); keepScroll(renderTeacher); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme klingt jetzt, bleibt aber nur bis zum Schließen der Seite. Speichert die Fassung als Datei.', r.stored ? 'good' : 'bad'); }); },
+  async anpRecDel(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e || !e.rec) return; const k = el.dataset.k, key = e.rec[k]; delete e.rec[k]; cusSaveOne(e); if (key && !CUS.list.some(x => cusRecKeys(x).includes(key))) await RecDB.del(key); keepScroll(renderTeacher); },
+  cusExport(el) { cusExport(el.dataset.id); },
+  cusDel(el) { const id = el.dataset.id, a = ADV[id]; confirmBox(`„${esc(a ? a.title : id)}“ von diesem Gerät löschen? Eigene Aufnahmen darin werden mit gelöscht. Sichert es vorher als Datei, wenn ihr es noch braucht.`, 'Löschen', async () => { const base = a && a.custom && a.custom.base; await cusDelete(id); toast('Gelöscht.', 'good'); if (G.screen === 'teacher') { TCH.adv = base || ADV_ORDER[0]; TCH.tab = base ? 'anp' : 'blick'; ADV_CUR = ADV[TCH.adv]; renderTeacher(); } else screenHome(); }, 'Löschen'); },
+  cusEdit(el) { const id = el.dataset.id, go = () => { const a = ADV[id]; if (!a) return; if (a.own) openBuilder(id); else { TCH.tab = 'anp'; openTeacher(id); } }; if (!TEACHER_OK) askPin(go); else go(); },
+  cusImport() { const go = () => pickFile('.json,application/json', async f => { if (f.size > 120 * 1024 * 1024) { toast('Die Datei ist zu groß.', 'bad'); return; } toast('Die Datei wird geladen …'); const r = await cusImportText(await f.text()); if (r.err) { toast(r.err, 'bad'); return; } toast(r.warn || 'Geladen. Das Abenteuer steht unter „Eigene Abenteuer“.', r.warn ? 'bad' : 'good'); screenHome(); }); if (!TEACHER_OK) askPin(go, 'Datei laden'); else go(); },
+  buildNew() { const go = () => { const e = cusNewOwn(); BLD.step = 'grund'; openBuilder(e.id); }; if (!TEACHER_OK) askPin(go, 'Baukasten'); else go(); },
+  buildOpen(el) { openBuilder(el.dataset.id); }
+});
+
+/* ---------- Baukasten ---------- */
+const BLD = { id: null, step: 'grund', tm: null };
+const BSTEPS = [['grund', 'Grunddaten'], ['story', 'Geschichte und Auftakt'], ['hoer', 'Hörbeispiele'], ['L0', 'Einstieg'], ['LA', 'Weg A'], ['LB', 'Weg B'], ['LC', 'Weg C'], ['LT', 'Tresor'], ['merk', 'Merkblatt'], ['probe', 'Klangprobe'], ['aus', 'Auswertung und Sache'], ['check', 'Prüfen und weitergeben']];
+function openBuilder(id, step) {
+  if (!TEACHER_OK) { askPin(() => openBuilder(id, step), 'Baukasten'); return; }
+  const e = cusGet(id); if (!e || e.kind !== 'eigen') return screenHome();
+  if (BLD.id !== id) BLD.step = 'grund'; BLD.id = id; if (step) BLD.step = step;
+  G.screen = 'build'; G.adv = null; G.run = null; G.ret = null; renderBuilder();
+}
+function buildBack() { bSaveNow(); screenHome(); }
+function bEntry() { return cusGet(BLD.id); }
+function bSaveNow() { clearTimeout(BLD.tm); const e = bEntry(); if (e) { cusSaveOne(e); ADV_CUR = ADV[e.id]; } }
+function bSaveSoon() { clearTimeout(BLD.tm); BLD.tm = setTimeout(() => { const e = bEntry(); if (e) { cusSaveOne(e); ADV_CUR = ADV[e.id]; const st = $('bSaved'); if (st) st.textContent = 'gespeichert'; bRefresh(); } }, 500); const st = $('bSaved'); if (st) st.textContent = 'wird gespeichert …'; }
+function clipOpts(d, none) { return [['', none || 'kein Hörbeispiel']].concat((d.clips || []).map((c, i) => [c.id, `${i + 1} · ${c.label || 'Hörbeispiel'}`])); }
+function clipPick(d, path, v, label) { return `<div class="clippick">${fSel(path, label || 'Hörbeispiel', v, clipOpts(d), { rr: true })}${v && ADV_CUR && ADV_CUR.clips && ADV_CUR.clips[v] ? playBtn(v, 'Anhören', { cls: 'sm' }) : ''}</div>`; }
+function notesPick(path, v, label, o) { o = o || {}; const s = safeSeqStr(v); return `<div class="notespick"><span class="np-l">${esc(label || 'Noten')}</span>${s ? `<div class="np-prev staffscroll">${notesSVG(s, o.S || 7)}</div>` : '<span class="muted small">keine Noten</span>'}<button class="btn sm" data-act="bNotes" data-p="${esc(path)}" data-t="${esc(label || 'Noten eingeben')}">${icon('pen')} ${s ? 'Ändern' : 'Noten eingeben'}</button>${s && !o.keep ? `<button class="btn sm" data-act="bClear" data-p="${esc(path)}">${icon('close')} Entfernen</button>` : ''}</div>`; }
+
+/* Prüfungen: Fehler (rot) verhindern ein sinnvolles Spiel, Hinweise (gelb) sind Empfehlungen */
+function lockIssues(d, k, kid) {
+  const L = (d.locks || {})[k] || {}, out = [], err = m => out.push({ lv: 'err', m }), warn = m => out.push({ lv: 'warn', m });
+  const has = s => !!tclean(s), music = !!(L.clip || safeSeqStr(L.notes)), tpl = L.tpl;
+  if (!has(L.task)) err(kid ? 'Schreibt einen Auftrag: Was soll die andere Gruppe tun?' : 'Der Auftrag fehlt.');
+  if (!has(L.title)) warn(kid ? 'Gebt eurem Schloss einen Namen.' : 'Der Titel fehlt.');
+  if (tpl === 'choice') { const op = (L.opts || []).filter(o => has(o.t) || safeSeqStr(o.notes) || o.clip), ok = op.filter(o => o.ok); if (op.length < 2) err(kid ? 'Es braucht mindestens zwei Antworten.' : 'Mindestens zwei Antworten sind nötig.'); if (!ok.length) err(kid ? 'Kreuzt an, welche Antwort richtig ist.' : 'Keine Antwort ist als richtig markiert.'); if (op.length && ok.length === op.length) err(kid ? 'Nicht alle Antworten dürfen richtig sein.' : 'Alle Antworten sind als richtig markiert.'); if (!music && !op.some(o => o.clip || safeSeqStr(o.notes))) err(kid ? 'Euer Schloss braucht Musik: ein Hörbeispiel oder Noten.' : 'Musik fehlt: Ohne Hörbeispiel oder Noten wird geraten.'); }
+  if (tpl === 'order') { const it = (L.items || []).filter(o => has(o.t) || safeSeqStr(o.notes) || o.clip); if (it.length < 3) err(kid ? 'Es braucht mindestens drei Karten.' : 'Mindestens drei Karten sind nötig.'); const tx = it.map(o => tclean(o.t)).filter(Boolean); if (new Set(tx).size < tx.length) warn('Zwei Karten haben denselben Text.'); if (!music && !it.some(o => o.clip || safeSeqStr(o.notes))) err(kid ? 'Euer Schloss braucht Musik: ein Hörbeispiel oder Noten.' : 'Musik fehlt: Die Karten brauchen Hörbeispiele oder Noten, sonst wird geraten.'); }
+  if (tpl === 'match') { const r = (L.right || []).map(tclean).filter(Boolean), l = (L.left || []).filter(o => has(o.t) || safeSeqStr(o.notes) || o.clip); if (r.length < 2) err('Mindestens zwei Begriffe sind nötig.'); if (l.length < 2) err('Mindestens zwei Beispiele sind nötig.'); if (!music && !l.some(o => o.clip || safeSeqStr(o.notes))) err('Musik fehlt: Die Beispiele brauchen Hörbeispiele oder Noten.'); }
+  if (tpl === 'letters') { const w = String(L.word || '').toUpperCase(); if (w.replace(/[^A-Z]/g, '').split('').some(c => !WORD_LET.includes(c))) err(kid ? 'Im Notenwort dürfen nur Notennamen stehen: C D E F G A H und B.' : 'Das Notenwort enthält Buchstaben, die keine Notennamen sind.'); if (w.replace(/[^CDEFGAHB]/g, '').length < 3) err(kid ? 'Das Notenwort braucht mindestens drei Buchstaben.' : 'Das Notenwort braucht mindestens drei Buchstaben.'); }
+  if (tpl === 'keys') { if (!seqOK(L.play) || pitchesOf(seq(safeSeqStr(L.play))).length < 3) err(kid ? 'Gebt mindestens drei Töne ein.' : 'Die Melodie braucht mindestens drei Töne.'); }
+  if (tpl === 'digits') { if (!String(L.code || '').replace(/\D/g, '')) err('Der Zahlencode fehlt.'); warn('Prüft, ob der Zahlencode einen musikalischen Sinn hat. Bloßes Zählen ohne Hören trainiert kein Musikverstehen.'); if (!music) err('Musik fehlt: Ohne Hörbeispiel oder Noten wird geraten.'); }
+  const hs = L.hints || []; if (hs.filter(has).length < 3) warn(kid ? 'Füllt alle drei Hilfen aus.' : 'Nicht alle drei Hilfen sind ausgefüllt.'); else if (!has(hs[2])) warn('Die dritte Hilfe sollte die Lösung nennen.');
+  const w = L.wissen || {}; if (!has(w.t)) warn(kid ? 'Schreibt auf die Wissenskarte ein Fachwort.' : 'Die Wissenskarte hat kein Fachwort. Dann fehlt seine Lücke im Merkblatt.'); else if (has(w.m) && !String(w.m).toLowerCase().includes(tclean(w.t).toLowerCase())) warn(kid ? 'Im Merksatz sollte das Fachwort vorkommen.' : 'Der Merksatz enthält das Fachwort nicht. Im Merkblatt steht die Lücke dann am Satzende.');
+  const sol = tpl === 'letters' ? String(L.word || '') : tpl === 'choice' ? ((L.opts || []).find(o => o.ok) || {}).t : '';
+  if (tclean(sol).length > 2 && (String(L.task || '') + ' ' + String(L.story || '')).toLowerCase().includes(tclean(sol).toLowerCase())) warn(kid ? 'Der Auftrag verrät die Lösung.' : 'Auftrag oder Geschichte enthalten die Lösung.');
+  if (['A', 'B', 'C'].includes(k) && !has(L.key)) warn('Das Schlüsselteil fehlt. Die App setzt sonst den Buchstaben des Weges ein.');
+  return out;
+}
+function buildChecks(e) {
+  const d = e.data, out = {}, add = (s, lv, m) => { (out[s] = out[s] || []).push({ lv, m }); }, has = s => !!tclean(s);
+  if (!has(d.title)) add('grund', 'err', 'Das Abenteuer hat noch keinen Titel.');
+  if (!has((d.teacher || {}).haupt)) add('grund', 'warn', 'Das Hauptlernziel fehlt (Mager: wer, was, woran erkennbar, ohne Doppelziel).');
+  if (((d.teacher || {}).teil || []).filter(has).length < 3) add('grund', 'warn', 'Es fehlen Teilkompetenzen für den Verlaufsplan.');
+  if (!(d.lpRefs || []).length && !has(d.lpFree)) add('grund', 'warn', 'Kein Lehrplanbezug gewählt.');
+  if (!has((d.story || {}).intro)) add('story', 'warn', 'Die Geschichte zum Start fehlt.');
+  if (!has((d.auftakt || {}).text)) add('story', 'warn', 'Der Auftakt fehlt. Ohne gemeinsames Musizieren vorab fehlt die Exploration.');
+  if (!(d.clips || []).length) add('hoer', 'warn', 'Es gibt noch kein Hörbeispiel. Ohne Musik werden Rätsel geraten.');
+  LOCK_KEYS.forEach(k => lockIssues(d, k).forEach(x => add('L' + k, x.lv, x.m)));
+  const A = ADV[e.id]; if (A) { const m = A.merk; if ((m.gaps || []).length < 3) add('merk', 'warn', 'Das Merkblatt hat weniger als drei Lücken. Tragt auf den Wissenskarten Fachwörter ein.'); if ((d.merk || {}).auto === false && !(m.gaps || []).length) add('merk', 'err', 'Zahl der Lücken (__) und Lösungswörter stimmen nicht überein.'); if (!(m.extra || []).length) add('merk', 'warn', 'Ohne zusätzliche Wörter ist das Merkblatt sehr leicht.'); }
+  if (!has((d.probe || {}).text)) add('probe', 'warn', 'Der Auftrag der Klangprobe fehlt.');
+  if (((d.probe || {}).check || []).filter(has).length < 2) add('probe', 'warn', 'Die Checkliste der Klangprobe braucht mindestens zwei Punkte.');
+  if (!(d.debrief || []).some(x => has(x.q))) add('aus', 'warn', 'Es gibt noch keine Fachfrage für die Auswertung.');
+  return out;
+}
+function renderBuilder() {
+  const e = bEntry(); if (!e) return screenHome(); const d = e.data, a = ADV[e.id]; ADV_CUR = a; G.screen = 'build';
+  const chk = buildChecks(e), dot = k => stepDot(chk, k);
+  const nav = BSTEPS.map(([k, l]) => `<button class="bstep ${dot(k)}${BLD.step === k ? ' on' : ''}" data-act="bstep" data-k="${k}"><span class="bdot"></span>${esc(l)}</button>`).join('');
+  show(`<section class="builder"><div class="b-head"><div><p class="kicker">Baukasten · eigenes Abenteuer</p><h1>${esc(a ? a.title : 'Eigenes Abenteuer')}</h1><p class="muted small">Klasse ${esc(a ? a.kl : '')} · liegt nur auf diesem Gerät · <span id="bSaved">gespeichert</span></p></div>
+  <div class="cta-row left"><button class="btn primary" data-act="bTest">${icon('play')} Testlauf</button><button class="btn" data-act="teacherAdv" data-id="${e.id}">${icon('book')} Für Lehrkräfte</button><button class="btn" data-act="cusExport" data-id="${e.id}">${icon('download')} Als Datei</button></div></div>
+  <div class="b-grid"><nav class="b-nav" aria-label="Schritte">${nav}</nav><div class="b-body card" id="bBody">${bStepHTML(BLD.step, d, a, e, chk)}</div></div></section>`, { title: 'Baukasten', back: 'Bibliothek' });
+  bBind();
+}
+function issItems(xs) { return (xs || []).map(x => `<p class="iss ${x.lv}">${icon(x.lv === 'err' ? 'close' : 'info', 'inl')} ${esc(x.m)}</p>`).join(''); }
+function issuesBox(xs) { return `<div class="issues" aria-live="polite">${issItems(xs)}</div>`; }
+function stepDot(chk, k) { const xs = k === 'check' ? Object.values(chk).flat() : (chk[k] || []); return xs.some(x => x.lv === 'err') ? 'err' : xs.length ? 'warn' : 'ok'; }
+/* Prüfpunkte nach dem Speichern auffrischen, ohne die Eingabe zu stören */
+function bRefresh() {
+  const e = bEntry(); if (!e || G.screen !== 'build') return; const chk = buildChecks(e);
+  qsa('.b-nav .bstep').forEach(b => { b.classList.remove('ok', 'warn', 'err'); b.classList.add(stepDot(chk, b.dataset.k)); });
+  const box = document.querySelector('#bBody .issues'); if (box && BLD.step !== 'check') box.innerHTML = issItems(chk[BLD.step]);
+  const h = document.querySelector('.builder .b-head h1'); if (h && ADV[e.id]) h.textContent = ADV[e.id].title;
+}
+function bStepHTML(k, d, a, e, chk) {
+  const T = d.teacher || (d.teacher = {}), S = d.story || (d.story = {}), Au = d.auftakt || (d.auftakt = {});
+  if (k === 'grund') {
+    const pre = { '5/6': '56-', '7/8': '78-', '9': '9-', '10': '10-', '11/12': 'o-' }[d.kl] || '56-', lps = Object.keys(LP).filter(id => id.startsWith(pre) || (id === 'praxis' && d.kl !== '11/12'));
+    return `<h2>Grunddaten</h2>${issuesBox(chk.grund)}
+    ${fIn('title', 'Titel des Abenteuers', d.title, { ph: 'zum Beispiel: Das Geheimnis der Fanfare', max: 60 })}
+    ${fIn('short', 'Thema in einem Satz', d.short, { ph: 'zum Beispiel: Rondo, Ritornell und Couplets hörend unterscheiden', max: 120 })}
+    ${fSel('kl', 'Klassenstufe', d.kl, KL_ORDER.map(x => [x, 'Klasse ' + x]), { rr: true })}
+    <h3>Bühnenbild</h3><div class="scenepick">${Object.keys(SCENES).map(s => `<button class="scenebtn${d.scene === s ? ' on' : ''}" data-act="bScene" data-k="${s}" aria-label="${esc(SCENES[s].name)}">${sceneSVG(s, { anim: false, cls: 'thumb' })}<span>${esc(SCENES[s].name)}</span></button>`).join('')}</div>
+    <h3>Lehrplanbezug</h3><p class="fhint">${d.kl === '11/12' ? 'Für die Oberstufe gilt der Lehrplan 2012.' : 'Klassen 5 bis 10 nach dem Thüringer Lehrplan 2026, Entwurfsfassung vom 13.08.2026.'} Die Liste enthält die Stellen, die der Klangtresor mit Wortlaut kennt.</p>
+    <div class="lplist">${lps.map(id => `<label class="ck"><input type="checkbox" data-act="bLp" data-k="${id}"${(d.lpRefs || []).includes(id) ? ' checked' : ''}><span><b>${esc(LP[id].titel)}</b> <span class="muted small">${esc(lpCite(id))}</span></span></label>`).join('')}</div>
+    ${fTa('lpFree', 'Weiterer Lehrplanbezug, in eigenen Worten mit Fundstelle', d.lpFree, { rows: 2, ph: 'zum Beispiel: LP 2026 (Entwurf), 2.2.2.2 Musik und Form, S. … : …' })}
+    <h3>Ziele</h3>${fTa('teacher.haupt', 'Hauptlernziel', T.haupt, { rows: 3, hint: 'Nach Mager: Wer kann was, woran erkennbar, unter welcher Bedingung. Ein Ziel, kein Doppelziel.' })}
+    ${[0, 1, 2].map(i => fIn('teacher.teil.' + i, 'Teilkompetenz ' + (i + 1), (T.teil || [])[i])).join('')}
+    ${fIn('teacher.instr', 'Instrumente im Raum', T.instr, { ph: 'zum Beispiel: Boomwhackers, Glockenspiele, Cajón', hint: 'Erscheint im Verlaufsplan und bei der Klangprobe.' })}`;
+  }
+  if (k === 'story') return `<h2>Geschichte und Auftakt</h2>${issuesBox(chk.story)}
+    ${fTa('story.intro', 'Geschichte zum Start', S.intro, { rows: 5, hint: 'Drei bis fünf kurze Sätze in einfacher Sprache. Am Ende steht, was die Gruppen öffnen sollen.' })}
+    ${fIn('story.outroTitle', 'Überschrift am Ende', S.outroTitle, { ph: 'Geschafft!' })}${fTa('story.outro', 'Geschichte am Ende', S.outro, { rows: 3 })}
+    <h3>Auftakt im Musizieren</h3><p class="fhint">Die Klasse erlebt die Sache musizierend, bevor ein Fachwort fällt (Exploration). Das leitet die Lehrkraft an der Tafel an.</p>
+    ${fIn('auftakt.title', 'Titel', Au.title, { ph: 'zum Beispiel: Die Fanfare kommt näher' })}${fTa('auftakt.text', 'Ablauf', Au.text, { rows: 4 })}${clipPick(d, 'auftakt.clip', Au.clip, 'Hörbeispiel für den Auftakt')}`;
+  if (k === 'hoer') return `<h2>Hörbeispiele</h2>${issuesBox(chk.hoer)}<p>Drei Wege führen zu einem Hörbeispiel: eine Melodie eingeben, eine eigene Aufnahme laden oder ein Hörbeispiel aus einem Klangtresor-Abenteuer übernehmen. Die Nummern gelten auch für die Hörstation und das Hörpaket.</p>
+    <div class="cta-row left"><button class="btn" data-act="bClipNotes">${icon('note')} Melodie eingeben</button><button class="btn" data-act="bClipRec">${icon('download')} Aufnahme laden</button><button class="btn" data-act="bClipBase">${icon('book')} Aus einem Abenteuer übernehmen</button></div>
+    <p class="fhint">Eigene Aufnahmen (MP3, M4A, WAV bis 20 MB) bleiben auf diesem Gerät und kommen beim Speichern als Datei mit. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p>
+    <div class="hoerlist">${(d.clips || []).map((c, i) => `<div class="hrow bclip"><span class="hn">${i + 1}</span><span class="ht">${fIn('clips.' + i + '.label', 'Name', c.label, { max: 60 })}<small>${c.kind === 'rec' ? 'eigene Aufnahme' : c.kind === 'base' ? 'aus „' + esc((BASE[c.base] || {}).title || c.base) + '“' : 'Melodie, ' + esc(INST_DE[c.inst] || 'Klavier') + ', Tempo ' + esc(c.bpm || 96)}</small></span>${a && a.clips[c.id] ? playBtn(c.id, 'Anhören', { cls: 'sm' }) : '<span class="small warnline">fehlt</span>'}${c.kind === 'notes' ? `<button class="btn sm" data-act="bClipEdit" data-i="${i}">${icon('pen')} Noten</button>` : ''}<button class="btn sm" data-act="bClipDel" data-i="${i}">${icon('close')} Löschen</button></div>`).join('') || '<p class="muted">Noch keine Hörbeispiele.</p>'}</div>`;
+  if (k[0] === 'L') { const key = k.slice(1); return lockEditorHTML(d, key, false, chk[k]); }
+  if (k === 'merk') {
+    const M = d.merk || (d.merk = { auto: true }), m = a ? a.merk : { text: '', gaps: [] }; let gi = -1;
+    const prev = m.text.replace(/__/g, () => { gi++; return `<b class="u">${esc(m.gaps[gi] || '…')}</b>`; });
+    return `<h2>Merkblatt</h2>${issuesBox(chk.merk)}<p>Nach dem Tresor füllen die Gruppen das Merkblatt mit den Fachwörtern ihrer Wissenskarten. Das ist die Sicherung durch die Lernenden.</p>
+    <div class="radios"><label class="ck"><input type="radio" name="mauto" value="true" data-b="merk.auto" data-br="1"${M.auto !== false ? ' checked' : ''}><span>automatisch aus den Merksätzen der Wissenskarten</span></label><label class="ck"><input type="radio" name="mauto" value="false" data-b="merk.auto" data-br="1"${M.auto === false ? ' checked' : ''}><span>eigener Lückentext</span></label></div>
+    ${fIn('merk.title', 'Überschrift', M.title, { ph: 'Merkblatt: …' })}
+    ${M.auto === false ? fTa('merk.text', 'Lückentext, __ steht für eine Lücke', M.text, { rows: 6 }) + fIn('merk.gaps', 'Lösungswörter der Lücken, der Reihe nach, durch Komma getrennt', M.gaps) : ''}
+    ${fIn('merk.extra', 'Zusätzliche Wörter in der Auswahl, durch Komma getrennt', M.extra, { hint: 'Zwei oder drei verwandte Begriffe, die nicht passen. Sie verlangen, genau hinzusehen.' })}
+    <h3>So sieht es aus</h3><div class="sheet-prev"><p>${prev}</p><p class="small muted">Wörter zur Auswahl: ${esc(m.gaps.concat(m.extra || []).join(', '))}</p></div>${M.auto !== false ? `<p class="fhint">Änderungen an den Merksätzen erscheinen hier nach dem Wechsel des Schrittes.</p>` : ''}`;
+  }
+  if (k === 'probe') {
+    const P = d.probe || (d.probe = {}); P.parts = P.parts || []; P.check = P.check || [];
+    return `<h2>Klangprobe</h2>${issuesBox(chk.probe)}<p>Nach dem Merkblatt musiziert jede Gruppe das Gelernte selbst (Gestaltung). Die Gruppe entscheidet über Besetzung, Tempo und Lautstärke und hakt die Checkliste ehrlich ab.</p>
+    ${fIn('probe.title', 'Titel', P.title)}${fTa('probe.text', 'Auftrag', P.text, { rows: 4 })}${clipPick(d, 'probe.clip', P.clip, 'Begleitung zum Mitspielen (freiwillig)')}
+    <h3>Stimmen</h3>${P.parts.map((p, i) => `<div class="rowbox">${fIn('probe.parts.' + i + '.name', 'Name der Stimme', p.name, { ph: 'zum Beispiel: Rhythmus' })}${fTa('probe.parts.' + i + '.what', 'Was gespielt wird', p.what, { rows: 2 })}<button class="btn sm" data-act="bDel" data-p="probe.parts" data-i="${i}">${icon('close')} Stimme löschen</button></div>`).join('')}${P.parts.length < 4 ? `<button class="btn sm" data-act="bAdd" data-p="probe.parts" data-k="part">${icon('plus')} Stimme</button>` : ''}
+    <h3>Checkliste</h3>${P.check.map((c, i) => `<div class="rowline">${fIn('probe.check.' + i, 'Punkt ' + (i + 1), c)}<button class="btn sm" data-act="bDel" data-p="probe.check" data-i="${i}" aria-label="Punkt löschen">${icon('close')}</button></div>`).join('')}${P.check.length < 6 ? `<button class="btn sm" data-act="bAdd" data-p="probe.check" data-k="text">${icon('plus')} Punkt</button>` : ''}`;
+  }
+  if (k === 'aus') {
+    d.debrief = d.debrief || [];
+    return `<h2>Auswertung und Sache</h2>${issuesBox(chk.aus)}<h3>Fachfragen mit Erwartungshorizont</h3>${d.debrief.map((x, i) => `<div class="rowbox">${fTa('debrief.' + i + '.q', 'Frage ' + (i + 1), x.q, { rows: 2 })}${fTa('debrief.' + i + '.eh', 'Erwartung', x.eh, { rows: 3 })}<button class="btn sm" data-act="bDel" data-p="debrief" data-i="${i}">${icon('close')} Frage löschen</button></div>`).join('')}${d.debrief.length < 4 ? `<button class="btn sm" data-act="bAdd" data-p="debrief" data-k="deb">${icon('plus')} Frage</button>` : ''}
+    ${fIn('team', 'Teamfrage am Ende', d.team)}
+    <h3>Für den didaktischen Kommentar</h3>${fTa('teacher.sache', 'Zur Sache', T.sache, { rows: 5 })}${fTa('teacher.davor', 'Die Stunde davor', T.davor, { rows: 2 })}${fTa('teacher.danach', 'Die Stunde danach', T.danach, { rows: 2 })}${fTa('teacher.quellen', 'Quellen zur Sache, eine je Zeile, mit Titel und Jahr', T.quellen, { rows: 3 })}`;
+  }
+  if (k === 'check') {
+    const all = BSTEPS.filter(([s]) => (chk[s] || []).length), nErr = all.reduce((n, [s]) => n + chk[s].filter(x => x.lv === 'err').length, 0);
+    return `<h2>Prüfen und weitergeben</h2><p class="lead">${nErr ? `Noch ${nErr} Fehler. Sie verhindern ein sinnvolles Spiel.` : all.length ? 'Keine Fehler. Die gelben Hinweise sind Empfehlungen.' : 'Alles ausgefüllt. Testet das Abenteuer einmal selbst.'}</p>
+    ${all.map(([s, l]) => `<div class="chkgroup"><h3>${esc(l)}</h3>${issuesBox(chk[s])}<button class="btn sm" data-act="bstep" data-k="${s}">${icon('right')} Zu „${esc(l)}“</button></div>`).join('')}
+    <div class="cta-row left"><button class="btn primary" data-act="bTest">${icon('play')} Testlauf</button><button class="btn" data-act="teacherAdv" data-id="${e.id}">${icon('book')} Verlaufsplan, Lösungen und Druck</button><button class="btn" data-act="cusExport" data-id="${e.id}">${icon('download')} Als Datei speichern</button></div>
+    <h3>Schlösser aus der Werkstatt</h3><p>Gruppen können in der Werkstatt ein Schloss für eine andere Gruppe bauen. Ihre Codes oder Dateien lassen sich hier als Einstieg, Weg oder Tresor einsetzen.</p><div class="cta-row left"><button class="btn" data-act="bMerge">${icon('scissors')} Schlösser aus der Werkstatt einfügen</button></div>
+    <h3>Löschen</h3><div class="cta-row left"><button class="btn" data-act="cusDel" data-id="${e.id}">${icon('reset')} Abenteuer von diesem Gerät löschen</button></div>`;
+  }
+  return '';
+}
+/* Ein Schloss bearbeiten (auch für die Werkstatt, dann mit kid = true und einfacher Sprache) */
+function lockEditorHTML(d, key, kid, issues, root) {
+  root = root || 'locks.' + key; const L = dget(d, root) || lockDefault('choice'); if (!dget(d, root)) dset(d, root, L);
+  const nm = key === '0' ? 'Einstieg' : key === 'T' ? 'Tresor' : 'Weg ' + key, tpls = kid ? KID_TPL : Object.keys(TPL), P = p => root + '.' + p;
+  const tplPick = `<div class="tplpick">${tpls.map(t => `<button class="tplb${L.tpl === t ? ' on' : ''}" data-act="bTpl" data-p="${esc(root)}" data-t="${t}">${icon(TPL[t][1])}<b>${esc(TPL[t][0])}</b><span>${esc(kid ? TPL[t][3] : TPL[t][2])}</span></button>`).join('')}</div>`;
+  const opMusic = (arr, i, o) => { const m = clipPick(d, P(arr + '.' + i + '.clip'), o.clip, 'Hörbeispiel') + notesPick(P(arr + '.' + i + '.notes'), o.notes, 'Noten'); return kid ? `<details class="opmore"${o.clip || safeSeqStr(o.notes) ? ' open' : ''}><summary>Musik zu dieser ${arr === 'opts' ? 'Antwort' : 'Karte'} (freiwillig)</summary>${m}</details>` : m; };
+  const opRow = (arr, i, o, extra) => `<div class="oprow">${fIn(P(arr + '.' + i + '.t'), (arr === 'opts' ? 'Antwort ' : arr === 'items' ? 'Karte ' : 'Beispiel ') + (arr === 'opts' ? 'ABCDEF'[i] : i + 1), o.t, { max: 120 })}${opMusic(arr, i, o)}${extra || ''}<div class="opbtns">${i > 0 ? `<button class="btn sm" data-act="bUp" data-p="${esc(P(arr))}" data-i="${i}" aria-label="nach oben">${icon('left')} nach oben</button>` : ''}<button class="btn sm" data-act="bDel" data-p="${esc(P(arr))}" data-i="${i}">${icon('close')} löschen</button></div></div>`;
+  let spec = '';
+  if (L.tpl === 'choice') spec = `<h3>${kid ? 'Antworten' : 'Antworten'}</h3>${(L.opts || []).map((o, i) => opRow('opts', i, o, `<label class="ck okck"><input type="checkbox" data-b="${esc(P('opts.' + i + '.ok'))}"${o.ok ? ' checked' : ''}><span>richtig</span></label>`)).join('')}${(L.opts || []).length < 6 ? `<button class="btn sm" data-act="bAdd" data-p="${esc(P('opts'))}" data-k="opt">${icon('plus')} Antwort</button>` : ''}`;
+  if (L.tpl === 'order') spec = `<h3>Karten in der richtigen Reihenfolge</h3><p class="fhint">${kid ? 'Schreibt die Karten in der richtigen Reihenfolge auf. Die App mischt sie.' : 'In der richtigen Reihenfolge eintragen. Die App mischt die Karten. Feldnamen wie „Anfang, Mitte, Schluss“ sind freiwillig.'}</p>${(L.items || []).map((o, i) => opRow('items', i, o, kid ? '' : fIn(P('slots.' + i), 'Feldname (freiwillig)', (L.slots || [])[i], { max: 30 }))).join('')}${(L.items || []).length < 6 ? `<button class="btn sm" data-act="bAdd" data-p="${esc(P('items'))}" data-k="item">${icon('plus')} Karte</button>` : ''}`;
+  if (L.tpl === 'match') { const right = L.right || []; spec = `<h3>Begriffe</h3>${right.map((r, j) => `<div class="rowline">${fIn(P('right.' + j), 'Begriff ' + (j + 1), r, { max: 40 })}<button class="btn sm" data-act="bDel" data-p="${esc(P('right'))}" data-i="${j}" aria-label="Begriff löschen">${icon('close')}</button></div>`).join('')}${right.length < 6 ? `<button class="btn sm" data-act="bAdd" data-p="${esc(P('right'))}" data-k="text">${icon('plus')} Begriff</button>` : ''}
+    <h3>Beispiele und der passende Begriff</h3>${(L.left || []).map((o, i) => opRow('left', i, o, fSel(P('left.' + i + '.r'), 'passt zu', o.r, right.map((r, j) => [j, r || 'Begriff ' + (j + 1)])))).join('')}${(L.left || []).length < 6 ? `<button class="btn sm" data-act="bAdd" data-p="${esc(P('left'))}" data-k="left">${icon('plus')} Beispiel</button>` : ''}`; }
+  if (L.tpl === 'letters') { const w = String(L.word || '').toUpperCase().split('').filter(c => WORD_LET.includes(c)).join(''); spec = `<h3>Notenwort</h3>${fIn(P('word'), kid ? 'Euer Wort aus Notennamen' : 'Wort aus Notennamen (C D E F G A H, B für b)', L.word, { ph: 'zum Beispiel: ADE, CAFE, BACH', max: 10, rr: true, hint: kid ? 'Nur diese Buchstaben gehen: C D E F G A H B.' : 'Die App setzt das Wort als Noten im Violinschlüssel, ohne Namen. Ein Hörbeispiel ist freiwillig.' })}${w ? `<div class="np-prev staffscroll">${notesSVG(wordSeq(w), 9)}</div>` : ''}`; }
+  if (L.tpl === 'keys') spec = `<h3>Melodie zum Nachspielen</h3>${notesPick(P('play'), L.play, 'Melodie', { S: 8, keep: true })}<div class="radios"><label class="ck"><input type="radio" name="show_${esc(key)}" value="notes" data-b="${esc(P('show'))}"${L.show !== 'hear' ? ' checked' : ''}><span>${kid ? 'Noten zeigen' : 'Noten zeigen: lesen und spielen'}</span></label><label class="ck"><input type="radio" name="show_${esc(key)}" value="hear" data-b="${esc(P('show'))}"${L.show === 'hear' ? ' checked' : ''}><span>${kid ? 'nur hören' : 'nur hören: nach Gehör spielen'}</span></label></div><p class="fhint">Ohne eigenes Hörbeispiel spielt die App die Melodie mit Klavierklang. Geprüft werden die Tonnamen, die Oktave ist egal.</p>`;
+  if (L.tpl === 'digits') spec = `<h3>Zahlencode</h3>${fIn(P('code'), 'Code aus Ziffern', L.code, { max: 8, num: false, hint: 'Ein Zahlencode braucht einen musikalischen Sinn, etwa die Zahl der Einsätze des Themas, die Taktart oder die Zahl der Formteile.' })}`;
+  const music = L.tpl === 'letters' || L.tpl === 'keys' ? '' : `<h3>Musik zum Schloss</h3>${clipPick(d, P('clip'), L.clip, 'Hörbeispiel')}${notesPick(P('notes'), L.notes, 'Noten zeigen', { S: 8 })}`;
+  const W = L.wissen || {};
+  return `<h2>${esc(kid ? 'Euer Schloss' : nm)}</h2>${issuesBox(issues)}
+  <h3>${kid ? 'Welche Art von Rätsel?' : 'Rätselart'}</h3>${tplPick}
+  ${fIn(P('title'), kid ? 'Name des Schlosses' : 'Titel', L.title, { max: 60 })}${kid ? '' : fIn(P('place'), 'Ort in der Geschichte (freiwillig)', L.place, { max: 60 })}
+  ${fTa(P('story'), kid ? 'Kleine Geschichte (ein oder zwei Sätze)' : 'Geschichte', L.story, { rows: 2 })}
+  ${fTa(P('task'), kid ? 'Auftrag: Was soll die andere Gruppe tun?' : 'Auftrag', L.task, { rows: 3, hint: kid ? 'Sagt, worauf sie beim Hören achten sollen. Verratet die Lösung nicht.' : 'Hörauftrag vor dem Hören nennen: Worauf sollen die Lernenden achten? Höchstens zwei Parameter.' })}
+  ${music}${spec}
+  <h3>Hilfen in drei Stufen</h3>${[0, 1, 2].map(i => fTa(P('hints.' + i), (kid ? ['Hilfe 1: ein kleiner Tipp', 'Hilfe 2: ein großer Tipp', 'Hilfe 3: die Lösung'] : ['Hilfe 1: Denkanstoß', 'Hilfe 2: Strategie', 'Hilfe 3: Lösung'])[i], (L.hints || [])[i], { rows: 2, ph: ['zum Beispiel: Hört auf das Tempo, nicht auf die Lautstärke.', 'zum Beispiel: Zählt bei jedem Ausschnitt mit und vergleicht.', 'zum Beispiel: Die Lösung ist B, A, C.'][i] })).join('')}
+  <h3>Wissenskarte</h3><p class="fhint">${kid ? 'Diese Karte bekommt die andere Gruppe, wenn das Schloss offen ist.' : 'Die Karte erscheint nach dem Lösen. Ihr Fachwort wird zur Lücke im Merkblatt.'}</p>
+  ${fIn(P('wissen.t'), 'Fachwort', W.t, { max: 40 })}${fIn(P('wissen.a'), kid ? 'So sagt man es im Alltag' : 'Im Alltag sagt man (5 bis 8) oder kurz gesagt (ab 9)', W.a, { max: 80 })}${fTa(P('wissen.m'), 'Merksatz mit dem Fachwort', W.m, { rows: 2 })}${kid ? '' : fTa(P('wissen.b'), 'Beispiel aus dem Stück (freiwillig)', W.b, { rows: 2 })}
+  ${['A', 'B', 'C'].includes(key) && !kid ? `<h3>Schlüsselteil</h3>${fIn(P('key'), 'Schlüsselteil für den Tresor', L.key, { max: 16, hint: 'Ein kurzes Teil, das im Tresor gebraucht wird: ein Ton, ein Buchstabe, eine Zahl oder ein Wort.' })}` : ''}
+  ${key === 'T' && !kid ? `<h3>Schlüsselteile der Wege</h3><p>${['A', 'B', 'C'].map(x => `Weg ${x}: <b>${esc(tclean(((d.locks || {})[x] || {}).key) || '–')}</b>`).join(' · ')}</p><p class="fhint">Der Tresor sollte das Wissen aus allen drei Wegen brauchen. Ergeben die Schlüsselteile Notennamen oder Ziffern, kann der Tresor sie als Code verlangen.</p><button class="btn sm" data-act="bKeyCode">${icon('key')} Tresor aus den Schlüsselteilen bauen</button>` : ''}
+  <div class="cta-row left"><button class="btn primary" data-act="${kid ? 'wTest' : 'bTestLock'}" data-k="${esc(key)}">${icon('play')} ${kid ? 'Selbst ausprobieren' : 'Dieses Schloss ausprobieren'}</button>${kid ? '' : `<button class="btn" data-act="bstep" data-k="${esc(nextStep('L' + key))}">${icon('right')} Weiter</button>`}</div>`;
+}
+function nextStep(k) { const i = BSTEPS.findIndex(s => s[0] === k); return (BSTEPS[i + 1] || BSTEPS[i])[0]; }
+function bBind(target) {
+  const getD = target ? target.data : () => (bEntry() || {}).data, saveSoon = target ? target.saveSoon : bSaveSoon, saveNow = target ? target.saveNow : bSaveNow, rerender = target ? target.render : renderBuilder;
+  qsa('[data-b]').forEach(el => {
+    const ev = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'radio' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      const d = getD(); if (!d) return; let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.type === 'radio') { if (!el.checked) return; v = v === 'true' ? true : v === 'false' ? false : v; }
+      if (el.dataset.bt === 'num') v = +v || 0;
+      if (/\.r$/.test(el.dataset.b)) v = +v || 0;
+      dset(d, el.dataset.b, v);
+      if (el.dataset.br) { saveNow(); keepScroll(rerender); } else saveSoon();
+    });
+  });
+}
+function bArr(d, p) { let x = dget(d, p); if (!Array.isArray(x)) { x = []; dset(d, p, x); } return x; }
+const NEW_ROW = { opt: () => ({ t: '' }), item: () => ({ t: '' }), left: () => ({ t: '', r: 0 }), text: () => '', part: () => ({ name: '', what: '' }), deb: () => ({ q: '', eh: '' }) };
+/* Aktionen gelten für Baukasten und Werkstatt: ctx liefert Daten, Speichern und Neuzeichnen */
+function edCtx() { return G.screen === 'werk' ? WK_CTX : { data: () => (bEntry() || {}).data, saveNow: bSaveNow, render: renderBuilder }; }
+Object.assign(ACT, {
+  bstep(el) { bSaveNow(); BLD.step = el.dataset.k; renderBuilder(); window.scrollTo(0, 0); },
+  bScene(el) { const d = edCtx().data(); d.scene = el.dataset.k; bSaveNow(); keepScroll(renderBuilder); },
+  bLp(el) { const d = edCtx().data(), k = el.dataset.k; d.lpRefs = (d.lpRefs || []).filter(x => x !== k); if (el.checked) d.lpRefs.push(k); bSaveNow(); },
+  bTpl(el) { const c = edCtx(), d = c.data(), L = dget(d, el.dataset.p); if (!L) return; L.tpl = el.dataset.t; c.saveNow(); keepScroll(c.render); },
+  bAdd(el) { const c = edCtx(), d = c.data(); bArr(d, el.dataset.p).push((NEW_ROW[el.dataset.k] || NEW_ROW.text)()); c.saveNow(); keepScroll(c.render); },
+  bDel(el) { const c = edCtx(), d = c.data(), arr = bArr(d, el.dataset.p), i = +el.dataset.i; arr.splice(i, 1); const L = dget(d, el.dataset.p.replace(/\.(items)$/, '')); if (/\.items$/.test(el.dataset.p) && L && Array.isArray(L.slots)) L.slots.splice(i, 1); c.saveNow(); keepScroll(c.render); },
+  bUp(el) { const c = edCtx(), d = c.data(), arr = bArr(d, el.dataset.p), i = +el.dataset.i; if (i < 1) return; [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; if (/\.items$/.test(el.dataset.p)) { const L = dget(d, el.dataset.p.replace(/\.items$/, '')); if (L && Array.isArray(L.slots) && L.slots.length > i) [L.slots[i - 1], L.slots[i]] = [L.slots[i], L.slots[i - 1]]; } c.saveNow(); keepScroll(c.render); },
+  bNotes(el) { const c = edCtx(), p = el.dataset.p; openNotes(el.dataset.t || 'Noten eingeben', dget(c.data(), p) || '', s => { dset(c.data(), p, s); c.saveNow(); keepScroll(c.render); }); },
+  bClear(el) { const c = edCtx(); dset(c.data(), el.dataset.p, ''); c.saveNow(); keepScroll(c.render); },
+  bClipNotes() { const d = edCtx().data(); openNotes('Melodie als Hörbeispiel', '', (s, x) => { if (!safeSeqStr(s)) return; d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'notes', label: tclean(x.label) || 'Melodie ' + (d.clips.length + 1), s, inst: INST_OK.includes(x.inst) ? x.inst : 'piano', bpm: x.bpm || 96 }); bSaveNow(); keepScroll(renderBuilder); }, { clipOpts: true, inst: 'piano', bpm: 96, label: '' }); },
+  bClipEdit(el) { const d = edCtx().data(), c = d.clips[+el.dataset.i]; if (!c) return; openNotes('Melodie bearbeiten', c.s, (s, x) => { c.s = s; c.inst = INST_OK.includes(x.inst) ? x.inst : c.inst; c.bpm = x.bpm || c.bpm; if (tclean(x.label)) c.label = tclean(x.label); bSaveNow(); keepScroll(renderBuilder); }, { clipOpts: true, inst: c.inst, bpm: c.bpm, label: c.label }); },
+  bClipRec() { const d = edCtx().data(); pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'rec', rec: r.key, label: tclean(f.name).replace(/\.[A-Za-z0-9]+$/, '').slice(0, 60) || 'Aufnahme' }); bSaveNow(); keepScroll(renderBuilder); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme bleibt nur bis zum Schließen der Seite. Speichert das Abenteuer als Datei.', r.stored ? 'good' : 'bad'); }); },
+  bClipBase() { openClipBase(); },
+  async bClipDel(el) { const d = edCtx().data(), i = +el.dataset.i, c = d.clips[i]; if (!c) return; d.clips.splice(i, 1); const walk = x => { if (!x || typeof x !== 'object') return; Object.keys(x).forEach(k => { if (k === 'clip' && x[k] === c.id) x[k] = ''; else walk(x[k]); }); }; walk(d); bSaveNow(); if (c.kind === 'rec' && c.rec && !CUS.list.some(x => cusRecKeys(x).includes(c.rec))) await RecDB.del(c.rec); keepScroll(renderBuilder); },
+  bTest() { bSaveNow(); const e = bEntry(); if (!e) return; G.ret = 'build'; screenStart(e.id); },
+  bTestLock(el) { bSaveNow(); testLock(BLD.id, el.dataset.k, 'build'); },
+  bKeyCode() { const d = edCtx().data(), parts = ['A', 'B', 'C'].map(x => tclean(((d.locks || {})[x] || {}).key)); const T = d.locks.T; if (parts.some(p => !p)) { toast('Tragt zuerst bei allen drei Wegen ein Schlüsselteil ein.', 'bad'); return; } const joined = parts.join('').toUpperCase(); if (/^[CDEFGAHB]+$/.test(joined)) { T.tpl = 'letters'; T.word = joined; T.task = T.task || 'Setzt eure drei Schlüsselteile zusammen. Lest sie als Noten und tippt das Wort ein.'; } else if (/^\d+$/.test(parts.join(''))) { T.tpl = 'digits'; T.code = parts.join(''); T.task = T.task || 'Setzt eure drei Schlüsselteile der Reihe nach zusammen.'; } else { toast('Die Schlüsselteile sind keine Notennamen und keine Ziffern. Baut den Tresor selbst, etwa als Auswahl.', 'bad'); return; } bSaveNow(); keepScroll(renderBuilder); toast('Der Tresor verlangt jetzt die Schlüsselteile.', 'good'); },
+  bMerge() { openMerge(); }
+});
+/* Hörbeispiel aus einem eingebauten Abenteuer übernehmen */
+function openClipBase() {
+  const html = BASE_IDS.map(id => { const b = BASE[id]; ADV_CUR = b; const ks = Object.keys(b.clips).filter(k => !k.startsWith('_')); return `<details class="anpg" data-base="${id}"><summary>Kl. ${esc(b.kl)} · ${esc(b.title)}</summary><div class="hoerlist">${ks.map((k, i) => `<div class="hrow"><span class="hn">${i + 1}</span><span class="ht">${esc(b.clips[k].label || k)}</span>${playBtn(k, 'Anhören', { cls: 'sm' })}<button class="btn sm" data-cb-b="${id}" data-cb-k="${esc(k)}">${icon('plus')} Übernehmen</button></div>`).join('')}</div></details>`; }).join('');
+  const w = openModal(`<p>Hier liegen alle Hörbeispiele der Klangtresor-Abenteuer. Übernommene Hörbeispiele klingen genauso wie im Original.</p>${html}`, { title: 'Hörbeispiel übernehmen', cls: 'wide', onClose: () => { ADV_CUR = ADV[BLD.id]; } });
+  w.addEventListener('click', ev => { const det = ev.target.closest('details[data-base]'); if (det) ADV_CUR = BASE[det.dataset.base]; }, true);
+  w.addEventListener('click', ev => { const b = ev.target.closest('[data-cb-b]'); if (!b) return; ev.preventDefault(); const d = edCtx().data(), base = b.dataset.cbB, k = b.dataset.cbK; d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'base', base, cid: k, label: (BASE[base].clips[k] || {}).label || k }); bSaveNow(); closeModal(true); ADV_CUR = ADV[BLD.id]; keepScroll(renderBuilder); toast('Hörbeispiel übernommen.', 'good'); });
+}
+/* Ein einzelnes Schloss ausprobieren, danach zurück */
+function testLock(id, key, ret) {
+  const a = typeof id === 'object' ? id : ADV[id]; if (!a) return; const L = lockById(a, key); if (!L) { toast('Dieses Schloss ist ausgelassen.', 'bad'); return; }
+  G.adv = a; ADV_CUR = a; G.ret = ret || 'build';
+  const r = newRun(a, { team: 'Test' }); r.test = true; r.testLock = key;
+  if (key !== a.intro.id) r.done[a.intro.id] = { t: 0, h: 0, w: 0 };
+  if (key === 'T') a.paths.forEach(p => { r.done[p.id] = r.done[p.id] || { t: 0, h: 0, w: 0 }; if (p.key) r.keys[p.id] = p.key.v; });
+  G.run = r; screenLock(key);
+}
+function testReturn() {
+  const ret = G.ret, r = G.run, dn = r && r.testLock && r.done[r.testLock], info = { ok: !!dn, h: dn ? dn.h || 0 : (r && r.hints && r.hints[r.testLock]) || 0 }; Player.stop(); G.run = null; G.adv = null; G.ret = null;
+  if (ret === 'werk') return werkAfterTest(info);
+  if (ret === 'build' && BLD.id && cusGet(BLD.id)) return openBuilder(BLD.id);
+  screenHome();
+}
+
+/* ============ Werkstatt: Lernende bauen ein Schloss für eine andere Gruppe ============ */
+/* Kein PIN, kein Konto. Der Entwurf liegt auf dem Tablet. Abgabe als Code oder Datei an die Lehrkraft. */
+const WK = { view: 'start', d: null, testing: null, tester: '', last: null, kl: null };
+const WK_CTX = { data: () => WK.d, saveNow: () => wkSave(), saveSoon: () => wkSaveSoon(), render: () => renderWerk() };
+function wkNew(base) {
+  const b = BASE[base]; const L = lockDefault('choice', '');
+  return { group: '', base: b ? base : '', kl: b ? b.kl : '5/6', scene: b ? b.scene : 'berg', clips: b ? Object.keys(b.clips).filter(k => !k.startsWith('_')).map((k, i) => ({ id: 'h' + (i + 1), kind: 'base', base, cid: k, label: b.clips[k].label || 'Hörbeispiel ' + (i + 1) })) : [], locks: { 0: L }, fb: [], created: todayDE() };
+}
+function wkLoad() { const d = Store.get('werk', null); WK.d = d && d.locks && d.locks[0] ? d : null; }
+function wkSave() { clearTimeout(WK.tm); if (WK.d) { WK.d.updated = todayDE(); Store.set('werk', WK.d); } }
+function wkSaveSoon() { clearTimeout(WK.tm); WK.tm = setTimeout(() => { wkSave(); if (G.screen === 'werk' && WK.view === 'bau' && WK.d) { const box = document.querySelector('.werk .issues'); if (box) box.innerHTML = issItems(lockIssues(WK.d, '0', true)); } }, 400); }
+/* Das Schloss als kleines Abenteuer, damit es wie im Spiel funktioniert */
+function wkAdv() {
+  const d = WK.d; if (!d) return null;
+  const data = Object.assign(ownTemplate(), { title: 'Werkstatt', kl: d.kl, scene: d.scene, clips: d.clips, locks: { 0: d.locks[0] } });
+  const a = compileOwn({ id: 'werk', kind: 'eigen', data }); a.werk = true; return a;
+}
+function openWerk() { wkLoad(); WK.view = WK.d ? 'bau' : 'start'; G.adv = null; G.run = null; G.ret = null; renderWerk(); }
+function werkBack() {
+  if (WK.view === 'bau' || WK.view === 'abgabe' || WK.view === 'tausch') { wkSave(); WK.view = 'start'; return renderWerk(); }
+  if (WK.view === 'fb') { WK.view = 'bau'; WK.testing = null; return renderWerk(); }
+  screenHome();
+}
+const wkSteps = cur => `<ol class="wsteps">${[['start', 'Thema'], ['bau', 'Bauen'], ['tausch', 'Testen lassen'], ['abgabe', 'Abgeben']].map(([k, l], i) => `<li class="${cur === k ? 'on' : ''}"><span>${i + 1}</span>${esc(l)}</li>`).join('')}</ol>`;
+function renderWerk() {
+  G.screen = 'werk'; const d = WK.d; ADV_CUR = d ? wkAdv() : null; const v = WK.view;
+  let body = '';
+  if (v === 'start') {
+    const kl = WK.kl || (d && d.kl) || '5/6', list = BASE_IDS.filter(id => BASE[id].kl === kl);
+    body = `${d ? `<div class="card"><h2>Euer Schloss</h2><p>Auf diesem Tablet liegt schon ein Schloss${d.group ? ' der Gruppe <b>' + esc(d.group) + '</b>' : ''}: „${esc(tclean(d.locks[0].title) || 'ohne Namen')}“.</p><div class="cta-row left"><button class="btn primary" data-act="wGo" data-v="bau">${icon('pen')} Weiterbauen</button><button class="btn" data-act="wTausch">${icon('users')} Eine andere Gruppe testet</button><button class="btn" data-act="wDrop">${icon('reset')} Neues Schloss beginnen</button></div></div>` : ''}
+    <div class="card"><h2>${d ? 'Oder: ein neues Schloss' : 'Ein Schloss für eine andere Gruppe'}</h2><p>Ihr habt ein Abenteuer gelöst. Jetzt baut ihr selbst ein Schloss. Eine andere Gruppe soll es nur mit Musik öffnen können.</p>
+    <ol class="plain"><li>Wählt das Abenteuer, das ihr gespielt habt. Dann könnt ihr seine Hörbeispiele benutzen.</li><li>Baut euer Schloss: Auftrag, Musik, Lösung, drei Hilfen und eine Wissenskarte.</li><li>Probiert es selbst aus. Dann testet eine andere Gruppe auf eurem Tablet.</li><li>Verbessert es und gebt es eurer Lehrkraft.</li></ol>
+    ${fIn0('wkGroup', 'Name eurer Gruppe', d ? d.group : '')}
+    <h3>Welches Abenteuer habt ihr gespielt?</h3><div class="chips">${KL_ORDER.map(k => `<button class="chipf${kl === k ? ' on' : ''}" data-act="wKl" data-k="${k}">Klasse ${k}</button>`).join('')}</div>
+    <div class="anp-list">${list.map(id => `<button class="pathcard" data-act="wNew" data-id="${id}"><span class="pc-id">${icon('note')}</span><span class="pc-t"><b>${esc(BASE[id].title)}</b><span>${esc(BASE[id].short || '')}</span></span><span class="pc-go">${icon('right')}</span></button>`).join('')}<button class="pathcard" data-act="wNew" data-id=""><span class="pc-id">${icon('pen')}</span><span class="pc-t"><b>Ohne Abenteuer</b><span>Ihr schreibt eure Musik selbst als Noten.</span></span><span class="pc-go">${icon('right')}</span></button></div></div>`;
+  }
+  if (v === 'bau' && d) {
+    const iss = lockIssues(d, '0', true), fb = d.fb || [];
+    body = `${fb.length ? `<div class="card fbcard"><h2>Rückmeldung der Testgruppe</h2>${fb.slice(-2).map(f => `<div class="fbitem"><p><b>${esc(f.by || 'Testgruppe')}</b>: ${f.ok ? 'Sie haben das Schloss geöffnet' : 'Sie haben das Schloss nicht geöffnet'}${f.h ? ` und ${f.h} Hilfe${f.h > 1 ? 'n' : ''} gebraucht` : ''}.</p><ul class="fbq">${WK_Q.map((q, i) => `<li><span>${esc(q)}</span><b class="fbv v${f.a[i]}">${esc(WK_A[f.a[i]] || '–')}</b></li>`).join('')}</ul>${f.tip ? `<p>Ihr Tipp: ${esc(f.tip)}</p>` : ''}</div>`).join('')}</div>` : ''}
+    <div class="card">${lockEditorHTML(d, '0', true, iss)}</div>
+    <div class="card"><h2>Fertig?</h2><p>${iss.some(x => x.lv === 'err') ? 'Oben stehen noch rote Punkte. Klärt sie zuerst.' : 'Probiert euer Schloss selbst aus. Dann gebt das Tablet einer anderen Gruppe.'}</p><div class="cta-row left"><button class="btn" data-act="wTausch">${icon('users')} Eine andere Gruppe testet</button><button class="btn primary" data-act="wGo" data-v="abgabe">${icon('check')} Abgeben</button></div></div>`;
+  }
+  if (v === 'tausch' && d) body = `<div class="card center"><h2>Tablet tauschen</h2><p class="lead">Gebt dieses Tablet jetzt einer anderen Gruppe. Sagt nichts über die Lösung.</p><hr><p><b>Ihr seid die Testgruppe?</b> Löst das Schloss so, wie es ist. Danach gebt ihr eine kurze Rückmeldung.</p>${fIn0('wkTester', 'Name eurer Gruppe', WK.tester)}<div class="cta-row"><button class="btn primary big" data-act="wPeer">${icon('play')} Schloss starten</button></div></div>`;
+  if (v === 'fb' && d) {
+    const r = WK.last || {};
+    body = `<div class="card"><h2>Eure Rückmeldung</h2><p>${r.ok ? 'Ihr habt das Schloss geöffnet.' : 'Das Schloss ist noch zu.'} Helft der anderen Gruppe, ihr Schloss zu verbessern. Seid ehrlich und freundlich.</p>
+    ${WK_Q.map((q, i) => `<div class="fbrow"><p><b>${esc(q)}</b></p><div class="seggroup" role="group" aria-label="${esc(q)}">${[2, 1, 0].map(v2 => `<button class="seg${(WK.ans || [])[i] === v2 ? ' on' : ''}" data-act="wAns" data-i="${i}" data-v="${v2}">${esc(WK_A[v2])}</button>`).join('')}</div></div>`).join('')}
+    <label class="field" for="wkTip"><span>Euer Tipp: Was würdet ihr verbessern?</span><textarea id="wkTip" rows="3" maxlength="300">${esc(WK.tip || '')}</textarea></label>
+    <div class="cta-row"><button class="btn primary" data-act="wFb">${icon('check')} Rückmeldung abgeben und Tablet zurückgeben</button></div></div>`;
+  }
+  if (v === 'abgabe' && d) {
+    const iss = lockIssues(d, '0', true), err = iss.filter(x => x.lv === 'err');
+    body = err.length ? `<div class="card"><h2>Noch nicht ganz fertig</h2>${issuesBox(err)}<div class="cta-row left"><button class="btn primary" data-act="wGo" data-v="bau">${icon('pen')} Weiterbauen</button></div></div>`
+      : `<div class="card"><h2>Abgeben</h2><p>Eure Lehrkraft kann euer Schloss in ein Abenteuer für die Klasse einbauen. Gebt es ihr auf einem dieser Wege:</p>
+      <h3>Als Datei</h3><p class="small">Die Datei landet in den Downloads. Schickt sie so, wie eure Lehrkraft es sagt.</p><div class="cta-row left"><button class="btn primary" data-act="wFile">${icon('download')} Als Datei speichern</button></div>
+      <h3>Als Code</h3><p class="small">Kopiert den Code und schickt ihn eurer Lehrkraft.</p><textarea class="codebox" id="wkCode" rows="4" readonly>${esc(wkCode())}</textarea><div class="cta-row left"><button class="btn" data-act="wCopy">${icon('check')} Code kopieren</button></div>
+      ${(d.fb || []).length ? '' : '<p class="fb bad">Euer Schloss hat noch keine andere Gruppe getestet. Das geht vorher noch.</p>'}</div>`;
+  }
+  show(`<section class="werk"><p class="kicker">Werkstatt</p><h1>${v === 'fb' ? 'Rückmeldung' : 'Baut ein Schloss'}</h1>${v === 'fb' ? '' : wkSteps(v)}${body}</section>`, { title: 'Werkstatt', back: v === 'start' ? 'Bibliothek' : 'Zurück' });
+  if (v === 'bau') bBind(WK_CTX);
+  const g = $('wkGroup'); if (g) g.addEventListener('input', () => { WK.group = g.value; if (WK.d) { WK.d.group = tclean(g.value).slice(0, 30); wkSaveSoon(); } });
+  const t = $('wkTester'); if (t) t.addEventListener('input', () => { WK.tester = t.value; });
+  const tp = $('wkTip'); if (tp) tp.addEventListener('input', () => { WK.tip = tp.value; });
+}
+const fIn0 = (id, label, v) => `<label class="field" for="${id}"><span>${esc(label)}</span><input id="${id}" maxlength="30" autocomplete="off" value="${esc(v || '')}"></label>`;
+const WK_Q = ['War der Auftrag klar?', 'Musstet ihr genau hinhören oder Noten lesen?', 'Hat euch die Wissenskarte etwas erklärt?'], WK_A = ['nein', 'etwas', 'ja'];
+function wkPayload() { const d = WK.d; const used = new Set(); JSON.stringify(d.locks[0], (k, v) => { if (k === 'clip' && v) used.add(v); return v; }); return { format: CUS_FORMAT, kind: 'schloss', app: 'Klangtresor ' + KT_VERSION, saved: todayDE(), group: tclean(d.group), base: d.base, kl: d.kl, clips: d.clips.filter(c => used.has(c.id)), lock: d.locks[0], fb: (d.fb || []).length }; }
+function wkCode() { return 'KT1-' + utf8B64(JSON.stringify(wkPayload())); }
+function werkAfterTest(info) {
+  if (WK.testing === 'peer') { WK.last = info || {}; WK.ans = []; WK.tip = ''; WK.view = 'fb'; return renderWerk(); }
+  WK.testing = null; WK.view = 'bau'; renderWerk();
+  toast(info && info.ok ? 'Geschafft! Jetzt testet eine andere Gruppe.' : 'Das Schloss ist noch zu. Probiert es noch einmal oder verbessert es.', info && info.ok ? 'good' : 'bad');
+}
+Object.assign(ACT, {
+  werkstatt() { openWerk(); },
+  wKl(el) { WK.kl = el.dataset.k; keepScroll(renderWerk); },
+  wNew(el) { const go = () => { const g = WK.group || (WK.d && WK.d.group) || ''; WK.d = wkNew(el.dataset.id); WK.d.group = tclean(g).slice(0, 30); wkSave(); WK.view = 'bau'; renderWerk(); }; if (WK.d && WK.view === 'start') confirmBox('Auf diesem Tablet liegt schon ein Schloss. Wenn ihr neu beginnt, ist es weg. Habt ihr es schon abgegeben?', 'Neu beginnen', go, 'Neues Schloss'); else go(); },
+  wDrop() { confirmBox('Das Schloss auf diesem Tablet löschen? Habt ihr es schon abgegeben?', 'Löschen', () => { Store.del('werk'); WK.d = null; WK.view = 'start'; renderWerk(); }, 'Neues Schloss'); },
+  wGo(el) { wkSave(); WK.view = el.dataset.v; renderWerk(); },
+  wTest() { wkSave(); const a = wkAdv(); if (!a) return; WK.testing = 'self'; testLock(a, '0', 'werk'); },
+  wTausch() { wkSave(); if (lockIssues(WK.d, '0', true).some(x => x.lv === 'err')) { toast('Klärt zuerst die roten Punkte.', 'bad'); WK.view = 'bau'; renderWerk(); return; } WK.tester = ''; WK.view = 'tausch'; renderWerk(); },
+  wPeer() { const a = wkAdv(); if (!a) return; WK.tester = tclean(WK.tester).slice(0, 30); WK.testing = 'peer'; testLock(a, '0', 'werk'); },
+  wAns(el) { WK.ans = WK.ans || []; WK.ans[+el.dataset.i] = +el.dataset.v; keepScroll(renderWerk); },
+  wFb() { const a = WK.ans || []; if (WK_Q.some((_, i) => a[i] == null)) { toast('Beantwortet bitte alle drei Fragen.', 'bad'); return; } WK.d.fb = (WK.d.fb || []).concat([{ by: WK.tester || 'Testgruppe', ok: !!(WK.last || {}).ok, h: (WK.last || {}).h || 0, a: a.slice(0, 3), tip: tclean(WK.tip).slice(0, 300), date: todayDE() }]).slice(-6); wkSave(); WK.testing = null; WK.view = 'bau'; renderWerk(); toast('Danke! Gebt das Tablet jetzt zurück.', 'good'); },
+  wFile() { const d = WK.d; dl(fname('Schloss_' + (tclean(d.group) || 'Gruppe') + '_' + new Date().toISOString().slice(0, 10)) + '.klangtresor.json', new TextEncoder().encode(JSON.stringify(wkPayload())), 'application/json'); toast('Die Datei liegt in den Downloads.', 'good'); },
+  wCopy() { const t = $('wkCode'); if (!t) return; const v = t.value; const ok = () => toast('Code kopiert.', 'good'); try { navigator.clipboard.writeText(v).then(ok, () => { t.select(); document.execCommand('copy'); ok(); }); } catch (e) { t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} } }
+});
+
+/* ---------- Lehrkraft: Schlösser aus der Werkstatt in ein eigenes Abenteuer einsetzen ---------- */
+function parseSchloss(txt) {
+  let o = null; txt = String(txt || '').trim();
+  try { o = /^KT1-/.test(txt) ? JSON.parse(b64Utf8(txt.slice(4).replace(/\s+/g, ''))) : JSON.parse(txt); } catch (e) { return null; }
+  o = cleanData(o); if (!o || o.format !== CUS_FORMAT || o.kind !== 'schloss' || !o.lock || typeof o.lock !== 'object') return null;
+  o.clips = Array.isArray(o.clips) ? o.clips.filter(c => c && c.kind === 'base' && BASE[c.base] && BASE[c.base].clips[c.cid]) : [];
+  if (!KID_TPL.includes(o.lock.tpl) && !TPL[o.lock.tpl]) o.lock.tpl = 'choice';
+  return o;
+}
+const MRG = { list: [] };
+function mergeBody() {
+  const slots = [['', 'nicht einsetzen'], ['0', 'als Einstieg'], ['A', 'als Weg A'], ['B', 'als Weg B'], ['C', 'als Weg C'], ['T', 'als Tresor']];
+  return `<p>Fügt Codes ein (einen je Zeile) oder ladet die Dateien der Gruppen. Danach wählt ihr für jedes Schloss den Platz im Abenteuer. Ein eingesetztes Schloss ersetzt, was dort steht.</p>
+  <label class="field" for="mrgTxt"><span>Codes der Gruppen</span><textarea id="mrgTxt" rows="4" placeholder="KT1-…"></textarea></label>
+  <div class="cta-row left"><button class="btn" data-mrg="read">${icon('check')} Codes lesen</button><button class="btn" data-mrg="files">${icon('download')} Dateien wählen</button></div>
+  ${MRG.list.length ? `<h3>Gefundene Schlösser</h3>${MRG.list.map((s, i) => `<div class="hrow mrgrow"><span class="hn">${i + 1}</span><span class="ht"><b>${esc(tclean(s.lock.title) || 'ohne Namen')}</b><small>${esc(TPL[s.lock.tpl] ? TPL[s.lock.tpl][0] : '')}${s.group ? ' · Gruppe ' + esc(s.group) : ''}${s.base && BASE[s.base] ? ' · zu „' + esc(BASE[s.base].title) + '“' : ''}${s.fb ? ' · von einer anderen Gruppe getestet' : ' · noch nicht getestet'}</small></span><select data-mrg-slot="${i}" aria-label="Platz für Schloss ${i + 1}">${slots.map(([k, l]) => `<option value="${k}"${s.slot === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`).join('')}
+  <div class="cta-row"><button class="btn primary" data-mrg="go">${icon('check')} Einsetzen</button></div>` : ''}`;
+}
+function openMerge() {
+  MRG.list = []; const w = openModal(mergeBody(), { title: 'Schlösser aus der Werkstatt', cls: 'wide' }), body = w.querySelector('.modal-body');
+  const add = txts => { let bad = 0; txts.forEach(t => String(t).split(/\n(?=\s*KT1-)|\n\s*\n/).forEach(part => { if (!part.trim()) return; const s = parseSchloss(part); if (s) MRG.list.push(Object.assign(s, { slot: '' })); else bad++; })); body.innerHTML = mergeBody(); if (bad) toast(bad === 1 ? 'Ein Code oder eine Datei ließ sich nicht lesen.' : bad + ' Codes oder Dateien ließen sich nicht lesen.', 'bad'); };
+  w.addEventListener('change', ev => { const s = ev.target.closest('[data-mrg-slot]'); if (s) MRG.list[+s.dataset.mrgSlot].slot = s.value; });
+  w.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-mrg]'); if (!b) return; ev.preventDefault(); const k = b.dataset.mrg;
+    if (k === 'read') add([($('mrgTxt') || {}).value || '']);
+    if (k === 'files') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.multiple = true; inp.style.display = 'none'; inp.onchange = async () => { const fs = Array.from(inp.files || []).filter(f => f.size < 2 * 1024 * 1024).slice(0, 30); inp.remove(); add(await Promise.all(fs.map(f => f.text()))); }; document.body.appendChild(inp); inp.click(); }
+    if (k === 'go') {
+      const use = MRG.list.filter(s => s.slot), seen = new Set(); if (!use.length) { toast('Wählt für mindestens ein Schloss einen Platz.', 'bad'); return; }
+      if (use.some(s => seen.has(s.slot) || !seen.add(s.slot))) { toast('Zwei Schlösser haben denselben Platz.', 'bad'); return; }
+      const e = bEntry(); if (!e) return; const d = e.data; d.clips = d.clips || [];
+      use.forEach(s => {
+        const map = {}; s.clips.forEach(c => { let have = d.clips.find(x => x.kind === 'base' && x.base === c.base && x.cid === c.cid); if (!have) { have = { id: cid36('h'), kind: 'base', base: c.base, cid: c.cid, label: tclean(c.label).slice(0, 60) || 'Hörbeispiel' }; d.clips.push(have); } map[c.id] = have.id; });
+        const L = JSON.parse(JSON.stringify(s.lock), (key, v) => key === 'clip' ? (map[v] || '') : v);
+        const nl = Object.assign(lockDefault(L.tpl), L); if (s.group) nl.from = tclean(s.group).slice(0, 30);
+        if (['A', 'B', 'C'].includes(s.slot) && !tclean(nl.key)) nl.key = (d.locks[s.slot] || {}).key || '';
+        d.locks[s.slot] = nl;
+      });
+      bSaveNow(); closeModal(true); BLD.step = 'L' + use[0].slot; renderBuilder(); toast(use.length === 1 ? 'Schloss eingesetzt. Prüft Texte und Lösung.' : use.length + ' Schlösser eingesetzt. Prüft Texte und Lösungen.', 'good');
+    }
+  });
+}
+
 /* ============ Start ============ */
 const KT_PUBLIC = true;
-const KT_VERSION = 'Beta 3 · 9.12.2026';
+const KT_VERSION = 'Beta 3.1 · 10.12.2026';
 function init() {
   Snd.on = Store.get('sound', true);
   shell();
