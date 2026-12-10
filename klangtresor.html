@@ -732,6 +732,27 @@ details.opmore { margin: 0.2rem 0 0.4rem; } details.opmore > summary { cursor: p
 .nextb { display: grid; gap: 0.25rem; justify-items: start; text-align: left; padding: 0.8rem 0.9rem; border-radius: 16px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; box-shadow: 0 3px 0 #E8DFCB; }
 .nextb b { font-size: 1.05rem; } .nextb span:last-child { font-weight: 600; color: #5E6288 !important; }
 @media (max-width: 560px) { .chkrow { grid-template-columns: auto 1fr; } .chkrow span:last-child { grid-column: 2; } }
+.anp-more { flex-basis: 100%; display: grid; gap: 0.35rem; padding: 0.2rem 0 0.4rem 2.6em; }
+.cutrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; font-weight: 700; font-size: 0.9rem; }
+.cutrow label { display: inline-flex; align-items: center; gap: 0.3rem; }
+.cutl { min-width: 9.5em; color: #5E6288 !important; }
+.tinput { width: 5.2em; min-height: 38px; padding: 0 0.5em; border-radius: 10px; border: 1.5px solid #D9CFBA !important; background: #FFFFFF !important; }
+.linput { flex: 1 1 260px; min-height: 38px; padding: 0 0.6em; border-radius: 10px; border: 1.5px solid #D9CFBA !important; background: #FFFFFF !important; font-size: 0.85rem; }
+.origbtn { background: #FFF4D6 !important; }
+.origframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000000 !important; }
+.origframe.sp { aspect-ratio: auto; height: 152px; background: #FFFFFF !important; }
+/* Programmheft */
+.heft { display: grid; gap: 0.7rem; }
+.heft-p { padding: 0.7rem 0.9rem; border-radius: 14px; background: #FFFDF8 !important; border: 1.5px solid #E2D8C3 !important; }
+.heft-p h3 { margin: 0 0 0.3rem; color: #2B2E8C !important; }
+.heft-p p { margin: 0; line-height: 1.5; }
+.heft-q { padding: 0.7rem 0.9rem; border-radius: 14px; background: #EEEFFA !important; border: 1.5px solid #C9CBEB !important; }
+.heft-q h3 { margin: 0 0 0.4rem; display: flex; align-items: center; gap: 0.4rem; }
+.hq { margin: 0.4rem 0 0.7rem; } .hq p { margin: 0 0 0.3rem; }
+.seg.ok { background: #2D7A4B !important; border-color: #2D7A4B !important; color: #FFFFFF !important; }
+.seg.no { background: #FBE3D9 !important; border-color: #E9A68D !important; color: #6E2410 !important; }
+.okline { color: #1E5434 !important; font-weight: 800; }
+@media print { .heft-p { break-inside: avoid; } }
 </style>
 </head>
 <body>
@@ -1190,6 +1211,18 @@ Snd.hit = function (kind, t, vol) {
 
 /* ---------- Klangbeispiele: Bauplan → Spuren ---------- */
 const DYN = { ppp: 0.18, pp: 0.28, p: 0.42, mp: 0.55, mf: 0.68, f: 0.85, ff: 1, fff: 1.12 };
+/* Für Verläufe (crescendo, decrescendo) eine größere Spanne, gestuft in Dezibel: pp liegt gut 25 dB unter ff.
+   Dazu wird der Klang mit der Lautstärke heller, wie bei echten Instrumenten. */
+const DYNC = { ppp: 0.035, pp: 0.055, p: 0.12, mp: 0.22, mf: 0.36, f: 0.6, ff: 1, fff: 1.15 };
+function crescLvl(c, t, L) { const a = DYNC[c.cresc[0]] || 0.36, b = DYNC[c.cresc[1]] || 1, x = Math.max(0, Math.min(1, t / (L || 1))); return a * Math.pow(b / a, x); }
+function crescFilter(ctx, bus, c, t0, dur) {
+  if (!bus || !bus.dry || !c.cresc) return; try {
+    const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 0.5;
+    const hz = d => 1400 * Math.pow(16000 / 1400, Math.max(0, Math.min(1, Math.log((DYNC[d] || 0.36) / 0.055) / Math.log(1 / 0.055))));
+    fl.frequency.setValueAtTime(hz(c.cresc[0]), t0); fl.frequency.exponentialRampToValueAtTime(hz(c.cresc[1]), t0 + Math.max(0.2, dur));
+    bus.dry.disconnect(); bus.dry.connect(fl); fl.connect(Snd.out || ctx.destination);
+  } catch (e) {}
+}
 /* def: { bpm, tracks:[{inst, seq|s|lib, vol, oct}], drums:{pat:{bd:'x..'}, step:'s'|'e', bars}, dyn, cresc:[a,b], accel:[b0,b1], loop, count } */
 function compileClip(def) {
   const tr = [];
@@ -1225,17 +1258,17 @@ const Player = {
     if (def && def.rec) return playRec(id, def, o);
     if (!Snd.ensure()) { toast('Hier gibt es keinen Ton.', 'bad'); return 0; }
     const c = def.tracks && def.bpm && def.tracks[0] && def.tracks[0].seq ? def : compileClip(def);
-    Snd.bus(); const t0 = Snd.now() + 0.08 + (c.count ? c.count * 60 / c.bpm : 0);
+    const bus = Snd.bus(); const t0 = Snd.now() + 0.08 + (c.count ? c.count * 60 / c.bpm : 0);
     if (c.count) for (let i = 0; i < c.count; i++) Snd.hit(i % c.meter === 0 ? 'clickA' : 'click', t0 - (c.count - i) * 60 / c.bpm, 0.9);
     const dynBase = DYN[c.dyn] || DYN[def.dyn] || 0.75, L = c.len || 1;
     c.tracks.forEach((x, ti) => x.seq.forEach((n, ni) => {
       if (n.p == null) return;
       const a = t0 + tickTime(c, n.t), b = t0 + tickTime(c, n.t + n.d);
-      const lvl = c.cresc ? DYN[c.cresc[0]] + (DYN[c.cresc[1]] - DYN[c.cresc[0]]) * (n.t / L) : dynBase; const v = x.vol * lvl * (n.v || 0.8) / 0.8;
+      const lvl = c.cresc ? crescLvl(c, n.t, L) : dynBase; const v = x.vol * lvl * (n.v || 0.8) / 0.8;
       if (x.drum) Snd.hit(x.drum, a, v); else Snd.note(x.inst, n.p, a, Math.max(0.06, (b - a) * (x.legato ? 1 : 0.92)), v);
       if (o.onNote) Snd.at(a, () => o.onNote(ti, ni, n));
     }));
-    const dur = tickTime(c, L) + 0.2;
+    const dur = tickTime(c, L) + 0.2; crescFilter(Snd.ctx, bus, c, t0, tickTime(c, L));
     this.cur = { id, end: t0 + dur, onEnd: o.onEnd };
     Snd.at(t0 + dur, () => { const cu = this.cur; if (cu && cu.id === id) { this.cur = null; if (cu.onEnd) cu.onEnd(); syncPlayButtons(); } });
     syncPlayButtons(); return dur;
@@ -1254,9 +1287,10 @@ async function renderClipWav(def, sr) {
   Snd.offline = true; Snd.ctx = oc; Snd.noiseS = null; Snd.noiseL = null; Snd.timers = []; Snd.nodes = []; Snd.fadeBus = null; Snd.curBus = null; Snd.chain(oc, 1.25);
   try {
     const dynBase = DYN[c.dyn] || 0.75, L = c.len || 1, t0 = 0.05;
+    if (c.cresc) { try { const fl = oc.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = 0.5; const hz = d => 1400 * Math.pow(16000 / 1400, Math.max(0, Math.min(1, Math.log((DYNC[d] || 0.36) / 0.055) / Math.log(1 / 0.055)))); fl.frequency.setValueAtTime(hz(c.cresc[0]), t0); fl.frequency.exponentialRampToValueAtTime(hz(c.cresc[1]), t0 + tickTime(c, L)); fl.connect(Snd.out); Snd.out = fl; } catch (e) {} }
     c.tracks.forEach(x => x.seq.forEach(n => {
       if (n.p == null) return; const a = t0 + tickTime(c, n.t), b = t0 + tickTime(c, n.t + n.d);
-      const lvl = c.cresc ? DYN[c.cresc[0]] + (DYN[c.cresc[1]] - DYN[c.cresc[0]]) * (n.t / L) : dynBase; const v = x.vol * lvl * (n.v || 0.8) / 0.8;
+      const lvl = c.cresc ? crescLvl(c, n.t, L) : dynBase; const v = x.vol * lvl * (n.v || 0.8) / 0.8;
       if (x.drum) Snd.hit(x.drum, a, v); else Snd.note(x.inst, n.p, a, Math.max(0.06, (b - a) * 0.92), v);
     }));
     const buf = await oc.startRendering(); return wavBytes(buf, len);
@@ -2020,7 +2054,8 @@ let ADV_CUR = null;                       /* aktuelles Abenteuer, gesetzt vom Sp
 const LETTERS_ABC = 'ABCDEFGH';
 function clipDef(id) { const a = ADV_CUR; return a && a.clips ? a.clips[id] : null; }
 function clipKey(id) { return (ADV_CUR ? ADV_CUR.id : 'x') + ':' + id; }
-function playBtn(id, label, o) { o = o || {}; return `<button class="play${o.big ? ' big' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="play" data-clip="${esc(clipKey(id))}" data-cid="${esc(id)}"${o.staff ? ` data-staff="${esc(o.staff)}"` : ''}><span class="pi">${icon('play')}</span><span class="pl">${esc(label || 'Anhören')}</span></button>`; }
+function playBtn(id, label, o) { o = o || {}; const d = clipDef(id); return playBtn0(id, label, o) + (d && d.link && !o.noOrig ? `<button class="play origbtn${o.cls ? ' ' + o.cls : ''}" data-act="origPlay" data-cid="${esc(id)}" title="Originalaufnahme">${icon('ear')}<span class="pl">Original</span></button>` : ''); }
+function playBtn0(id, label, o) { o = o || {}; return `<button class="play${o.big ? ' big' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="play" data-clip="${esc(clipKey(id))}" data-cid="${esc(id)}"${o.staff ? ` data-staff="${esc(o.staff)}"` : ''}><span class="pi">${icon('play')}</span><span class="pl">${esc(label || 'Anhören')}</span></button>`; }
 function trackSeq(clipId, track) { const d0 = clipDef(clipId), d = d0 && d0.rec ? d0.orig : d0; if (!d) return []; const c = compileClip(d); const t = c.tracks[track || 0]; return t ? t.seq : []; }
 /* Medien */
 function mediaHTML(m, L) {
@@ -2247,7 +2282,7 @@ function advCard(a) {
 function screenStart(id) {
   const a = ADV[id]; if (!a) return screenHome(); G.adv = a; ADV_CUR = a; G.screen = 'start';
   const saved = Store.get(runKey(id), null);
-  show(`<section class="stage">${sceneSVG(a.scene, { cls: 'stage-scene' })}<div class="stage-card paper"><p class="kicker">Klasse ${esc(a.kl)} · ${a.min} oder 90 Minuten</p><h1>${esc(a.title)}</h1><p class="lead">${a.story.intro}</p></div></section>
+  show(`<section class="stage">${sceneSVG(a.scene, { cls: 'stage-scene' })}<div class="stage-card paper"><p class="kicker">Klasse ${esc(a.kl)} · ${a.min} oder 90 Minuten</p><h1>${esc(a.title)}</h1><p class="lead">${a.story.intro}</p>${a.heft ? `<div class="cta-row left"><button class="btn" data-act="heft">${icon('book')} Programmheft: Worum geht es?</button></div>` : ''}</div></section>
   <section class="startbox">
     ${saved && !saved.finished ? `<div class="card resume"><p><b>Hier wurde schon gespielt</b>${saved.team ? ' (Team ' + esc(saved.team) + ')' : ''}. Ihr könnt weitermachen oder neu beginnen.</p><div class="cta-row left"><button class="btn primary" data-act="resume">${icon('play')} Weiterspielen</button><button class="btn" data-act="restart">${icon('reset')} Neu beginnen</button></div></div>` : ''}
     <div class="card"><h2>Euer Team</h2><label class="field"><span>Teamname</span><input id="teamName" maxlength="24" placeholder="zum Beispiel Die Trollflüsterer" autocomplete="off"></label>
@@ -2274,6 +2309,7 @@ function screenHub() {
   show(`<section class="hub"><div class="hub-scene">${sceneSVG(a.scene, { cls: 'hub-svg', chest: true })}${spots}</div>
   <div class="hub-list">${vis.map(p => `<button class="pathcard${r.done[p.id] ? ' done' : ''}" data-act="lock" data-id="${p.id}"><span class="pc-id">${r.done[p.id] ? icon('check') : esc(p.id)}</span><span class="pc-t"><b>${esc(p.title)}</b><span>${esc(p.place || '')}</span></span>${r.done[p.id] && r.keys[p.id] ? `<span class="pc-key">${icon('key')} ${esc(r.keys[p.id])}</span>` : `<span class="pc-go">${icon('right')}</span>`}</button>`).join('')}
   <button class="pathcard tresor${tOpen ? '' : ' locked'}${r.done.T ? ' done' : ''}" data-act="tresor"><span class="pc-id">${icon(r.done.T ? 'check' : tOpen ? 'key' : 'lock')}</span><span class="pc-t"><b>${esc(a.tresor.title)}</b><span>${tOpen ? 'Bereit: Jetzt braucht ihr alle Schlüsselteile.' : r.mode === 'multi' ? 'Öffnet sich, wenn euer Weg geschafft ist.' : `Öffnet sich, wenn ${vis.length === 3 ? 'alle drei Wege' : vis.length === 2 ? 'beide Wege' : 'der Weg'} geschafft ${vis.length > 1 ? 'sind' : 'ist'}.`}</span></span><span class="pc-go">${icon('right')}</span></button>${a.paths.filter(p => p.off).map(p => `<div class="pathcard gift"><span class="pc-id">${icon('key')}</span><span class="pc-t"><b>${esc(p.title)}</b><span>Heute ausgelassen, das Schlüsselteil ist geschenkt.</span></span>${p.key ? `<span class="pc-key">${icon('key')} ${esc(p.key.v)}</span>` : ''}</div>`).join('')}</div>
+  ${a.heft ? `<div class="cta-row"><button class="btn" data-act="heft">${icon('book')} Programmheft</button></div>` : ''}
   ${r.mode === 'multi' ? `<p class="small muted center">Dieses Gerät spielt ${esc(PATH_NAMES[r.path] || r.path)}. Die anderen Wege laufen auf den anderen Geräten eurer Gruppe.</p>` : ''}</section>`, { title: a.title, back: 'Abenteuer verlassen' });
 }
 
@@ -2497,6 +2533,17 @@ function onKey(e) {
   if (e.code === 'Space' && G.lockId) { const pad = $('tappad'); if (pad && !pad.disabled) { e.preventDefault(); const L = lockById(G.adv, G.lockId); MECH[L.mech.type].act(L.mech, mstate(L), 'tap', pad, lockApi); } }
 }
 
+/* ---------- Programmheft: Hintergrund zu Komponist und Werk, mit drei Fragen ---------- */
+const HEFT = { ans: {} };
+function heftHTML(a, quiz) {
+  const H = a.heft; return `<div class="heft">${H.parts.map(p => `<section class="heft-p"><h3>${esc(p.t)}</h3><p>${p.h}</p></section>`).join('')}
+  ${quiz && H.quiz && H.quiz.length ? `<section class="heft-q"><h3>${icon('star')} Drei Fragen zum Programmheft</h3>${H.quiz.map((q, i) => { const g = HEFT.ans[i]; return `<div class="hq"><p><b>${i + 1}. ${esc(q.q)}</b></p><div class="seggroup">${q.opts.map((o, j) => `<button class="seg${g === j ? (j === q.ok ? ' ok' : ' no') : ''}" data-hq="${i}" data-hv="${j}">${esc(o)}</button>`).join('')}</div>${g != null ? `<p class="small ${g === q.ok ? 'okline' : 'warnline'}">${g === q.ok ? 'Richtig!' : 'Noch nicht. Lest im Heft nach und versucht es noch einmal.'}</p>` : ''}</div>`; }).join('')}</section>` : ''}</div>`;
+}
+Object.assign(ACT, {
+  heft() { const a = G.adv || ADV_CUR; if (!a || !a.heft) return; HEFT.ans = {}; const w = openModal(heftHTML(a, true), { title: esc(a.heft.title || 'Programmheft'), cls: 'wide' }), body = w.querySelector('.modal-body');
+    w.addEventListener('click', ev => { const b = ev.target.closest('[data-hq]'); if (!b) return; ev.preventDefault(); const i = +b.dataset.hq, j = +b.dataset.hv, q = a.heft.quiz[i]; HEFT.ans[i] = j; sfx(j === q.ok ? 'tap' : 'nope'); const y = body.scrollTop; body.innerHTML = heftHTML(a, true); body.scrollTop = y; }); }
+});
+
 /* ============ Bereich für Lehrkräfte ============ */
 const SEMINAR = '';
 const TCH = { adv: null, tab: 'blick', prev: null };
@@ -2611,10 +2658,10 @@ function tDebrief(a) {
   <div class="card"><h2>Auswerten in drei Schritten</h2><ol><li><b>Erleben:</b> Blitzlicht mit den Reflexionskarten. Jede Gruppe zieht eine Karte und beendet den Satz.</li><li><b>Fach:</b> Eine Gruppe stellt ihr Merkblatt vor. Jede Aussage wird am Hörbeispiel belegt.</li><li><b>Team:</b> Was hat geholfen, was machen wir beim nächsten Mal anders?</li></ol><div class="rcards">${REFLEX_CARDS.map(c => `<span class="rcard">${esc(c)}</span>`).join('')}</div><div class="cta-row left"><button class="btn" data-act="print" data-k="reflexion">${icon('print')} Reflexionskarten, Rückblick-Bogen und Beobachtungsbogen drucken</button></div></div>`;
 }
 function tDruck(a) {
-  const packs = [['leitung', 'Spielleitung', 'Auf einen Blick, Kommentar, beide Verlaufspläne, Lösungen, Auswertung'], ['handreichung', 'Handreichung', 'Didaktische Grundlagen, Forschungslage, Durchführung, Grenzen'], ['reflexion', 'Rollen und Rückblick', 'Rollenkarten, Reflexionskarten, Rückblick-Bogen, Beobachtungsbogen'], ['raetsel', 'Rätselbögen', 'Ein Bogen je Schloss, für die Papierfassung'], ['bastel', 'Bastelbogen', 'Karten zum Ausschneiden, Rad und Schlossringe'], ['hilfe', 'Hilfekarten', 'Drei Stufen je Schloss, zum Falten'], ['wissen', 'Wissenskarten', 'Merksätze zum Ausschneiden'], ['umschlag', 'Umschläge', 'Etiketten mit Codes und Täusch-Umschläge, Inhalte'], ['merk', 'Merkblatt', 'Lückentext für die Sicherung'], ['probe', 'Klangprobe', 'Stimmen und Checkliste groß'], ['profi', 'Profi-Bogen', 'Erfinden auf Papier'], ['urkunde', 'Urkunden', 'Zwei je Seite, für jedes Team']];
+  const packs = [['leitung', 'Spielleitung', 'Auf einen Blick, Kommentar, beide Verlaufspläne, Lösungen, Auswertung'], ['handreichung', 'Handreichung', 'Didaktische Grundlagen, Forschungslage, Durchführung, Grenzen'], ['reflexion', 'Rollen und Rückblick', 'Rollenkarten, Reflexionskarten, Rückblick-Bogen, Beobachtungsbogen'], ['raetsel', 'Rätselbögen', 'Ein Bogen je Schloss, für die Papierfassung'], ['bastel', 'Bastelbogen', 'Karten zum Ausschneiden, Rad und Schlossringe'], ['hilfe', 'Hilfekarten', 'Drei Stufen je Schloss, zum Falten'], ['wissen', 'Wissenskarten', 'Merksätze zum Ausschneiden'], ['heft', 'Programmheft', 'Hintergrund zu Komponist und Werk mit drei Fragen'], ['umschlag', 'Umschläge', 'Etiketten mit Codes und Täusch-Umschläge, Inhalte'], ['merk', 'Merkblatt', 'Lückentext für die Sicherung'], ['probe', 'Klangprobe', 'Stimmen und Checkliste groß'], ['profi', 'Profi-Bogen', 'Erfinden auf Papier'], ['urkunde', 'Urkunden', 'Zwei je Seite, für jedes Team']];
   return `<div class="card"><h2>Material und Druck</h2><p>Alle Bögen gibt es in Farbe und in Schwarz-Weiß. Die Papierfassung funktioniert ohne Tablets: Die Gruppen prüfen ihre Lösung mit Umschlägen, die Lehrkraft spielt die Hörbeispiele über die Hörstation ab.</p>
   <div class="bwpick"><label><input type="radio" name="bw" value="0"${Settings.bw ? '' : ' checked'} data-act="bw"> Farbe</label><label><input type="radio" name="bw" value="1"${Settings.bw ? ' checked' : ''} data-act="bw"> Schwarz-Weiß</label></div>
-  <div class="packs">${packs.map(([k, t, d]) => `<button class="pack" data-act="print" data-k="${k}">${icon('print')}<b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
+  <div class="packs">${packs.filter(([k]) => k !== 'heft' || a.heft).map(([k, t, d]) => `<button class="pack" data-act="print" data-k="${k}">${icon('print')}<b>${t}</b><span>${d}</span></button>`).join('')}</div></div>
   <div class="card"><h2>Spielformen</h2><ul><li><b>App</b>: ein Gerät je Gruppe oder je Weg ein Gerät.</li><li><b>App mit Bastelbogen</b>: Karten, Ringe und Rad liegen auf dem Tisch, die App prüft.</li><li><b>Papier</b>: Rätselbögen, Umschläge mit Codes, Hörstation am Lehrerpult oder Hörpaket auf einem Abspielgerät.</li><li><b>Echte Kisten</b>: Zahlen- oder Buchstabenschlösser mit den Codes aus den Lösungen.</li></ul></div>`;
 }
 function tHoer(a) {
@@ -2753,6 +2800,7 @@ function printPack(id, kind, o) {
   }
   if (kind === 'raetsel') locks.forEach(L => pages.push(flowPage(`${pageHead(a, L.title, lname(L) + (L.place ? ' · ' + L.place : ''), bw)}${L.story ? `<div class="pstory">${L.story}</div>` : ''}${L.id === 'T' && a.paths.some(p => p.off) ? `<p class="hs">${icon('key', 'inl')} Geschenkt, weil heute ausgelassen: ${a.paths.filter(p => p.off && p.key).map(p => `${esc(p.title)}: <b>${esc(p.key.v)}</b>`).join(' · ')}</p>` : ''}${paperMediaBlock(a, L)}<h2 class="ptask">Auftrag</h2><p>${L.paper && L.paper.text ? L.paper.text : L.task}</p>${paperMech(a, L)}<p class="pcheck">${icon('key', 'inl')} Prüft euren Code: Öffnet den Umschlag, auf dem euer Code steht. ${L.id === 'T' ? 'Wenn er stimmt, liegt darin euer Merkblatt.' : L.key ? 'Wenn er stimmt, findet ihr darin eure Wissenskarte und das Schlüsselteil.' : 'Wenn er stimmt, findet ihr darin eure Wissenskarte.'}</p>`)));
   if (kind === 'hilfe') { const rows = locks.map(L => `<div class="hrow3">${L.hints.map((h, i) => `<div class="hcard"><div class="hc-front"><b>${esc(lname(L))}</b><span>Hilfe ${i + 1}: ${['Denkanstoß', 'Strategie', 'Lösung'][i]}</span><small>hier falten</small></div><div class="hc-back">${h}</div></div>`).join('')}</div>`); for (let i = 0; i < rows.length; i += 3) pages.push(`<section class="page">${i === 0 ? pageHead(a, 'Hilfekarten', 'Ausschneiden, in der Mitte falten. Die Rückseite zeigt die Hilfe.', bw) : ''}<div class="cutgrid">${rows.slice(i, i + 3).join('')}</div>${pageFoot(a)}</section>`); }
+  if (kind === 'heft' && a.heft) pages.push(flowPage(`${pageHead(a, a.heft.title || 'Programmheft', 'Hintergrund zum Stück', bw)}${heftHTML(a, false)}${a.heft.quiz ? `<section class="heft-q"><h3>Drei Fragen</h3><ol>${a.heft.quiz.map(q => `<li>${esc(q.q)} ${q.opts.map(o => '☐ ' + esc(o)).join('   ')}</li>`).join('')}</ol></section>` : ''}${a.heft.quellen ? `<p class="small muted">Quellen: ${a.heft.quellen.map(esc).join(' · ')}</p>` : ''}`));
   if (kind === 'wissen') { const cards = locks.filter(L => L.wissen).map(L => `<div class="wprint">${wissenCard(L.wissen)}</div>`); pages.push(flowPage(`${pageHead(a, 'Wissenskarten', 'Zum Ausschneiden. Sie liegen in den richtigen Umschlägen.', bw)}<div class="cutgrid w2">${cards.join('')}</div>`)); }
   if (kind === 'umschlag') {
     const labels = [], inners = [];
@@ -2846,8 +2894,8 @@ const beats = (n, d, p, t0) => Array.from({ length: n }, (_, i) => ({ t: (t0 || 
   addAdv({
     id: 'berg', title: 'In der Halle des Bergkönigs', short: 'Programmmusik: Wie Musik ohne Worte eine Geschichte erzählt', kl: '5/6', lp: 'LP26', min: 45, scene: 'berg',
     story: {
-      intro: 'Peer Gynt ist in die Halle des Bergkönigs geraten. Überall lauern Trolle. In einer Truhe liegt der Plan, der euch hinausführt. Sie öffnet sich nur mit Musik. Findet drei Schlüsseltöne, öffnet die Truhe und spielt am Tor den Marsch der Trolle. Dann seid ihr frei.',
-      outroTitle: 'Ihr seid entkommen!', outro: 'Die Wachen halten euch für Trolle und lassen euch durch. Peer Gynt rennt hinaus, und hinter ihm tobt die Musik: immer schneller und immer lauter.'
+      intro: 'Peer Gynt ist ein junger Mann aus einem Theaterstück. Er wollte die Tochter des Bergkönigs heiraten, doch jetzt sind die Trolle wütend, und er sitzt in ihrer Halle fest. Überall lauern Trolle. In einer Truhe liegt der Plan, der euch hinausführt. Sie öffnet sich nur mit Musik. Findet drei Schlüsseltöne, öffnet die Truhe und spielt am Tor den Marsch der Trolle. Dann seid ihr frei.',
+      outroTitle: 'Ihr seid entkommen!', outro: 'Die Wachen halten euch für Trolle und lassen euch durch. Da läuten in der Ferne Kirchenglocken. Die Trolle erschrecken und fliehen, und hinter euch stürzt die Halle ein. So endet die Szene auch im Theaterstück.'
     },
     clips: {
       einstieg: { label: 'Trollthema vom Anfang bis zum Schluss', bpm: 72, accel: [72, 176], cresc: ['pp', 'ff'], tracks: rise(3) },
@@ -2859,6 +2907,22 @@ const beats = (n, d, p, t0) => Array.from({ length: n }, (_, i) => ({ t: (t0 || 
       runen: { label: 'Geheimwort der Runentafel', bpm: 70, dyn: 'mf', tracks: [{ inst: 'glock', s: 'C5:h B4:h E5:h F4:h', vol: 0.5 }] },
       takt1: { label: 'Takt 1 des Trollthemas', bpm: 84, dyn: 'mf', tracks: [lt('berg', 0, 1, 1, { inst: 'bassoon', vol: 0.55 }), lt('berg', 1, 1, 1, { inst: 'pizz', vol: 0.3 })] },
       probe: { label: 'Begleitung Trollmarsch', bpm: 76, count: 4, accel: [76, 160], cresc: ['p', 'ff'], tracks: reps(12, BAR(4), i => [lt('berg', 0, 1, 1, { inst: i < 4 ? 'bassoon' : i < 8 ? 'clarinet' : 'brass', vol: 0.3 }), lt('berg', 1, 1, 1, { inst: 'pizz', vol: 0.36 })].concat(i >= 8 ? [{ drum: 'timp', seq: beats(2, 24, 0), vol: 0.55 }] : [])) }
+    },
+    heft: {
+      title: 'Programmheft: Grieg und Peer Gynt',
+      parts: [
+        { t: 'Edvard Grieg', h: 'Edvard Grieg wurde 1843 in Bergen in Norwegen geboren und ist dort 1907 gestorben. Er war Pianist und Komponist. In seiner Musik klingen oft norwegische Volkstänze und Volkslieder an. Sein Haus bei Bergen heißt Troldhaugen, auf Deutsch etwa „Trollhügel“.' },
+        { t: 'Peer Gynt', h: '„Peer Gynt“ ist ein Theaterstück des norwegischen Dichters <b>Henrik Ibsen</b> von 1867. Peer ist ein junger Mann, der gern angibt und Geschichten erfindet. Er zieht in die Welt hinaus und will groß und reich werden.' },
+        { t: 'In der Halle des Bergkönigs', h: 'Im Gebirge trifft Peer eine Frau in Grün. Sie ist die Tochter des Bergkönigs, des Königs der Trolle. Peer will sie heiraten. Dafür soll er selbst ein Troll werden, sogar mit Schwanz. Peer weigert sich, und die Trolle stürzen sich auf ihn. Da läuten in der Ferne <b>Kirchenglocken</b>. Die Trolle fliehen, und die Halle stürzt ein.' },
+        { t: 'Von der Bühne in den Konzertsaal', h: 'Ibsen bat Grieg 1874 in einem Brief um Musik für die erste Aufführung auf der Bühne. Grieg schrieb 26 Musikstücke. Die erste Aufführung war am 24. Februar 1876 in Christiania, dem heutigen Oslo. Später stellte Grieg die bekanntesten Stücke zu zwei <b>Suiten</b> für Orchester zusammen. „In der Halle des Bergkönigs“ ist das letzte Stück der ersten Suite.' },
+        { t: 'Wusstest du?', h: 'Grieg mochte das Stück zuerst gar nicht. Er schrieb 1874 einem Freund, er könne es kaum anhören, so sehr klinge es nach Kuhfladen und Trollen. Heute ist es eines seiner bekanntesten Werke.' }
+      ],
+      quiz: [
+        { q: 'Wer hat die Musik geschrieben?', opts: ['Henrik Ibsen', 'Edvard Grieg', 'Peer Gynt'], ok: 1 },
+        { q: 'Was rettet Peer in der Halle des Bergkönigs?', opts: ['Ein Zauberwort', 'Die Frau in Grün', 'Kirchenglocken'], ok: 2 },
+        { q: 'Aus welchem Land kommen Grieg und Ibsen?', opts: ['Norwegen', 'Schweden', 'Dänemark'], ok: 0 }
+      ],
+      quellen: ['Ibsen, Henrik (1867): Peer Gynt. 2. Akt, Szene in der Halle des Dovre-Alten (deutsche Übersetzung bei Projekt Gutenberg).', 'Grieg, Edvard (1874): Brief an Frants Beyer, zitiert u. a. im Programmtext „Music from Peer Gynt“ der Los Angeles Philharmonic (hollywoodbowl.com).', 'Classic FM: The story behind Grieg’s Peer Gynt (classicfm.com), zur Uraufführung am 24.02.1876 in Christiania.']
     },
     auftakt: { title: 'Die Trolle kommen näher', text: 'Alle gehen am Platz im gleichen Puls und sprechen leise dazu: „Troll, Troll, Troll, Troll“. Auf ein Zeichen wird die Klasse ganz allmählich schneller und lauter, bis zum Stampfen. Danach kurz sammeln: Was hat sich verändert?' },
     intro: {
@@ -2958,7 +3022,7 @@ const beats = (n, d, p, t0) => Array.from({ length: n }, (_, i) => ({ t: (t0 || 
       stolper: [['Schneller und lauter gelten als dasselbe', 'Viele Kinder hören beide Veränderungen als eine einzige Steigerung. Die Wege A und B trennen sie deshalb: In Weg A bleibt die Lautstärke gleich, in Weg B bleibt das Tempo gleich. Fragen Sie in der Auswertung gezielt nach beiden Begriffen.'], ['Das Notenwort wird geraten', 'CHEF lässt sich nach zwei Buchstaben erraten. Lassen Sie die Gruppe jede Note an der Klaviatur zeigen, bevor sie tippt.'], ['Die Klangprobe zerfällt beim Beschleunigen', 'Ein accelerando gelingt nur, wenn eine Person führt. Die Gruppe bestimmt vorab, wer den Puls anzeigt. Die Begleitung der App gibt das Tempo vor.']],
       davor: 'Die Klasse hat die Geschichte von Peer Gynt kennengelernt und zum Thema musiziert oder sich bewegt, etwa mit einem Mitspielsatz. Schneller und lauter werden wurde erlebt, die Fachwörter sind noch nicht eingeführt.',
       danach: 'Die Klasse verklanglicht eine eigene kurze Szene mit accelerando und crescendo oder vergleicht den Bergkönig mit Griegs „Morgenstimmung“. Das Merkblatt dient als Wortspeicher.',
-      quellen: ['Wikipedia, Artikel „Peer Gynt (Grieg)“ (abgerufen am 9.12.2026): Suite Nr. 1 op. 46, veröffentlicht 1888; „In der Halle des Bergkönigs“ in h-Moll.', 'G. Henle Verlag, Vorwort einer Grieg-Ausgabe (HN 1243, online abgerufen am 9.12.2026): Uraufführung des Schauspiels mit Griegs Musik am 24. Februar 1876 in Christiania.', 'Notentext des Themas nach einer gemeinfreien Ausgabe, siehe Quellenverzeichnis des Satzbaukastens.'],
+      quellen: ['Programmheft der Lernenden: Angaben zu Grieg, Ibsen und der Szene nach den Quellen im Heft (Lehrkraft-Bereich, Druck „Programmheft“).', 'Wikipedia, Artikel „Peer Gynt (Grieg)“ (abgerufen am 9.12.2026): Suite Nr. 1 op. 46, veröffentlicht 1888; „In der Halle des Bergkönigs“ in h-Moll.', 'G. Henle Verlag, Vorwort einer Grieg-Ausgabe (HN 1243, online abgerufen am 9.12.2026): Uraufführung des Schauspiels mit Griegs Musik am 24. Februar 1876 in Christiania.', 'Notentext des Themas nach einer gemeinfreien Ausgabe, siehe Quellenverzeichnis des Satzbaukastens.'],
       urkunde: 'Programmmusik erklären · accelerando und crescendo hören und spielen · Noten von c bis h lesen',
       prep: ['App auf den Tablets öffnen (eine Datei, auch offline) oder das Druckpaket vorbereiten', 'Instrumente für die Klangprobe mit den Tönen a h c d e bereitlegen; sonst Stimme und Bodypercussion', 'Tafelansicht am Beamer öffnen', 'Papierfassung: Umschläge mit den Codes beschriften'],
       material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Lautsprecher oder Kopfhörer je Gruppe', 'Glockenspiele, Boomwhackers oder Keyboards', 'Merkblatt in der App oder als Kopie'],
@@ -3630,7 +3694,8 @@ function deriveAdv(e) {
   const n = (a.merk.text.match(/__/g) || []).length; if (n !== a.merk.gaps.length) { a.merk.text = b.merk.text; a.merk.gaps = b.merk.gaps.slice(); a.merkWarn = true; }
   (e.off || []).forEach(pid => { const p = a.paths.find(x => x.id === pid); if (p) p.off = true; });
   if (a.paths.every(p => p.off)) a.paths.forEach(p => { p.off = false; });
-  Object.keys(e.rec || {}).forEach(cid => { if (b.clips[cid] && e.rec[cid]) a.clips[cid] = { rec: e.rec[cid], label: b.clips[cid].label, orig: b.clips[cid] }; });
+  Object.keys(e.rec || {}).forEach(cid => { if (b.clips[cid] && e.rec[cid]) { const ct = (e.cut || {})[cid] || {}; a.clips[cid] = Object.assign({ rec: e.rec[cid], label: b.clips[cid].label, orig: b.clips[cid] }, cutOf(ct.from, ct.to)); a.clips['_o_' + cid] = b.clips[cid]; } });
+  Object.keys(e.link || {}).forEach(cid => { const l = linkOf(e.link[cid]); if (a.clips[cid] && l) a.clips[cid] = Object.assign({}, a.clips[cid], { link: l }); });
   return a;
 }
 
@@ -3677,7 +3742,11 @@ function ownTemplate() {
 /* Hörbeispiel-Definition eines eigenen Abenteuers */
 function ownClipDef(c) {
   if (!c) return null;
-  if (c.kind === 'rec') return c.rec ? { rec: c.rec, label: tclean(c.label) || 'Eigene Aufnahme' } : null;
+  const def = ownClipDef0(c), l = linkOf({ u: c.link, from: c.lfrom, to: c.lto });
+  return def && l ? Object.assign(def, { link: l }) : def;
+}
+function ownClipDef0(c) {
+  if (c.kind === 'rec') return c.rec ? Object.assign({ rec: c.rec, label: tclean(c.label) || 'Eigene Aufnahme' }, cutOf(c.from, c.to)) : null;
   if (c.kind === 'base') { const b = BASE[c.base], d = b && b.clips[c.cid]; return d ? Object.assign(cloneAdv(d), { label: tclean(c.label) || d.label }) : null; }
   const s = safeSeqStr(c.s); if (!s) return null;
   return { label: tclean(c.label) || 'Melodie', bpm: Math.max(40, Math.min(200, +c.bpm || 96)), count: c.count ? 4 : 0, tracks: [{ inst: INST_OK.includes(c.inst) ? c.inst : 'piano', s, vol: 0.5 }] };
@@ -3820,10 +3889,10 @@ async function recBuffer(key) {
   try { const b = await decodeAB(ctx, rec.data.slice(0)); RecBuf[key] = b; return b; } catch (e) { return null; }
 }
 /* Datei des Nutzers als Aufnahme speichern; Rückgabe: Schlüssel oder Fehlertext */
-const REC_MAX = 20 * 1024 * 1024;
+const REC_MAX = 40 * 1024 * 1024;
 async function recFromFile(file) {
   if (!file) return { err: 'Keine Datei gewählt.' };
-  if (file.size > REC_MAX) return { err: 'Die Datei ist größer als 20 MB. Kürzt die Aufnahme oder speichert sie als MP3.' };
+  if (file.size > REC_MAX) return { err: 'Die Datei ist größer als 40 MB. Kürzt die Aufnahme oder speichert sie als MP3.' };
   const data = await file.arrayBuffer(), ctx = Snd.ensure(); if (!ctx) return { err: 'Dieser Browser kann keine Audiodateien abspielen.' };
   let buf; try { buf = await decodeAB(ctx, data.slice(0)); } catch (e) { return { err: 'Diese Datei lässt sich nicht als Audio lesen. Gut geeignet sind MP3, M4A und WAV.' }; }
   const key = cid36('r'); RecBuf[key] = buf;
@@ -3831,18 +3900,34 @@ async function recFromFile(file) {
   return { key, sec: buf.duration, stored: ok };
 }
 /* Wiedergabe einer eigenen Aufnahme über den Player */
+/* Zeitangaben wie 1:23, 83 oder 1:23,5 in Sekunden; leer oder ungültig: null */
+function parseTime(v) { const t = String(v == null ? '' : v).trim().replace(',', '.'); if (!t) return null; const m = t.match(/^(?:(\d{1,2}):)?(\d{1,3}(?:\.\d+)?)$/); if (!m) return null; const s = (m[1] ? +m[1] * 60 : 0) + +m[2]; return isFinite(s) && s >= 0 ? s : null; }
+function fmtTime2(s) { s = Math.max(0, +s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + (Math.round(r * 10) / 10).toString().replace('.', ','); }
+function cutOf(from, to) { const f = parseTime(from), t = parseTime(to), o = {}; if (f != null) o.from = f; if (t != null && (f == null || t > f)) o.to = t; return o; }
+/* Link zum Original: nur https, eingebettet nur YouTube und Spotify */
+function linkOf(l) {
+  if (!l || !l.u) return null; let u; try { u = new URL(String(l.u).trim()); } catch (e) { return null; } if (u.protocol !== 'https:') return null;
+  const h = u.hostname.replace(/^www\.|^m\./, ''), out = { u: u.href, from: parseTime(l.from), to: parseTime(l.to), kind: 'web' };
+  let yt = null; if (h === 'youtu.be') yt = u.pathname.slice(1); else if (/(^|\.)youtube\.com$|^youtube-nocookie\.com$/.test(h)) yt = u.searchParams.get('v') || (u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/) || [])[1];
+  if (yt && /^[A-Za-z0-9_-]{6,20}$/.test(yt)) { out.kind = 'yt'; out.id = yt; if (out.from == null) { const tt = u.searchParams.get('t') || u.searchParams.get('start'); if (tt && /^\d+s?$/.test(tt)) out.from = parseInt(tt, 10); } return out; }
+  const sp = h === 'open.spotify.com' && u.pathname.match(/^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode)\/([A-Za-z0-9]{10,30})/);
+  if (sp) { out.kind = 'sp'; out.type = sp[1]; out.id = sp[2]; return out; }
+  return out;
+}
 function playRec(id, def, o) {
   o = o || {}; const c = Snd.ensure(); if (!c) { toast('Hier gibt es keinen Ton.', 'bad'); return 0; }
   const buf = RecBuf[def.rec];
   if (!buf) { recBuffer(def.rec).then(b => { if (b) Player.play(id, def, o); else toast('Die eigene Aufnahme fehlt auf diesem Gerät. Ladet sie unter Anpassen neu.', 'bad'); }); return 0; }
   const bus = Snd.bus(), src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 0.62; src.connect(g); g.connect(bus ? bus.dry : Snd.out);
-  const t0 = Snd.now() + 0.05; src.start(t0); Snd.track(src);
-  const dur = buf.duration + 0.15; Player.cur = { id, end: t0 + dur, onEnd: o.onEnd };
+  const off = Math.min(buf.duration, def.from || 0), end = Math.min(buf.duration, def.to != null ? def.to : buf.duration), len = Math.max(0.1, end - off);
+  const t0 = Snd.now() + 0.05; src.start(t0, off, len); g.gain.setValueAtTime(0.62, t0 + Math.max(0, len - 0.25)); g.gain.linearRampToValueAtTime(0.0001, t0 + len); Snd.track(src);
+  const dur = len + 0.15; Player.cur = { id, end: t0 + dur, onEnd: o.onEnd };
   Snd.at(t0 + dur, () => { const cu = Player.cur; if (cu && cu.id === id) { Player.cur = null; if (cu.onEnd) cu.onEnd(); syncPlayButtons(); } });
   syncPlayButtons(); return dur;
 }
 /* Datei für das Hörpaket: eigene Aufnahme im Original, sonst WAV aus der Synthese */
 async function clipFile(def) {
+  if (def && def.rec && (def.from != null || def.to != null)) { const buf = await recBuffer(def.rec); if (!buf) return null; const sr = buf.sampleRate, a0 = Math.floor((def.from || 0) * sr), a1 = Math.min(buf.length, Math.ceil((def.to != null ? def.to : buf.duration) * sr)); const n = Math.max(1, a1 - a0), ch = buf.numberOfChannels, mono = new Float32Array(n); for (let k = 0; k < ch; k++) { const d = buf.getChannelData(k); for (let i = 0; i < n; i++) mono[i] += d[a0 + i] / ch; } const w = wavBytes({ sampleRate: sr, getChannelData: () => mono }, n / sr + 1); return { bytes: w.bytes, ext: 'wav' }; }
   if (def && def.rec) { const r = await RecDB.get(def.rec); if (!r) return null; const ext = /mpeg|mp3/.test(r.type) ? 'mp3' : /mp4|m4a|aac/.test(r.type) ? 'm4a' : /wav/.test(r.type) ? 'wav' : /ogg/.test(r.type) ? 'ogg' : (String(r.name).split('.').pop() || 'mp3').toLowerCase().slice(0, 4); return { bytes: new Uint8Array(r.data), ext }; }
   const w = await renderClipWav(def); return w && w.bytes ? { bytes: w.bytes, ext: 'wav' } : null;
 }
@@ -3859,13 +3944,13 @@ function abToB64(ab) { const u = new Uint8Array(ab); let s = ''; for (let i = 0;
 function b64ToAb(b64) { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }
 function utf8B64(str) { return abToB64(new TextEncoder().encode(str).buffer); }
 function b64Utf8(b) { return new TextDecoder().decode(new Uint8Array(b64ToAb(b))); }
-async function cusExport(id) {
+async function cusExport(id, noRec) {
   const e = cusGet(id); if (!e) return; const a = ADV[id], rec = {};
-  for (const k of cusRecKeys(e)) { const r = await RecDB.get(k); if (r) rec[k] = { name: r.name, type: r.type, sec: r.sec, b64: abToB64(r.data) }; }
+  if (!noRec) for (const k of cusRecKeys(e)) { const r = await RecDB.get(k); if (r) rec[k] = { name: r.name, type: r.type, sec: r.sec, b64: abToB64(r.data) }; }
   const out = { format: CUS_FORMAT, app: 'Klangtresor ' + KT_VERSION, saved: todayDE(), entries: [cloneAdv(e)], rec };
-  const missing = cusRecKeys(e).filter(k => !rec[k]).length;
+  const missing = noRec ? 0 : cusRecKeys(e).filter(k => !rec[k]).length;
   dl(fname((a ? a.title : 'Klangtresor') + '_' + new Date().toISOString().slice(0, 10)) + '.klangtresor.json', new TextEncoder().encode(JSON.stringify(out)), 'application/json');
-  toast(missing ? `Gespeichert. ${missing} Aufnahme${missing > 1 ? 'n fehlen' : ' fehlt'} auf diesem Gerät und ist nicht in der Datei.` : 'Die Datei liegt in euren Downloads. Ihr könnt sie weitergeben.', missing ? 'bad' : 'good');
+  toast(noRec ? 'Gespeichert, ohne eigene Aufnahmen. Links zum Original stehen mit in der Datei.' : missing ? `Gespeichert. ${missing} Aufnahme${missing > 1 ? 'n fehlen' : ' fehlt'} auf diesem Gerät und ist nicht in der Datei.` : 'Die Datei liegt in euren Downloads. Ihr könnt sie weitergeben.', missing ? 'bad' : 'good');
 }
 /* Werte aus fremden Dateien: nur Text, Zahlen, Wahrheitswerte, Listen und einfache Objekte */
 function cleanData(x, depth) {
@@ -3892,7 +3977,7 @@ async function cusImportText(txt) {
     const e = cleanData(raw); if (!e || !['fassung', 'eigen'].includes(e.kind)) continue;
     if (e.kind === 'fassung' && !BASE[e.base]) { added.push({ err: 'Ein Abenteuer in der Datei gehört zu einer anderen Klangtresor-Fassung und fehlt hier.' }); continue; }
     const ne = { id: cid36(e.kind === 'eigen' ? 'e' : 'f'), kind: e.kind, created: todayDE(), updated: todayDE(), imported: tclean(obj.saved) || todayDE() };
-    if (e.kind === 'fassung') { ne.base = e.base; ne.ov = e.ov && typeof e.ov === 'object' ? e.ov : {}; ne.off = Array.isArray(e.off) ? e.off.filter(x => ['A', 'B', 'C'].includes(x)) : []; ne.rec = {}; Object.keys(e.rec || {}).forEach(c => { if (recMap[e.rec[c]]) ne.rec[safeId(c)] = recMap[e.rec[c]]; }); }
+    if (e.kind === 'fassung') { ne.base = e.base; ne.ov = e.ov && typeof e.ov === 'object' ? e.ov : {}; ne.cut = e.cut && typeof e.cut === 'object' ? e.cut : {}; ne.link = e.link && typeof e.link === 'object' ? e.link : {}; ne.off = Array.isArray(e.off) ? e.off.filter(x => ['A', 'B', 'C'].includes(x)) : []; ne.rec = {}; Object.keys(e.rec || {}).forEach(c => { if (recMap[e.rec[c]]) ne.rec[safeId(c)] = recMap[e.rec[c]]; }); }
     else { ne.data = Object.assign(ownTemplate(), e.data || {}); (ne.data.clips || []).forEach(c => { c.id = safeId(c.id) || cid36('h'); if (c.kind === 'rec') c.rec = recMap[c.rec] || ''; }); }
     CUS.list.push(ne); added.push({ id: ne.id });
   }
@@ -3984,10 +4069,14 @@ function tAnp(a) {
   <div class="card"><h2>Ablauf</h2><p>Welche Wege spielt eure Klasse? Bei einem ausgelassenen Weg bekommt die Gruppe das Schlüsselteil geschenkt, und seine Wissenskarte liegt beim Merkblatt bereit.</p>
   <div class="anp-paths">${b.paths.map(p => `<label class="ck"><input type="checkbox" data-act="anpOff" data-p="${p.id}"${(e.off || []).includes(p.id) ? '' : ' checked'}><span><b>Weg ${p.id}</b>: ${esc(stripTags(p.title))}</span></label>`).join('')}</div>
   <p class="fhint">Mit zwei Wegen passt das Abenteuer leichter in 45 Minuten.</p></div>
-  <div class="card"><h2>Hörbeispiele</h2><p>Ihr könnt jedes Hörbeispiel durch eine eigene Aufnahme ersetzen, etwa durch eine Orchesteraufnahme aus der Schulmediathek. Gut geeignet sind MP3, M4A und WAV bis 20 MB. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p><p class="fhint"><span class="ownbadge">Rätsel</span> Dieses Hörbeispiel gehört zu einem Rätsel. Ersetzt es nur durch eine Aufnahme mit genau derselben Musik (Ausschnitt, Tonart, Tempo), sonst stimmt die Lösung nicht mehr.</p>
-  <div class="hoerlist">${clips.map((k, i) => { const u = clipUsage(b, k), inLock = u.some(x => x.lock), rec = e.rec && e.rec[k];
+  <div class="card"><h2>Hörbeispiele</h2><p>Die App erzeugt die Hörbeispiele selbst. Für den echten Höreindruck, etwa die Dynamik eines Orchesters, gibt es zwei Wege.</p>
+  <ul class="plain"><li><b>Eigene Aufnahme:</b> eine MP3-, M4A- oder WAV-Datei bis 40 MB, etwa aus der Schulmediathek. Eine Datei kann für mehrere Hörbeispiele dienen, jeweils mit eigenem Ausschnitt (von, bis). Sie ersetzt dann die Klangsynthese.</li><li><b>Link zum Original:</b> YouTube oder Spotify. Neben dem Hörbeispiel erscheint ein Knopf „Original“. Bei YouTube läuft genau der Ausschnitt, Spotify spielt je nach Anmeldung den ganzen Titel oder eine Vorschau. Braucht Internet.</li></ul>
+  <p class="fhint"><span class="ownbadge">Rätsel</span> Dieses Hörbeispiel gehört zu einem Rätsel. Eine Aufnahme oder ein Ausschnitt muss zum Rätsel passen (gleiche Stelle der Musik), sonst stimmt die Lösung nicht mehr. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p>
+  <div class="hoerlist">${clips.map((k, i) => { const u = clipUsage(b, k), inLock = u.some(x => x.lock), rec = e.rec && e.rec[k], ct = (e.cut || {})[k] || {}, lk = (e.link || {})[k] || {}, lv = lk.u ? linkOf(lk) : null, kx = esc(k);
     return `<div class="hrow anp-rec"><span class="hn">${i + 1}</span><span class="ht">${esc(b.clips[k].label || k)}${inLock ? ' <span class="ownbadge">Rätsel</span>' : ''}<small>${u.length ? 'gebraucht in: ' + u.map(x => esc(x.t)).join(', ') : 'nur im Hörpaket'}</small>${rec ? `<span class="ownbadge">eigene Aufnahme</span>` : ''}</span>
-    ${playBtn(rec ? '_o_' + k : k, 'Original', { cls: 'sm' })}${rec ? playBtn(k, 'Eigene', { cls: 'sm' }) + `<button class="btn sm" data-act="anpRecDel" data-k="${k}">${icon('reset')} Original verwenden</button>` : `<button class="btn sm" data-act="anpRec" data-k="${k}">${icon('download')} Aufnahme wählen</button>`}</div>`; }).join('')}</div></div>
+    ${playBtn0(rec ? '_o_' + k : k, 'Klangsynthese', { cls: 'sm' })}${rec ? playBtn0(k, 'Eigene', { cls: 'sm' }) + `<button class="btn sm" data-act="anpRecDel" data-k="${kx}">${icon('reset')} Klangsynthese verwenden</button>` : `<button class="btn sm" data-act="anpRec" data-k="${kx}">${icon('download')} Aufnahme wählen</button>`}
+    <div class="anp-more">${rec ? `<div class="cutrow"><span class="cutl">Ausschnitt</span><label>von <input class="tinput" data-anpx="cut.${kx}.from" value="${esc(ct.from || '')}" placeholder="0:00" inputmode="decimal"></label><label>bis <input class="tinput" data-anpx="cut.${kx}.to" value="${esc(ct.to || '')}" placeholder="Ende" inputmode="decimal"></label></div>` : ''}
+    <div class="cutrow linkrow"><span class="cutl">Link zum Original</span><input class="linput" data-anpx="link.${kx}.u" value="${esc(lk.u || '')}" placeholder="https://www.youtube.com/watch?v=… oder https://open.spotify.com/track/…"><label>von <input class="tinput" data-anpx="link.${kx}.from" value="${esc(lk.from || '')}" placeholder="0:00" inputmode="decimal"></label><label>bis <input class="tinput" data-anpx="link.${kx}.to" value="${esc(lk.to || '')}" placeholder="Ende" inputmode="decimal"></label>${lk.u && !lv ? '<span class="small warnline">Nur https-Links.</span>' : lv ? `<span class="small muted">${lv.kind === 'yt' ? 'YouTube' : lv.kind === 'sp' ? 'Spotify' : 'Webseite'}</span>` : ''}</div></div></div>`; }).join('')}</div></div>
   <div class="card"><h2>Texte</h2><p class="small muted">Fett: **Wort**, kursiv: *Wort*. Schreibt für Kinder in einfacher Sprache.</p>${a.merkWarn || merkN !== merkG ? `<p class="fb bad">Im Merkblatt stehen ${merkN} Lücken, aber ${merkG} Lösungswörter. Bis beides übereinstimmt, zeigt die App das ursprüngliche Merkblatt.</p>` : ''}
   ${anpGroups(b).map(g => `<details class="anpg" data-g="${g.id}"${ANP.open[g.id] ? ' open' : ''}><summary>${esc(g.t)}${g.f.some(f => has(f.k)) ? ' <span class="chg">geändert</span>' : ''}</summary><div class="anpg-b">${g.f.map(field).join('')}</div></details>`).join('')}</div>`;
 }
@@ -4001,15 +4090,23 @@ function anpBind(a) {
     toast('Gespeichert.', 'good');
   }));
   qsa('details.anpg').forEach(d => d.addEventListener('toggle', () => { ANP.open[d.dataset.g] = d.open; }));
+  qsa('[data-anpx]').forEach(el => el.addEventListener('change', () => {
+    const [grp, k, f] = el.dataset.anpx.split('.'); if (!['cut', 'link'].includes(grp) || !b.clips[k]) return; const v = el.value.trim();
+    if (f !== 'u' && v && parseTime(v) == null) { toast('Zeit bitte als Minuten:Sekunden, zum Beispiel 1:23.', 'bad'); return; }
+    e[grp] = e[grp] || {}; const o = e[grp][k] = e[grp][k] || {}; o[f] = v; if (!o.u && !o.from && !o.to) delete e[grp][k];
+    cusSaveOne(e); ADV_CUR = ADV[e.id]; keepScroll(renderTeacher); toast(grp === 'link' && f === 'u' && v && !linkOf(o) ? 'Der Link muss mit https:// beginnen.' : 'Gespeichert.', grp === 'link' && f === 'u' && v && !linkOf(o) ? 'bad' : 'good');
+  }));
 }
+function anpRecNew(e, k) { ACT.anpRecX({ dataset: { k } }); }
 Object.assign(ACT, {
   anpNew(el) { const e = cusNewFassung(el.dataset.id); TCH.adv = e.id; TCH.tab = 'anp'; ADV_CUR = ADV[e.id]; renderTeacher(); toast('Eigene Fassung angelegt.', 'good'); },
   anpGo(el) { TCH.adv = el.dataset.id; TCH.tab = 'anp'; ADV_CUR = ADV[TCH.adv]; renderTeacher(); },
   anpReset(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; delete e.ov[el.dataset.k]; cusSaveOne(e); keepScroll(renderTeacher); },
   anpOff(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const p = el.dataset.p; e.off = (e.off || []).filter(x => x !== p); if (!el.checked) e.off.push(p); if (e.off.length >= 3) { e.off = e.off.filter(x => x !== p); el.checked = true; toast('Mindestens ein Weg bleibt im Spiel.', 'bad'); return; } cusSaveOne(e); Store.del(runKey(e.id)); keepScroll(renderTeacher); },
-  anpRec(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const k = el.dataset.k; pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } e.rec = e.rec || {}; e.rec[k] = r.key; cusSaveOne(e); keepScroll(renderTeacher); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme klingt jetzt, bleibt aber nur bis zum Schließen der Seite. Speichert die Fassung als Datei.', r.stored ? 'good' : 'bad'); }); },
-  async anpRecDel(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e || !e.rec) return; const k = el.dataset.k, key = e.rec[k]; delete e.rec[k]; cusSaveOne(e); if (key && !CUS.list.some(x => cusRecKeys(x).includes(key))) await RecDB.del(key); keepScroll(renderTeacher); },
-  cusExport(el) { cusExport(el.dataset.id); },
+  anpRec(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const k = el.dataset.k; const have = Array.from(new Set(Object.values(e.rec || {}))); if (have.length) { chooseRec(have, key => { if (key) { e.rec = e.rec || {}; e.rec[k] = key; cusSaveOne(e); keepScroll(renderTeacher); toast('Aufnahme übernommen. Tragt jetzt den Ausschnitt ein.', 'good'); } else anpRecNew(e, k); }); return; } anpRecNew(e, k); },
+  anpRecX(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e) return; const k = el.dataset.k; pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } e.rec = e.rec || {}; e.rec[k] = r.key; cusSaveOne(e); keepScroll(renderTeacher); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme klingt jetzt, bleibt aber nur bis zum Schließen der Seite. Speichert die Fassung als Datei.', r.stored ? 'good' : 'bad'); }); },
+  async anpRecDel(el) { const e = (ADV[TCH.adv] || {}).custom; if (!e || !e.rec) return; const k = el.dataset.k, key = e.rec[k]; delete e.rec[k]; if (e.cut) delete e.cut[k]; cusSaveOne(e); if (key && !CUS.list.some(x => cusRecKeys(x).includes(key))) await RecDB.del(key); keepScroll(renderTeacher); },
+  cusExport(el) { const id = el.dataset.id, e = cusGet(id); if (!e || !cusRecKeys(e).length) return cusExport(id); const w = openModal(`<p>In diesem Abenteuer stecken eigene Aufnahmen. Gebt Aufnahmen nur weiter, wenn ihr das dürft. Ohne Aufnahmen spielt die App beim Empfänger die Klangsynthese, Links zum Original bleiben erhalten.</p><div class="cta-row"><button class="btn" id="exNo">${icon('download')} Ohne Aufnahmen</button><button class="btn primary" id="exYes">${icon('download')} Mit Aufnahmen</button></div>`, { title: 'Als Datei speichern', cls: 'narrow' }); $('exNo').onclick = () => { closeModal(true); cusExport(id, true); }; $('exYes').onclick = () => { closeModal(true); cusExport(id); }; },
   cusDel(el) { const id = el.dataset.id, a = ADV[id]; confirmBox(`„${esc(a ? a.title : id)}“ von diesem Gerät löschen? Eigene Aufnahmen darin werden mit gelöscht. Sichert es vorher als Datei, wenn ihr es noch braucht.`, 'Löschen', async () => { const base = a && a.custom && a.custom.base; await cusDelete(id); toast('Gelöscht.', 'good'); if (G.screen === 'teacher') { TCH.adv = base || ADV_ORDER[0]; TCH.tab = base ? 'anp' : 'blick'; ADV_CUR = ADV[TCH.adv]; renderTeacher(); } else screenHome(); }, 'Löschen'); },
   cusEdit(el) { const id = el.dataset.id, go = () => { const a = ADV[id]; if (!a) return; if (a.own) openBuilder(id); else { TCH.tab = 'anp'; openTeacher(id); } }; if (!TEACHER_OK) askPin(go); else go(); },
   cusImport() { const go = () => pickFile('.json,application/json', async f => { if (f.size > 120 * 1024 * 1024) { toast('Die Datei ist zu groß.', 'bad'); return; } toast('Die Datei wird geladen …'); const r = await cusImportText(await f.text()); if (r.err) { toast(r.err, 'bad'); return; } toast(r.warn || 'Geladen. Das Abenteuer steht unter „Eigene Abenteuer“.', r.warn ? 'bad' : 'good'); screenHome(); }); if (!TEACHER_OK) askPin(go, 'Datei laden'); else go(); },
@@ -4109,10 +4206,10 @@ function bStepHTML(k, d, a, e, chk) {
     ${fIn('story.outroTitle', 'Überschrift am Ende', S.outroTitle, { ph: 'Geschafft!' })}${fTa('story.outro', 'Geschichte am Ende', S.outro, { rows: 3 })}
     <h3>Auftakt im Musizieren</h3><p class="fhint">Die Klasse erlebt die Sache musizierend, bevor ein Fachwort fällt (Exploration). Das leitet die Lehrkraft an der Tafel an.</p>
     ${fIn('auftakt.title', 'Titel', Au.title, { ph: 'zum Beispiel: Die Fanfare kommt näher' })}${fTa('auftakt.text', 'Ablauf', Au.text, { rows: 4 })}${clipPick(d, 'auftakt.clip', Au.clip, 'Hörbeispiel für den Auftakt')}`;
-  if (k === 'hoer') return `<h2>Hörbeispiele</h2>${issuesBox(chk.hoer)}<p>Drei Wege führen zu einem Hörbeispiel: eine Melodie eingeben, eine eigene Aufnahme laden oder ein Hörbeispiel aus einem Klangtresor-Abenteuer übernehmen. Die Nummern gelten auch für die Hörstation und das Hörpaket.</p>
+  if (k === 'hoer') return `<h2>Hörbeispiele</h2>${issuesBox(chk.hoer)}<p>Drei Wege führen zu einem Hörbeispiel: eine Melodie eingeben, eine eigene Aufnahme laden oder ein Hörbeispiel aus einem Klangtresor-Abenteuer übernehmen. Eine Aufnahme kann für mehrere Hörbeispiele dienen, jeweils mit eigenem Ausschnitt. Zu jedem Hörbeispiel lässt sich ein Link zum Original eintragen (YouTube oder Spotify), dann erscheint im Spiel ein Knopf „Original“. Die Nummern gelten auch für die Hörstation und das Hörpaket.</p>
     <div class="cta-row left"><button class="btn" data-act="bClipNotes">${icon('note')} Melodie eingeben</button><button class="btn" data-act="bClipRec">${icon('download')} Aufnahme laden</button><button class="btn" data-act="bClipBase">${icon('book')} Aus einem Abenteuer übernehmen</button></div>
-    <p class="fhint">Eigene Aufnahmen (MP3, M4A, WAV bis 20 MB) bleiben auf diesem Gerät und kommen beim Speichern als Datei mit. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p>
-    <div class="hoerlist">${(d.clips || []).map((c, i) => `<div class="hrow bclip"><span class="hn">${i + 1}</span><span class="ht">${fIn('clips.' + i + '.label', 'Name', c.label, { max: 60 })}<small>${c.kind === 'rec' ? 'eigene Aufnahme' : c.kind === 'base' ? 'aus „' + esc((BASE[c.base] || {}).title || c.base) + '“' : 'Melodie, ' + esc(INST_DE[c.inst] || 'Klavier') + ', Tempo ' + esc(c.bpm || 96)}</small></span>${a && a.clips[c.id] ? playBtn(c.id, 'Anhören', { cls: 'sm' }) : '<span class="small warnline">fehlt</span>'}${c.kind === 'notes' ? `<button class="btn sm" data-act="bClipEdit" data-i="${i}">${icon('pen')} Noten</button>` : ''}<button class="btn sm" data-act="bClipDel" data-i="${i}">${icon('close')} Löschen</button></div>`).join('') || '<p class="muted">Noch keine Hörbeispiele.</p>'}</div>`;
+    <p class="fhint">Eigene Aufnahmen (MP3, M4A, WAV bis 40 MB) bleiben auf diesem Gerät und kommen beim Speichern als Datei mit. Verwendet nur Aufnahmen, die ihr im Unterricht nutzen dürft.</p>
+    <div class="hoerlist">${(d.clips || []).map((c, i) => `<div class="hrow bclip"><span class="hn">${i + 1}</span><span class="ht">${fIn('clips.' + i + '.label', 'Name', c.label, { max: 60 })}<small>${c.kind === 'rec' ? 'eigene Aufnahme' : c.kind === 'base' ? 'aus „' + esc((BASE[c.base] || {}).title || c.base) + '“' : 'Melodie, ' + esc(INST_DE[c.inst] || 'Klavier') + ', Tempo ' + esc(c.bpm || 96)}</small></span>${a && a.clips[c.id] ? playBtn(c.id, 'Anhören', { cls: 'sm' }) : '<span class="small warnline">fehlt</span>'}${c.kind === 'notes' ? `<button class="btn sm" data-act="bClipEdit" data-i="${i}">${icon('pen')} Noten</button>` : ''}<button class="btn sm" data-act="bClipDel" data-i="${i}">${icon('close')} Löschen</button><div class="anp-more">${c.kind === 'rec' ? `<div class="cutrow"><span class="cutl">Ausschnitt</span><label>von <input class="tinput" data-b="clips.${i}.from" data-bt="time" value="${esc(c.from || '')}" placeholder="0:00" inputmode="decimal"></label><label>bis <input class="tinput" data-b="clips.${i}.to" data-bt="time" value="${esc(c.to || '')}" placeholder="Ende" inputmode="decimal"></label></div>` : ''}<div class="cutrow linkrow"><span class="cutl">Link zum Original</span><input class="linput" data-b="clips.${i}.link" value="${esc(c.link || '')}" placeholder="https://www.youtube.com/watch?v=… oder https://open.spotify.com/track/…"><label>von <input class="tinput" data-b="clips.${i}.lfrom" data-bt="time" value="${esc(c.lfrom || '')}" placeholder="0:00" inputmode="decimal"></label><label>bis <input class="tinput" data-b="clips.${i}.lto" data-bt="time" value="${esc(c.lto || '')}" placeholder="Ende" inputmode="decimal"></label></div></div></div>`).join('') || '<p class="muted">Noch keine Hörbeispiele.</p>'}</div>`;
   if (k[0] === 'L') { const key = k.slice(1); return lockEditorHTML(d, key, false, chk[k]); }
   if (k === 'merk') {
     const M = d.merk || (d.merk = { auto: true }), m = a ? a.merk : { text: '', gaps: [] }; let gi = -1;
@@ -4208,7 +4305,8 @@ Object.assign(ACT, {
   bClear(el) { const c = edCtx(); dset(c.data(), el.dataset.p, ''); c.saveNow(); keepScroll(c.render); },
   bClipNotes() { const d = edCtx().data(); openNotes('Melodie als Hörbeispiel', '', (s, x) => { if (!safeSeqStr(s)) return; d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'notes', label: tclean(x.label) || 'Melodie ' + (d.clips.length + 1), s, inst: INST_OK.includes(x.inst) ? x.inst : 'piano', bpm: x.bpm || 96 }); bSaveNow(); keepScroll(renderBuilder); }, { clipOpts: true, inst: 'piano', bpm: 96, label: '' }); },
   bClipEdit(el) { const d = edCtx().data(), c = d.clips[+el.dataset.i]; if (!c) return; openNotes('Melodie bearbeiten', c.s, (s, x) => { c.s = s; c.inst = INST_OK.includes(x.inst) ? x.inst : c.inst; c.bpm = x.bpm || c.bpm; if (tclean(x.label)) c.label = tclean(x.label); bSaveNow(); keepScroll(renderBuilder); }, { clipOpts: true, inst: c.inst, bpm: c.bpm, label: c.label }); },
-  bClipRec() { const d = edCtx().data(); pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'rec', rec: r.key, label: tclean(f.name).replace(/\.[A-Za-z0-9]+$/, '').slice(0, 60) || 'Aufnahme' }); bSaveNow(); keepScroll(renderBuilder); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme bleibt nur bis zum Schließen der Seite. Speichert das Abenteuer als Datei.', r.stored ? 'good' : 'bad'); }); },
+  bClipRec() { const d = edCtx().data(), have = Array.from(new Set((d.clips || []).filter(c => c.kind === 'rec' && c.rec).map(c => c.rec))); if (have.length) { chooseRec(have, key => { if (!key) return ACT.bClipRecNew(); const src = d.clips.find(c => c.rec === key); d.clips.push({ id: cid36('h'), kind: 'rec', rec: key, label: ((src && src.label) || 'Aufnahme') + ' (Ausschnitt)' }); bSaveNow(); keepScroll(renderBuilder); toast('Tragt jetzt den Ausschnitt ein: von, bis.', 'good'); }); return; } ACT.bClipRecNew(); },
+  bClipRecNew() { const d = edCtx().data(); pickFile('audio/*,.mp3,.m4a,.wav,.ogg', async f => { toast('Die Aufnahme wird geladen …'); const r = await recFromFile(f); if (r.err) { toast(r.err, 'bad'); return; } d.clips = d.clips || []; d.clips.push({ id: cid36('h'), kind: 'rec', rec: r.key, label: tclean(f.name).replace(/\.[A-Za-z0-9]+$/, '').slice(0, 60) || 'Aufnahme' }); bSaveNow(); keepScroll(renderBuilder); toast(r.stored ? `Aufnahme gespeichert (${Math.round(r.sec)} Sekunden).` : 'Die Aufnahme bleibt nur bis zum Schließen der Seite. Speichert das Abenteuer als Datei.', r.stored ? 'good' : 'bad'); }); },
   bClipBase() { openClipBase(); },
   async bClipDel(el) { const d = edCtx().data(), i = +el.dataset.i, c = d.clips[i]; if (!c) return; d.clips.splice(i, 1); const walk = x => { if (!x || typeof x !== 'object') return; Object.keys(x).forEach(k => { if (k === 'clip' && x[k] === c.id) x[k] = ''; else walk(x[k]); }); }; walk(d); bSaveNow(); if (c.kind === 'rec' && c.rec && !CUS.list.some(x => cusRecKeys(x).includes(c.rec))) await RecDB.del(c.rec); keepScroll(renderBuilder); },
   bTest() { bSaveNow(); const e = bEntry(); if (!e) return; G.ret = 'build'; screenStart(e.id); },
@@ -4237,6 +4335,28 @@ function testReturn() {
   if (ret === 'werk') return werkAfterTest(info);
   if (ret === 'build' && BLD.id && cusGet(BLD.id)) return openBuilder(BLD.id);
   screenHome();
+}
+
+/* ---------- Original anhören: YouTube eingebettet mit Ausschnitt, Spotify eingebettet, sonst Link ---------- */
+function origOpen(u) { try { window.open(u, '_blank', 'noopener'); } catch (e) {} }
+Object.assign(ACT, {
+  origPlay(el) {
+    const d = clipDef(el.dataset.cid); if (!d || !d.link) return; const l = d.link; Player.stop();
+    const span = l.from != null ? `ab ${fmtTime2(l.from)}${l.to != null ? ' bis ' + fmtTime2(l.to) : ''}` : '';
+    let frame = '', note = '';
+    if (l.kind === 'yt') { const q = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1' }); if (l.from != null) q.set('start', String(Math.floor(l.from))); if (l.to != null) q.set('end', String(Math.ceil(l.to))); frame = `<iframe class="origframe" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.id)}?${q}" title="Originalaufnahme" allow="autoplay; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; note = span ? `Der Ausschnitt läuft ${esc(span)}.` : ''; }
+    else if (l.kind === 'sp') { frame = `<iframe class="origframe sp" src="https://open.spotify.com/embed/${l.type}/${encodeURIComponent(l.id)}" title="Originalaufnahme" allow="autoplay; encrypted-media; clipboard-write"></iframe>`; note = `Spotify spielt je nach Anmeldung auf diesem Gerät den ganzen Titel oder nur eine Vorschau.${span ? ' Sucht die Stelle ' + esc(span) + ' selbst.' : ''}`; }
+    openModal(`${frame || '<p class="lead">Die Originalaufnahme liegt auf einer anderen Seite.</p>'}${note ? `<p class="small">${note}</p>` : ''}<p class="small muted">Braucht Internet. Bleibt es still, öffnet die Aufnahme direkt.</p><div class="cta-row"><button class="btn" id="origGo">${icon('right')} ${l.kind === 'sp' ? 'In Spotify öffnen' : l.kind === 'yt' ? 'Bei YouTube öffnen' : 'Aufnahme öffnen'}</button></div>`, { title: esc((d.label || 'Hörbeispiel') + ': Original'), cls: 'wide', onClose: () => {} });
+    const b = $('origGo'); if (b) b.onclick = () => origOpen(l.kind === 'yt' && l.from != null ? `https://www.youtube.com/watch?v=${encodeURIComponent(l.id)}&t=${Math.floor(l.from)}s` : l.u);
+  }
+});
+
+/* Vorhandene Aufnahme wählen oder neue Datei laden */
+async function chooseRec(keys, cb) {
+  const rows = []; for (const k of keys) { const r = await RecDB.get(k); if (r) rows.push({ k, name: r.name || 'Aufnahme', sec: r.sec || 0 }); }
+  if (!rows.length) { cb(null); return; }
+  const w = openModal(`<p>Ihr könnt eine schon geladene Aufnahme noch einmal verwenden, etwa für einen anderen Ausschnitt.</p><div class="anp-list">${rows.map(r => `<button class="pathcard" data-rk="${esc(r.k)}"><span class="pc-id">${icon('ear')}</span><span class="pc-t"><b>${esc(r.name)}</b><span>${fmtTime2(r.sec)} Minuten</span></span><span class="pc-go">${icon('right')}</span></button>`).join('')}</div><div class="cta-row left"><button class="btn primary" data-rk="">${icon('download')} Neue Datei wählen</button></div>`, { title: 'Aufnahme wählen', cls: 'narrow' });
+  w.addEventListener('click', ev => { const b = ev.target.closest('[data-rk]'); if (!b) return; ev.preventDefault(); closeModal(true); cb(b.dataset.rk || null); });
 }
 
 /* ============ Werkstatt: Lernende bauen ein Schloss für eine andere Gruppe ============ */
