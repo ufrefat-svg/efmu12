@@ -690,6 +690,48 @@ ul.fbq li { display: flex; justify-content: space-between; gap: 0.6rem; }
 .issues:empty { display: none; }
 .hrow .ht small { display: block; font-weight: 600; font-size: 0.82rem; color: #5E6288 !important; }
 details.opmore { margin: 0.2rem 0 0.4rem; } details.opmore > summary { cursor: pointer; font-weight: 800; font-size: 0.9rem; color: #2B2E8C !important; padding: 0.3rem 0; }
+/* Werkstatt Schritt für Schritt */
+.wz { max-width: 820px; margin: 0 auto; }
+.wzbar { height: 12px; border-radius: 999px; background: #E2D8C3 !important; overflow: hidden; }
+.wzbar span { display: block; height: 100%; border-radius: 999px; background: #2B2E8C !important; transition: width .25s; }
+.wzcount { margin: 0.4rem 0 0.7rem; font-weight: 900; color: #5E6288 !important; }
+.wzcard h2 { font-size: 1.5rem; margin: 0.1rem 0 0.4rem; }
+.wzcard .lead { font-size: 1.12rem; }
+.wzmsg { margin: 0.8rem 0 0; padding: 0.6rem 0.8rem; border-radius: 12px; font-weight: 800; background: #FBE3D9 !important; color: #6E2410 !important; border: 1.5px solid #E9A68D !important; }
+.wzmsg[hidden] { display: none !important; }
+.wznav { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin: 0.6rem 0 2rem; }
+.termpick, .startchips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0; }
+.termb { min-height: 48px; padding: 0.4em 1em; border-radius: 14px; border: 2px solid #D9CFBA !important; background: #FFFFFF !important; font-weight: 900; font-size: 1.05rem; }
+.termb.on { background: #23264F !important; border-color: #23264F !important; color: #FFFFFF !important; }
+.startchips .chipf { font-weight: 700; min-height: 40px; }
+.artpick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.7rem; }
+.artb { display: grid; gap: 0.35rem; justify-items: start; text-align: left; padding: 0.9rem 1rem; border-radius: 16px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; box-shadow: 0 3px 0 #E8DFCB; }
+.artb b { font-size: 1.2rem; } .artb span { font-weight: 600; } .artb em { font-size: 0.88rem; color: #5E6288 !important; }
+.artb .artic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #EEEFFA !important; color: #2B2E8C !important; }
+.artb.on { border-color: #2B2E8C !important; background: #EEEFFA !important; } .artb.on .artic { background: #2B2E8C !important; color: #FFFFFF !important; }
+.musikpick { display: grid; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.mrow { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.5rem; border-radius: 14px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; }
+.mrow.on { border-color: #2D7A4B !important; background: #F2FAF4 !important; }
+.mchoose { flex: 1; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; text-align: left; font-weight: 800; border: none !important; background: transparent !important; }
+.mchoose .hn { width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; display: grid; place-items: center; background: #23264F !important; color: #FFFFFF !important; font-weight: 900; }
+.okmark { margin-left: auto; color: #2D7A4B !important; display: inline-flex; gap: 0.3em; align-items: center; }
+.kidrow .rowline { align-items: flex-end; }
+.okbtn { min-height: 46px; margin-bottom: 0.6rem; padding: 0 0.9em; border-radius: 12px; border: 2px solid #D9CFBA !important; background: #FFFFFF !important; font-weight: 900; display: inline-flex; align-items: center; gap: 0.3em; white-space: nowrap; }
+.okbtn.on { background: #2D7A4B !important; border-color: #2D7A4B !important; color: #FFFFFF !important; }
+.bignum { width: 2em; height: 2em; flex: none; margin-bottom: 0.7rem; border-radius: 50%; display: grid; place-items: center; background: #23264F !important; color: #FFFFFF !important; font-weight: 900; font-size: 1.1rem; }
+.hintstep { display: flex; gap: 0.7rem; align-items: flex-start; margin: 0.6rem 0; } .hintstep > div { flex: 1; }
+.hlv { width: 2em; height: 2em; flex: none; border-radius: 50%; display: grid; place-items: center; background: #FFD166 !important; color: #23264F !important; font-weight: 900; }
+.kidcard { padding: 0.8rem 1rem; border-radius: 16px; border: 2px dashed #D9CFBA !important; background: #FFFDF8 !important; }
+.kc-t { font-family: 'Vierklang Display', sans-serif; font-size: 1.6rem; margin: 0 0 0.3rem; color: #2B2E8C !important; }
+.chklist { display: grid; gap: 0.4rem; margin: 0.6rem 0 1rem; }
+.chkrow { display: grid; grid-template-columns: auto 9em 1fr; align-items: center; gap: 0.6rem; text-align: left; min-height: 48px; padding: 0.3rem 0.7rem; border-radius: 12px; border: 1.5px solid #E2D8C3 !important; background: #FFFFFF !important; }
+.chkrow span:last-child { font-weight: 600; color: #5E6288 !important; }
+.cdot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #FFFFFF !important; background: #2D7A4B !important; }
+.chkrow.warn .cdot { background: #E8A317 !important; } .chkrow.err .cdot { background: #C1502E !important; } .chkrow.err { border-color: #E9A68D !important; }
+.nextsteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+.nextb { display: grid; gap: 0.25rem; justify-items: start; text-align: left; padding: 0.8rem 0.9rem; border-radius: 16px; border: 2px solid #E2D8C3 !important; background: #FFFFFF !important; box-shadow: 0 3px 0 #E8DFCB; }
+.nextb b { font-size: 1.05rem; } .nextb span:last-child { font-weight: 600; color: #5E6288 !important; }
+@media (max-width: 560px) { .chkrow { grid-template-columns: auto 1fr; } .chkrow span:last-child { grid-column: 2; } }
 </style>
 </head>
 <body>
@@ -4202,10 +4244,10 @@ function testReturn() {
 const WK = { view: 'start', d: null, testing: null, tester: '', last: null, kl: null };
 const WK_CTX = { data: () => WK.d, saveNow: () => wkSave(), saveSoon: () => wkSaveSoon(), render: () => renderWerk() };
 function wkNew(base) {
-  const b = BASE[base]; const L = lockDefault('choice', '');
-  return { group: '', base: b ? base : '', kl: b ? b.kl : '5/6', scene: b ? b.scene : 'berg', clips: b ? Object.keys(b.clips).filter(k => !k.startsWith('_')).map((k, i) => ({ id: 'h' + (i + 1), kind: 'base', base, cid: k, label: b.clips[k].label || 'Hörbeispiel ' + (i + 1) })) : [], locks: { 0: L }, fb: [], created: todayDE() };
+  const b = BASE[base]; const L = lockDefault('', ''); L.opts = [{ t: '', ok: true }, { t: '' }, { t: '' }];
+  return { group: '', base: b ? base : '', kl: b ? b.kl : '5/6', scene: b ? b.scene : 'berg', clips: b ? Object.keys(b.clips).filter(k => !k.startsWith('_')).map((k, i) => ({ id: 'h' + (i + 1), kind: 'base', base, cid: k, label: b.clips[k].label || 'Hörbeispiel ' + (i + 1) })) : [], locks: { 0: L }, fb: [], step: 'wort', created: todayDE() };
 }
-function wkLoad() { const d = Store.get('werk', null); WK.d = d && d.locks && d.locks[0] ? d : null; }
+function wkLoad() { const d = Store.get('werk', null); WK.d = d && d.locks && d.locks[0] ? d : null; if (WK.d && !WK.d.step) WK.d.step = 'fertig'; }
 function wkSave() { clearTimeout(WK.tm); if (WK.d) { WK.d.updated = todayDE(); Store.set('werk', WK.d); } }
 function wkSaveSoon() { clearTimeout(WK.tm); WK.tm = setTimeout(() => { wkSave(); if (G.screen === 'werk' && WK.view === 'bau' && WK.d) { const box = document.querySelector('.werk .issues'); if (box) box.innerHTML = issItems(lockIssues(WK.d, '0', true)); } }, 400); }
 /* Das Schloss als kleines Abenteuer, damit es wie im Spiel funktioniert */
@@ -4228,17 +4270,12 @@ function renderWerk() {
     const kl = WK.kl || (d && d.kl) || '5/6', list = BASE_IDS.filter(id => BASE[id].kl === kl);
     body = `${d ? `<div class="card"><h2>Euer Schloss</h2><p>Auf diesem Tablet liegt schon ein Schloss${d.group ? ' der Gruppe <b>' + esc(d.group) + '</b>' : ''}: „${esc(tclean(d.locks[0].title) || 'ohne Namen')}“.</p><div class="cta-row left"><button class="btn primary" data-act="wGo" data-v="bau">${icon('pen')} Weiterbauen</button><button class="btn" data-act="wTausch">${icon('users')} Eine andere Gruppe testet</button><button class="btn" data-act="wDrop">${icon('reset')} Neues Schloss beginnen</button></div></div>` : ''}
     <div class="card"><h2>${d ? 'Oder: ein neues Schloss' : 'Ein Schloss für eine andere Gruppe'}</h2><p>Ihr habt ein Abenteuer gelöst. Jetzt baut ihr selbst ein Schloss. Eine andere Gruppe soll es nur mit Musik öffnen können.</p>
-    <ol class="plain"><li>Wählt das Abenteuer, das ihr gespielt habt. Dann könnt ihr seine Hörbeispiele benutzen.</li><li>Baut euer Schloss: Auftrag, Musik, Lösung, drei Hilfen und eine Wissenskarte.</li><li>Probiert es selbst aus. Dann testet eine andere Gruppe auf eurem Tablet.</li><li>Verbessert es und gebt es eurer Lehrkraft.</li></ol>
+    <p>Die App fragt euch Schritt für Schritt. Ihr beantwortet immer nur eine Frage.</p>
     ${fIn0('wkGroup', 'Name eurer Gruppe', d ? d.group : '')}
-    <h3>Welches Abenteuer habt ihr gespielt?</h3><div class="chips">${KL_ORDER.map(k => `<button class="chipf${kl === k ? ' on' : ''}" data-act="wKl" data-k="${k}">Klasse ${k}</button>`).join('')}</div>
+    <h3>Welches Abenteuer habt ihr gespielt?</h3><p class="fhint">Dann könnt ihr seine Musik und seine Fachwörter benutzen.</p><div class="chips">${KL_ORDER.map(k => `<button class="chipf${kl === k ? ' on' : ''}" data-act="wKl" data-k="${k}">Klasse ${k}</button>`).join('')}</div>
     <div class="anp-list">${list.map(id => `<button class="pathcard" data-act="wNew" data-id="${id}"><span class="pc-id">${icon('note')}</span><span class="pc-t"><b>${esc(BASE[id].title)}</b><span>${esc(BASE[id].short || '')}</span></span><span class="pc-go">${icon('right')}</span></button>`).join('')}<button class="pathcard" data-act="wNew" data-id=""><span class="pc-id">${icon('pen')}</span><span class="pc-t"><b>Ohne Abenteuer</b><span>Ihr schreibt eure Musik selbst als Noten.</span></span><span class="pc-go">${icon('right')}</span></button></div></div>`;
   }
-  if (v === 'bau' && d) {
-    const iss = lockIssues(d, '0', true), fb = d.fb || [];
-    body = `${fb.length ? `<div class="card fbcard"><h2>Rückmeldung der Testgruppe</h2>${fb.slice(-2).map(f => `<div class="fbitem"><p><b>${esc(f.by || 'Testgruppe')}</b>: ${f.ok ? 'Sie haben das Schloss geöffnet' : 'Sie haben das Schloss nicht geöffnet'}${f.h ? ` und ${f.h} Hilfe${f.h > 1 ? 'n' : ''} gebraucht` : ''}.</p><ul class="fbq">${WK_Q.map((q, i) => `<li><span>${esc(q)}</span><b class="fbv v${f.a[i]}">${esc(WK_A[f.a[i]] || '–')}</b></li>`).join('')}</ul>${f.tip ? `<p>Ihr Tipp: ${esc(f.tip)}</p>` : ''}</div>`).join('')}</div>` : ''}
-    <div class="card">${lockEditorHTML(d, '0', true, iss)}</div>
-    <div class="card"><h2>Fertig?</h2><p>${iss.some(x => x.lv === 'err') ? 'Oben stehen noch rote Punkte. Klärt sie zuerst.' : 'Probiert euer Schloss selbst aus. Dann gebt das Tablet einer anderen Gruppe.'}</p><div class="cta-row left"><button class="btn" data-act="wTausch">${icon('users')} Eine andere Gruppe testet</button><button class="btn primary" data-act="wGo" data-v="abgabe">${icon('check')} Abgeben</button></div></div>`;
-  }
+  if (v === 'bau' && d) body = wzHTML();
   if (v === 'tausch' && d) body = `<div class="card center"><h2>Tablet tauschen</h2><p class="lead">Gebt dieses Tablet jetzt einer anderen Gruppe. Sagt nichts über die Lösung.</p><hr><p><b>Ihr seid die Testgruppe?</b> Löst das Schloss so, wie es ist. Danach gebt ihr eine kurze Rückmeldung.</p>${fIn0('wkTester', 'Name eurer Gruppe', WK.tester)}<div class="cta-row"><button class="btn primary big" data-act="wPeer">${icon('play')} Schloss starten</button></div></div>`;
   if (v === 'fb' && d) {
     const r = WK.last || {};
@@ -4267,7 +4304,7 @@ function wkPayload() { const d = WK.d; const used = new Set(); JSON.stringify(d.
 function wkCode() { return 'KT1-' + utf8B64(JSON.stringify(wkPayload())); }
 function werkAfterTest(info) {
   if (WK.testing === 'peer') { WK.last = info || {}; WK.ans = []; WK.tip = ''; WK.view = 'fb'; return renderWerk(); }
-  WK.testing = null; WK.view = 'bau'; renderWerk();
+  WK.testing = null; WK.view = 'bau'; if (WK.d) WK.d.step = 'fertig'; renderWerk();
   toast(info && info.ok ? 'Geschafft! Jetzt testet eine andere Gruppe.' : 'Das Schloss ist noch zu. Probiert es noch einmal oder verbessert es.', info && info.ok ? 'good' : 'bad');
 }
 Object.assign(ACT, {
@@ -4280,7 +4317,7 @@ Object.assign(ACT, {
   wTausch() { wkSave(); if (lockIssues(WK.d, '0', true).some(x => x.lv === 'err')) { toast('Klärt zuerst die roten Punkte.', 'bad'); WK.view = 'bau'; renderWerk(); return; } WK.tester = ''; WK.view = 'tausch'; renderWerk(); },
   wPeer() { const a = wkAdv(); if (!a) return; WK.tester = tclean(WK.tester).slice(0, 30); WK.testing = 'peer'; testLock(a, '0', 'werk'); },
   wAns(el) { WK.ans = WK.ans || []; WK.ans[+el.dataset.i] = +el.dataset.v; keepScroll(renderWerk); },
-  wFb() { const a = WK.ans || []; if (WK_Q.some((_, i) => a[i] == null)) { toast('Beantwortet bitte alle drei Fragen.', 'bad'); return; } WK.d.fb = (WK.d.fb || []).concat([{ by: WK.tester || 'Testgruppe', ok: !!(WK.last || {}).ok, h: (WK.last || {}).h || 0, a: a.slice(0, 3), tip: tclean(WK.tip).slice(0, 300), date: todayDE() }]).slice(-6); wkSave(); WK.testing = null; WK.view = 'bau'; renderWerk(); toast('Danke! Gebt das Tablet jetzt zurück.', 'good'); },
+  wFb() { const a = WK.ans || []; if (WK_Q.some((_, i) => a[i] == null)) { toast('Beantwortet bitte alle drei Fragen.', 'bad'); return; } WK.d.fb = (WK.d.fb || []).concat([{ by: WK.tester || 'Testgruppe', ok: !!(WK.last || {}).ok, h: (WK.last || {}).h || 0, a: a.slice(0, 3), tip: tclean(WK.tip).slice(0, 300), date: todayDE() }]).slice(-6); WK.d.step = 'fertig'; wkSave(); WK.testing = null; WK.view = 'bau'; renderWerk(); toast('Danke! Gebt das Tablet jetzt zurück.', 'good'); },
   wFile() { const d = WK.d; dl(fname('Schloss_' + (tclean(d.group) || 'Gruppe') + '_' + new Date().toISOString().slice(0, 10)) + '.klangtresor.json', new TextEncoder().encode(JSON.stringify(wkPayload())), 'application/json'); toast('Die Datei liegt in den Downloads.', 'good'); },
   wCopy() { const t = $('wkCode'); if (!t) return; const v = t.value; const ok = () => toast('Code kopiert.', 'good'); try { navigator.clipboard.writeText(v).then(ok, () => { t.select(); document.execCommand('copy'); ok(); }); } catch (e) { t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} } }
 });
@@ -4326,6 +4363,98 @@ function openMerge() {
     }
   });
 }
+
+/* ---------- Schritt für Schritt: eine Frage je Bildschirm ---------- */
+const WZ_ALL = ['wort', 'art', 'musik', 'bau', 'auftrag', 'hilfen', 'karte', 'name', 'fertig'];
+const WZ_T = { wort: 'Fachwort', art: 'Rätselart', musik: 'Musik', bau: 'Rätsel', auftrag: 'Auftrag', hilfen: 'Hilfen', karte: 'Wissenskarte', name: 'Name', fertig: 'Fertig' };
+const WZ_ART = {
+  choice: ['check', 'Auswahl', 'Die andere Gruppe hört zu und wählt die richtige Antwort.', 'Welches Instrument spielt die Melodie? A, B oder C?'],
+  order: ['flipv', 'Reihenfolge', 'Die andere Gruppe legt Karten in die richtige Reihenfolge.', 'Was kommt zuerst, was danach?'],
+  letters: ['pen', 'Notenwort', 'Die andere Gruppe liest Noten. Die Notennamen ergeben ein Wort.', 'Noten c, a, f, e ergeben CAFE.'],
+  keys: ['note', 'Klaviatur', 'Die andere Gruppe spielt eine Melodie auf der Klaviatur nach.', 'Spielt die ersten vier Töne nach.']
+};
+function wzSteps(L) { return WZ_ALL.filter(s => !(s === 'musik' && (L.tpl === 'letters' || L.tpl === 'keys'))); }
+function wzL() { return WK.d.locks[0]; }
+function wzTerms() { const b = BASE[WK.d.base]; if (!b) return []; const s = new Set(); allLocks(b).forEach(L => { if (!L.wissen || !L.wissen.t) return; const parts = tclean(stripTags(L.wissen.t)).split(/ und |, | \/ /), split = parts.length > 1; parts.forEach(t => { t = t.trim(); if (t.length < 3 || t.length > 24 || / [IVX]+$/.test(t) || (split && ['wort', 'ton', 'text'].includes(t.toLowerCase()))) return; s.add(t.charAt(0).toUpperCase() + t.slice(1)); }); }); return Array.from(s).slice(0, 12); }
+function wzSolution(L) {
+  if (L.tpl === 'choice') return (L.opts || []).filter(o => o.ok && tclean(o.t)).map(o => tclean(o.t)).join(' und ');
+  if (L.tpl === 'order') return (L.items || []).map(o => tclean(o.t)).filter(Boolean).join(', ');
+  if (L.tpl === 'letters') return String(L.word || '').toUpperCase().split('').filter(c => WORD_LET.includes(c)).join('');
+  if (L.tpl === 'keys') { try { return pitchesOf(seq(safeSeqStr(L.play))).map(p => deName(p)).join(' '); } catch (e) { return ''; } }
+  return '';
+}
+const wzHas = s => !!tclean(s);
+/* Was muss erledigt sein, bevor es weitergeht? Leer heißt: weiter. */
+function wzBlock(step, L) {
+  if (step === 'wort' && !wzHas((L.wissen || {}).t)) return 'Wählt ein Fachwort oder schreibt eins auf.';
+  if (step === 'art' && !L.tpl) return 'Tippt auf eine Rätselart.';
+  if (step === 'bau') { const e = lockIssues(WK.d, '0', true).filter(x => x.lv === 'err' && !/Auftrag|Musik/.test(x.m)); if (e.length) return e[0].m; }
+  if (step === 'auftrag' && !wzHas(L.task)) return 'Schreibt einen Auftrag. Ihr könnt einen Satzanfang antippen.';
+  if (step === 'name' && !wzHas(L.title)) return 'Gebt eurem Schloss einen Namen.';
+  return '';
+}
+const wzChips = (path, list) => `<div class="startchips">${list.map(t => `<button class="chipf" data-act="wIns" data-p="${esc(path)}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+function wzMusic(path, o, what) { const m = clipPick(WK.d, path + '.clip', o.clip, 'Hörbeispiel') + notesPick(path + '.notes', o.notes, 'Noten'); return `<details class="opmore"${o.clip || safeSeqStr(o.notes) ? ' open' : ''}><summary>Musik zu ${what} (freiwillig)</summary>${m}</details>`; }
+function wzBody(step, L) {
+  const d = WK.d, P = p => 'locks.0.' + p;
+  if (step === 'wort') { const ts = wzTerms(); return `<h2>Was soll die andere Gruppe herausfinden?</h2><p class="lead">Wählt ein Fachwort, das ihr heute gelernt habt. Um dieses Wort geht es in eurem Schloss.</p>
+    ${ts.length ? `<div class="termpick">${ts.map(t => `<button class="termb${tclean((L.wissen || {}).t) === t ? ' on' : ''}" data-act="wTerm" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="fhint">Oder schreibt ein anderes Wort auf:</p>` : ''}
+    ${fIn(P('wissen.t'), 'Fachwort', (L.wissen || {}).t, { max: 40, ph: 'zum Beispiel: Crescendo' })}`; }
+  if (step === 'art') return `<h2>Welche Art von Rätsel baut ihr?</h2><p class="lead">Tippt auf eine Karte.</p><div class="artpick">${KID_TPL.map(t => `<button class="artb${L.tpl === t ? ' on' : ''}" data-act="wArt" data-t="${t}"><span class="artic">${icon(WZ_ART[t][0])}</span><b>${esc(WZ_ART[t][1])}</b><span>${esc(WZ_ART[t][2])}</span><em>Beispiel: ${esc(WZ_ART[t][3])}</em></button>`).join('')}</div>`;
+  if (step === 'musik') return `<h2>Welche Musik hört die andere Gruppe?</h2><p class="lead">Hört euch die Beispiele an. Tippt auf das, zu dem euer Rätsel passt.</p>
+    <div class="musikpick">${(d.clips || []).map((c, i) => `<div class="mrow${L.clip === c.id ? ' on' : ''}">${playBtn(c.id, 'Hören', { cls: 'sm' })}<button class="mchoose" data-act="wClip" data-id="${esc(c.id)}"><span class="hn">${i + 1}</span>${esc(c.label)}${L.clip === c.id ? ` <b class="okmark">${icon('check')} gewählt</b>` : ''}</button></div>`).join('') || '<p class="muted">Dieses Thema hat keine Hörbeispiele.</p>'}
+    ${L.clip ? `<button class="btn sm" data-act="wClip" data-id="">${icon('close')} Kein Hörbeispiel</button>` : ''}</div>
+    <h3>Oder: Noten zeigen</h3><p class="fhint">Ihr könnt auch Noten eingeben. Die andere Gruppe sieht und hört sie.</p>${notesPick(P('notes'), L.notes, 'Noten')}`;
+  if (step === 'bau') {
+    if (L.tpl === 'choice') { const op = L.opts || []; return `<h2>Eure Antworten</h2><p class="lead">Schreibt zwei bis vier Antworten. Tippt bei der richtigen auf „richtig“.</p>
+      ${op.map((o, i) => `<div class="oprow kidrow"><div class="rowline">${fIn(P('opts.' + i + '.t'), 'Antwort ' + 'ABCD'[i], o.t, { max: 80 })}<button class="okbtn${o.ok ? ' on' : ''}" data-act="wOk" data-i="${i}">${icon(o.ok ? 'check' : 'close')} ${o.ok ? 'richtig' : 'falsch'}</button></div>${wzMusic(P('opts.' + i), o, 'dieser Antwort')}${op.length > 2 ? `<button class="btn sm" data-act="bDel" data-p="${P('opts')}" data-i="${i}">${icon('close')} Antwort löschen</button>` : ''}</div>`).join('')}
+      ${op.length < 4 ? `<button class="btn" data-act="bAdd" data-p="${P('opts')}" data-k="opt">${icon('plus')} Noch eine Antwort</button>` : ''}`; }
+    if (L.tpl === 'order') { const it = L.items || []; return `<h2>Eure Karten</h2><p class="lead">Schreibt die Karten in der <b>richtigen</b> Reihenfolge auf. Die App mischt sie später.</p>
+      ${it.map((o, i) => `<div class="oprow kidrow"><div class="rowline"><span class="bignum">${i + 1}</span>${fIn(P('items.' + i + '.t'), i === 0 ? 'Was kommt zuerst?' : i === it.length - 1 ? 'Was kommt zuletzt?' : 'Was kommt danach?', o.t, { max: 80 })}</div>${wzMusic(P('items.' + i), o, 'dieser Karte')}${it.length > 3 ? `<button class="btn sm" data-act="bDel" data-p="${P('items')}" data-i="${i}">${icon('close')} Karte löschen</button>` : ''}</div>`).join('')}
+      ${it.length < 5 ? `<button class="btn" data-act="bAdd" data-p="${P('items')}" data-k="item">${icon('plus')} Noch eine Karte</button>` : ''}`; }
+    if (L.tpl === 'letters') { const w = String(L.word || '').toUpperCase().split('').filter(c => WORD_LET.includes(c)).join(''); return `<h2>Euer Notenwort</h2><p class="lead">Sucht ein Wort, das nur aus Notennamen besteht: <b>C D E F G A H</b> und <b>B</b>.</p>
+      ${wzChips(P('word'), ['ADE', 'CAFE', 'BACH', 'DACH', 'FEE', 'HAGE']).replace(/data-act="wIns"/g, 'data-act="wSet"')}
+      ${fIn(P('word'), 'Euer Wort', L.word, { max: 10, rr: true, ph: 'zum Beispiel: CAFE' })}${w ? `<p>So sieht es die andere Gruppe:</p><div class="np-prev staffscroll">${notesSVG(wordSeq(w), 9)}</div>` : ''}`; }
+    if (L.tpl === 'keys') return `<h2>Eure Melodie</h2><p class="lead">Gebt drei bis acht Töne ein. Die andere Gruppe spielt sie nach.</p>${notesPick(P('play'), L.play, 'Melodie', { S: 8, keep: true })}
+      <h3>Was sieht die andere Gruppe?</h3><div class="seggroup"><button class="seg${L.show !== 'hear' ? ' on' : ''}" data-act="wShow" data-v="notes">Die Noten</button><button class="seg${L.show === 'hear' ? ' on' : ''}" data-act="wShow" data-v="hear">Nichts, sie hören nur</button></div>`;
+  }
+  if (step === 'auftrag') { const st = { choice: ['Hört genau hin. Welche', 'Achtet auf', 'Was hört ihr?'], order: ['Hört die Ausschnitte. In welcher Reihenfolge', 'Was kommt zuerst?', 'Achtet auf'], letters: ['Lest die Noten. Welches Wort', 'Schreibt die Notennamen auf.'], keys: ['Hört die Melodie und spielt sie nach.', 'Lest die Noten und spielt'] }[L.tpl] || ['Achtet auf'];
+    return `<h2>Was soll die andere Gruppe tun?</h2><p class="lead">Schreibt einen kurzen Auftrag. Sagt, worauf sie achten sollen, aber verratet die Lösung nicht.</p><p class="fhint">Tippt einen Satzanfang an und schreibt weiter:</p>${wzChips(P('task'), st)}${fTa(P('task'), 'Auftrag', L.task, { rows: 3 })}`; }
+  if (step === 'hilfen') { const sol = wzSolution(L), hs = L.hints || [];
+    return `<h2>Drei Hilfen</h2><p class="lead">Wenn die andere Gruppe nicht weiterkommt, kann sie eine Hilfe öffnen. Jede Hilfe verrät ein bisschen mehr.</p>
+    <div class="hintstep"><span class="hlv">1</span><div>${wzChips(P('hints.0'), ['Achtet auf', 'Hört noch einmal auf'])}${fTa(P('hints.0'), 'Ein kleiner Tipp', hs[0], { rows: 2 })}</div></div>
+    <div class="hintstep"><span class="hlv">2</span><div>${wzChips(P('hints.1'), ['Vergleicht', 'Zählt mit:', 'Es ist nicht'])}${fTa(P('hints.1'), 'Ein großer Tipp', hs[1], { rows: 2 })}</div></div>
+    <div class="hintstep"><span class="hlv">3</span><div>${sol ? `<button class="btn sm" data-act="wSet" data-p="${P('hints.2')}" data-t="${esc('Die Lösung ist: ' + sol + '.')}">${icon('key')} Lösung einsetzen</button>` : ''}${fTa(P('hints.2'), 'Die Lösung', hs[2], { rows: 2 })}</div></div>`; }
+  if (step === 'karte') { const W = L.wissen || {}, t = tclean(W.t);
+    return `<h2>Eure Wissenskarte</h2><p class="lead">Diese Karte bekommt die andere Gruppe, wenn das Schloss offen ist. Erklärt euer Fachwort in einem Satz.</p>
+    <div class="kidcard"><p class="kc-t">${esc(t || 'Fachwort')}</p>${fIn(P('wissen.a'), 'So sagt man es im Alltag (freiwillig)', W.a, { max: 60, ph: 'zum Beispiel: lauter werden' })}${wzChips(P('wissen.m'), t ? [t + ' bedeutet:', 'Bei einem ' + t, 'Man hört ' + t + ', wenn'] : [])}${fTa(P('wissen.m'), 'Merksatz mit dem Fachwort', W.m, { rows: 2 })}</div>`; }
+  if (step === 'name') return `<h2>Wie heißt euer Schloss?</h2><p class="lead">Ein kurzer Name, der neugierig macht.</p>${fIn(P('title'), 'Name des Schlosses', L.title, { max: 40, ph: 'zum Beispiel: Das leise Tor' })}${fTa(P('story'), 'Kleine Geschichte dazu (freiwillig, ein oder zwei Sätze)', L.story, { rows: 2 })}`;
+  if (step === 'fertig') { const iss = lockIssues(d, '0', true), fb = d.fb || [], steps = wzSteps(L);
+    const row = s => { const b = wzBlock(s, L), w = s === 'hilfen' && (L.hints || []).filter(wzHas).length < 3 ? 'Noch nicht alle drei Hilfen.' : s === 'karte' && !wzHas((L.wissen || {}).m) ? 'Der Merksatz fehlt noch.' : s === 'musik' && !L.clip && !safeSeqStr(L.notes) ? 'Noch keine Musik gewählt.' : ''; return `<button class="chkrow ${b ? 'err' : w ? 'warn' : 'ok'}" data-act="wJump" data-s="${s}"><span class="cdot">${icon(b ? 'close' : w ? 'info' : 'check')}</span><b>${esc(WZ_T[s])}</b><span>${esc(b || w || 'erledigt')}</span></button>`; };
+    return `<h2>Euer Schloss ist fast fertig</h2>${fb.length ? `<div class="card fbcard"><h3>Rückmeldung der Testgruppe</h3>${fb.slice(-2).map(f => `<div class="fbitem"><p><b>${esc(f.by || 'Testgruppe')}</b>: ${f.ok ? 'Sie haben das Schloss geöffnet' : 'Sie haben das Schloss nicht geöffnet'}${f.h ? ` und ${f.h} Hilfe${f.h > 1 ? 'n' : ''} gebraucht` : ''}.</p><ul class="fbq">${WK_Q.map((q, i) => `<li><span>${esc(q)}</span><b class="fbv v${f.a[i]}">${esc(WK_A[f.a[i]] || '–')}</b></li>`).join('')}</ul>${f.tip ? `<p>Ihr Tipp: ${esc(f.tip)}</p>` : ''}</div>`).join('')}<p class="small">Tippt auf einen Schritt, um etwas zu verbessern.</p></div>` : ''}
+    <div class="chklist">${steps.filter(s => s !== 'fertig').map(row).join('')}</div>
+    ${iss.filter(x => x.lv === 'err' && !steps.some(s => wzBlock(s, L) === x.m)).length ? issuesBox(iss.filter(x => x.lv === 'err')) : ''}
+    <h3>So geht es weiter</h3><div class="nextsteps"><button class="nextb" data-act="wTest"><span class="hlv">1</span><b>Selbst ausprobieren</b><span>Klappt euer Schloss?</span></button><button class="nextb" data-act="wTausch"><span class="hlv">2</span><b>Andere Gruppe testen lassen</b><span>Gebt ihr euer Tablet.</span></button><button class="nextb" data-act="wGo" data-v="abgabe"><span class="hlv">3</span><b>Abgeben</b><span>an eure Lehrkraft</span></button></div>`; }
+  return '';
+}
+function wzHTML() {
+  const L = wzL(), steps = wzSteps(L); let i = steps.indexOf(WK.d.step); if (i < 0) { i = 0; WK.d.step = steps[0]; } const s = steps[i];
+  return `<div class="wz"><div class="wzbar" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${i + 1}"><span style="width:${Math.round((i + 1) / steps.length * 100)}%"></span></div><p class="wzcount">Schritt ${i + 1} von ${steps.length}: ${esc(WZ_T[s])}</p>
+  <div class="card wzcard">${wzBody(s, L)}<p class="wzmsg" id="wzMsg" hidden></p></div>
+  ${s === 'fertig' ? `<div class="wznav"><button class="btn" data-act="wPrev">${icon('left')} Zurück</button></div>` : `<div class="wznav">${i > 0 ? `<button class="btn" data-act="wPrev">${icon('left')} Zurück</button>` : '<span></span>'}<button class="btn primary big" data-act="wNext">Weiter ${icon('right')}</button></div>`}</div>`;
+}
+Object.assign(ACT, {
+  wNext() { wkSave(); const L = wzL(), steps = wzSteps(L), i = steps.indexOf(WK.d.step), b = wzBlock(WK.d.step, L); if (b) { const m = $('wzMsg'); if (m) { m.textContent = b; m.hidden = false; m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else toast(b, 'bad'); return; } WK.d.step = steps[Math.min(steps.length - 1, i + 1)]; wkSave(); renderWerk(); },
+  wPrev() { const steps = wzSteps(wzL()), i = steps.indexOf(WK.d.step); WK.d.step = steps[Math.max(0, i - 1)]; wkSave(); renderWerk(); },
+  wJump(el) { WK.d.step = el.dataset.s; wkSave(); renderWerk(); },
+  wTerm(el) { const L = wzL(); L.wissen = L.wissen || {}; L.wissen.t = el.dataset.t; wkSave(); keepScroll(renderWerk); },
+  wArt(el) { const L = wzL(); L.tpl = el.dataset.t; wkSave(); keepScroll(renderWerk); },
+  wClip(el) { wzL().clip = el.dataset.id; wkSave(); keepScroll(renderWerk); },
+  wOk(el) { const o = (wzL().opts || [])[+el.dataset.i]; if (o) o.ok = !o.ok; wkSave(); keepScroll(renderWerk); },
+  wShow(el) { wzL().show = el.dataset.v; wkSave(); keepScroll(renderWerk); },
+  wIns(el) { const p = el.dataset.p, cur = String(dget(WK.d, p) || '').trim(); dset(WK.d, p, (cur ? cur + ' ' : '') + el.dataset.t + ' '); wkSave(); keepScroll(renderWerk); const f = $(fid(p)); if (f) { f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} } },
+  wSet(el) { dset(WK.d, el.dataset.p, el.dataset.t); wkSave(); keepScroll(renderWerk); }
+});
 
 /* ============ Start ============ */
 const KT_PUBLIC = true;
