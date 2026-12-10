@@ -2518,7 +2518,7 @@ function onClick(e) {
   if (act === 'key' || act === 'tap' || act === 'note') return; /* über pointerdown */
   if (mechEl && mechEl.contains(a) && G.lockId) {
     const L = lockById(G.adv, G.lockId), M = MECH[L.mech.type];
-    if (act !== 'play') { const ch = M.act(L.mech, mstate(L), act, a, lockApi); if (ch) { saveRun(); rerenderMech(); } return; }
+    if (act !== 'play' && act !== 'origPlay') { const ch = M.act(L.mech, mstate(L), act, a, lockApi); if (ch) { saveRun(); rerenderMech(); } return; }
   }
   if (ACT[act]) { if (a.tagName === 'BUTTON') e.preventDefault(); ACT[act](a, e); }
 }
