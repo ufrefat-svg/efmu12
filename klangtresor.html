@@ -3612,6 +3612,331 @@ const beats = (n, d, p, t0) => Array.from({ length: n }, (_, i) => ({ t: (t0 || 
   });
 })();
 
+/* ============ Klasse 5/6 · Generalprobe der Zauberflöte (Musiktheater, Stimmgattungen, Figuren) ============ */
+(function () {
+  /* Papagenos Auftrittslied „Der Vogelfänger bin ich ja“ (G-Dur, 2/4): Gesang nach dem Notentext, Panflöte g a h c d */
+  const PAN = 'G5:s A5:s B5:s C6:s D6:q';
+  const PAP = 'B3:s A3:s G3:e G3:e A3:s G3:s F#3:s G3:s A3:e B3:e A3:e A3:s F#3:s D3:e. D3:s D4:e. D4:s B3:e A3:e G3:e';
+  const BASSO = n => ({ inst: 'pizz', s: Array(n).fill('G2:e D3:e G2:e D3:e').join(' '), vol: 0.3 });
+  /* ein kurzes Motiv in vier Lagen für die Stimmgattungen */
+  const mot = (a, b, c, d) => `${a}:e ${b}:e ${c}:e ${a}:e ${d}:h`;
+  addAdv({
+    id: 'zauber', title: 'Generalprobe der Zauberflöte', short: 'Musiktheater: Wie Mozart seine Figuren mit Musik zeichnet', kl: '5/6', lp: 'LP26', min: 45, scene: 'zauber',
+    story: {
+      intro: 'Heute Abend spielt euer Theater Mozarts Oper „Die Zauberflöte“. Bei der Generalprobe geht alles schief: Die Rollenkarten sind vertauscht, im Orchestergraben fehlen Noten, und Papageno findet seine Panflöte nicht. Sie liegt im Tresor der Intendantin. Findet drei Schlüsseltöne, öffnet den Tresor und probt Papagenos Ruf. Dann kann sich der Vorhang heben.',
+      outroTitle: 'Der Vorhang hebt sich!', outro: 'Papageno hat seine Panflöte wieder. Das Orchester stimmt, die Sängerinnen und Sänger stehen bereit, und im Saal wird es dunkel. Die Vorstellung kann beginnen.'
+    },
+    clips: {
+      einstieg: { label: 'Der Vogelfänger stellt sich vor', bpm: 80, meter: 2, tracks: [{ inst: 'flute', s: PAN + ' r:h r:h r:h r:h ' + PAN, vol: 0.42 }, { inst: 'voice', s: 'r:h ' + PAP, vol: 0.5 }, BASSO(6)] },
+      v1: { label: 'Stimme 1', bpm: 92, dyn: 'mf', tracks: [{ inst: 'voice', s: mot('G4', 'A4', 'B4', 'D5'), vol: 0.5 }] },
+      v2: { label: 'Stimme 2', bpm: 92, dyn: 'mf', tracks: [{ inst: 'voice', s: mot('G2', 'A2', 'B2', 'D3'), vol: 0.6 }] },
+      v3: { label: 'Stimme 3', bpm: 92, dyn: 'mf', tracks: [{ inst: 'voice', s: mot('D5', 'E5', 'F#5', 'A5'), vol: 0.45 }] },
+      v4: { label: 'Stimme 4', bpm: 92, dyn: 'mf', tracks: [{ inst: 'voice', s: mot('A3', 'B3', 'C#4', 'E4'), vol: 0.5 }] },
+      koenigin: { label: 'Probe 1: Koloratur (nachgebaut)', bpm: 116, dyn: 'f', tracks: [{ inst: 'voice', s: 'D5:s F5:s A5:s D6:s F6:e. r:s D6:s A5:s F5:s D5:s A5:e r:e C5:s E5:s G5:s C6:s E6:e. r:s C6:s G5:s E5:s C5:s G5:e r:e D5:s F5:s A5:s D6:s F6:s D6:s A5:s F5:s D5:q', vol: 0.42 }, { inst: 'strings', s: 'D4+F4+A4:h D4+F4+A4:h C4+E4+G4:h C4+E4+G4:h D4+F4+A4:h', vol: 0.25 }] },
+      sarastro: { label: 'Probe 2: tiefe Stimme (nachgebaut)', bpm: 56, dyn: 'mp', tracks: [{ inst: 'voice', s: 'E3:h B2:q G#2:q A2:h F#2:h B2:q A2:q G#2:q F#2:q E2:w', vol: 0.6 }, { inst: 'strings', s: 'E3+G#3+B3:w D#3+F#3+A3:w E3+G#3+B3:w E3+G#3+B3:w', vol: 0.22 }] },
+      papageno: { label: 'Probe 3: Lied mit Panflöte', bpm: 80, meter: 2, tracks: [{ inst: 'flute', s: PAN + ' r:h r:h r:h r:h', vol: 0.42 }, { inst: 'voice', s: 'r:h ' + PAP, vol: 0.5 }, BASSO(5)] },
+      ach: { label: 'Noten am Glockenspiel', bpm: 72, dyn: 'mf', tracks: [{ inst: 'glock', s: 'A4:q C5:q B4:h', vol: 0.5 }] },
+      pan: { label: 'Papagenos Panflöte', bpm: 72, dyn: 'mf', tracks: [{ inst: 'flute', s: 'G4:q A4:q B4:q C5:q D5:h', vol: 0.5 }] },
+      probe: { label: 'Begleitung zu Papagenos Ruf', bpm: 80, count: 2, meter: 2, tracks: [{ inst: 'pizz', s: Array(16).fill('G2:e D3:e G2:e D3:e').join(' '), vol: 0.34 }, { inst: 'strings', s: Array(8).fill('G3+B3+D4:h D3+F#3+A3:h').join(' '), vol: 0.16 }] }
+    },
+    heft: {
+      title: 'Programmheft: Mozart und die Zauberflöte',
+      parts: [
+        { t: 'Wolfgang Amadeus Mozart', h: 'Mozart wurde 1756 in Salzburg geboren. Schon als Kind spielte er Klavier und Geige vor Königen und schrieb eigene Stücke. Später lebte er in Wien. Er gehört mit Haydn und Beethoven zur <b>Wiener Klassik</b>. „Die Zauberflöte“ ist seine letzte Oper.' },
+        { t: 'Die erste Aufführung', h: 'Die Zauberflöte wurde am 30. September 1791 im Freihaus-Theater auf der Wieden in Wien zum ersten Mal gespielt. Mozart dirigierte selbst. Den Text schrieb der Theaterdirektor <b>Emanuel Schikaneder</b>, und er sang auch den Papageno. Die Königin der Nacht sang Mozarts Schwägerin Josepha Hofer. Schon im ersten Monat gab es rund zwanzig Aufführungen.' },
+        { t: 'Worum geht es?', h: 'Prinz Tamino wird von drei Damen der Königin der Nacht vor einer Schlange gerettet. Die Königin bittet ihn, ihre Tochter Pamina zu befreien, die bei Sarastro lebt. Tamino bekommt eine Zauberflöte, sein Begleiter, der Vogelfänger Papageno, ein Glockenspiel. Bei Sarastro erfahren sie, dass er kein Bösewicht ist. Tamino und Pamina bestehen gemeinsam schwere Prüfungen, und Papageno findet seine Papagena.' },
+        { t: 'Wer arbeitet im Theater?', h: 'Damit eine Oper gelingt, arbeiten viele zusammen: Sängerinnen und Sänger, das <b>Orchester</b> mit der Dirigentin oder dem Dirigenten, die <b>Regie</b>, die sagt, wer wie spielt, Bühnenbild, Kostüm und Maske, die <b>Inspizienz</b>, die alle Einsätze hinter der Bühne gibt, und die Souffleuse oder der Souffleur, die leise den Text vorsagen.' },
+        { t: 'Wusstest du?', h: 'Mozart starb am 5. Dezember 1791, gut zwei Monate nach der ersten Aufführung. Er war erst 35 Jahre alt. Die Zauberflöte wird bis heute auf der ganzen Welt gespielt.' }
+      ],
+      quiz: [
+        { q: 'Wer schrieb die Musik der Zauberflöte?', opts: ['Joseph Haydn', 'Wolfgang Amadeus Mozart', 'Emanuel Schikaneder'], ok: 1 },
+        { q: 'Welches Instrument spielt Papageno?', opts: ['Panflöte', 'Geige', 'Trommel'], ok: 0 },
+        { q: 'Wer gibt hinter der Bühne alle Einsätze?', opts: ['die Souffleuse', 'die Inspizienz', 'die Maske'], ok: 1 }
+      ],
+      quellen: ['Wikipedia, „The Magic Flute“ (abgerufen am 10.12.2026): Uraufführung am 30.09.1791 im Freihaus-Theater auf der Wieden, Mozart dirigierte, Schikaneder als Papageno, Stimmfächer der Rollen.', 'Encyclopaedia Britannica, „The Magic Flute“: Singspiel, Libretto von Emanuel Schikaneder, Mozarts Tod am 5. Dezember 1791.', 'Store norske leksikon, „Tryllefløyten“: zwanzig Aufführungen im ersten Monat nach der Premiere.']
+    },
+    auftakt: { title: 'Stimmen aufwärmen', text: 'Alle summen einen bequemen Ton. Auf Handzeichen gleitet die Klasse nach oben, so hoch es geht, wie die Königin der Nacht, und dann nach unten, so tief es geht, wie Sarastro. Danach spielt die Lehrkraft Papagenos fünf Töne auf einer Flöte oder einem Glockenspiel, und die Klasse antwortet: „Pa-pa-pa-pa-Papagena!“ Kurz sammeln: Wer singt hoch, wer tief?', clip: 'pan' },
+    intro: {
+      id: '0', title: 'Wer kommt da?', place: 'Auf der Bühne',
+      story: 'Auf der dunklen Bühne probt jemand seinen ersten Auftritt. Ihr seht ihn nicht, aber ihr hört ihn. Findet heraus, wer es ist.',
+      task: 'Hört den Ausschnitt. Achtet auf zwei Dinge: Wie hoch oder tief singt die Stimme? Welches Instrument spielt vor und nach dem Gesang? Wer stellt sich hier vor?',
+      media: [{ type: 'clip', clip: 'einstieg', label: 'Auftritt anhören', big: true }],
+      mech: { type: 'choice', opts: [{ t: 'Eine sehr hohe Frauenstimme mit schnellen Läufen: die Königin der Nacht.' }, { t: 'Eine Männerstimme in mittlerer Lage, dazu eine kleine Flöte: Papageno, der Vogelfänger.' }, { t: 'Eine sehr tiefe, ruhige Männerstimme: Sarastro.' }, { t: 'Ein Chor mit Glockenspiel: die Wächter.' }], ok: 1 },
+      hints: ['Hört zuerst nur auf die Stimme: Ist sie hoch wie eine Frauenstimme oder tiefer?', 'Hört auf den Anfang und den Schluss: Fünf schnelle Töne laufen nach oben. Welche Figur hat so ein Instrument?', 'Es ist Papageno mit seiner Panflöte: Antwort B.'],
+      wissen: { t: 'Singspiel', a: 'Oper mit Sprechtext', m: 'In der Zauberflöte wird gesungen und gesprochen. Eine solche Oper heißt <b>Singspiel</b>.', b: 'Papageno stellt sich mit dem Lied „Der Vogelfänger bin ich ja“ vor. Zwischen den Zeilen spielt er auf seiner Panflöte.' },
+      paper: { decoys: ['A', 'C'] }
+    },
+    paths: [
+      {
+        id: 'A', title: 'Die vertauschten Rollenkarten', place: 'In der Garderobe',
+        story: 'In der Garderobe singen sich vier Sängerinnen und Sänger ein. Ihre Rollenkarten sind vom Tisch gefallen. Auf jeder Karte steht eine Stimmgattung.',
+        task: 'Hört die vier Stimmen. Alle singen dasselbe Motiv, aber in verschiedener Höhe. Gebt jeder Stimme die passende Karte.',
+        media: [{ type: 'cards', items: [{ t: 'Sopran', b: 'hohe Frauen- und Kinderstimme' }, { t: 'Alt', b: 'tiefere Frauen- und Kinderstimme' }, { t: 'Tenor', b: 'hohe Männerstimme' }, { t: 'Bass', b: 'tiefe Männerstimme' }] }],
+        mech: { type: 'match', left: [{ id: '1', clip: 'v1', cl: 'Stimme 1' }, { id: '2', clip: 'v2', cl: 'Stimme 2' }, { id: '3', clip: 'v3', cl: 'Stimme 3' }, { id: '4', clip: 'v4', cl: 'Stimme 4' }], right: [{ id: 'S', t: 'Sopran' }, { id: 'A', t: 'Alt' }, { id: 'T', t: 'Tenor' }, { id: 'B', t: 'Bass' }], ok: { 1: 'A', 2: 'B', 3: 'S', 4: 'T' } },
+        hints: ['Sucht zuerst die höchste und die tiefste Stimme. Hört dafür nur auf die Tonhöhe.', 'Die höchste Stimme ist der Sopran, die tiefste der Bass. Von den beiden mittleren ist die höhere der Alt, die tiefere der Tenor.', 'Stimme 1 Alt, Stimme 2 Bass, Stimme 3 Sopran, Stimme 4 Tenor.'],
+        wissen: { t: 'Stimmgattungen', a: 'hohe und tiefe Stimmen', m: 'Die vier <b>Stimmgattungen</b> heißen Sopran und Alt (Frauen- und Kinderstimmen) sowie Tenor und Bass (Männerstimmen).', b: 'In der Zauberflöte singen Pamina und die Königin der Nacht Sopran, Tamino Tenor und Sarastro Bass. Papageno singt Bariton, eine Männerstimme zwischen Tenor und Bass.' },
+        key: { v: 'G', label: 'Schlüsselton G' }, nope: 'Die Karten passen noch nicht zu den Stimmen.',
+        paper: { decoys: ['S-B-A-T', 'A-T-S-B'] }
+      },
+      {
+        id: 'B', title: 'Drei Figuren proben', place: 'Im Probensaal',
+        story: 'Im Probensaal üben drei Figuren gleichzeitig. Die Regisseurin will wissen, wer gerade dran ist. Eine vierte Figur ist heute gar nicht da.',
+        task: 'Hört die drei Proben. Achtet auf die Höhe der Stimme, das Tempo und den Ausdruck. Welche Figur singt? Lest dazu die Rollenkarten.',
+        media: [{ type: 'cards', items: [{ t: 'Königin der Nacht', b: 'Sopran. Sie herrscht über die Nacht und ist voller Zorn.' }, { t: 'Sarastro', b: 'Bass. Ein weiser, ruhiger Herrscher im Reich der Sonne.' }, { t: 'Papageno', b: 'Bariton. Ein lustiger Vogelfänger mit Panflöte.' }, { t: 'Tamino', b: 'Tenor. Ein junger Prinz.' }] }],
+        mech: { type: 'match', left: [{ id: '1', clip: 'koenigin', cl: 'Probe 1' }, { id: '2', clip: 'sarastro', cl: 'Probe 2' }, { id: '3', clip: 'papageno', cl: 'Probe 3' }], right: [{ id: 'K', t: 'Königin der Nacht' }, { id: 'S', t: 'Sarastro' }, { id: 'P', t: 'Papageno' }, { id: 'T', t: 'Tamino' }], ok: { 1: 'K', 2: 'S', 3: 'P' } },
+        hints: ['Wer singt sehr hoch und sehr schnell? Wer singt tief und langsam?', 'Zorn klingt schnell und springt in die Höhe, Weisheit klingt ruhig und tief. Papageno erkennt ihr an seiner Flöte.', 'Probe 1 Königin der Nacht, Probe 2 Sarastro, Probe 3 Papageno. Tamino probt heute nicht.'],
+        wissen: { t: 'Koloratur', a: 'schnelle, verzierte Töne', m: 'Sehr schnelle, verzierte Tonfolgen im Gesang heißen <b>Koloratur</b>. Die Königin der Nacht zeigt damit ihren Zorn.', b: 'In ihrer Rache-Arie „Der Hölle Rache“ singt die Königin bis zum dreigestrichenen f, einem der höchsten Töne der Opernbühne.' },
+        key: { v: 'H', label: 'Schlüsselton H' }, nope: 'Die Regisseurin schüttelt den Kopf.',
+        paper: { decoys: ['S-K-P', 'K-T-P'] }
+      },
+      {
+        id: 'C', title: 'Der Zettel am Glockenspiel', place: 'Im Orchestergraben',
+        story: 'Im Orchestergraben liegt Papagenos Glockenspiel. Daran klebt ein Zettel mit drei Noten. Sie ergeben das erste Wort einer traurigen Arie, die Pamina singt.',
+        task: 'Lest die drei Noten. Jede Note ist ein Buchstabe. Tippt das Wort ein.',
+        media: [{ type: 'staff', clip: 'ach', track: 0, opts: { S: 11, meter: [4, 4] }, label: 'Noten anhören', aria: 'Drei Noten am Glockenspiel' }, { type: 'kbd', from: 60, to: 77, ww: 26, wh: 92 }],
+        mech: { type: 'letters', ok: 'ACH', keys: 'CDEFGAH' },
+        hints: ['Im Violinschlüssel liegt das g auf der zweiten Linie von unten. Zählt von dort weiter.', 'Die erste Note sitzt im Zwischenraum direkt über dem g. Die beiden anderen liegen etwas höher. Denkt an die Reihe c d e f g a h.', 'Die Noten heißen A, C, H. Das Wort ist ACH: Pamina singt „Ach, ich fühl’s“.'],
+        wissen: { t: 'Arie', a: 'ein Sologesang', m: 'Ein Sologesang mit Orchester in der Oper heißt <b>Arie</b>. Darin zeigt eine Figur ihre Gefühle.', b: 'Pamina singt in „Ach, ich fühl’s“ von ihrer Traurigkeit. Papageno stellt sich in „Der Vogelfänger bin ich ja“ fröhlich vor.' },
+        key: { v: 'D', label: 'Schlüsselton D' }, nope: 'Das Glockenspiel bleibt still.',
+        paper: { decoys: ['AHC', 'CAH'] }
+      }
+    ],
+    tresor: {
+      id: 'T', title: 'Der Tresor der Intendantin', place: 'Im Büro der Intendantin',
+      story: 'Der Tresor hat ein Flötenschloss. Es öffnet sich nur mit Papagenos Ruf: fünf Töne, die Schritt für Schritt nach oben gehen. Drei davon habt ihr gefunden.',
+      task: 'Hört Papagenos Ruf. Zwei Noten fehlen im Notenbild. Spielt alle fünf Töne in der richtigen Reihenfolge auf der Klaviatur.',
+      media: [{ type: 'staff', clip: 'pan', track: 0, opts: { S: 10, meter: [4, 4], blank: new Set([1, 3]) }, label: 'Ruf anhören', aria: 'Papagenos Ruf, zwei Noten fehlen' }],
+      mech: { type: 'keys', from: 60, to: 76, ok: [67, 69, 71, 72, 74], inst: 'flute' },
+      hints: ['Der Ruf beginnt mit dem tiefsten eurer Schlüsseltöne und geht ohne Sprung nach oben.', 'Zwischen G und H fehlt ein Ton, zwischen H und D auch. Denkt an die Reihe c d e f g a h.', 'Spielt G, A, H, C, D.'],
+      wissen: { t: 'Libretto', a: 'das Textbuch', m: 'Den Text einer Oper nennt man <b>Libretto</b>. Für die Zauberflöte schrieb ihn Emanuel Schikaneder, die Musik komponierte Wolfgang Amadeus Mozart.', b: 'Schikaneder sang bei der ersten Aufführung 1791 in Wien selbst den Papageno.' },
+      win: 'Der Tresor springt auf!', after: 'Im Tresor liegt die Panflöte und der Programmzettel für heute Abend. Er hat Lücken. Füllt ihn aus. Danach probt ihr Papagenos Ruf.', paper: { decoys: ['G-H-A-C-D', 'G-A-C-H-D'] }
+    },
+    probe: {
+      title: 'Papagenos Ruf', clip: 'probe', clipLabel: 'Begleitung starten',
+      text: 'Papageno sucht seine Papagena. Teilt euch auf: Die Panflöte ruft, die anderen antworten. Die Begleitung zählt zwei Schläge ein. Spielt den Ruf und die Antwort im Wechsel, viermal hintereinander, zuerst leise, dann immer fröhlicher.',
+      classText: 'Die halbe Klasse spielt Papagenos Ruf, die andere Hälfte antwortet „Pa-pa-pa-pa-Papagena!“. Achtet auf das Zeichen der Lehrkraft für den Wechsel.',
+      parts: [
+        { name: 'Panflöte', what: 'Glockenspiel, Boomwhackers oder Flöte: g a h c d schnell nach oben, auf dem d kurz warten.', media: { type: 'staff', clip: 'pan', track: 0, play: false, opts: { S: 9, names: true, meter: [4, 4] } } },
+        { name: 'Antwort', what: 'Mit der Stimme: „Pa-pa-pa-pa-Papagena!“, frech und deutlich, direkt nach dem Ruf.' },
+        { name: 'Bordun', what: 'Die Töne g und d zusammen auf jeder Viertel, auf Stabspielen oder einem tiefen Instrument.' }
+      ],
+      check: ['Wir haben nach dem Einzählen gemeinsam begonnen.', 'Ruf und Antwort haben sich abgewechselt.', 'Die Panflöte hat die fünf Töne nach oben gespielt.', 'Alle haben bis zum Schluss mitgespielt.']
+    },
+    merk: {
+      title: 'Programmzettel: Die Zauberflöte',
+      text: 'Die Zauberflöte ist ein __ : Es wird gesungen und gesprochen. Die Musik schrieb Wolfgang Amadeus __ , den Text, das __ , schrieb Emanuel Schikaneder. Ein Sologesang in der Oper heißt __ . Die hohe Frauenstimme heißt __ , die tiefe Männerstimme __ . Schnelle, verzierte Töne im Gesang heißen __ .',
+      gaps: ['Singspiel', 'Mozart', 'Libretto', 'Arie', 'Sopran', 'Bass', 'Koloratur'], extra: ['Tenor', 'Ouvertüre', 'Haydn']
+    },
+    profi: {
+      title: 'Erfindet einen eigenen Vogelruf', steps: 8, dur: 'e', meter: [2, 4], pitches: [74, 72, 71, 69, 67], inst: 'flute', seal: 'PAPAGENO-PROFI',
+      task: 'Papageno lockt die Vögel mit seiner Panflöte. Erfindet einen eigenen Lockruf aus seinen fünf Tönen. Tippt im Raster die Töne an, jede Spalte ist eine Achtel.',
+      rules: [
+        { t: 'Mindestens fünf Töne', f: n => n.length >= 5 },
+        { t: 'Der Ruf beginnt auf G.', f: n => n.length > 0 && n[0] === 67 },
+        { t: 'Der Ruf endet auf D.', f: n => n.length > 0 && n[n.length - 1] === 74 },
+        { t: 'Es gibt mindestens einen Sprung (mehr als einen Ton Abstand).', f: n => n.some((p, i) => i > 0 && Math.abs(p - n[i - 1]) >= 3) }
+      ],
+      clip: sq => ({ bpm: 88, meter: 2, tracks: reps(2, 192, () => [{ inst: 'flute', seq: transpose(sq, 12), vol: 0.45 }, { inst: 'pizz', seq: beats(8, 24, 43), vol: 0.3 }]) })
+    },
+    team: 'Welche Rolle in eurem Team war heute wie die Inspizienz, die den Überblick behält?',
+    debrief: [
+      { q: 'Woran erkennt ihr beim Hören, ob Papageno, Sarastro oder die Königin der Nacht singt?', eh: 'An Stimmgattung und Lage, an Tempo und Ausdruck: Papageno singt eine einfache, liedhafte Melodie in mittlerer Lage (Bariton) und spielt Panflöte. Sarastro singt tief (Bass), langsam und feierlich. Die Königin singt sehr hoch (Sopran) mit schnellen Koloraturen.' },
+      { q: 'Warum gibt Mozart der Königin der Nacht Koloraturen und Sarastro eine tiefe, ruhige Melodie?', eh: 'Die Musik zeichnet die Figuren: Die schnellen, hohen Läufe zeigen Zorn und Macht der Königin, die tiefe, ruhige Melodie zeigt Sarastros Würde und Gelassenheit. Gute Antworten nennen mindestens einen Parameter (Tonhöhe, Tempo, Lautstärke).' },
+      { q: 'Wer muss im Theater zusammenarbeiten, damit eine Oper gelingt?', eh: 'Komponist und Librettist, Sängerinnen und Sänger, Orchester mit Dirigent:in, Regie, Bühnenbild, Kostüm und Maske, Inspizienz, Souffleuse oder Souffleur, Bühnentechnik. Die Gruppen beschreiben mindestens zwei Aufgaben.' }
+    ],
+    lpRefs: ['56-mth', '56-stimme', '56-stamm', '56-musiz', 'praxis'],
+    teacher: {
+      ziel: { haupt: 'Die Schüler:innen können drei Figuren aus Mozarts „Zauberflöte“ (Papageno, Sarastro, Königin der Nacht) im Hörbeispiel anhand von Stimmgattung und musikalischem Ausdruck zuordnen, sodass ihr Programmzettel jeder Figur die richtige Stimmgattung und ein passendes musikalisches Merkmal gibt.', teil: ['die Stimmgattungen Sopran, Alt, Tenor und Bass nach der Lage hörend unterscheiden (Weg A)', 'Figuren an Lage, Tempo und Ausdruck ihrer Musik erkennen und die Koloratur als Gestaltungsmittel benennen (Einstieg, Weg B)', 'Papagenos Panflötenruf aus Stammtönen lesen und im Wechsel von Ruf und Antwort musizieren (Weg C, Tresor, Klangprobe)'] },
+      plan: { szene: 'Bei der Generalprobe der Zauberflöte ist alles durcheinander, Papagenos Panflöte liegt im Tresor.', instr: 'Glockenspiele oder Boomwhackers (g a h c d), eine Flöte oder Blockflöte', wege: ['vier Stimmen den Stimmgattungen zuordnen', 'drei Proben den Figuren zuordnen', 'drei Noten lesen, Wort finden'], tresor: 'Papagenos Ruf g a h c d auf der Klaviatur spielen', probe: 'Papagenos Ruf mit Antwort und Bordun', beleg: 'Ausschnitte der drei Figuren im Original vorspielen, Figuren, Stimmgattungen und Merkmale zuordnen', klasse: 'die halbe Klasse spielt den Ruf, die andere Hälfte antwortet' },
+      sache: 'Die Zauberflöte (KV 620) ist ein Singspiel in zwei Aufzügen: Gesungene Nummern wechseln mit gesprochenen Dialogen. Den Text schrieb Emanuel Schikaneder, Theaterdirektor des Freihaus-Theaters auf der Wieden, wo das Werk am 30. September 1791 unter Mozarts Leitung uraufgeführt wurde. Schikaneder sang selbst den Papageno. Mozart zeichnet seine Figuren musikalisch sehr deutlich. Papageno singt Strophenlieder in volkstümlichem Ton, seine Panflöte spielt eine schnelle Fünftonfolge aufwärts. Die Königin der Nacht verlangt einen Koloratursopran, in „Der Hölle Rache“ bis zum dreigestrichenen f. Sarastro ist eine tiefe Bassrolle, seine Arie „In diesen heil’gen Hallen“ ist ruhig und feierlich. Stimmgattung, Lage, Tempo und Melodik tragen also die Charakterisierung, und genau das ist an diesem Stoff hörend erfahrbar.',
+      reduktion: ['<b>Drei Figuren im Zentrum:</b> Papageno, Sarastro und die Königin der Nacht unterscheiden sich in Lage und Ausdruck am deutlichsten. Tamino und Pamina kommen in Handlung, Programmheft und Weg C vor.', '<b>Vier Grundstimmen:</b> Der Lehrplan verlangt Sopran, Alt, Tenor und Bass. Papagenos Bariton wird genannt, aber nicht geprüft.', '<b>Nachgebaute Klänge:</b> Papagenos Lied und Panflöte folgen dem Notentext. Die Proben der Königin und Sarastros sind im Stil nachgebaut, sie geben Lage, Tempo und Gestus wieder, nicht Mozarts Noten. Für den Originalklang eignen sich Aufnahmen, die über „Anpassen“ ergänzt werden.', '<b>Handlung vereinfacht:</b> Die Figur des Monostatos und die Prüfungen bleiben außen vor. Die Handlung steht kindgerecht im Programmheft.'],
+      voraus: ['Die Klasse kennt die Begriffe hoch und tief und kann Tonhöhen vergleichen.', 'Notennamen im Violinschlüssel sind eingeführt oder werden mit dem Notenrad aus dem Bastelbogen erschlossen.', 'Die Arbeit in festen Gruppen mit Rollen ist bekannt.'],
+      stolper: [['Hoch heißt Frau, tief heißt Mann', 'Kinderstimmen von Jungen und Mädchen sind Sopran oder Alt. Tenor und Alt liegen nah beieinander. Lassen Sie in der Auswertung die Kinder selbst ausprobieren, in welcher Lage sie singen.'], ['Die synthetischen Stimmen klingen gleich', 'Die App unterscheidet die Stimmgattungen nur über die Lage, die Klangfarbe echter Stimmen fehlt. Spielen Sie zur Sicherung echte Aufnahmen vor oder tragen Sie unter „Anpassen“ eigene Aufnahmen oder Links ein.'], ['Das Notenwort wird geraten', 'ACH lässt sich nach zwei Buchstaben erraten. Lassen Sie die Gruppe jede Note an der Klaviatur zeigen, bevor sie tippt.']],
+      davor: 'Die Klasse hat die Handlung der Zauberflöte kennengelernt, etwa als Hörgeschichte oder Bildergeschichte, und die eigene Stimme in hoher und tiefer Lage ausprobiert.',
+      danach: 'Die Klasse vergleicht Inszenierungen einer Szene, etwa Papagenos Auftritt, oder spielt eine Szene mit Rollenkarten nach (szenische Interpretation). Das Programmheft und der Programmzettel dienen als Wortspeicher.',
+      quellen: ['Programmheft der Lernenden: Angaben zu Mozart, Schikaneder und der Uraufführung nach den Quellen im Heft (Lehrkraft-Bereich, Druck „Programmheft“).', 'Mozart, Wolfgang Amadeus: Die Zauberflöte KV 620, Nr. 2 „Der Vogelfänger bin ich ja“ (Gesang und Panflöte nach dem Notentext, abgeglichen mit einer MIDI-Fassung aus Musik & Unterricht 126, Lugert).', 'Kugi, Martin (2010): Die Zauberflöte. Ein Operneinstieg für alle. In: mip-Journal 27, Helbling (Handlungsbausteine und Zuordnung von Figuren, Stimmen und Musik als Anregung).'],
+      urkunde: 'Stimmgattungen unterscheiden · Figuren der Zauberflöte an ihrer Musik erkennen · Papagenos Ruf spielen',
+      prep: ['App auf den Tablets öffnen (eine Datei, auch offline) oder das Druckpaket vorbereiten', 'Instrumente für die Klangprobe mit den Tönen g a h c d bereitlegen; sonst Stimme und Bodypercussion', 'Für die Auswertung Originalaufnahmen der drei Figuren bereithalten', 'Tafelansicht am Beamer öffnen'],
+      material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Lautsprecher oder Kopfhörer je Gruppe', 'Glockenspiele, Boomwhackers oder Flöten', 'Programmzettel in der App oder als Kopie'],
+      hints: ['Die Proben der Königin der Nacht und Sarastros sind nachgebaut. Für den echten Höreindruck unter „Anpassen“ Aufnahmen oder Links eintragen, etwa „Der Hölle Rache“ und „In diesen heil’gen Hallen“.', 'Die Figur des Monostatos ist im Libretto mit rassistischen Zuschreibungen verbunden. Das Abenteuer lässt sie aus. Bei Inszenierungsvergleichen in höheren Klassen lohnt es, darüber zu sprechen.']
+    }
+  });
+})();
+
+/* ============ Klasse 11/12 · Die Zeitmaschine (Musikgeschichte: Merkmale von Barock bis Neuer Musik einordnen) ============ */
+/* Melodien aus der Bibliothek (LIB), teils nach C-Dur transponiert. Eigene Beispiele: Walze, Ganztonprobe, Reihe. */
+(function () {
+  /* Ausschnitt mit eigener Lautstärke (v) an einer Taktposition im Clip (Takt ab 0, 4/4 = 48 Ticks) */
+  const seg = (k, vi, a, b, v, at, bar) => libSeq(k, vi, a, b).map(n => Object.assign({}, n, { t: n.t + at * (bar || 48), v }));
+  /* Vivaldi, Frühling: Motiv forte, Wiederholung als Echo piano */
+  const terr = vi => [].concat(seg('vivaldi', vi, 2, 3, 1, 0), seg('vivaldi', vi, 4, 5, 0.1, 2), seg('vivaldi', vi, 14, 15, 1, 4), seg('vivaldi', vi, 16, 17, 0.1, 6), seg('vivaldi', vi, 18, 20, 1, 8));
+  /* Haydn, Paukenschlag: Thema piano, Wiederholung pianissimo, dann der Schlag (Takt 16, zweites Achtel des 2/4-Takts) */
+  const hay = vi => [].concat(seg('haydn', vi, 1, 8, 0.2, 0, 24), seg('haydn', vi, 9, 16, 0.07, 8, 24).filter(n => n.t < 372));
+  /* Mannheimer Walze, nachgebaut: Orgelpunkt C, darüber steigt die Figur Takt für Takt */
+  const WALZE = ['E4 G4 C5 G4', 'F4 A4 C5 A4', 'G4 C5 E5 C5', 'A4 C5 F5 C5', 'B4 D5 G5 D5', 'C5 E5 G5 E5', 'D5 G5 B5 G5'].map(x => { const s = x.split(' ').map(p => p + ':e').join(' '); return s + ' ' + s; }).join(' ') + ' C6:h r:h';
+  /* Pachelbel, Kanon (nach C-Dur): Bass und Melodie */
+  const PBASS = 'C3:h G2:h A2:h E2:h F2:h C2:h F2:h G2:h';
+  const PMEL = 'E4:h D4:h C4:h B3:h A3:h G3:h A3:h B3:h';
+  const PCH = 'C:h G:h a:h e:h F:h C:h F:h G:h';
+  /* Alberti-Bass für die Periode: C | G | C | G C */
+  const CH = n => Array.from({ length: n }, (_, i) => chords(PCH, { base: 55 }).map(x => Object.assign({}, x, { t: x.t + i * 192 }))).flat();
+  const ALB = { C: 'C3:e G3:e E3:e G3:e C3:e G3:e E3:e G3:e', G: 'B2:e G3:e D3:e G3:e B2:e G3:e D3:e G3:e' };
+  addAdv({
+    id: 'zeit', title: 'Die Zeitmaschine', short: 'Musikgeschichte: Merkmale hören und Musik vom Barock bis zur Neuen Musik einordnen', kl: '11/12', lp: 'LP12', min: 45, scene: 'zeit',
+    story: {
+      intro: 'Im Keller des Musikarchivs steht eine Zeitmaschine. Beim letzten Sprung ist ihre Zeitanzeige ausgefallen. Sie spielt Klangproben aus der Epoche, in der sie gerade steht, aber keine Jahreszahl. Wer die Musik einordnen kann, findet drei Zeitmarken. Damit lässt sich der Zeitkompass neu einstellen, und ihr kommt zurück in die Gegenwart.',
+      outroTitle: 'Zurück in der Gegenwart!', outro: 'Der Zeitkompass zeigt wieder richtige Jahre an. Ihr habt Musik aus vier Jahrhunderten an ihren Merkmalen erkannt: am Bass, am Bau der Melodie, an der Dynamik, an der Besetzung und am Tonvorrat. Jahreszahlen allein hätten dafür nicht gereicht.'
+    },
+    clips: {
+      einstieg: { label: 'Die erste Klangprobe', bpm: 72, dyn: 'mf', tracks: [{ inst: 'cello', s: [PBASS, PBASS, PBASS].join(' '), vol: 0.42 }, { inst: 'harpsi', seq: CH(3), vol: 0.2 }, lt('pachel', 0, 1, 12, { inst: 'vln', vol: 0.34 }), lt('pachel', 1, 1, 12, { inst: 'vln', vol: 0.3 })] },
+      /* Weg A: Melodiebau */
+      mA1: { label: 'Melodie 1', bpm: 104, dyn: 'mf', tracks: [lt('vivaldi', 0, 2, 7, { inst: 'vln', vol: 0.42 }), lt('vivaldi', 1, 2, 7, { inst: 'vln', vol: 0.28 }), lt('vivaldi', 2, 2, 7, { inst: 'cello', vol: 0.32, oct: -1 }), { inst: 'harpsi', seq: chords('C:w C:w C:w C:w C:h F:h G:h C:h', { base: 55 }), vol: 0.14 }] },
+      mA2: { label: 'Melodie 2', bpm: 112, dyn: 'mf', tracks: [lt('vogel', 0, 1, 5, { inst: 'vln', vol: 0.42, off: -36 }), lt('vogel', 1, 1, 5, { inst: 'pizz', vol: 0.26, off: -36 }), lt('vogel', 2, 1, 5, { inst: 'pizz', vol: 0.3, off: -36 })] },
+      mA3: { label: 'Melodie 3', bpm: 88, dyn: 'mf', tracks: [lt('brahms', 0, 1, 9, { inst: 'vln', vol: 0.44, off: -36 }), lt('brahms', 1, 1, 9, { inst: 'horn', vol: 0.2, off: -36 }), lt('brahms', 2, 1, 9, { inst: 'cello', vol: 0.3, off: -36 })] },
+      /* Weg B: Gattungen */
+      g1: { label: 'Ausschnitt 1', bpm: 104, dyn: 'mf', tracks: [lt('joplin', 0, 1, 9, { inst: 'piano', vol: 0.4, off: -36 }), lt('joplin', 1, 1, 9, { inst: 'piano', vol: 0.26, off: -36 }), lt('joplin', 2, 1, 9, { inst: 'piano', vol: 0.32, off: -36 })] },
+      g2: { label: 'Ausschnitt 2', bpm: 72, dyn: 'mp', tracks: [lt('corelli', 0, 1, 6, { inst: 'vln', vol: 0.4 }), lt('corelli', 1, 1, 6, { inst: 'vln', vol: 0.32 }), lt('corelli', 2, 1, 6, { inst: 'cello', vol: 0.34 }), lt('corelli', 2, 1, 6, { inst: 'harpsi', vol: 0.18, oct: 1 })] },
+      g3: { label: 'Ausschnitt 3', bpm: 108, dyn: 'f', meter: 2, tracks: [lt('beet5', 0, 1, 12, { inst: 'vln', vol: 0.4 }), lt('beet5', 0, 1, 12, { inst: 'clarinet', vol: 0.2 }), lt('beet5', 1, 1, 12, { inst: 'vln', vol: 0.3 }), lt('beet5', 2, 1, 12, { inst: 'strings', vol: 0.24 }), lt('beet5', 3, 1, 12, { inst: 'cello', vol: 0.36 })] },
+      g4: { label: 'Ausschnitt 4', bpm: 120, dyn: 'f', tracks: [lt('halle', 0, 1, 8, { inst: 'choir', vol: 0.36 }), lt('halle', 1, 1, 8, { inst: 'choir', vol: 0.3 }), lt('halle', 2, 1, 8, { inst: 'choir', vol: 0.3 }), lt('halle', 3, 1, 8, { inst: 'choir', vol: 0.34 }), lt('halle', 0, 1, 8, { inst: 'trumpet', vol: 0.16 }), lt('halle', 3, 1, 8, { inst: 'cello', vol: 0.28 }), lt('halle', 1, 1, 8, { inst: 'organ', vol: 0.12 })] },
+      /* Weg C: Dynamik */
+      dW: { label: 'Probe 1 (nachgebaut)', bpm: 120, cresc: ['pp', 'ff'], tracks: [{ inst: 'strings', s: WALZE, vol: 0.4 }, { inst: 'cello', s: Array(14).fill('C3:e C3:e C3:e C3:e').join(' ') + ' C3:h r:h', vol: 0.36 }, { inst: 'horn', s: 'C4:w C4:w C4:w C4:w G3:w C4:w G3:w C4:h r:h', vol: 0.18 }] },
+      dH: { label: 'Probe 2', bpm: 72, dyn: 'f', meter: 2, tracks: [{ inst: 'vln', seq: hay(0), vol: 0.42 }, { inst: 'strings', seq: hay(1), vol: 0.3 }, { inst: 'pizz', seq: hay(2), vol: 0.4 }, { inst: 'strings', seq: [{ t: 372, d: 18, p: [43, 55, 59, 62, 67], v: 1 }], vol: 0.6 }, { inst: 'brass', seq: [{ t: 372, d: 18, p: [55, 62, 67], v: 1 }], vol: 0.36 }, { drum: 'timp', seq: [{ t: 372, d: 12, p: 0, v: 1 }], vol: 1 }] },
+      dT: { label: 'Probe 3', bpm: 104, dyn: 'f', tracks: [{ inst: 'vln', seq: terr(0), vol: 0.42 }, { inst: 'vln', seq: terr(1), vol: 0.3 }, { inst: 'cello', seq: transpose(terr(2), -12), vol: 0.34 }] },
+      /* Tresor */
+      tA: { label: 'Probe A', bpm: 84, dyn: 'p', meter: 2, tracks: [lt('morgen', 0, 1, 8, { inst: 'flute', vol: 0.4 }), lt('morgen', 1, 1, 8, { inst: 'horn', vol: 0.2 }), lt('morgen', 2, 1, 8, { inst: 'strings', vol: 0.22 })] },
+      tB: { label: 'Probe B (nachgebaut)', bpm: 76, dyn: 'mp', tracks: [lt('reihe', 0, 1, 3, { inst: 'clarinet', vol: 0.42 }), { inst: 'piano', s: 'C#3+D#3:h r:h F3+F#3:h r:h A#2+B2:h r:h', vol: 0.22 }] },
+      tC: { label: 'Probe C', bpm: 120, dyn: 'mf', meter: 3, tracks: [lt('menuett', 0, 1, 8, { inst: 'harpsi', vol: 0.44 }), lt('menuett', 1, 1, 8, { inst: 'harpsi', vol: 0.36 })] },
+      tD: { label: 'Probe D (nachgebaut)', bpm: 66, dyn: 'p', tracks: [lt('skalen', 0, 5, 8, { inst: 'flute', vol: 0.4 }), { inst: 'harp', s: 'C3+E3+G#3:w D3+F#3+A#3:w C3+E3+G#3:w D3+F#3+A#3:w', vol: 0.24 }, { inst: 'pad', s: 'C3+E3+G#3+A#3:w C3+E3+G#3+A#3:w C3+E3+G#3+A#3:w C3+E3+G#3+A#3:w', vol: 0.12 }] },
+      tE: { label: 'Probe E', bpm: 108, dyn: 'mf', tracks: [lt('nacht', 0, 1, 8, { inst: 'vln', vol: 0.42 }), lt('nacht', 1, 1, 8, { inst: 'strings', vol: 0.24 }), lt('nacht', 2, 1, 8, { inst: 'cello', vol: 0.3 })] },
+      /* Klangprobe */
+      mel: { label: 'Kanonmelodie', bpm: 66, tracks: [{ inst: 'glock', s: PMEL, vol: 0.45 }] },
+      probe: { label: 'Bass und Akkorde', bpm: 66, count: 4, tracks: [{ inst: 'cello', s: [PBASS, PBASS, PBASS, PBASS].join(' ') + ' C3:w', vol: 0.44 }, { inst: 'harpsi', seq: CH(4).concat([{ t: 768, d: 48, p: [55, 60, 64] }]), vol: 0.22 }] },
+      probeK: { label: 'So klingt der Kanon', bpm: 66, tracks: [{ inst: 'cello', s: [PBASS, PBASS, PBASS, PBASS].join(' ') + ' C3:w', vol: 0.4 }, { inst: 'harpsi', seq: CH(4).concat([{ t: 768, d: 48, p: [55, 60, 64] }]), vol: 0.18 }, { inst: 'glock', s: 'r:w r:w r:w r:w ' + [PMEL, PMEL, PMEL].join(' ') + ' E4:w', vol: 0.4 }, { inst: 'flute', s: 'r:w r:w r:w r:w r:w r:w ' + PMEL + ' ' + PMEL.split(' ').slice(0, 4).join(' ') + ' C4:w', vol: 0.34 }] }
+    },
+    heft: {
+      title: 'Programmheft: Vier Jahrhunderte in fünf Stationen',
+      parts: [
+        { t: 'Was ist eine Epoche?', h: 'Eine <b>Epoche</b> fasst Musik einer Zeit zusammen, die gemeinsame Merkmale hat. Die Namen und Grenzen haben spätere Generationen festgelegt, die Komponistinnen und Komponisten selbst kannten sie meist nicht. Die Jahreszahlen in diesem Heft sind deshalb Orientierung. Die Epochen überlappen: Joseph Haydn war schon 18 Jahre alt, als Johann Sebastian Bach 1750 starb.' },
+        { t: 'Barock (etwa 1600 bis 1750)', h: 'Fast jede Musik ruht auf dem <b>Generalbass</b>: Ein Bassinstrument und ein Akkordinstrument wie Cembalo oder Orgel bilden das Fundament. Neue Gattungen entstehen, die Oper (Claudio Monteverdis „L’Orfeo“, 1607), das Oratorium und das Konzert. Laut und leise wechseln oft stufenweise wie auf Terrassen. Bekannte Namen: Johann Sebastian Bach, Georg Friedrich Händel, Antonio Vivaldi, Arcangelo Corelli.' },
+        { t: 'Klassik (etwa 1730 bis 1830)', h: 'Melodien werden klar gegliedert, oft in gleich lange Abschnitte wie Frage und Antwort. Das Orchester der Mannheimer Hofkapelle unter Johann Stamitz wird berühmt für sein Crescendo des ganzen Orchesters. <b>Sinfonie</b>, Streichquartett und Sonate werden zu den wichtigsten Gattungen. Die <b>Wiener Klassik</b> verbindet man mit Joseph Haydn, Wolfgang Amadeus Mozart und Ludwig van Beethoven.' },
+        { t: 'Romantik (etwa 1830 bis 1900)', h: 'Musik soll Gefühle, Natur und Geschichten ausdrücken. Melodien werden weit und gesanglich, die Harmonien reicher, das Orchester größer, vor allem bei den Blechbläsern. Typische Gattungen sind das <b>Kunstlied</b> und die <b>Programmmusik</b>, die etwas außerhalb der Musik erzählt. Bekannte Namen: Clara und Robert Schumann, Johannes Brahms, Edvard Grieg, Richard Wagner.' },
+        { t: 'Um 1900 und danach', h: 'Claude Debussy lässt Klänge mit Ganztonleiter und Pentatonik schweben (<b>Impressionismus</b>, „Prélude à l’après-midi d’un faune“, 1894). Arnold Schönberg verzichtet ab etwa 1908 auf einen Grundton und entwickelt Anfang der 1920er Jahre die <b>Zwölftontechnik</b>. Gleichzeitig entsteht in den USA aus afroamerikanischer Musik der <b>Ragtime</b> (Scott Joplin, „The Entertainer“, 1902). Ragtime, Blues und Jazz sind Wurzeln der Popularmusik bis heute.' }
+      ],
+      quiz: [
+        { q: 'Was bildet im Barock das Fundament fast jeder Musik?', opts: ['die Zwölftonreihe', 'der Generalbass', 'das Alberti-Muster'], ok: 1 },
+        { q: 'Wofür wurde das Mannheimer Orchester berühmt?', opts: ['für sein Crescendo des ganzen Orchesters', 'für den ersten Ragtime', 'für die erste Oper'], ok: 0 },
+        { q: 'Welche Aussage über Epochen stimmt?', opts: ['Sie beginnen und enden in einem genauen Jahr.', 'Sie wurden von den Komponisten selbst benannt.', 'Ihre Grenzen sind fließend und dienen der Orientierung.'], ok: 2 }
+      ],
+      quellen: ['Epochengrenzen nach dem Arbeitsblatt „Epochenüberblick“ aus der Materialsammlung der Lehrkraft (ohne Jahr).', 'Encyclopaedia Britannica, „Mannheim school“ (abgerufen am 10.12.2026): Johann Stamitz als Gründer und Leiter des Orchesters.', 'Wikipedia, „Twelve concerti grossi, Op. 6 (Corelli)“ und „Christmas Concerto“ (abgerufen am 10.12.2026): Druck 1714 in Amsterdam, Concertino aus zwei Violinen und Violoncello.', 'Lindner (2011): Musikgeschichte im Überblick. In: mip-Journal 32, Helbling (Vorname nicht geprüft) (Anregung für Melodiebau und Gattungen je Epoche).']
+    },
+    auftakt: { title: 'Ein Zeitstrahl im Raum', text: 'Fünf Karten liegen quer durch den Raum: 1600, 1750, 1830, 1900 und heute. Die Lehrkraft spielt die erste Klangprobe an. Alle stellen sich an die Stelle, an der sie das Stück vermuten. Zwei oder drei Personen begründen ihren Platz mit einem Merkmal, das sie hören. Die Auflösung gibt es im Spiel.', clip: 'einstieg' },
+    intro: {
+      id: '0', title: 'Der erste Sprung', place: 'In der Zeitmaschine',
+      story: 'Die Maschine ruckelt und bleibt stehen. Aus dem Lautsprecher kommt die erste Klangprobe. Wo seid ihr gelandet?',
+      task: 'Hört die Klangprobe. Achtet auf den Bass, auf das Instrument mit den Akkorden und darauf, wie die Oberstimmen einsetzen. Welche Beschreibung passt?',
+      media: [{ type: 'clip', clip: 'einstieg', label: 'Klangprobe anhören', big: true }],
+      mech: { type: 'choice', opts: [{ t: 'Um 1905: Die Melodie schwebt in einer Ganztonleiter, ein Grundton ist kaum zu hören.' }, { t: 'Um 1790: Kurze Frage- und Antwortphrasen über einem gleichmäßig wechselnden Begleitmuster.' }, { t: 'Um 1700: Eine kurze Bassfigur kehrt immer wieder, ein Cembalo spielt Akkorde dazu, und die Oberstimmen setzen nacheinander mit derselben Melodie ein.' }, { t: 'Um 1925: Zwölf Töne folgen aufeinander, ohne dass einer wiederkehrt.' }], ok: 2 },
+      hints: ['Hört nur auf den Bass: Spielt er immer wieder dieselbe Tonfolge?', 'Welches Instrument spielt die Akkorde? Und kehrt die Melodie der ersten Geige später in der zweiten wieder?', 'Wiederkehrender Bass, Cembalo, Kanon: Barock, Pachelbels Kanon. Antwort C.'],
+      wissen: { t: 'Generalbass', a: 'das Fundament des Barock', m: 'Im Barock spielen ein Bassinstrument und ein Akkordinstrument wie Cembalo oder Orgel zusammen den <b>Generalbass</b> (Basso continuo). Darüber bewegen sich die Melodiestimmen. Kehrt eine kurze Bassfigur immer wieder, heißt sie <b>Ostinato</b>.', b: 'Johann Pachelbels Kanon baut drei Geigenstimmen im Kanon über einen Bass aus acht Tönen. Wann genau er entstand, ist nicht bekannt.' },
+      paper: { decoys: ['A', 'B'] }
+    },
+    paths: [
+      {
+        id: 'A', title: 'Die Melodiewerkstatt', place: 'Im Notenlager',
+        story: 'Im Notenlager liegen drei Melodien ohne Etikett. Die Lageristin sagt: „Jede Zeit baut ihre Melodien anders.“ Neben den Regalen hängen Baupläne.',
+        task: 'Hört die drei Melodien. Achtet darauf, wie sie gebaut sind: aus aneinandergereihten kurzen Motiven, aus zwei gleich langen Teilen wie Frage und Antwort oder als großer Bogen. Gebt jeder Melodie den passenden Bauplan. Ein Bauplan bleibt übrig.',
+        media: [{ type: 'cards', items: [{ t: 'Fortspinnung', b: 'Ein kurzes Motiv wird wiederholt, verschoben und weitergeführt. Die Melodie reiht Glieder aneinander. Typisch für den Barock.' }, { t: 'Periode', b: 'Zwei gleich lange Teile: Der Vordersatz endet offen, der Nachsatz beginnt gleich und schließt auf dem Grundton. Typisch für die Klassik.' }, { t: 'Weiter Bogen', b: 'Eine gesangliche Melodie spannt sich über viele Takte, die Harmonik ist reich. Typisch für die Romantik.' }, { t: 'Reihe', b: 'Alle zwölf Töne in fester Folge, ohne Grundton. Typisch für die Neue Musik.' }] }],
+        mech: { type: 'match', left: [{ id: '1', clip: 'mA1', cl: 'Melodie 1' }, { id: '2', clip: 'mA2', cl: 'Melodie 2' }, { id: '3', clip: 'mA3', cl: 'Melodie 3' }], right: [{ id: 'F', t: 'Fortspinnung' }, { id: 'P', t: 'Periode' }, { id: 'B', t: 'Weiter Bogen' }, { id: 'R', t: 'Reihe' }], ok: { 1: 'F', 2: 'P', 3: 'B' } },
+        hints: ['Alle drei Melodien haben einen Grundton. Sucht zuerst die Melodie aus zwei gleich langen Hälften.', 'Melodie 1 spinnt ein kurzes Motiv weiter, Melodie 2 fragt und antwortet, Melodie 3 singt in einem langen Bogen.', 'Melodie 1 Fortspinnung, Melodie 2 Periode, Melodie 3 weiter Bogen.'],
+        wissen: { t: 'Fortspinnung und Periode', a: 'zwei Arten, eine Melodie zu bauen', m: 'Eine barocke Melodie wird oft aus einem Motiv <b>fortgesponnen</b>. In der Klassik besteht eine Melodie oft aus <b>Vordersatz</b> und <b>Nachsatz</b>, zusammen eine <b>Periode</b>.', b: 'Melodie 1 ist der Anfang von Vivaldis „Frühling“, Melodie 2 Papagenos „Der Vogelfänger bin ich ja“ aus Mozarts Zauberflöte (1791), Melodie 3 das Hauptthema aus dem Finale von Brahms’ 1. Sinfonie (1876).' },
+        key: { v: '1750', label: 'Zeitmarke: Bachs Tod gilt als Ende des Barock' }, nope: 'Die Lageristin schüttelt den Kopf.',
+        paper: { decoys: ['P-F-B', 'F-B-P'] }
+      },
+      {
+        id: 'B', title: 'Das Gattungsarchiv', place: 'Im Archivraum',
+        story: 'Im Archivraum sind vier Aufnahmen aus ihren Hüllen gerutscht. Auf den Hüllen stehen Gattungen. Eine Hülle gehört zu keiner der Aufnahmen.',
+        task: 'Hört die vier Ausschnitte. Achtet auf die Besetzung: Wer spielt oder singt? Gibt es ein Cembalo, einen Chor, ein großes Orchester, ein Klavier allein? Ordnet jedem Ausschnitt seine Gattung zu.',
+        media: [{ type: 'cards', items: [{ t: 'Concerto grosso', b: 'Barock. Eine kleine Gruppe Solisten (Concertino) und das Streichorchester wechseln sich ab, das Cembalo spielt den Generalbass.' }, { t: 'Oratorium', b: 'Barock und später. Eine geistliche Geschichte für Chor, Gesangssolisten und Orchester, ohne Bühne und Kostüme.' }, { t: 'Sinfonie', b: 'Ab der Klassik. Ein großes Orchesterwerk in mehreren Sätzen, ohne Cembalo.' }, { t: 'Ragtime', b: 'Um 1900, USA. Ein Klavierstück: links gleichmäßig Bass und Nachschlag, rechts eine synkopierte Melodie.' }, { t: 'Madrigal', b: 'Renaissance und Frühbarock. Mehrere Singstimmen ohne Instrumente, meist mit weltlichem Text.' }] }],
+        mech: { type: 'match', left: [{ id: '1', clip: 'g1', cl: 'Ausschnitt 1' }, { id: '2', clip: 'g2', cl: 'Ausschnitt 2' }, { id: '3', clip: 'g3', cl: 'Ausschnitt 3' }, { id: '4', clip: 'g4', cl: 'Ausschnitt 4' }], right: [{ id: 'CG', t: 'Concerto grosso' }, { id: 'OR', t: 'Oratorium' }, { id: 'SI', t: 'Sinfonie' }, { id: 'RA', t: 'Ragtime' }, { id: 'MA', t: 'Madrigal' }], ok: { 1: 'RA', 2: 'CG', 3: 'SI', 4: 'OR' } },
+        hints: ['Beginnt leicht: Wo spielt ein Klavier allein, wo singt ein Chor?', 'Beim Chor spielt ein Orchester mit, also ist es kein Madrigal. Bei den Streichern hilft das Cembalo: Es gehört zum Barock.', '1 Ragtime, 2 Concerto grosso, 3 Sinfonie, 4 Oratorium. Das Madrigal bleibt übrig.'],
+        wissen: { t: 'Gattung', a: 'eine Familie von Musikstücken', m: 'Eine <b>Gattung</b> fasst Stücke mit gleicher Besetzung, Form oder Aufgabe zusammen. Manche Gattungen gehören fest zu einer Epoche, andere wandern durch die Zeiten.', b: 'Corellis Weihnachtskonzert erschien 1714, Händels „Messias“ wurde 1742 in Dublin uraufgeführt, Beethovens 5. Sinfonie 1808 in Wien, Joplins „The Entertainer“ erschien 1902.' },
+        key: { v: '1902', label: 'Zeitmarke: „The Entertainer“, Ragtime als frühe Popularmusik' }, nope: 'Die Hüllen passen noch nicht.',
+        paper: { decoys: ['RA-SI-CG-OR', 'MA-CG-SI-OR'] }
+      },
+      {
+        id: 'C', title: 'Der Lautstärkeregler', place: 'Im Tonstudio',
+        story: 'Im Tonstudio des Archivs ist der Lautstärkeregler verklebt. Er lässt sich erst wieder bewegen, wenn ihr erkennt, wie in drei Proben Laut und Leise gestaltet sind.',
+        task: 'Hört die drei Proben. Achtet nur auf die Lautstärke: Springt sie stufenweise zwischen laut und leise, schwillt sie langsam an, oder kommt ein plötzlicher Schlag? Stellt für jede Probe das passende Rad ein.',
+        media: [{ type: 'cards', items: [{ t: 'stufenweise', b: 'Terrassendynamik: Laut und leise wechseln wie Stufen, oft wird eine Phrase leise als Echo wiederholt. Typisch für den Barock.' }, { t: 'crescendo', b: 'Crescendo über viele Takte, etwa als Mannheimer Walze: eine Figur wiederholt sich und wird immer lauter. Ab etwa 1750.' }, { t: 'plötzlich', b: 'Ein unerwarteter lauter Schlag im leisen Satz, ein Überraschungseffekt der Klassik.' }] }],
+        mech: { type: 'dials', dials: [{ label: 'Probe 1', clip: 'dW', cl: 'Probe 1', opts: ['stufenweise', 'crescendo', 'plötzlich'], start: 0 }, { label: 'Probe 2', clip: 'dH', cl: 'Probe 2', opts: ['stufenweise', 'crescendo', 'plötzlich'], start: 0 }, { label: 'Probe 3', clip: 'dT', cl: 'Probe 3', opts: ['stufenweise', 'crescendo', 'plötzlich'], start: 1 }], ok: ['crescendo', 'plötzlich', 'stufenweise'] },
+        hints: ['Hört jede Probe bis zum Ende. Bei einer passiert das Wichtigste ganz am Schluss.', 'Probe 1 wird Takt für Takt lauter, Probe 3 wiederholt Phrasen leiser.', 'Probe 1 crescendo, Probe 2 plötzlich, Probe 3 stufenweise.'],
+        wissen: { t: 'Terrassendynamik und Crescendo', a: 'Laut und Leise im Wandel', m: 'Im Barock wechselt die Lautstärke meist stufenweise: <b>Terrassendynamik</b>. Das Orchester in Mannheim unter Johann Stamitz wurde um 1750 berühmt für sein <b>Crescendo</b> des ganzen Orchesters.', b: 'Probe 2 ist der Anfang aus dem langsamen Satz von Joseph Haydns Sinfonie Nr. 94, „mit dem Paukenschlag“. Sie wurde 1792 in London uraufgeführt. Probe 1 ist eine nachgebaute Walze.' },
+        key: { v: '1792', label: 'Zeitmarke: Haydns Paukenschlag in London' }, nope: 'Der Regler klemmt noch.',
+        paper: { decoys: ['plötzlich crescendo stufenweise', 'crescendo stufenweise plötzlich'] }
+      }
+    ],
+    tresor: {
+      id: 'T', title: 'Der Zeitkompass', place: 'Am Steuerpult',
+      story: 'Der Zeitkompass zeigt fünf Haltepunkte, von Barock bis Neue Musik. Damit die Maschine zurückfindet, braucht jeder Haltepunkt seine Klangprobe. Eure Zeitmarken 1750, 1792 und 1902 helfen bei der Orientierung.',
+      task: 'Hört die fünf Proben. Legt sie in der richtigen Reihenfolge auf den Zeitstrahl, von der ältesten zur jüngsten. Begründet jede Entscheidung mit einem Merkmal, das ihr hört.',
+      mech: { type: 'order', items: [{ id: 'A', t: 'Probe A', clip: 'tA' }, { id: 'B', t: 'Probe B', clip: 'tB' }, { id: 'C', t: 'Probe C', clip: 'tC' }, { id: 'D', t: 'Probe D', clip: 'tD' }, { id: 'E', t: 'Probe E', clip: 'tE' }], slots: ['Barock (1600–1750)', 'Klassik (1730–1830)', 'Romantik (1830–1900)', 'Impressionismus (1890–1920)', 'Neue Musik (ab 1919)'], ok: ['C', 'E', 'A', 'D', 'B'] },
+      hints: ['Beginnt mit den Rändern: Wo spielt ein Cembalo im Dreiertakt? Wo fehlt der Grundton ganz?', 'Die Ganztonleiter klingt schwebend. Klassik: kurze, klare Phrasen. Romantik: Eine Flöte malt eine Morgenstimmung.', 'C, E, A, D, B: Menuett, Mozart, Grieg, Ganztonleiter, Zwölftonreihe.'],
+      wissen: { t: 'Epoche', a: 'eine Ordnungshilfe mit fließenden Grenzen', m: 'Eine <b>Epoche</b> fasst Musik einer Zeit mit gemeinsamen Merkmalen zusammen. Ihre Grenzen sind fließend: Neue Stile beginnen, während die alten weiterleben.', b: 'Das Menuett stammt aus dem Notenbüchlein für Anna Magdalena Bach von 1725, Mozarts „Eine kleine Nachtmusik“ von 1787, Griegs „Morgenstimmung“ aus der Musik zu „Peer Gynt“ (1876). Die Proben B und D sind im Stil nachgebaut.' },
+      win: 'Der Zeitkompass leuchtet!', after: 'Neben dem Steuerpult liegt die Zeitstrahl-Karte des Archivs. Sie hat Lücken. Füllt sie aus. Danach probt ihr selbst ein Stück über einem barocken Bass.', paper: { decoys: ['C-A-E-D-B', 'E-C-A-B-D'] }
+    },
+    probe: {
+      title: 'Kanon über einem Ostinato', clip: 'probe', clipLabel: 'Bass und Akkorde starten', clip2: 'probeK', clip2Label: 'So klingt der Kanon',
+      text: 'Ihr spielt einen Kanon über Pachelbels Bass. Der Bass wiederholt acht Töne, jeder dauert zwei Schläge. Die Begleitung zählt vier Schläge ein und spielt viermal den Bass. Die erste Melodiegruppe beginnt in der zweiten Runde, die zweite Gruppe zwei Takte später mit derselben Melodie.',
+      classText: 'Vier Gruppen: Bass, Akkorde, Melodie 1 und Melodie 2. Die Lehrkraft gibt die Einsätze. In der letzten Runde spielen alle leise und enden gemeinsam auf C-Dur.',
+      parts: [
+        { name: 'Bass', what: 'Bassstäbe, Keyboard oder Cello: c g a e f c f g, jeder Ton zwei Schläge, immer wieder.' },
+        { name: 'Akkorde', what: 'Gitarre, Ukulele oder Keyboard: C G a e F C F G, zu jedem Basston ein Akkord.' },
+        { name: 'Melodie 1', what: 'Glockenspiel, Boomwhackers oder Flöte: e d c h a g a h, jeder Ton zwei Schläge, ab der zweiten Runde.', media: { type: 'staff', clip: 'mel', track: 0, play: false, opts: { S: 9, names: true, meter: [4, 4] } } },
+        { name: 'Melodie 2', what: 'Dieselbe Melodie, zwei Takte später als Melodie 1. So entsteht der Kanon.' }
+      ],
+      check: ['Der Bass blieb über alle Runden gleichmäßig.', 'Die Melodiegruppen sind nacheinander eingesetzt.', 'Melodie und Akkorde haben zusammengepasst.', 'Wir haben gemeinsam auf C geendet.']
+    },
+    merk: {
+      title: 'Zeitstrahl-Karte: Merkmale der Epochen',
+      text: 'Im Barock bilden Bass und Akkorde den __ . Melodien werden aus kurzen Motiven __ , und laut und leise wechseln stufenweise als __ . In der Klassik besteht eine Melodie oft aus Vordersatz und Nachsatz, zusammen eine __ . Das Orchester in Mannheim wurde für sein __ berühmt. Händels „Messias“ ist ein __ , Beethovens Fünfte eine __ . Um 1900 entsteht mit dem __ eine frühe Form der Popularmusik.',
+      gaps: ['Generalbass', 'fortgesponnen', 'Terrassendynamik', 'Periode', 'Crescendo', 'Oratorium', 'Sinfonie', 'Ragtime'], extra: ['Madrigal', 'Ostinato', 'Reprise']
+    },
+    profi: {
+      title: 'Komponiert eine klassische Periode', steps: 16, dur: 'q', meter: [4, 4], group: 4, pitches: [72, 71, 69, 67, 65, 64, 62, 60], inst: 'piano', seal: 'PERIODEN-PROFI',
+      task: 'Erfindet eine Melodie in C-Dur, vier Takte lang, als Periode. Takt 1 und 2 sind der Vordersatz, Takt 3 und 4 der Nachsatz. Jede Spalte ist eine Viertel, eine leere Spalte verlängert den Ton davor. Beim Anhören spielt die App einen Alberti-Bass dazu, wie bei Mozart.',
+      rules: [
+        { t: 'Mindestens acht Töne', f: n => n.length >= 8 },
+        { t: 'Der Vordersatz endet offen auf G, H oder D (Halbschluss).', f: (n, all) => { const v = all.slice(0, 8).filter(x => x != null); return v.length > 0 && [7, 11, 2].includes(v[v.length - 1] % 12); } },
+        { t: 'Der Nachsatz beginnt wie der Vordersatz: Die ersten beiden Spalten von Takt 1 und Takt 3 sind gleich.', f: (n, all) => all[0] != null && all[0] === all[8] && all[1] === all[9] },
+        { t: 'Der Nachsatz schließt auf C (Ganzschluss).', f: (n, all) => { const v = all.slice(8).filter(x => x != null); return v.length > 0 && v[v.length - 1] % 12 === 0; } }
+      ],
+      clip: sq => ({ bpm: 96, tracks: [{ inst: 'piano', seq: sq, vol: 0.46 }, { inst: 'piano', s: [ALB.C, ALB.G, ALB.C, 'B2:e G3:e D3:e G3:e C3+E3+G3:h'].join(' '), vol: 0.22 }] })
+    },
+    team: 'Woran habt ihr euch in eurer Gruppe orientiert, wenn ihr euch bei einer Einordnung nicht einig wart?',
+    debrief: [
+      { q: 'Welches Merkmal hat euch beim Einordnen am sichersten geholfen, und welches hat euch in die Irre geführt?', eh: 'Sicher helfen deutliche Merkmale wie Cembalo und Generalbass (Barock), Ganztonleiter (Impressionismus) oder das Fehlen eines Grundtons (Neue Musik). Unsicher sind Merkmale, die über Epochengrenzen hinweg vorkommen, etwa Periodik auch in Romantik und Popularmusik oder Crescendo auch in der Romantik. Gute Antworten nennen ein Beispiel aus dem Spiel.' },
+      { q: 'Warum ist es problematisch, ein Stück nur nach seinem Entstehungsjahr einer Epoche zuzuordnen?', eh: 'Die Grenzen sind fließend und später gezogen. Komponisten verschiedener Stile lebten gleichzeitig (Bach und Haydn, Brahms und Debussy), und manche schrieben bewusst in älteren Stilen. Die Einordnung braucht kompositionstechnische Merkmale. Die Jahreszahl allein reicht als Begründung nicht aus.' },
+      { q: 'Wie verändert sich die Rolle des Basses vom Barock bis zum Ragtime?', eh: 'Im Barock ist der Bass als Generalbass das Fundament, oft auch als Ostinato. In der Klassik tritt er hinter die Melodie zurück, etwa als Alberti-Bass oder einfache Harmoniestütze. Im Ragtime spielt die linke Hand gleichmäßig Bass und Nachschlag und trägt den Puls, gegen den die rechte Hand synkopiert.' }
+    ],
+    lpRefs: ['o-gesch', 'o-form', 'o-praxis'],
+    teacher: {
+      ziel: { haupt: 'Die Schüler:innen können fünf Hörbeispiele vom Barock bis zur Neuen Musik anhand kompositionstechnischer Merkmale auf einem Zeitstrahl einordnen, sodass sie jede Einordnung mit mindestens einem hörbaren Merkmal (Bass, Melodiebau, Dynamik, Besetzung oder Tonvorrat) begründen.', teil: ['Fortspinnung, Periode und weit gespannten Melodiebogen hörend unterscheiden und einer Epoche zuordnen (Weg A)', 'Gattungen an Besetzung und Satzweise erkennen und musikgeschichtlich einordnen (Weg B)', 'Terrassendynamik, Crescendo und Überraschungseffekt hörend unterscheiden und als Merkmale von Barock und Klassik erklären (Weg C)'] },
+      plan: { szene: 'Eine Zeitmaschine im Musikarchiv hat ihre Zeitanzeige verloren und spielt nur noch Klangproben.', instr: 'Bassstäbe, Keyboard oder Cello, Gitarre oder Ukulele, Stabspiele oder Boomwhackers', wege: ['drei Melodien ihrem Bauplan zuordnen', 'vier Ausschnitte ihrer Gattung zuordnen', 'drei Arten der Dynamik erkennen'], tresor: 'fünf Hörproben auf dem Zeitstrahl ordnen', probe: 'Kanon über Pachelbels Bass mit vier Gruppen', beleg: 'die Hörproben im Original vergleichen, Merkmale je Epoche an der Tafel sammeln und begründen', klasse: 'Bass, Akkorde und zwei Melodiegruppen im Kanon, die Lehrkraft gibt die Einsätze' },
+      sache: 'Der Lehrplan 2012 verlangt für die Qualifikationsphase, Musikstücke anhand kompositionstechnischer Merkmale zeitlich und stilistisch begründet einzuordnen. Epochenbegriffe sind nachträgliche Ordnungen. Ihre Grenzen werden je nach Darstellung verschieden gezogen, die Jahreszahlen im Abenteuer folgen dem Arbeitsblatt „Epochenüberblick“ und überlappen bewusst. Das Abenteuer setzt auf Merkmale, die man hören kann: den Generalbass und das Ostinato des Barock, die Fortspinnung barocker und die Periodik klassischer Melodien, den weiten Bogen romantischer Themen, die Terrassendynamik des Barock gegenüber dem Orchestercrescendo, das ab etwa 1750 mit dem Mannheimer Orchester unter Johann Stamitz verbunden wird, und Haydns Überraschungseffekt in der Sinfonie Nr. 94 (London 1792). Gattungen ergänzen den Blick: Concerto grosso (Corelli, Druck 1714), Oratorium (Händel, „Messias“, 1742), Sinfonie (Beethoven, Nr. 5, 1808) und Ragtime (Joplin, 1902) als frühe Popularmusik. Ganztonleiter und Zwölftonreihe stehen im Tresor für die Zeit um 1900 und danach.',
+      reduktion: ['<b>Fünf Stationen:</b> Mittelalter und Renaissance fehlen. Das Madrigal erscheint nur als Ablenker im Gattungsarchiv.', '<b>Merkmale statt Namen:</b> Komponisten und Werke nennt das Programmheft. Geprüft wird, was man hören kann.', '<b>Bearbeitete Notentexte:</b> Die Werkausschnitte sind vereinfacht und teils nach C-Dur transponiert. Walze, Ganztonprobe und Zwölftonreihe sind eigene Beispiele im Stil der Zeit.', '<b>Eine Klangfarbe für viele Instrumente:</b> Die Klangsynthese unterscheidet Cembalo, Klavier, Streicher und Chor, aber nicht so fein wie Aufnahmen. Für die Sicherung lohnen Originalaufnahmen, die sich unter „Anpassen“ eintragen lassen.'],
+      voraus: ['Die Lerngruppe kennt Grundbegriffe der Dynamik und der Besetzung und kann Melodieabschnitte hörend gliedern.', 'Die Begriffe Motiv, Phrase, Halbschluss und Ganzschluss wurden eingeführt.', 'Ein erster Überblick über die Epochen, etwa mit dem Arbeitsblatt „Epochenüberblick“, liegt vor oder folgt direkt danach.'],
+      stolper: [['Jahreszahlen werden als feste Grenzen gelesen', 'Die Lerngruppe hält 1750 oder 1830 für ein Datum, an dem alles umschlägt. Lassen Sie mit dem Programmheft Überschneidungen suchen, etwa Bach und Haydn oder Brahms und Debussy.'], ['Jede Wiederholung gilt als Periode', 'Auch barocke Melodien wiederholen Motive. Entscheidend ist der Schluss: Endet der erste Teil offen und der zweite auf dem Grundton? Lassen Sie die Schlüsse mitsingen.'], ['Die Gattung wird am Klang des Synthesizers geraten', 'Chor und Orchester sind in der Klangsynthese nur angedeutet. Fragen Sie nach den Kriterien auf den Karten: Wer musiziert, gibt es ein Cembalo, gibt es Instrumente zum Chor?']],
+      davor: 'Die Lerngruppe hat einzelne Werke aus Barock, Klassik und Romantik analysiert und einen ersten Überblick über die Epochen erhalten.',
+      danach: 'Die Lerngruppe ordnet unbekannte Hörbeispiele schriftlich ein und begründet mit Merkmalen, etwa als Übung für Abituraufgaben zur Werkeinordnung. Ein Ausblick führt zu Jazz, Rock und Pop als Fortsetzung der Popularmusik.',
+      quellen: ['Programmheft der Lernenden: Angaben zu Epochen, Gattungen und Uraufführungen nach den Quellen im Heft (Lehrkraft-Bereich, Druck „Programmheft“).', 'Lehrplan für den Erwerb der allgemeinen Hochschulreife, Musik, Thüringen 2012, Abschnitt 4.2 (Musikgeschichte und Einordnung).', 'Lindner (2011): Musikgeschichte im Überblick. In: mip-Journal 32, Helbling (Vorname nicht geprüft) (Melodiebau und Gattungen je Epoche als Anregung).', 'Encyclopaedia Britannica, „Mannheim school“ (abgerufen am 10.12.2026); Wikipedia, „Mannheim school“ (abgerufen am 10.12.2026): Orchestercrescendo als Kennzeichen der Mannheimer Schule.'],
+      urkunde: 'Melodiebau, Gattung und Dynamik hören · Musik vom Barock bis zur Neuen Musik einordnen · eine Periode komponieren',
+      prep: ['App auf den Tablets öffnen oder das Druckpaket vorbereiten', 'Fünf Karten für den Zeitstrahl im Raum (1600, 1750, 1830, 1900, heute) vorbereiten', 'Instrumente für den Kanon bereitlegen: Bass, Akkorde, Stabspiele', 'Originalaufnahmen der Tresorproben für die Auswertung heraussuchen', 'Tafelansicht am Beamer öffnen'],
+      material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Lautsprecher oder Kopfhörer je Gruppe', 'Zeitstrahl-Karte in der App oder als Kopie', 'Programmheft als Lesetext'],
+      hints: ['Weg C lebt von Lautstärkeunterschieden. Prüfen Sie vorher, ob die Lautsprecher die leisen Stellen hörbar wiedergeben.', 'Für das erhöhte Anforderungsniveau lässt sich der Profi-Auftrag erweitern: Die Periode wird ausnotiert und harmonisch begründet.', 'Popularmusik nach 1950 fehlt im Tresor. Ein sechster Haltepunkt mit einem Song der Lerngruppe eignet sich als Erweiterung in der Auswertung.']
+    }
+  });
+})();
+
 /* ============ Eigene Fassungen und eigene Abenteuer: Daten, Speicher, Datei ============
    Eintrag e: { id, kind: 'fassung' | 'eigen', base?, created, updated, ov: {Pfad: Wert}, off: ['B'], rec: {clipId: recKey}, data? }
    Fassung = eingebautes Abenteuer mit Änderungen, das Original bleibt unverändert.
