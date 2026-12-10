@@ -1288,7 +1288,7 @@ body.besauf #toast{z-index:40}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 35</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 36</span><span class="luecke"></span>
   <button type="button" id="b-saetze">Sätze</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -6622,6 +6622,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (song) {
       if (kern.some(function (tl) { return strophe.test(tl.name); }) && kern.some(function (tl) { return refrain.test(tl.name); }))
         form = { name: "Songform mit Strophe und Refrain", text: "Die Strophen erzählen weiter, der Refrain kehrt mit gleichem Text und gleicher Musik wieder." };
+      // seit Beta 36 (Songform im Form’o’mat für Klasse 7/8): Hat der Song eine Bridge, nennt das Formbild sie mit
+      if (form.name && kern.some(function (tl) { return /bridge/i.test(tl.name); }))
+        form = { name: "Songform mit Strophe, Refrain und Bridge", text: form.text + " Die Bridge bringt einmal etwas Neues, oft vor dem letzten Refrain." };
     }
     else if (kern.length === 2 && (perioden.length === 1 || (seq[0] === "vordersatz" && seq[1] === "nachsatz"))) form = { name: "Periode", text: PERIODE };
     else if (rondo) {
@@ -13257,7 +13260,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* Satzbaukasten · Begleitsätze zu Songs, zweite Folge (Beta 34, Ulis Wunsch vom 09.12.2026): zehn Popsongs und fünf Chansons.
+/* Satzbaukasten · Begleitsätze zu Songs, zweite Folge (Beta 34, Ulis Wunsch vom 09.12.2026): zehn Popsongs und fünf Chansons,
+   seit Beta 36 dazu ein Weihnachtslied (Ulis Wunsch vom 10.12.2026).
    Sie enthalten nur Akkordfolge, Formteile, Ablauf und Tempo. Melodien, Liedtexte und fremde Stimmen stehen hier nicht.
    Die Begleitung baut der Assistent neu. Akkorde und Form nach Akkordblättern, Quellen und offene Punkte stehen in QUELLEN_NOTIZEN.md.
    Diese Datei fehlt in der öffentlichen Fassung, in der Fassung für den BMU und in der Fassung für den Verlag. */
@@ -13402,6 +13406,18 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       { zz: 4, art: 3, chrom: true });
   }
 
+  /* ---------------------------------------------------------------- Weihnachtslied (Beta 36) */
+  // Ulis Wunsch vom 10.12.2026 mit seinem Notenblatt. Melodie (Hans Sandig, gest. 1989) und Text (Erika Engel-Wojahn, gest. 2004) sind geschützt,
+  // deshalb nur Akkorde und Form. Takt 1 bis 8 Strophe, Takt 9 bis 14 Refrain, drei Strophen. Das Vorspiel nimmt die letzten vier Takte des Refrains.
+  function lichter() {
+    return songAusTeilen({ titel: "Begleitsatz zu „Sind die Lichter angezündet“", unter: "Akkordfolge und Ablauf des Weihnachtslieds von Hans Sandig (Musik) und Erika Engel-Wojahn (Text), in C-Dur", tempo: 72,
+      folge: "Vorspiel, Strophe 1, Refrain 1, Strophe 2, Refrain 2, Strophe 3, Refrain 3",
+      hinweis: "Nur Begleitung, die Klasse singt dazu. Strophe mit acht Takten, Refrain mit sechs, drei Strophen. Das Vorspiel nimmt die letzten vier Takte des Refrains. Für E-Dur im Refrain braucht die Begleitung ein Gis aus dem Ergänzungsset. Tempo in punktierten Vierteln, ein Vorschlag." },
+      [{ name: "Vorspiel", folge: "F C | Dm7 C | Dm7 G7 | C", stufe: 1, ohne: [2] }, { name: "Strophe", folge: "C | G7 | Am | G7 | C | F C | F C | C G", stufe: 1 },
+       { name: "Refrain", folge: "Am G | C E | F C | Dm7 C | Dm7 G7 | C", stufe: 2 }],
+      { zz: 6, art: 3, chrom: true });
+  }
+
   [
     { name: "Begleitsatz zu „Let It Be“", text: "Strophe, Refrain und Solo, zwei Akkorde je Takt, das Grundset reicht", bau: letItBe, lp: ["popsong78", "kadenz78"] },
     { name: "Begleitsatz zu „Three Little Birds“", text: "Reggae mit drei Akkorden, Akkorde auf dem Nachschlag", bau: threeLittleBirds, lp: ["popsong78", "rhythmen78"] },
@@ -13417,7 +13433,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     { name: "Begleitsatz zu „Je veux“", text: "Chanson mit Swing, Strophe und Refrain in a-Moll, ein Gis", bau: jeVeux, lp: ["lieder78", "popsong78"] },
     { name: "Begleitsatz zu „On écrit sur les murs“", text: "Chanson in a-Moll, Strophe und Refrain mit acht Takten", bau: onEcrit, lp: ["lieder78", "popsong78"] },
     { name: "Begleitsatz zu „Tous les garçons et les filles“", text: "Chanson im 6/8-Takt, vier Akkorde, das Grundset reicht", bau: tousLesGarcons, lp: ["lieder78", "kadenz78"] },
-    { name: "Begleitsatz zu „La vie en rose“", text: "Refrain des Chansons mit Cmaj7, C6, C7 und f-Moll", bau: vieEnRose, lp: ["lieder78", "harmonie78"] }
+    { name: "Begleitsatz zu „La vie en rose“", text: "Refrain des Chansons mit Cmaj7, C6, C7 und f-Moll", bau: vieEnRose, lp: ["lieder78", "harmonie78"] },
+    { name: "Begleitsatz zu „Sind die Lichter angezündet“", text: "Weihnachtslied im 6/8-Takt, Strophe und Refrain, ein Gis", bau: lichter, lp: ["lieder56", "taktart56"] }
   ].forEach(function (b) {
     var bau = b.bau;                                                       // wie in der ersten Folge: Songs ohne eigene Rhythmusstimmen bekommen den Groove ihres Stils
     b.bau = function () { var s = bau(); return s.stimmen.some(function (st) { return st.art === "r"; }) ? s : mitGroove(s); };
@@ -13425,7 +13442,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   });
   SB.STILE.Pop.push(["Chanson", "Chanson"]);
   Object.assign(SB.GROOVE_TITEL, { "Begleitsatz zu „Three Little Birds“": "halbtempo", "Begleitsatz zu „Take Me Home, Country Roads“": "folk",
-    "Begleitsatz zu „Les Champs-Élysées“": "soul", "Begleitsatz zu „Hit the Road Jack“": "soul" });
+    "Begleitsatz zu „Les Champs-Élysées“": "soul", "Begleitsatz zu „Hit the Road Jack“": "soul", "Begleitsatz zu „Sind die Lichter angezündet“": "ballade" });
   SB._bsp.ordne({
     "Begleitsatz zu „Let It Be“": [2, "Pop Song Ballade Oldie"], "Begleitsatz zu „Three Little Birds“": [1, "Pop Song Oldie"],
     "Begleitsatz zu „Take Me Home, Country Roads“": [2, "Pop Song Folk Oldie"], "Begleitsatz zu „What’s Up“": [1, "Pop Song Rock"],
@@ -13434,7 +13451,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     "Begleitsatz zu „Hit the Road Jack“": [2, "Pop Song Soul Oldie"],
     "Begleitsatz zu „Les Champs-Élysées“": [3, "Pop Song Chanson Oldie"], "Begleitsatz zu „Je veux“": [2, "Pop Song Chanson"],
     "Begleitsatz zu „On écrit sur les murs“": [2, "Pop Song Chanson"], "Begleitsatz zu „Tous les garçons et les filles“": [1, "Pop Song Chanson Ballade Oldie"],
-    "Begleitsatz zu „La vie en rose“": [3, "Pop Song Chanson Ballade Oldie"]
+    "Begleitsatz zu „La vie en rose“": [3, "Pop Song Chanson Ballade Oldie"], "Begleitsatz zu „Sind die Lichter angezündet“": [2, "Lied Weihnachten"]
   });
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -13455,6 +13472,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
      mitlegen  ein Stück Teil für Teil hören und den Bauplan mitlegen (nur beim Üben)
      legen     eine Form aus Bausteinen legen und anhören (nur beim Üben)
      kadenz    vier Akkorde legen, die mit einem bestimmten Schluss enden (nur beim Üben)
+     teil      ein Song mit nummerierten Teilen: Intro, Strophe, Refrain, Bridge oder Coda (seit Form’o’mat Beta 2)
+   Seit Form’o’mat Beta 2 (Uli am 10.12.2026: „ja, unbedingt, mache das“) steht die Songform schon in Klasse 7/8, mit zwei eigenen Songs aus
+   Intro, Strophe, Refrain, Bridge und Coda.
    Stufen: 1 Klasse 5/6, 2 Klasse 7/8, 3 Klasse 9/10, 4 Fachseminar. Jede Aufgabe hat eine feste Kennung (etwa „schluss2.od.1“), aus der sie sich
    wieder bauen lässt: für Links, QR-Codes auf dem Arbeitsblatt und die Hörstation. */
 (function (root) {
@@ -13485,7 +13505,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     td: "Charpentier: Prélude aus dem Te Deum", dv: "Dvořák: Largo aus der 9. Sinfonie", jb: "Jingle Bells", ag: "Amazing Grace", mo: "Der Mond ist aufgegangen",
     je: "Joplin: The Entertainer", fe: "Beethoven: Für Elise", us: "Jetzt fahrn wir übern See", ga: "Guten Abend, gut Nacht", gf: "Die Gedanken sind frei",
     ik: "Ihr Kinderlein, kommet", ds: "Drunken Sailor", hj: "Haul Away Joe", up: "Un poquito cantas", hv: "Hamborger Veermaster", ko: "Korobeiniki",
-    r1: "Rondo aus Formbausteinen", r2: "Kettenrondo aus Formbausteinen", r3: "Bogenrondo aus Formbausteinen", fb: "Formbausteine"
+    r1: "Rondo aus Formbausteinen", r2: "Kettenrondo aus Formbausteinen", r3: "Bogenrondo aus Formbausteinen", fb: "Formbausteine",
+    sf: "Song mit Bridge in C-Dur", sg: "Song mit Bridge in a-Moll"
   };
   // Stücke, die nur der Form’o’mat kennt: Formbausteine und drei Rondos daraus. Die Melodie ist für den Form’o’mat geschrieben.
   function formbausteine() {
@@ -13501,9 +13522,54 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     s.ablauf = "Vier Teile zu je vier Takten. A schließt mit einem Ganzschluss, B, C und D enden offen auf der Dominante. Endet eine Form nicht mit A, folgt der Schlusstakt.";
     return s;
   }
+  // Zwei Songs für die Songform (Beta 2). Melodie und Akkorde sind für den Form’o’mat geschrieben. Woran man die Teile ohne Text erkennt:
+  // Die Strophe liegt tief und erzählt in kurzen Tönen, der Refrain liegt höher, hat eine Melodie zum Merken (Hook) und die vollste Begleitung,
+  // die Bridge kommt einmal mit neuen Akkorden und einer anderen Bewegung, Intro und Coda rahmen den Song.
+  function songAus(kopf, teile, melodie) {
+    var r = SB.baueSong(teile.map(function (t) { return { name: t.name, text: t.folge, stufe: t.stufe, ohne: t.ohne }; }), { zz: 4, art: 3, kappen: true, chrom: !!kopf.chrom });
+    var s = SB.neuerSatz({ titel: kopf.titel, unter: kopf.unter, zz: 4, takte: r.akk.length, tempo: kopf.tempo, stimmen: 0 });
+    s.stimmen.push(SB.stimmeAusKurz(s, "Melodie", "m", melodie));
+    r.stimmen.forEach(function (st) { s.stimmen.push(st); });
+    s.akk = r.akk; s.teil = r.teil; s.be = r.be; s.folge = kopf.folge; s.ablauf = kopf.ablauf;
+    return s;
+  }
+  var STILL = ". . . . . . . .", HOOK = "A . C' C' . C' D' .";
+  function songC() {                                                       // C-Dur: Intro, Strophe, Refrain, Strophe, Refrain, Bridge, Refrain, Coda
+    return songAus({ titel: "Song mit Bridge in C-Dur", unter: "Intro, Strophe, Refrain, Bridge und Coda, für den Form’o’mat geschrieben", tempo: 112,
+      folge: "Intro, Strophe 1, Refrain 1, Strophe 2, Refrain 2, Bridge, Refrain 3, Coda",
+      ablauf: "Das Intro spielt die Akkorde der Strophe ohne Melodie. Die Strophe liegt tief und endet offen auf G. Der Refrain beginnt auf F, liegt höher, wiederholt seinen Anfang und schließt auf C. Die Bridge kommt einmal: Moll-Akkorde, lange Töne, Ende auf G7. Die Coda nimmt den Anfang des Refrains und hält den Schlusston." },
+      [{ name: "Intro", folge: "C | Am | F | G", stufe: 1, ohne: [2] }, { name: "Strophe", folge: "C | Am | F | G | C | Am | F | G", stufe: 1 },
+       { name: "Refrain", folge: "F | G | C | Am | F | G | C | C", stufe: 3 }, { name: "Bridge", folge: "Am | Am | Em | Em | F | F | G | G7", stufe: 2 },
+       { name: "Coda", folge: "F | G | C | C", stufe: 1 }],
+      [STILL, STILL, STILL, STILL,                                                                                  // Intro
+       "E . E . E . D C", "E . . . C . . .", "F . F . F . E D", "D . . . . . . .",                                 // Strophe
+       "E . E . G . E C", "A, . C . E . . .", "F . A . G . F .", "D . . . H, . . .",
+       HOOK, "D' . . H . . G .", "G . C' C' . C' E' .", "D' . . C' . . . .",                                       // Refrain
+       HOOK, "D' . . H . . D' .", "C' . . . . . . .", STILL,
+       "C' . . . . . . .", "H . . . A . . .", "G . . . . . . .", "E . . . G . . .",                               // Bridge
+       "A . . . . . . .", "C' . . . A . . .", "H . . . . . . .", "D' . . . H . . .",
+       HOOK, "D' . . H . . . .", "C' . . . . . . .", STILL]);                                                       // Coda
+  }
+  function songAm() {                                                      // a-Moll, kürzer: Intro, Strophe, Refrain, Bridge, Refrain, Coda
+    var hook = "A . . A C' . . .";
+    return songAus({ titel: "Song mit Bridge in a-Moll", unter: "Intro, Strophe, Refrain, Bridge und Coda, für den Form’o’mat geschrieben", tempo: 100, chrom: true,
+      folge: "Intro, Strophe, Refrain 1, Bridge, Refrain 2, Coda",
+      ablauf: "Das Intro spielt vier Akkorde ohne Melodie. Die Strophe liegt tief und endet offen auf E-Dur. Der Refrain liegt höher und beginnt zweimal mit derselben Wendung. Die Bridge ruft in kurzen, gleichen Tönen über d-Moll und a-Moll und endet auf E-Dur. Die Coda nimmt den Anfang des Refrains. E-Dur braucht ein Gis." },
+      [{ name: "Intro", folge: "Am | F | C | G", stufe: 1, ohne: [2] }, { name: "Strophe", folge: "Am | F | C | G | Am | F | Dm | E", stufe: 1 },
+       { name: "Refrain", folge: "F | G | C | Am | F | G | E | Am", stufe: 3 }, { name: "Bridge", folge: "Dm | Dm | Am | Am | Dm | Dm | E | E", stufe: 2 },
+       { name: "Coda", folge: "F | G | Am | Am", stufe: 1 }],
+      [STILL, STILL, STILL, STILL,                                                                                  // Intro
+       "A, . C . C . H, A,", "C . . . A, . . .", "E . E . D . C .", "D . . . . . . .",                             // Strophe
+       "A, . C . E . D C", "C . . . A, . . .", "D . F . E . D .", "H, . . . Gis, . . .",
+       hook, "H . . A G . . .", "G . . E G . . .", "A . . . . . . .",                                              // Refrain
+       hook, "H . . C' D' . . .", "H . . . Gis . . .", "A . . . . . . .",
+       "D' . D' . D' . C' .", "A . . . . . . .", "C' . C' . C' . H .", "A . . . . . . .",                          // Bridge
+       "D' . D' . E' . D' .", "A . . . . . . .", "H . . . . . . .", "Gis . . . H . . .",
+       hook, "H . . A G . . .", "A . . . . . . .", STILL]);                                                         // Coda
+  }
   function rondoAus(titel, folge) { return function () { var s = formbausteine(); s.titel = titel; s.unter = "Aus den Formbausteinen des Form’o’mat"; s.folge = folge; return s; }; }
   var EIGENE = { fb: formbausteine, r1: rondoAus("Rondo aus Formbausteinen", "A, B, A, C, A"), r2: rondoAus("Kettenrondo aus Formbausteinen", "A, B, A, C, A, D, A"),
-    r3: rondoAus("Bogenrondo aus Formbausteinen", "A, B, A, C, A, B, A") };
+    r3: rondoAus("Bogenrondo aus Formbausteinen", "A, B, A, C, A, B, A"), sf: songC, sg: songAm };
   var ANDERS = { pu: { folge: "A, B, A, C, A", unter: "ohne die Wiederholungen der Teile" } };   // fürs Hören kürzer als im Satzbaukasten
   var gebaut = {};
   FQ.satz = function (key) {
@@ -13529,7 +13595,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         takte: tl.takte + (vor ? vor.takte : 0), schluss: tl.schluss, rolle: tl.rolle, farbe: tl.farbe, rahmen: tl.rahmen });
       vor = null;
     });
-    out.forEach(function (b) { b.buchstabe = "ABCDEFGH".charAt(klassen.indexOf(b.klasse)) + (b.variante ? PRIM : ""); });
+    // Rahmenteile (Intro, Coda, Schluss) tragen ihren Namen statt eines Buchstabens, die Buchstaben zählen nur die Kernteile (seit Beta 2)
+    var kern = klassen.filter(function (k) { return out.some(function (b) { return b.klasse === k && !b.rahmen; }); });
+    out.forEach(function (b) { b.buchstabe = b.rahmen ? b.name.replace(/\s+\d+$/, "") : "ABCDEFGH".charAt(kern.indexOf(b.klasse)) + (b.variante ? PRIM : ""); });
     return { bloecke: out, form: f };
   };
   // Bauplan als Liste von Buchstaben; mitStrich: A′ bleibt A′, sonst A
@@ -13648,12 +13716,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   FQ.FORMEN = {
     ab: { name: "Zweiteilige Liedform", plan: "A B", text: "Zwei verschiedene Teile folgen aufeinander." },
     aba: { name: "Dreiteilige Liedform", plan: "A B A", text: "Nach einem anderen Teil kommt der Anfang wieder." },
-    aaba: { name: "Liedform A A B A", plan: "A A B A", text: "Der erste Teil erklingt zweimal, dann kommt ein neuer Teil, dann wieder der erste. In Jazz und Pop heißt diese Form auch Songform." },
+    aaba: { name: "Liedform A A B A", plan: "A A B A", text: "Der erste Teil erklingt zweimal, dann kommt ein neuer Teil, dann wieder der erste. Viele Jazzstandards sind so gebaut, den Teil B nennt man dort Bridge." },
     rondo: { name: "Rondo", plan: "A B A C A", text: "Der Refrain A kommt immer wieder. Dazwischen stehen verschiedene Teile, die Couplets." },
     kette: { name: "Kettenrondo", plan: "A B A C A D A", text: "Ein Rondo, in dem jedes Couplet neu ist." },
     bogen: { name: "Bogenrondo", plan: "A B A C A B A", text: "Ein Rondo, in dem das erste Couplet am Ende wiederkommt. Die Form ist um die Mitte gespiegelt." },
     barform: { name: "Barform", plan: "A A B", text: "Zwei gleiche Teile, die Stollen, und ein anderer Schlussteil, der Abgesang." },
-    song: { name: "Strophenlied mit Refrain", plan: "Strophe Refrain", text: "Strophe und Refrain wechseln sich ab. Die Strophen haben dieselbe Melodie mit neuem Text, der Refrain kehrt mit gleichem Text wieder." }
+    song: { name: "Strophenlied mit Refrain", plan: "Strophe Refrain", text: "Strophe und Refrain wechseln sich ab. Die Strophen haben dieselbe Melodie mit neuem Text, der Refrain kehrt mit gleichem Text wieder." },
+    pop: { name: "Songform mit Bridge", plan: "Intro Strophe Refrain Strophe Refrain Bridge Refrain Coda", text: "Strophe und Refrain wechseln sich ab. Vor dem letzten Refrain kommt einmal ein neuer Teil, die Bridge. Intro und Coda rahmen den Song ein." }
   };
   // Prüft einen gelegten Bauplan gegen eine Form. Liefert { ok, normal, hinweis }.
   FQ.pruefeForm = function (plan, k) {
@@ -13682,7 +13751,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // gleich: [Stück, Block, Block]. Die Lösung liest FQ.vergleich, tests/test_formquiz.js prüft sie gegen die Liste ERWARTET dort.
   var PAARE = {
     1: [["ac", 0, 1], ["ac", 0, 2], ["su", 0, 2], ["su", 0, 1], ["av", 0, 2], ["av", 1, 2], ["kk", 0, 2], ["kk", 0, 1], ["mw", 0, 2], ["mw", 0, 1], ["wv", 1, 2], ["r1", 0, 1], ["r1", 1, 3]],
-    2: [["od", 0, 1], ["od", 1, 3], ["od", 0, 2], ["jb", 0, 1], ["ag", 0, 1], ["wa", 0, 2], ["km", 0, 2], ["mi", 0, 3], ["mi", 0, 1], ["mg", 0, 3], ["st", 0, 3], ["kg", 1, 2], ["ac", 0, 3], ["wv", 0, 3]]
+    2: [["od", 0, 1], ["od", 1, 3], ["od", 0, 2], ["jb", 0, 1], ["ag", 0, 1], ["wa", 0, 2], ["km", 0, 2], ["mi", 0, 3], ["mi", 0, 1], ["mg", 0, 3], ["st", 0, 3], ["kg", 1, 2], ["ac", 0, 3], ["wv", 0, 3],
+      ["sf", 1, 3], ["sf", 1, 2], ["sf", 4, 5], ["sg", 2, 4], ["sg", 1, 2]]
   };
   PAARE[3] = PAARE[2]; PAARE[4] = PAARE[2];
   // schluss2: [Stück, Block]; offen heißt Halbschluss, fertig heißt Ganzschluss mit dem Grundton oben
@@ -13693,11 +13763,20 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var PERIODEN = { leicht: ["jb", "ag", "od", "kf", "dv", "mz", "cc", "td", "mo", "je", "us"], schwer: ["kv", "fe", "ga"] };
   // form: Stücke je Form; die Stufe sagt, ab wann die Form zur Auswahl steht
   var FORMSTUECKE = { ab: ["lf", "en", "ho", "bu", "wg", "co"], aba: ["mw", "hk", "su", "kk", "av", "bb", "om", "bk", "ot"], rondo: ["r1", "pu"],
-    kette: ["r2"], bogen: ["r3"], barform: ["gf", "ik"], song: ["ds", "hj", "up", "hv"] };
-  var FORMWAHL = { 1: ["ab", "aba", "rondo"], 2: ["ab", "aba", "rondo"], 3: ["ab", "aba", "rondo", "barform", "song"], 4: ["ab", "aba", "rondo", "kette", "bogen", "barform", "song"] };
+    kette: ["r2"], bogen: ["r3"], barform: ["gf", "ik"], song: ["ds", "hj", "up", "hv"], pop: ["sf", "sg"] };
+  // seit Beta 2 Strophenlied und Songform schon in Klasse 7/8
+  var FORMWAHL = { 1: ["ab", "aba", "rondo"], 2: ["ab", "aba", "rondo", "song", "pop"], 3: ["ab", "aba", "rondo", "barform", "song", "pop"],
+    4: ["ab", "aba", "rondo", "kette", "bogen", "barform", "song", "pop"] };
+  // teil: Songs mit Intro, Strophe, Refrain, Bridge und Coda; gefragt wird nach jedem Teil
+  var TEILSTUECKE = ["sf", "sg"];
+  FQ.TEILE = { intro: { name: "Intro", text: "Das Intro eröffnet den Song. Hier spielt nur die Begleitung, die Melodie setzt erst mit der Strophe ein." },
+    strophe: { name: "Strophe", text: "Das ist eine Strophe. Sie liegt tiefer und klingt ruhiger als der Refrain. Ihre Musik kommt im Song mehrmals, in einem Lied jedes Mal mit neuem Text." },
+    refrain: { name: "Refrain", text: "Das ist der Refrain. Er liegt höher, klingt voller und hat die Melodie, die man sich merkt. Er kehrt immer gleich wieder." },
+    bridge: { name: "Bridge", text: "Das ist die Bridge. Sie kommt nur einmal, vor dem letzten Refrain. Sie bringt neue Akkorde und eine andere Melodie und führt zurück zum Refrain." },
+    coda: { name: "Coda", text: "Das ist die Coda. Sie beendet den Song, hier mit dem Anfang des Refrains und einem langen Schlusston." } };
   // bauplan und mitlegen: Stücke mit Buchstaben; ab Stufe 2 mit Strich (A′)
   var PLAENE = { 1: ["lf", "en", "bu", "fu", "ks", "mw", "su", "kk", "av", "ac", "wv", "kg", "r1", "ko"],
-    2: ["lf", "bu", "fu", "ks", "ad", "mw", "su", "av", "wa", "km", "ac", "wv", "mi", "mg", "st", "od", "kg", "r1", "ko"] };
+    2: ["lf", "bu", "fu", "ks", "ad", "mw", "su", "av", "wa", "km", "ac", "wv", "mi", "mg", "st", "od", "kg", "r1", "ko", "sf", "sg"] };
   PLAENE[3] = PLAENE[2].concat(["gf", "ik", "r2", "r3"]); PLAENE[4] = PLAENE[3];
   var PERIODE_VOLL = ["jb", "ag", "od", "kf", "dv", "mz", "cc", "td", "mo"];
   var LEGEN = { 1: ["ab", "aba", "rondo"], 2: ["ab", "aba", "aaba", "rondo"], 3: ["aaba", "barform", "rondo", "kette", "bogen"], 4: ["aaba", "barform", "kette", "bogen"] };
@@ -13707,6 +13786,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     schluss2: { name: "Offen oder fertig?", stufen: [1, 2], tafel: true, blatt: true },
     form: { name: "Welche Form?", stufen: [1, 2, 3, 4], tafel: true, blatt: true },
     bauplan: { name: "Welcher Bauplan?", stufen: [1, 2, 3, 4], tafel: true, blatt: true },
+    teil: { name: "Welcher Formteil?", stufen: [2, 3, 4], tafel: true, blatt: true },
     satz: { name: "Vordersatz oder Nachsatz?", stufen: [2, 3, 4], tafel: true, blatt: true },
     periode: { name: "Welches Ende passt?", stufen: [2, 3, 4], tafel: true, blatt: true },
     schluss4: { name: "Welcher Schluss?", stufen: [2, 3, 4], tafel: true, blatt: true },
@@ -13724,6 +13804,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (typ === "schluss2") SCHLUSS2.forEach(function (p) { out.push("schluss2." + p.join(".")); });
     else if (typ === "form") FORMWAHL[stufe].forEach(function (k) { (FORMSTUECKE[k] || []).forEach(function (st) { out.push("form." + st + "." + stufe); }); });
     else if (typ === "bauplan" || typ === "mitlegen") (PLAENE[stufe] || []).forEach(function (st) { out.push(typ + "." + st + "." + stufe); });
+    else if (typ === "teil") { if (stufe >= 2) TEILSTUECKE.forEach(function (st) { FQ.bloecke(FQ.satz(st)).bloecke.forEach(function (b, i) { out.push("teil." + st + "." + i); }); }); }
     else if (typ === "satz") PERIODEN.leicht.concat(stufe >= 3 ? PERIODEN.schwer : []).forEach(function (st) { out.push("satz." + st + ".0", "satz." + st + ".1"); });
     else if (typ === "periode") PERIODE_VOLL.forEach(function (st) { out.push("periode." + st); });
     else if (typ === "schluss4") Object.keys(TONARTEN).forEach(function (t) { (SCHLUSS4[stufe] || []).forEach(function (a) { out.push("schluss4." + t + "." + a + "." + stufe); }); });
@@ -13805,11 +13886,12 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (typ === "form") {
       s = FQ.satz(key); if (!s) return null;
       var stufe = +p[2], wahl = FORMWAHL[stufe] || FORMWAHL[1], richtig = Object.keys(FORMSTUECKE).filter(function (k) { return FORMSTUECKE[k].indexOf(key) >= 0; })[0];
-      var nah = { rondo: ["kette", "bogen"], kette: ["rondo"], bogen: ["rondo"] };   // A B A C A ist auch ein kurzes Kettenrondo: diese Paare stehen nie zusammen zur Wahl
+      // A B A C A ist auch ein kurzes Kettenrondo: diese Paare stehen nie zusammen zur Wahl. Ein Song mit Bridge hat auch Strophe und Refrain.
+      var nah = { rondo: ["kette", "bogen"], kette: ["rondo"], bogen: ["rondo"], pop: ["song"] };
       var andere = FQ.mische(wahl.filter(function (k) { return k !== richtig && (nah[richtig] || []).indexOf(k) < 0; }), r).slice(0, 3);
       a.stueck = key; a.frage = "Hör das ganze Stück. Welche Form hat es?";
       a.hoeren = [hoerStueck(key, "Ganzes Stück")];
-      a.optionen = FQ.mische([richtig].concat(andere), r).map(function (k) { return { k: k, text: FQ.FORMEN[k].name + (k === "song" ? "" : " (" + FQ.FORMEN[k].plan.replace(/ /g, "\u00a0") + ")") }; });
+      a.optionen = FQ.mische([richtig].concat(andere), r).map(function (k) { return { k: k, text: FQ.FORMEN[k].name + (k === "song" || k === "pop" ? "" : " (" + FQ.FORMEN[k].plan.replace(/ /g, "\u00a0") + ")") }; });
       a.verdeckt = true;
       a.richtig = richtig;
       info = FQ.bloecke(s);
@@ -13831,6 +13913,25 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       a.erklaerung = "Der Bauplan heißt " + richtigP + "." + (fname ? " Das ist die Form " + FQ.FORMEN[fname].name + "." : "") + (mit && richtigP.indexOf(PRIM) >= 0 ? " Der Strich zeigt einen Teil, der zurückkommt und dabei etwas verändert ist." : "");
       a.hilfen = ["Der erste Teil heißt immer A. Hör bei jedem weiteren Teil: Kenne ich ihn schon?", "Die Leiste zeigt jetzt, wo ein neuer Teil beginnt. Zähl die Teile und vergleiche sie mit A."];
       a.loesungBloecke = info.bloecke;
+    }
+    else if (typ === "teil") {
+      s = FQ.satz(key); if (!s || TEILSTUECKE.indexOf(key) < 0) return null;
+      var nr = +p[2], alleB = FQ.bloecke(s).bloecke, gefragt = alleB[nr];
+      if (!gefragt) return null;
+      var klasseT = gefragt.klasse, rT = FQ.TEILE[klasseT];
+      if (!rT) return null;
+      var nummernT = function (bb) {                                     // alle Teile mit Nummer, der gefragte mit Fragezeichen; nach dem Auflösen die Namen
+        return bb.map(function (x, k) { return { name: k === nr ? "Teil " + (k + 1) : String(k + 1), buchstabe: k === nr ? "?" : String(k + 1), start: x.start, takte: x.takte, farbe: 6, offen: true,
+          auf: { buchstabe: FQ.TEILE[x.klasse] ? FQ.TEILE[x.klasse].name : x.name, name: "", farbe: x.rahmen ? 6 : x.farbe } }; });
+      };
+      a.stueck = key; a.frage = "Hör den Song. Welcher Formteil ist Teil " + (nr + 1) + "?";
+      a.hoeren = [{ text: "Ganzer Song", satz: function () { return FQ.satz(key); }, bloecke: function () { return nummernT(FQ.bloecke(FQ.satz(key)).bloecke); } },
+        hoerBlock(key, nr, "Nur Teil " + (nr + 1))];
+      a.optionen = ["intro", "strophe", "refrain", "bridge", "coda"].map(function (k) { return { k: k, text: FQ.TEILE[k].name }; });
+      a.richtig = klasseT;
+      a.erklaerung = rT.text;
+      a.hilfen = ["Kommt dieser Teil im Song noch einmal vor? Die Bridge erklingt nur einmal, Intro und Coda stehen am Rand.", "Vergleiche Höhe und Fülle: Der Refrain liegt höher und klingt voller als die Strophe."];
+      a.loesungBloecke = alleB;
     }
     else if (typ === "satz") {
       s = FQ.satz(key); if (!s) return null;
