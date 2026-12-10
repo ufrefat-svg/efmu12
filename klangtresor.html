@@ -4007,6 +4007,8 @@ function anpFieldMap(b) { const m = {}; anpGroups(b).forEach(g => g.f.forEach(f 
 function anpOrig(b, f) { const v = getPath(b, f.k); if (f.kind === 'list') return (v || []).join(', '); return f.kind === 'h' ? toUT(v) : String(v == null ? '' : v); }
 
 /* ---------- Fassung ableiten ---------- */
+/* Beschriftung einer ersetzten Klangsynthese: ohne „nachgebaut“ und ohne Inhaltsangabe nach dem Doppelpunkt */
+function recLabel(l) { l = String(l || 'Hörbeispiel').replace(/\s*\(nachgebaut\)/g, ''); return (l.includes(':') ? l.split(':')[0] : l).trim() + ' · Aufnahme'; }
 function deriveAdv(e) {
   const b = BASE[e.base]; if (!b) return null;
   const a = cloneAdv(b), fm = anpFieldMap(b); a.id = e.id; a.custom = e; a.baseId = b.id;
@@ -4019,7 +4021,7 @@ function deriveAdv(e) {
   const n = (a.merk.text.match(/__/g) || []).length; if (n !== a.merk.gaps.length) { a.merk.text = b.merk.text; a.merk.gaps = b.merk.gaps.slice(); a.merkWarn = true; }
   (e.off || []).forEach(pid => { const p = a.paths.find(x => x.id === pid); if (p) p.off = true; });
   if (a.paths.every(p => p.off)) a.paths.forEach(p => { p.off = false; });
-  Object.keys(e.rec || {}).forEach(cid => { if (b.clips[cid] && e.rec[cid]) { const ct = (e.cut || {})[cid] || {}; a.clips[cid] = Object.assign({ rec: e.rec[cid], label: b.clips[cid].label, orig: b.clips[cid] }, cutOf(ct.from, ct.to)); a.clips['_o_' + cid] = b.clips[cid]; } });
+  Object.keys(e.rec || {}).forEach(cid => { if (b.clips[cid] && e.rec[cid]) { const ct = (e.cut || {})[cid] || {}; a.clips[cid] = Object.assign({ rec: e.rec[cid], label: recLabel(b.clips[cid].label), orig: b.clips[cid] }, cutOf(ct.from, ct.to)); a.clips['_o_' + cid] = b.clips[cid]; } });
   Object.keys(e.link || {}).forEach(cid => { const l = linkOf(e.link[cid]); if (a.clips[cid] && l) a.clips[cid] = Object.assign({}, a.clips[cid], { link: l }); });
   return a;
 }
