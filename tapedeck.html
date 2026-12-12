@@ -157,7 +157,7 @@ input[type=text],input[type=url],input[type=search]{width:100%;font:16px Figtree
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
 
- <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><small>Ganze Titel spielt Spotify nur, wenn du in diesem Browser bei Spotify angemeldet bist. Reagiert PLAY nicht, einmal direkt im grünen Feld auf Play tippen.</small></div>
+ <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><small>Ganze Titel spielt Spotify nur, wenn du in diesem Browser bei Spotify angemeldet bist. Reagiert PLAY nicht, einmal direkt im Spotify-Feld auf Play tippen.</small></div>
 
  <div class="grill" aria-hidden="true"></div>
 
@@ -268,7 +268,7 @@ function casSVG(t){
  <rect x="22" y="16" width="276" height="124" rx="8" fill="${p.l}"/>
  <g clip-path="url(#lb)">${t.type==='spotify'?`<circle cx="270" cy="128" r="60" fill="${p.s}" opacity=".35"/><circle cx="270" cy="128" r="40" fill="${p.s}" opacity=".35"/>`:stripes}</g>
  <rect x="22" y="16" width="276" height="44" fill="${p.l}"/>
- <text x="36" y="49" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="27" fill="${p.i}">${esc(t.name.toUpperCase())}</text>
+ <text x="36" y="49" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="${t.name.length>16?17:t.name.length>11?21:27}" fill="${p.i}">${esc(t.name.toUpperCase())}</text>
  <text x="284" y="34" text-anchor="end" font-family="Cond,Arial Narrow,sans-serif" font-weight="500" font-size="13" fill="${p.i}">${t.type==='spotify'?'SPOTIFY':'LIVE'}</text>
  <text x="284" y="50" text-anchor="end" font-family="Mono,monospace" font-size="11" fill="${p.i}" opacity=".8">${esc((t.sub||'').toUpperCase())}</text>
  <rect x="80" y="70" width="160" height="56" rx="28" fill="#17120f" stroke="rgba(0,0,0,.5)" stroke-width="2"/>
