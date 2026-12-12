@@ -247,6 +247,10 @@ html,body{background:#151515!important}
 .top{padding-bottom:12px}
 .logo{font-size:clamp(22px,6.4vw,30px)!important;white-space:nowrap}
 @media (max-height:700px){.knob{width:40px;height:40px}.knob i{inset:6px}}
+/* iPhone: kein Text-Markieren und kein Kopieren-Menü beim langen Drücken; Deck füllt den Bildschirm */
+html,body,.deck,.sheet,button,.k,.knob{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+input,textarea{-webkit-user-select:text!important;user-select:text!important}
+.deck{height:100%!important;min-height:100%!important}
 </style>
 </head>
 <body>
@@ -851,6 +855,9 @@ function setVol(v,save){vol=Math.min(1,Math.max(0,v));$('knob').style.setPropert
  k.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-e.deltaY/1500,true)},{passive:false});
 }
 setVol(vol,false);showCtr();
+
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.deck,.sheet'))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault()});
 
 render();
 {const q=new URLSearchParams(location.search);
