@@ -396,9 +396,27 @@ function sfx(k){try{const a=ctx(),t=a.currentTime+.01;
  else if(k==='slide'){swoosh(t,.22,2400,900,.16);nz(t+.05,.15,3500,2,.05);tick(t+.2,.55);th(t+.2,180,90,.06,.35)}
  else if(k==='close'){swoosh(t,.16,900,2200,.1);tick(t+.15,.9);th(t+.155,170,62,.13,.75);tick(t+.19,.3);tick(t+.215,.15)}
  else if(k==='play'){nz(t,.02,2200,3,.5);th(t+.01,110,48,.12,.55);tick(t+.06,.7);th(t+.065,90,40,.16,.5);motor(t+.09,true)}
- else if(k==='spool'){const o=a.createOscillator(),lp=a.createBiquadFilter(),gn=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(520,t+.22);lp.type='bandpass';lp.frequency.value=900;lp.Q.value=1.2;gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(.06,t+.05);gn.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(lp).connect(gn).connect(OUT);o.start(t);o.stop(t+.3);nz(t,.2,4200,1,.05)}
+ else if(k==='spool'){spoolStart(1);setTimeout(()=>spoolStop(),380)}
  else if(k==='stop'){tick(t,.8);th(t+.005,120,52,.1,.5);motor(t+.02,false);nz(t+.09,.03,1600,4,.35)}
  }catch(e){}}
+
+/* Spulgeräusch: Motor läuft hoch, Band rauscht und pfeift, beim Loslassen läuft alles aus */
+let spl=null;
+function spoolStart(dir){try{const a=ctx(),t=a.currentTime+.01;if(spl)spoolStop(true);tick(t,.8);th(t,140,60,.08,.45);
+ const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.15);g.connect(OUT);
+ const f1=dir>0?950:820,o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(f1,t+1.4);
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1400;bp.Q.value=.8;o.connect(bp).connect(g);
+ const o2=a.createOscillator();o2.type='square';o2.frequency.setValueAtTime(47,t);o2.frequency.exponentialRampToValueAtTime(f1/3,t+1.4);
+ const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600;const g2=a.createGain();g2.gain.value=.25;o2.connect(lp).connect(g2).connect(g);
+ const nb=a.createBuffer(1,a.sampleRate,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=a.createBufferSource();n.buffer=nb;n.loop=true;const nf=a.createBiquadFilter();nf.type='bandpass';nf.frequency.value=3200;nf.Q.value=.6;const ng=a.createGain();ng.gain.value=.5;n.connect(nf).connect(ng).connect(g);
+ const lfo=a.createOscillator();lfo.frequency.value=9;const lg=a.createGain();lg.gain.value=.025;lfo.connect(lg).connect(g.gain);
+ const sq=a.createOscillator();sq.frequency.setValueAtTime(2300,t);sq.frequency.linearRampToValueAtTime(3100,t+1.6);const sg=a.createGain();sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.06,t+1.1);sq.connect(sg).connect(g);
+ [o,o2,n,lfo,sq].forEach(x=>x.start(t));spl={g,o,o2,nodes:[o,o2,n,lfo,sq]}}catch(e){}}
+function spoolStop(quiet){if(!spl)return;const s=spl;spl=null;try{const t=ac.currentTime;
+ for(const [p,to] of [[s.o.frequency,90],[s.o2.frequency,30]]){p.cancelScheduledValues(t);p.setValueAtTime(Math.max(1,p.value),t);p.exponentialRampToValueAtTime(to,t+.3)}
+ s.g.gain.cancelScheduledValues(t);s.g.gain.setValueAtTime(Math.max(.0001,s.g.gain.value),t);s.g.gain.exponentialRampToValueAtTime(.0001,t+.32);
+ s.nodes.forEach(x=>x.stop(t+.36));if(!quiet){tick(t+.3,.7);th(t+.3,120,55,.08,.4)}}catch(e){}}
 
 /* Kassette zeichnen: durchsichtiges Gehäuse, sichtbares Band */
 let tapeP=0;
@@ -744,15 +762,15 @@ function spJump(ms,resume){ms=spClamp(ms);
 function spoolKey(btn,dir){
  let iv=null,hold=null,target=0,t0=0,was=false,n=0,down=false;
  const show=()=>{msgUntil=Date.now()+1600;$('st').textContent=(dir>0?'▶▶ ':'◀◀ ')+mmss(target)+(spDur?' / '+mmss(spDur):'')};
- const startSpool=()=>{hold=null;if(!spoolOk())return;was=spOn;t0=Date.now();n=0;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');
-  bay.classList.add(dir>0?'ff':'rew');iv=setInterval(()=>{n++;target=spClamp(target+dir*(Date.now()-t0>1800?10000:4000));show();if(n%2===0)sfx('spool')},150)};
+ const startSpool=()=>{hold=null;if(!spoolOk())return;was=spOn;t0=Date.now();n=0;target=spClamp(spNowPos()+dir*10000);show();spoolStart(dir);
+  bay.classList.add(dir>0?'ff':'rew');iv=setInterval(()=>{n++;target=spClamp(target+dir*(Date.now()-t0>1800?10000:4000));show()},150)};
  const tap=()=>{const t=tapes[cur];if(!t||busy)return;
   if(t.type!=='spotify'){flash('LIVE · SPULEN GEHT NICHT');sfx('stop');return}
   if(isSdk()){sfx('spool');try{dir>0?spx.nextTrack():spx.previousTrack()}catch(e){}flash(dir>0?'⏭ NÄCHSTER TITEL':'⏮ VORIGER TITEL');return}
   if(!spoolOk()){sfx('stop');return}target=spClamp(spNowPos()+dir*10000);show();sfx('spool');spJump(target,spOn)};
  const end=()=>{if(!down)return;down=false;btn.classList.remove('hold');
   if(hold){clearTimeout(hold);hold=null;tap();return}
-  if(iv){clearInterval(iv);iv=null;bay.classList.remove('ff','rew');spJump(target,was)}};
+  if(iv){clearInterval(iv);iv=null;spoolStop();bay.classList.remove('ff','rew');spJump(target,was)}};
  btn.addEventListener('pointerdown',e=>{e.preventDefault();if(down)return;down=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}btn.classList.add('hold');hold=setTimeout(startSpool,350)});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
  btn.addEventListener('click',e=>{if(e.detail===0)tap()});
