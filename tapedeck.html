@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bay.ff .reel{animation:spin .3s linear infinite!important}
 .bay.rew .reel{animation:spin .3s linear infinite reverse!important}
 .k.hold{transform:translateY(4px);box-shadow:0 1px 0 #18181a,inset 0 2px 4px rgba(0,0,0,.4)}
-.tl{align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;background:#2a2a2b!important;color:#eee!important;font-weight:600;font-size:14px}
+.tl{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;background:#2a2a2b!important;color:#eee!important;font-weight:600;font-size:14px}
 #spEmbed iframe{transition:height .3s}
 .k:focus-visible,.rb:focus-visible,.sp:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
 
@@ -190,7 +190,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
 
- <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><small>Tippen springt 10 s, halten spult. Titel wählen: Liste oder ⏮ ⏭ im Spotify-Feld.</small></div></div>
+ <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><a class="tl" id="aApp" href="https://open.spotify.com/" target="_blank" rel="noopener">In Spotify</a><small>Ganze Titel: „In Spotify“ öffnet die App.</small></div></div>
 
  <div class="grill" aria-hidden="true"></div>
 
@@ -344,7 +344,7 @@ function render(){
  $('empty').hidden=!!t;
  $('cas').innerHTML=t?casSVG(t):'';
  $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE';
- $('spot').classList.toggle('show',!!t&&t.type==='spotify');if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
+ $('spot').classList.toggle('show',!!t&&t.type==='spotify');if(t&&t.type==='spotify'){const p=t.uri.split(':');$('aApp').href='https://open.spotify.com/'+p[1]+'/'+p[2]}if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
  if(t)lcd(t.name+' — '+(t.sub||''),'BEREIT');else lcd('—','KEIN TAPE');
  shelf();
  if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Tapedeck'})}catch(e){}}
