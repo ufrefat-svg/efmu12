@@ -154,6 +154,24 @@ input[type=text],input[type=url],input[type=search]{width:100%;font:16px Figtree
 .sw button.on{outline:3px solid #111;outline-offset:2px}
 .note{font-size:13px;color:#666!important;margin:8px 0 0}
 .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* Bildschirm füllen, nie scrollen */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+.deck{height:100vh;height:100dvh;min-height:0!important;overflow:hidden;gap:clamp(6px,1.6dvh,14px)!important;--bh:34dvh}
+.deck>*{flex:none}
+.bay{width:min(100%,calc(var(--bh) * 1.51));align-self:center;padding:clamp(8px,1.6dvh,14px)}
+.grill{flex:1 1 0!important;min-height:0!important}
+.k{height:clamp(56px,9.5dvh,86px)!important}
+.k svg{width:clamp(16px,2.4dvh,22px);height:clamp(16px,2.4dvh,22px)}
+.lcd{padding:clamp(6px,1.2dvh,12px) 16px!important}
+.mq{font-size:clamp(17px,2.6dvh,22px)!important}
+.sprow{display:flex;align-items:center;gap:10px}
+.sprow small{flex:1;font-size:12px;line-height:1.3;color:#555!important}
+.deck.list{--bh:13dvh}
+.deck.list .grill,.deck.list .meta{display:none}
+.deck.list .spot{flex:1 1 0;min-height:0}
+.deck.list #spEmbed{flex:1 1 0;min-height:0}
+.deck.list #spEmbed iframe{height:100%!important}
+@media (max-height:700px){.deck{--bh:30dvh}.top .rb{width:40px;height:40px}.logo{font-size:26px}}
 </style>
 </head>
 <body>
@@ -172,7 +190,7 @@ input[type=text],input[type=url],input[type=search]{width:100%;font:16px Figtree
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
 
- <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><button class="tl" id="bList">Titelliste zeigen</button><small>REW und FF spulen im Titel: tippen springt 10 Sekunden, gedrückt halten spult schneller, beim Loslassen geht es an der neuen Stelle weiter. Einen anderen Titel wählst du in der Titelliste oder mit ⏮ ⏭ im Spotify-Feld. Ganze Titel spielt Spotify nur, wenn du in diesem Browser bei Spotify angemeldet bist.</small></div>
+ <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><small>Tippen springt 10 s, halten spult. Titel wählen: Liste oder ⏮ ⏭ im Spotify-Feld.</small></div></div>
 
  <div class="grill" aria-hidden="true"></div>
 
@@ -326,7 +344,7 @@ function render(){
  $('empty').hidden=!!t;
  $('cas').innerHTML=t?casSVG(t):'';
  $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE';
- $('spot').classList.toggle('show',!!t&&t.type==='spotify');
+ $('spot').classList.toggle('show',!!t&&t.type==='spotify');if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
  if(t)lcd(t.name+' — '+(t.sub||''),'BEREIT');else lcd('—','KEIN TAPE');
  shelf();
  if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Tapedeck'})}catch(e){}}
@@ -436,8 +454,7 @@ function spoolKey(btn,dir){
  btn.addEventListener('click',e=>{if(e.detail!==0||!spoolOk())return;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');spJump(target,spOn)});
 }
 spoolKey($('kFf'),1);spoolKey($('kRew'),-1);
-$('bList').onclick=()=>{const f=$('spEmbed').querySelector('iframe');if(!f)return;const big=f.getAttribute('height')!=='352';
- f.setAttribute('height',big?'352':'80');f.style.height=(big?352:80)+'px';$('bList').textContent=big?'Titelliste schließen':'Titelliste zeigen'};
+$('bList').onclick=()=>{const on=$('deck').classList.toggle('list');$('bList').textContent=on?'Liste schließen':'Titelliste';const f=$('spEmbed').querySelector('iframe');if(f&&!on){f.setAttribute('height','80');f.style.height=''}};
 $('kEj').onclick=()=>{if(busy)return;stopAll();if(!bay.classList.contains('open')){sfx('eject');bay.classList.add('open')}openSheet()};
 const openSheet=()=>{$('sheet').classList.add('open');setTimeout(()=>$('shelf').querySelector('.cur')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}),350)};
 $('bShelf').onclick=()=>$('sheet').classList.contains('open')?closeSheet():openSheet();
