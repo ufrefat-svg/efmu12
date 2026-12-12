@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .bay.ff .reel{animation:spin .3s linear infinite!important}
 .bay.rew .reel{animation:spin .3s linear infinite reverse!important}
 .k.hold{transform:translateY(4px);box-shadow:0 1px 0 #18181a,inset 0 2px 4px rgba(0,0,0,.4)}
-.tl{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;background:#2a2a2b!important;color:#eee!important;font-weight:600;font-size:14px}
+.tl{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;align-self:flex-start;min-height:40px;padding:0 12px;border-radius:999px;background:#2a2a2b!important;color:#eee!important;font-weight:600;font-size:13px}
 #spEmbed iframe{transition:height .3s}
 .k:focus-visible,.rb:focus-visible,.sp:focus-visible{outline:3px solid #ff7a3d;outline-offset:2px}
 
@@ -190,7 +190,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
 
- <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><a class="tl" id="aApp" href="https://open.spotify.com/" target="_blank" rel="noopener">In Spotify</a><small>Ganze Titel: „In Spotify“ öffnet die App.</small></div></div>
+ <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><a class="tl" id="aApp" href="https://open.spotify.com/" target="_blank" rel="noopener">In Spotify</a><button class="tl" id="bLogin" hidden>Anmelden</button><small id="spNote"></small></div></div>
 
  <div class="grill" aria-hidden="true"></div>
 
@@ -410,11 +410,74 @@ async function prepSp(t,autoplay){
  if(autoplay)setTimeout(()=>{if(tapes[cur]===t&&want)c.play()},wait);
 }
 
+/* Spotify-Anmeldung und eigener Player (ganze Titel) */
+const CID='474aaf862d6d414eb5a055f6bd52c2ba',REDIR='https://ufrefat-svg.github.io/efmu12/tapedeck.html';
+const SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state';
+const canLogin=location.href.startsWith(REDIR);
+let spx=null,spDev=null,sdkOff=false,spCtx='',spLast=null;
+const isSdk=()=>!!(spx&&spDev&&!sdkOff);
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function spLogin(){
+ const v=b64u(crypto.getRandomValues(new Uint8Array(48)));store.set('td-pkce',v);
+ const c=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+ location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:CID,response_type:'code',redirect_uri:REDIR,code_challenge_method:'S256',code_challenge:c,scope:SCOPES});
+}
+async function tokReq(p){
+ const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:CID,...p})});
+ if(!r.ok)throw new Error('token '+r.status);
+ const j=await r.json(),old=store.get('td-tok',null);
+ const t={a:j.access_token,r:j.refresh_token||(old&&old.r),e:Date.now()+(j.expires_in-60)*1000};store.set('td-tok',t);return t;
+}
+async function getToken(){
+ let t=store.get('td-tok',null);if(!t)return null;
+ if(Date.now()>t.e){try{t=await tokReq({grant_type:'refresh_token',refresh_token:t.r})}catch(e){store.set('td-tok',null);spRow();return null}}
+ return t.a;
+}
+function spRow(){
+ const tok=!!store.get('td-tok',null),on=isSdk();
+ $('spEmbed').style.display=on?'none':'';$('bList').hidden=on;
+ if(on){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
+ $('bLogin').hidden=!canLogin;$('bLogin').textContent=tok?'Abmelden':'Anmelden';
+ $('spNote').textContent=on?'Ganze Titel im Deck':(tok&&!sdkOff?'Verbinde …':'');
+}
+function initSdk(){
+ if(spx||sdkOff)return;spRow();
+ window.onSpotifyWebPlaybackSDKReady=()=>{
+  spx=new Spotify.Player({name:'Tapedeck',volume:.9,getOAuthToken:cb=>{getToken().then(t=>{if(t)cb(t)})}});
+  spx.addListener('ready',({device_id})=>{spDev=device_id;spRow();const t=tapes[cur];if(t&&t.type==='spotify'){lcd(t.name+' — '+t.sub,'BEREIT · GANZE TITEL')}});
+  spx.addListener('not_ready',()=>{spDev=null;spRow()});
+  spx.addListener('initialization_error',()=>{sdkFail('DIESER BROWSER GEHT NICHT')});
+  spx.addListener('authentication_error',()=>{store.set('td-tok',null);sdkFail('BITTE NEU ANMELDEN')});
+  spx.addListener('account_error',()=>{sdkFail('NUR MIT PREMIUM')});
+  spx.addListener('autoplay_failed',()=>{flash('NOCH EINMAL PLAY DRÜCKEN')});
+  spx.addListener('player_state_changed',st=>{
+   if(!st)return;spLast=st;const t=tapes[cur];if(!t||t.type!=='spotify'||!isSdk())return;
+   spPos=st.position;spDur=st.duration;spAt=Date.now();spOn=!st.paused;setPlaying(spOn);
+   const tr=st.track_window&&st.track_window.current_track;
+   if(tr){const nm=tr.name+' – '+tr.artists.map(a=>a.name).join(', ');if($('mqt').textContent!==nm)lcd(nm,$('st').textContent)}
+  });
+  spx.connect();
+ };
+ if(!document.getElementById('sdkjs')){const s=document.createElement('script');s.id='sdkjs';s.src='https://sdk.scdn.co/spotify-player.js';s.onerror=()=>sdkFail('SPOTIFY NICHT ERREICHBAR');document.body.appendChild(s)}
+}
+function sdkFail(msg){sdkOff=true;spDev=null;try{spx&&spx.disconnect()}catch(e){}spx=null;spRow();flash(msg);const t=tapes[cur];if(t&&t.type==='spotify')prepSp(t,false)}
+async function sdkPlay(t){
+ try{spx.activateElement&&spx.activateElement()}catch(e){}
+ lcd(t.name+' — '+t.sub,'SPOTIFY ▸ START');
+ if(spCtx===t.uri&&spLast&&spLast.context&&spLast.context.uri===t.uri){spx.resume();return}
+ const tok=await getToken();if(!tok){sdkFail('BITTE NEU ANMELDEN');return}
+ const body=t.uri.startsWith('spotify:track:')?{uris:[t.uri]}:{context_uri:t.uri};
+ let r;try{r=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+spDev,{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){r={ok:false,status:0}}
+ if(r.ok){spCtx=t.uri}else{flash('SPOTIFY-START FEHLER '+r.status);sdkOff=true;spRow();prepSp(t,want)}
+}
+setInterval(()=>{const t=tapes[cur];if(isSdk()&&t&&t.type==='spotify'&&spOn&&Date.now()>msgUntil)$('st').textContent='▶ '+mmss(spNowPos())+(spDur?' / '+mmss(spDur):'')},1000);
+
 /* Steuerung */
-function stopAll(){want=false;au.pause();au.removeAttribute('src');au.load();if(sp)try{sp.pause()}catch(e){}setPlaying(false)}
+function stopAll(){want=false;au.pause();au.removeAttribute('src');au.load();if(sp)try{sp.pause()}catch(e){}if(spx)try{spx.pause()}catch(e){}setPlaying(false)}
 function play(){
  const t=tapes[cur];if(!t)return;sfx('play');want=true;
- if(t.type==='spotify'){prepSp(t,true);lcd(t.name,'SPOTIFY ▸ START');}
+ if(t.type==='spotify'&&isSdk()){sdkPlay(t)}
+ else if(t.type==='spotify'){prepSp(t,true);lcd(t.name,'SPOTIFY ▸ START');}
  else playRadio(t);
 }
 function stop(){sfx('stop');stopAll();const t=tapes[cur];if(t)lcd(t.name+' — '+(t.sub||''),'STOP')}
@@ -424,12 +487,12 @@ async function insert(i,keep){
  if(!tapes.length||busy)return;busy=true;const was=keep&&want;stopAll();const c=$('cas');
  if(!bay.classList.contains('open')){sfx('eject');bay.classList.add('open');await later(320)}
  c.classList.add('away');await later(280);
- cur=(i+tapes.length)%tapes.length;save();render();const t=tapes[cur];if(t.type==='spotify')prepSp(t,false);
+ cur=(i+tapes.length)%tapes.length;save();render();const t=tapes[cur];if(t.type==='spotify'&&!isSdk()&&!store.get('td-tok',null))prepSp(t,false);
  await later(30);sfx('slide');c.classList.remove('away');await later(360);
  sfx('close');bay.classList.remove('open');await later(300);busy=false;if(was)play();
 }
 function closeSheet(){$('sheet').classList.remove('open');if(bay.classList.contains('open')&&!busy){sfx('close');bay.classList.remove('open')}}
-$('kPlay').onclick=()=>{if(playing&&tapes[cur]?.type==='spotify'){sp?.pause();return}if(!playing)play()};
+$('kPlay').onclick=()=>{if(playing&&tapes[cur]?.type==='spotify'){if(isSdk())spx.pause();else sp?.pause();return}if(!playing)play()};
 $('kStop').onclick=stop;
 function flash(txt){msgUntil=Date.now()+1600;$('st').textContent=txt}
 let spIgnore=0;
@@ -437,21 +500,25 @@ function spNowPos(){return spPos+(spOn?Date.now()-spAt:0)}
 function spClamp(ms){if(ms<0)ms=0;if(spDur&&ms>spDur-1500)ms=Math.max(0,spDur-1500);return ms}
 function spoolOk(){const t=tapes[cur];if(!t||busy)return false;
  if(t.type!=='spotify'){flash('LIVE · SPULEN GEHT NICHT');return false}
- if(!sp||!spDur){flash('ERST PLAY DRÜCKEN');return false}return true}
-function spJump(ms,resume){ms=spClamp(ms);try{sp.seek(ms/1000)}catch(e){}spPos=ms;spAt=Date.now();spIgnore=Date.now()+1500;
- if(resume)setTimeout(()=>{try{sp.resume()}catch(e){}},600)}
+ if(isSdk()?!spDur:(!sp||!spDur)){flash('ERST PLAY DRÜCKEN');return false}return true}
+function spJump(ms,resume){ms=spClamp(ms);
+ if(isSdk()){try{spx.seek(Math.round(ms))}catch(e){}}else{try{sp.seek(ms/1000)}catch(e){}if(resume)setTimeout(()=>{try{sp.resume()}catch(e){}},600)}
+ spPos=ms;spAt=Date.now();spIgnore=Date.now()+1500}
 function spoolKey(btn,dir){
- let iv=null,target=0,t0=0,was=false,n=0;
+ let iv=null,hold=null,target=0,t0=0,was=false,n=0,down=false;
  const show=()=>{msgUntil=Date.now()+1600;$('st').textContent=(dir>0?'▶▶ ':'◀◀ ')+mmss(target)+(spDur?' / '+mmss(spDur):'')};
- const end=()=>{if(!iv)return;clearInterval(iv);iv=null;btn.classList.remove('hold');bay.classList.remove('ff','rew');spJump(target,was)};
- btn.addEventListener('pointerdown',e=>{e.preventDefault();if(iv)return;
-  if(!spoolOk()){sfx('stop');return}
-  try{btn.setPointerCapture(e.pointerId)}catch(_){}
-  was=spOn;t0=Date.now();n=0;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');
-  btn.classList.add('hold');bay.classList.add(dir>0?'ff':'rew');
-  iv=setInterval(()=>{n++;target=spClamp(target+dir*(Date.now()-t0>1500?10000:4000));show();if(n%2===0)sfx('spool')},150)});
+ const startSpool=()=>{hold=null;if(!spoolOk())return;was=spOn;t0=Date.now();n=0;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');
+  bay.classList.add(dir>0?'ff':'rew');iv=setInterval(()=>{n++;target=spClamp(target+dir*(Date.now()-t0>1800?10000:4000));show();if(n%2===0)sfx('spool')},150)};
+ const tap=()=>{const t=tapes[cur];if(!t||busy)return;
+  if(t.type!=='spotify'){flash('LIVE · SPULEN GEHT NICHT');sfx('stop');return}
+  if(isSdk()){sfx('spool');try{dir>0?spx.nextTrack():spx.previousTrack()}catch(e){}flash(dir>0?'⏭ NÄCHSTER TITEL':'⏮ VORIGER TITEL');return}
+  if(!spoolOk()){sfx('stop');return}target=spClamp(spNowPos()+dir*10000);show();sfx('spool');spJump(target,spOn)};
+ const end=()=>{if(!down)return;down=false;btn.classList.remove('hold');
+  if(hold){clearTimeout(hold);hold=null;tap();return}
+  if(iv){clearInterval(iv);iv=null;bay.classList.remove('ff','rew');spJump(target,was)}};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();if(down)return;down=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}btn.classList.add('hold');hold=setTimeout(startSpool,350)});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
- btn.addEventListener('click',e=>{if(e.detail!==0||!spoolOk())return;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');spJump(target,spOn)});
+ btn.addEventListener('click',e=>{if(e.detail===0)tap()});
 }
 spoolKey($('kFf'),1);spoolKey($('kRew'),-1);
 $('bList').onclick=()=>{const on=$('deck').classList.toggle('list');$('bList').textContent=on?'Liste schließen':'Titelliste';const f=$('spEmbed').querySelector('iframe');if(f&&!on){f.setAttribute('height','80');f.style.height=''}};
@@ -505,7 +572,11 @@ $('dOk').onclick=()=>{const u=spUri($('sl').value);if(!u){$('sErr').textContent=
  $('dlg').classList.remove('open');$('sheet').classList.remove('open');insert(tapes.length-1,false)};
 
 render();
-if(tapes[cur]?.type==='spotify')prepSp(tapes[cur],false);
+{const q=new URLSearchParams(location.search);
+ if(q.get('code')&&canLogin){tokReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIR,code_verifier:store.get('td-pkce','')}).then(()=>{history.replaceState(null,'',REDIR);initSdk()}).catch(()=>{history.replaceState(null,'',REDIR);flash('ANMELDUNG FEHLGESCHLAGEN');spRow()})}
+ else{if(q.get('error'))history.replaceState(null,'',REDIR);if(store.get('td-tok',null)&&canLogin)initSdk();else if(tapes[cur]?.type==='spotify')prepSp(tapes[cur],false)}
+ spRow()}
+$('bLogin').onclick=()=>{if(store.get('td-tok',null)){store.set('td-tok',null);try{spx&&spx.disconnect()}catch(e){}spx=null;spDev=null;spCtx='';spRow();const t=tapes[cur];if(t&&t.type==='spotify')prepSp(t,false)}else spLogin()};
 }
 </script>
 </body>
