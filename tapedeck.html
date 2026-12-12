@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Tapedeck">
 <meta name="theme-color" content="#d6d6d2">
 <title>Tapedeck</title>
+<link rel="manifest" href="tapedeck.webmanifest">
 <link rel="apple-touch-icon" href="tapedeck-icon.png">
 <link rel="icon" href="tapedeck-icon.png">
 <style>
@@ -173,7 +174,7 @@ input[type=text],input[type=url],input[type=search]{width:100%;font:16px Figtree
 <section class="sheet" id="sheet" aria-label="Taperegal">
  <div class="sh"><h2>Taperegal</h2><div><button class="tb" id="bEdit">Bearbeiten</button><button class="tb" id="bClose">Schließen</button></div></div>
  <div class="shelf" id="shelf"></div>
- <p class="hint" id="shHint">Tippe ein Tape an, um es einzulegen. Mit + kommen Sender oder Spotify-Playlists dazu.</p>
+ <p class="hint" id="shHint">Tippe ein Tape an, um es einzulegen. Das Regal geht dann zu. Mit + kommen Sender oder Spotify-Playlists dazu.</p>
 </section>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT">
@@ -394,7 +395,7 @@ $('shelf').onclick=e=>{
  const x=e.target.closest('[data-x]');
  if(x){const i=+x.dataset.x;if(i===cur)stopAll();tapes.splice(i,1);if(cur>=tapes.length)cur=Math.max(0,tapes.length-1);else if(i<cur)cur--;save();render();return}
  if(e.target.closest('#bAdd')){openDlg();return}
- const b=e.target.closest('.sp');if(b&&!$('sheet').classList.contains('edit'))insert(+b.dataset.i,true);
+ const b=e.target.closest('.sp');if(b&&!$('sheet').classList.contains('edit')){$('sheet').classList.remove('open');insert(+b.dataset.i,true)}
 };
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
  if(e.key===' '){e.preventDefault();playing?stop():play()}
@@ -428,11 +429,11 @@ $('bQ').onclick=search;$('q').onkeydown=e=>{if(e.key==='Enter')search()};
 $('res').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const s=found[+b.dataset.r];
  const nm=s.name.trim().replace(/\s+/g,' ').slice(0,22);
  tapes.push({id:uid(),type:'radio',name:nm,sub:((s.tags||'').split(',')[0]||'Live').slice(0,14),url:s.url_resolved,c:nextCol()});
- $('dlg').classList.remove('open');insert(tapes.length-1,false)};
+ $('dlg').classList.remove('open');$('sheet').classList.remove('open');insert(tapes.length-1,false)};
 $('dOk').onclick=()=>{const u=spUri($('sl').value);if(!u){$('sErr').textContent='Das sieht nicht nach einem Spotify-Link aus.';return}
  const nm=$('sn').value.trim()||'Spotify';
  tapes.push({id:uid(),type:'spotify',name:nm.slice(0,22),sub:u.split(':')[1],uri:u,c:col});
- $('dlg').classList.remove('open');insert(tapes.length-1,false)};
+ $('dlg').classList.remove('open');$('sheet').classList.remove('open');insert(tapes.length-1,false)};
 
 render();
 if(tapes[cur]?.type==='spotify')prepSp(tapes[cur],false);
