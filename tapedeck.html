@@ -230,13 +230,14 @@ const DEF=[
  {type:'radio',name:'Antenne Thüringen',sub:'Thüringen',q:'Antenne Thüringen',urls:["https://edge65.streamonkey.net/antthue-mitte/stream/mp3?aggregator=rewrite"],c:6},
  {type:'spotify',name:'Go Right ahead',sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4},
  {type:'spotify',name:'Magische Tiere',sub:'playlist',uri:'spotify:playlist:4uTTbiUnAYyFnnvGKqvRhf',c:7},
- {type:'spotify',name:'Bibi und Tina',sub:'album',uri:'spotify:album:57NP74TWpA3PpsqZSgaPXX',c:3}
+ {type:'spotify',name:'Bibi und Tina',sub:'album',uri:'spotify:album:57NP74TWpA3PpsqZSgaPXX',c:3},
+ {type:'spotify',name:'Chopin',sub:'album',uri:'spotify:album:0KhgYTveVL5t5xPlltuxET',c:0}
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 let tapes=store.get('td-tapes',null)||DEF.map(t=>({...t,id:uid()}));
 tapes.forEach(t=>{const d=DEF.find(x=>x.q===t.q);if(d&&t.type==='radio'&&!t.urls&&!t.url)t.urls=d.urls});
-for(const fl of ['td-def3','td-def4','td-def5'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
+for(const fl of ['td-def3','td-def4','td-def5','td-def6'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
 let cur=Math.min(store.get('td-cur',0),tapes.length-1);
 let playing=false,want=false,cands=[],ci=0,sp=null,spApi=null,spWait=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
