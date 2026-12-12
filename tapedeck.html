@@ -190,6 +190,11 @@ button,a,.k{touch-action:manipulation}
 .trk.cur{background:#3d3d41!important;color:#ffb38a!important}
 .trk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trk em{font-style:normal;opacity:.6;font-size:12px;min-width:1.6em}
+@font-face{font-family:Fklassik;src:url(fonts/playfair-display-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic;font-display:swap}
+@font-face{font-family:Fwort;src:url(fonts/special-elite-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fmarker;src:url(fonts/permanent-marker-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fscript;src:url(fonts/pacifico-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fkids;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Hand;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 /* Sport-Gelb */
 html,body{background:#151515!important}
@@ -308,31 +313,32 @@ const PAL=[
  {b:'#cfe6e2',l:'#e8f4f2',i:'#0f4a44',s:'#1a9c8c'}
 ];
 const DEF=[
- {type:'radio',name:'MDR Kultur',sub:'Kultur',q:'MDR KULTUR',urls:["https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112903/mdr-284310-0-hls/index.m3u8"],c:1},
- {type:'radio',name:'MDR Klassik',sub:'Klassik',q:'MDR KLASSIK',urls:["https://mdr-284350-0.sslcast.mdr.de/mdr/284350/0/mp3/max/stream.mp3"],c:2},
- {type:'radio',name:'Dlf Kultur',sub:'Kultur',q:'Deutschlandfunk Kultur',urls:["https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web"],c:3},
- {type:'radio',name:'Deutschlandfunk',sub:'Info',q:'Deutschlandfunk',urls:["https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"],c:0},
- {type:'radio',name:'BR-Klassik',sub:'Klassik',q:'BR-KLASSIK',urls:["https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high"],c:7},
- {type:'radio',name:'WDR 3',sub:'Kultur',q:'WDR 3',urls:["https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3"],c:6},
- {type:'radio',name:'Swiss Jazz',sub:'Jazz',q:'Radio Swiss Jazz',urls:["https://stream.srg-ssr.ch/m/rsj/mp3_128"],c:4},
- {type:'radio',name:'Klassik Radio',sub:'Klassik',q:'Klassik Radio',urls:["https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"],c:5},
- {type:'radio',name:'MDR Thüringen',sub:'Thüringen',q:'MDR THÜRINGEN',urls:["https://mdr-284300-0.sslcast.mdr.de/mdr/284300/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112898/mdr-284300-0-hls/index.m3u8"],c:2},
- {type:'radio',name:'Radio F.R.E.I.',sub:'Erfurt',q:'Radio F.R.E.I',urls:["https://stream1.datenkollektiv.net/Radio-F.R.E.I", "https://streaming.fueralle.org/Radio-F.R.E.I"],c:5},
- {type:'radio',name:'Antenne Thüringen',sub:'Thüringen',q:'Antenne Thüringen',urls:["https://edge65.streamonkey.net/antthue-mitte/stream/mp3?aggregator=rewrite"],c:6},
- {type:'spotify',name:'Go Right ahead',sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4},
- {type:'spotify',name:'Magische Tiere',sub:'playlist',uri:'spotify:playlist:4uTTbiUnAYyFnnvGKqvRhf',c:7},
- {type:'spotify',name:'Bibi und Tina',sub:'album',uri:'spotify:album:57NP74TWpA3PpsqZSgaPXX',c:3},
- {type:'spotify',name:'Chopin',sub:'album',uri:'spotify:album:0KhgYTveVL5t5xPlltuxET',c:0},
- {type:'spotify',name:'Now Playing',sub:'playlist',uri:'spotify:playlist:4vibCTkDrS9KKVgfoP4h6t',c:6},
- {type:'spotify',name:'Discover Weekly',sub:'playlist',uri:'spotify:playlist:37i9dQZEVXcWQvwXrhsvIw',c:2},
- {type:'spotify',name:'Britpop',sub:'playlist',uri:'spotify:playlist:5CEOU3d1uOdjkiyq7AV1dl',c:5},
- {type:'spotify',name:'Tango Piazzolla',sub:'playlist',uri:'spotify:playlist:68jNXFoTM5Br1sRYSIcPFw',c:3}
+ {type:'radio',name:'MDR Kultur',look:'wort',sub:'Kultur',q:'MDR KULTUR',urls:["https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112903/mdr-284310-0-hls/index.m3u8"],c:1},
+ {type:'radio',name:'MDR Klassik',look:'klassik',sub:'Klassik',q:'MDR KLASSIK',urls:["https://mdr-284350-0.sslcast.mdr.de/mdr/284350/0/mp3/max/stream.mp3"],c:2},
+ {type:'radio',name:'Dlf Kultur',look:'wort',sub:'Kultur',q:'Deutschlandfunk Kultur',urls:["https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web"],c:3},
+ {type:'radio',name:'Deutschlandfunk',look:'wort',sub:'Info',q:'Deutschlandfunk',urls:["https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"],c:0},
+ {type:'radio',name:'BR-Klassik',look:'klassik',sub:'Klassik',q:'BR-KLASSIK',urls:["https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high"],c:7},
+ {type:'radio',name:'WDR 3',look:'klassik',sub:'Kultur',q:'WDR 3',urls:["https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3"],c:6},
+ {type:'radio',name:'Swiss Jazz',look:'jazz',sub:'Jazz',q:'Radio Swiss Jazz',urls:["https://stream.srg-ssr.ch/m/rsj/mp3_128"],c:4},
+ {type:'radio',name:'Klassik Radio',look:'klassik',sub:'Klassik',q:'Klassik Radio',urls:["https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"],c:5},
+ {type:'radio',name:'MDR Thüringen',look:'lokal',sub:'Thüringen',q:'MDR THÜRINGEN',urls:["https://mdr-284300-0.sslcast.mdr.de/mdr/284300/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112898/mdr-284300-0-hls/index.m3u8"],c:2},
+ {type:'radio',name:'Radio F.R.E.I.',look:'pop',sub:'Erfurt',q:'Radio F.R.E.I',urls:["https://stream1.datenkollektiv.net/Radio-F.R.E.I", "https://streaming.fueralle.org/Radio-F.R.E.I"],c:0},
+ {type:'radio',name:'Antenne Thüringen',look:'pop',sub:'Thüringen',q:'Antenne Thüringen',urls:["https://edge65.streamonkey.net/antthue-mitte/stream/mp3?aggregator=rewrite"],c:6},
+ {type:'spotify',name:'Go Right ahead',look:'pop',sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4},
+ {type:'spotify',name:'Magische Tiere',look:'kids',sub:'playlist',uri:'spotify:playlist:4uTTbiUnAYyFnnvGKqvRhf',c:7},
+ {type:'spotify',name:'Bibi und Tina',look:'kids',sub:'album',uri:'spotify:album:57NP74TWpA3PpsqZSgaPXX',c:3},
+ {type:'spotify',name:'Chopin',look:'klassik',sub:'album',uri:'spotify:album:0KhgYTveVL5t5xPlltuxET',c:0},
+ {type:'spotify',name:'Now Playing',look:'pop',sub:'playlist',uri:'spotify:playlist:4vibCTkDrS9KKVgfoP4h6t',c:1},
+ {type:'spotify',name:'Discover Weekly',look:'pop',sub:'playlist',uri:'spotify:playlist:37i9dQZEVXcWQvwXrhsvIw',c:2},
+ {type:'spotify',name:'Britpop',look:'pop',sub:'playlist',uri:'spotify:playlist:5CEOU3d1uOdjkiyq7AV1dl',c:3},
+ {type:'spotify',name:'Tango Piazzolla',look:'tango',sub:'playlist',uri:'spotify:playlist:68jNXFoTM5Br1sRYSIcPFw',c:3}
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 let tapes=store.get('td-tapes',null)||DEF.map(t=>({...t,id:uid()}));
 tapes.forEach(t=>{const d=DEF.find(x=>x.q===t.q);if(d&&t.type==='radio'&&!t.urls&&!t.url)t.urls=d.urls});
 for(const fl of ['td-def3','td-def4','td-def5','td-def6','td-def7','td-def8','td-def9','td-def10'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
+tapes.forEach(t=>{const d=DEF.find(x=>(x.q&&x.q===t.q)||(x.uri&&x.uri===t.uri));if(d&&d.look){t.look=d.look;t.c=d.c}});
 let cur=Math.min(store.get('td-cur',0),tapes.length-1);
 let playing=false,want=false,cands=[],ci=0,sp=null,spApi=null,spWait=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -393,13 +399,66 @@ function tapeD(rL,rR){
  return `M${lx.toFixed(1)} ${ly.toFixed(1)} L36 166 L52 176 L268 176 L284 166 L${rx.toFixed(1)} ${ry.toFixed(1)}`;
 }
 function packR(p){const k=RMAX*RMAX-RMIN*RMIN;return [Math.sqrt(RMIN*RMIN+k*(1-p)),Math.sqrt(RMIN*RMIN+k*p)]}
+/* Etikett-Stile je nach Musikrichtung */
+const LOOKS={
+ klassik:{font:"Fklassik,'Playfair Display',serif",k:.5,shell:'rgba(225,215,190,.30)',edge:'rgba(210,180,110,.6)',sp:{b:'#f2e9d4',i:'#3a2a14',s:'#b08d3c'}},
+ wort:{font:"Fwort,'Special Elite',monospace",k:.58,shell:'rgba(200,205,212,.28)',edge:'rgba(255,255,255,.4)',sp:{b:'#fbfbf6',i:'#222',s:'#d62828'}},
+ jazz:{font:"Fscript,Pacifico,cursive",k:.56,shell:'rgba(70,45,25,.66)',edge:'rgba(233,196,106,.45)',sp:{b:'#16213e',i:'#e9c46a',s:'#e9c46a'}},
+ tango:{font:"Fscript,Pacifico,cursive",k:.56,shell:'rgba(40,10,12,.7)',edge:'rgba(230,57,70,.5)',sp:{b:'#111',i:'#e63946',s:'#e63946'}},
+ pop:{font:"Fmarker,'Permanent Marker',cursive",k:.62,shell:null,edge:'rgba(255,255,255,.4)'},
+ kids:{font:"Fkids,'Lilita One',sans-serif",k:.5,shell:null,kshell:1,edge:'rgba(255,255,255,.55)'},
+ lokal:{font:"Hand,Caveat,cursive",k:.42,shell:'rgba(70,74,82,.62)',edge:'rgba(255,255,255,.35)'}
+};
+function lookOf(t){if(t.look&&LOOKS[t.look])return t.look;
+ const s=((t.sub||'')+' '+(t.name||'')+' '+(t.tags||'')).toLowerCase();
+ if(/klassik|classic|chopin|mozart|bach|beethoven|oper/.test(s))return 'klassik';
+ if(/tango/.test(s))return 'tango';if(/jazz|swing|blues/.test(s))return 'jazz';
+ if(/news|info|kultur|culture|talk|wort/.test(s))return 'wort';if(/kinder|kids|child/.test(s))return 'kids';
+ return t.type==='spotify'?'pop':'lokal'}
+function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function star(x,y,r,c){let d='';for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}return `<path d="${d}Z" fill="${c}"/>`}
+function fitText(x,y,txt,L,fs,maxW,attrs){const est=txt.length*fs*L.k;return `<text x="${x}" y="${y}" font-family="${L.font}" font-size="${fs}" ${est>maxW?`textLength="${maxW}" lengthAdjust="spacingAndGlyphs"`:''} ${attrs}>${esc(txt)}</text>`}
+function labelSVG(t,p,lk){
+ const L=LOOKS[lk],name=t.name,kind=(t.type==='spotify'?'SPOTIFY':'LIVE')+' · '+(t.sub||'').toUpperCase();
+ if(lk==='klassik')return `<rect x="22" y="12" width="276" height="50" rx="4" fill="#f4ecd8"/>
+  <rect x="27" y="16" width="266" height="42" rx="2" fill="none" stroke="#b08d3c" stroke-width="1.4"/><rect x="30" y="19" width="260" height="36" fill="none" stroke="#b08d3c" stroke-width=".6"/>
+  ${[[38,37],[282,37]].map(([x,y])=>`<path d="M${x} ${y-4}L${x+4} ${y}L${x} ${y+4}L${x-4} ${y}Z" fill="${p.s}"/>`).join('')}
+  ${fitText(160,42,name,L,name.length>14?19:23,210,'text-anchor="middle" font-weight="700" font-style="italic" fill="#2b2118"')}
+  <text x="160" y="51.5" text-anchor="middle" font-family="Mono,monospace" font-size="6.5" letter-spacing="2" fill="#8a6d2c">${esc(kind)}</text>`;
+ if(lk==='wort')return `<rect x="22" y="12" width="276" height="50" rx="3" fill="#fbfbf6"/><rect x="22" y="12" width="276" height="7" rx="3" fill="#d62828"/>
+  ${[30,40,50].map(y=>`<line x1="26" y1="${y}" x2="294" y2="${y}" stroke="rgba(70,110,200,.28)" stroke-width=".7"/>`).join('')}<line x1="56" y1="19" x2="56" y2="62" stroke="rgba(214,40,40,.45)" stroke-width=".8"/>
+  <text x="39" y="47" text-anchor="middle" font-family="Fwort,'Special Elite',monospace" font-size="20" fill="#d62828">A</text>
+  ${fitText(64,46,name,L,name.length>14?16:20,222,'fill="#222"')}
+  <text x="292" y="58" text-anchor="end" font-family="Fwort,'Special Elite',monospace" font-size="7" fill="#555">${esc(kind)}</text>`;
+ if(lk==='jazz'||lk==='tango'){const bg=lk==='jazz'?'#16213e':'#121012',c=lk==='jazz'?'#e9c46a':'#e63946';
+  return `<rect x="22" y="12" width="276" height="50" rx="4" fill="${bg}"/>
+  ${[0,1,2,3,4].map(i=>`<line x1="26" y1="${58-i*0}" x2="${40+i*8}" y2="16" stroke="${c}" stroke-width=".6" opacity=".7"/><line x1="294" y1="58" x2="${280-i*8}" y2="16" stroke="${c}" stroke-width=".6" opacity=".7"/>`).join('')}
+  <line x1="70" y1="53" x2="250" y2="53" stroke="${c}" stroke-width=".8"/><line x1="90" y1="56" x2="230" y2="56" stroke="${c}" stroke-width=".5"/>
+  ${fitText(160,44,name,L,name.length>14?19:24,170,`text-anchor="middle" fill="${c}"`)}
+  <text x="160" y="22" text-anchor="middle" font-family="Mono,monospace" font-size="6" letter-spacing="3" fill="${c}" opacity=".85">${esc(kind)}</text>`}
+ if(lk==='pop'){return `<rect x="22" y="12" width="276" height="50" rx="4" fill="#fffaf0"/><rect x="22" y="12" width="276" height="50" rx="4" fill="${hexA(p.b,.28)}" stroke="${p.b}" stroke-width="3"/>
+  ${star(270,26,8,p.s)}${star(284,44,4.5,p.b)}<path d="M36 22 l6 0 -4 8 6 0 -10 14 3 -10 -5 0z" fill="${p.s}"/>
+  ${fitText(52,46,name,L,name.length>14?18:23,200,'fill="#151515"')}
+  <path d="M52 52 q40 -5 80 0 t80 -1" fill="none" stroke="${p.s}" stroke-width="2" stroke-linecap="round"/>
+  <text x="292" y="58" text-anchor="end" font-family="Mono,monospace" font-size="6.5" fill="#333">${esc(kind)}</text>`}
+ if(lk==='kids'){const cs=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#c77dff'];
+  return `<rect x="22" y="12" width="276" height="50" rx="10" fill="#fffdf6"/>
+  ${Array.from({length:22},(_,i)=>`<circle cx="${30+i*12.3}" cy="${i%2?15.5:58.5}" r="3" fill="${cs[i%5]}"/>`).join('')}
+  ${star(36,37,7,cs[1])}${star(284,37,7,cs[3])}
+  ${fitText(160,46,name,L,name.length>14?19:24,210,`text-anchor="middle" fill="${p.s}" stroke="#fff" stroke-width=".8" paint-order="stroke"`)}`}
+ return `<rect x="22" y="12" width="276" height="50" rx="5" fill="${p.l}"/><rect x="22" y="12" width="276" height="9" rx="4" fill="${p.b}"/>
+  ${[34,44,54].map(y=>`<line x1="60" y1="${y}" x2="290" y2="${y}" stroke="rgba(60,80,140,.22)" stroke-width=".8"/>`).join('')}
+  <rect x="28" y="26" width="22" height="22" rx="3" fill="${p.s}"/><text x="39" y="43" text-anchor="middle" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="16" fill="${p.l}">A</text>
+  ${fitText(60,52,name,L,name.length>16?24:name.length>11?29:34,226,'font-weight="700" fill="#1e2b66"')}
+  <text x="291" y="19" text-anchor="end" font-family="Mono,monospace" font-size="7.5" fill="${p.i}" opacity=".9">${esc(kind)}</text>`;
+}
+
 function casSVG(t){
- const p=PAL[t.c%PAL.length],[rL,rR]=packR(tapeP);
- const fs=t.name.length>16?24:t.name.length>11?29:34;
+ const p=PAL[t.c%PAL.length],[rL,rR]=packR(tapeP),lk=lookOf(t),L=LOOKS[lk],shell=L.shell||hexA(L.kshell?p.s:p.b,.42);
  return `<svg viewBox="0 0 320 200" role="img" aria-label="Kassette ${esc(t.name)}">
  <defs><radialGradient id="tpg"><stop offset="0" stop-color="#6a4426"/><stop offset=".55" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></radialGradient>
  <linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>
- <rect x="3" y="3" width="314" height="194" rx="12" fill="rgba(70,74,82,.62)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+ <rect x="3" y="3" width="314" height="194" rx="12" fill="${shell}" stroke="${L.edge}" stroke-width="1.5"/>
  <rect x="9" y="9" width="302" height="182" rx="9" fill="none" stroke="rgba(255,255,255,.12)"/>
  <circle id="packL" cx="${XL}" cy="${CY}" r="${rL.toFixed(1)}" fill="url(#tpg)" stroke="rgba(0,0,0,.45)"/>
  <circle id="packR" cx="${XR}" cy="${CY}" r="${rR.toFixed(1)}" fill="url(#tpg)" stroke="rgba(0,0,0,.45)"/>
@@ -407,12 +466,7 @@ function casSVG(t){
  ${[[36,166],[284,166]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#e9e4da" stroke="#8d877d"/><circle cx="${x}" cy="${y}" r="1.8" fill="#666"/>`).join('')}
  ${reel(XL)}${reel(XR)}
  <rect x="94" y="88" width="132" height="48" rx="6" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.28)"/>
- <rect x="22" y="12" width="276" height="50" rx="5" fill="${p.l}"/>
- <rect x="22" y="12" width="276" height="9" rx="4" fill="${p.b}"/>
- ${[34,44,54].map(y=>`<line x1="60" y1="${y}" x2="290" y2="${y}" stroke="rgba(60,80,140,.22)" stroke-width=".8"/>`).join('')}
- <rect x="28" y="26" width="22" height="22" rx="3" fill="${p.s}"/><text x="39" y="43" text-anchor="middle" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="16" fill="${p.l}">A</text>
- <text x="60" y="52" font-family="Hand,Caveat,cursive" font-weight="700" font-size="${fs}" fill="#1e2b66">${esc(t.name)}</text>
- <text x="291" y="19" text-anchor="end" font-family="Mono,monospace" font-size="7.5" fill="${p.i}" opacity=".9">${t.type==='spotify'?'SPOTIFY':'LIVE'} · ${esc((t.sub||'').toUpperCase())}</text>
+ ${labelSVG(t,p,lk)}
  <path d="M58 197 L72 158 H248 L262 197 Z" fill="rgba(25,25,28,.55)" stroke="rgba(255,255,255,.15)"/>
  ${[110,140,180,210].map((x,i)=>`<circle cx="${x}" cy="182" r="${i%3?5:6}" fill="rgba(0,0,0,.6)"/>`).join('')}
  <rect x="150" y="166" width="20" height="10" rx="2" fill="rgba(0,0,0,.55)"/>
@@ -445,8 +499,8 @@ function render(){
  if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Ulis Tapedeck'})}catch(e){}}
 }
 function shelf(){
- $('shelf').innerHTML=tapes.map((t,i)=>{const p=PAL[t.c%PAL.length];
-  return `<button class="sp${i===cur?' cur':''}" data-i="${i}" style="--b:${p.b};--i:${p.i};--s:${p.s}" aria-label="${esc(t.name)}"><span class="ic"></span><span class="nm" style="font-size:${t.name.length>13?16:t.name.length>10?19:23}px">${esc(t.name)}</span><span class="sb">${t.type==='spotify'?'SPOTIFY':esc(t.sub||'LIVE')}</span><span class="pt"></span><span class="x" data-x="${i}" aria-label="Entfernen">×</span></button>`}).join('')
+ $('shelf').innerHTML=tapes.map((t,i)=>{const L=LOOKS[lookOf(t)],p=L.sp||PAL[t.c%PAL.length];
+  return `<button class="sp${i===cur?' cur':''}" data-i="${i}" style="--b:${p.b};--i:${p.i};--s:${p.s}" aria-label="${esc(t.name)}"><span class="ic"></span><span class="nm" style="font-family:${L.font};text-transform:none;font-size:${Math.round((t.name.length>13?16:t.name.length>10?19:23)*.5/L.k)}px">${esc(t.name)}</span><span class="sb">${t.type==='spotify'?'SPOTIFY':esc(t.sub||'LIVE')}</span><span class="pt"></span><span class="x" data-x="${i}" aria-label="Entfernen">×</span></button>`}).join('')
   +`<button class="add" id="bAdd" aria-label="Neues Tape">+</button>`;
 }
 
@@ -700,7 +754,7 @@ async function search(){
 $('bQ').onclick=search;$('q').onkeydown=e=>{if(e.key==='Enter')search()};
 $('res').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const s=found[+b.dataset.r];
  const nm=s.name.trim().replace(/\s+/g,' ').slice(0,22);
- tapes.push({id:uid(),type:'radio',name:nm,sub:((s.tags||'').split(',')[0]||'Live').slice(0,14),url:s.url_resolved,homepage:s.homepage||'',c:nextCol()});
+ tapes.push({id:uid(),type:'radio',name:nm,sub:((s.tags||'').split(',')[0]||'Live').slice(0,14),url:s.url_resolved,homepage:s.homepage||'',tags:(s.tags||'').slice(0,80),c:nextCol()});
  $('dlg').classList.remove('open');$('sheet').classList.remove('open');insert(tapes.length-1,false)};
 $('dOk').onclick=()=>{const u=spUri($('sl').value);if(!u){$('sErr').textContent='Das sieht nicht nach einem Spotify-Link aus.';return}
  const nm=$('sn').value.trim()||'Spotify';
