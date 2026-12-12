@@ -172,7 +172,7 @@ input[type=text],input[type=url],input[type=search]{width:100%;font:16px Figtree
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
 
- <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><button class="tl" id="bList">Titelliste zeigen</button><small>REW und FF spulen im Titel (gedrückt halten spult weiter). Einen anderen Titel wählst du in der Titelliste oder mit ⏮ ⏭ im Spotify-Feld. Ganze Titel spielt Spotify nur, wenn du in diesem Browser bei Spotify angemeldet bist.</small></div>
+ <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><button class="tl" id="bList">Titelliste zeigen</button><small>REW und FF spulen im Titel: tippen springt 10 Sekunden, gedrückt halten spult schneller, beim Loslassen geht es an der neuen Stelle weiter. Einen anderen Titel wählst du in der Titelliste oder mit ⏮ ⏭ im Spotify-Feld. Ganze Titel spielt Spotify nur, wenn du in diesem Browser bei Spotify angemeldet bist.</small></div>
 
  <div class="grill" aria-hidden="true"></div>
 
@@ -381,7 +381,7 @@ const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+
 function getCtrl(uri){
  if(!spReady)spReady=loadSp().then(()=>new Promise(r=>{let okR;spOk=new Promise(x=>okR=x);
   spApi.createController($('spTarget'),{uri,width:'100%',height:80},c=>{sp=c;spNow=uri;
-   c.addListener('playback_update',e=>{if(tapes[cur]?.type!=='spotify')return;const d=e.data,on=!d.isPaused;spPos=d.position||0;spDur=d.duration||0;spAt=Date.now();spOn=on;setPlaying(on);if(Date.now()>msgUntil)$('st').textContent=(on?'▶ ':'❚❚ ')+mmss(spPos)+(spDur?' / '+mmss(spDur):'')});
+   c.addListener('playback_update',e=>{if(tapes[cur]?.type!=='spotify')return;const d=e.data,on=!d.isPaused;spDur=d.duration||spDur;spOn=on;if(Date.now()>spIgnore){spPos=d.position||0;spAt=Date.now()}setPlaying(on);if(Date.now()>msgUntil)$('st').textContent=(on?'▶ ':'❚❚ ')+mmss(spPos)+(spDur?' / '+mmss(spDur):'')});
    c.addListener('ready',()=>okR());setTimeout(okR,4000);r(c)})}));
  return spReady;
 }
@@ -414,22 +414,26 @@ function closeSheet(){$('sheet').classList.remove('open');if(bay.classList.conta
 $('kPlay').onclick=()=>{if(playing&&tapes[cur]?.type==='spotify'){sp?.pause();return}if(!playing)play()};
 $('kStop').onclick=stop;
 function flash(txt){msgUntil=Date.now()+1600;$('st').textContent=txt}
-function spool(dir){
- const t=tapes[cur];if(!t||busy)return false;
+let spIgnore=0;
+function spNowPos(){return spPos+(spOn?Date.now()-spAt:0)}
+function spClamp(ms){if(ms<0)ms=0;if(spDur&&ms>spDur-1500)ms=Math.max(0,spDur-1500);return ms}
+function spoolOk(){const t=tapes[cur];if(!t||busy)return false;
  if(t.type!=='spotify'){flash('LIVE · SPULEN GEHT NICHT');return false}
- if(!sp){flash('ERST PLAY DRÜCKEN');return false}
- const now=spPos+(spOn?Date.now()-spAt:0);let np=now+dir*15000;
- if(np<0)np=0;if(spDur&&np>spDur-1500)np=spDur-1500;
- try{sp.seek(np/1000)}catch(e){}spPos=np;spAt=Date.now();
- flash((dir>0?'▶▶ ':'◀◀ ')+mmss(np)+(spDur?' / '+mmss(spDur):''));return true;
-}
+ if(!sp||!spDur){flash('ERST PLAY DRÜCKEN');return false}return true}
+function spJump(ms,resume){ms=spClamp(ms);try{sp.seek(ms/1000)}catch(e){}spPos=ms;spAt=Date.now();spIgnore=Date.now()+1500;
+ if(resume)setTimeout(()=>{try{sp.resume()}catch(e){}},600)}
 function spoolKey(btn,dir){
- let iv=null,spun=false;
- const end=()=>{if(iv){clearInterval(iv);iv=null}btn.classList.remove('hold');bay.classList.remove('ff','rew')};
- btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.classList.add('hold');
-  if(spool(dir)){sfx('spool');bay.classList.add(dir>0?'ff':'rew');iv=setInterval(()=>{if(spool(dir))sfx('spool')},300)}else sfx('stop')});
- ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,end));
- btn.addEventListener('click',e=>{if(e.detail===0&&spool(dir))sfx('spool')});
+ let iv=null,target=0,t0=0,was=false,n=0;
+ const show=()=>{msgUntil=Date.now()+1600;$('st').textContent=(dir>0?'▶▶ ':'◀◀ ')+mmss(target)+(spDur?' / '+mmss(spDur):'')};
+ const end=()=>{if(!iv)return;clearInterval(iv);iv=null;btn.classList.remove('hold');bay.classList.remove('ff','rew');spJump(target,was)};
+ btn.addEventListener('pointerdown',e=>{e.preventDefault();if(iv)return;
+  if(!spoolOk()){sfx('stop');return}
+  try{btn.setPointerCapture(e.pointerId)}catch(_){}
+  was=spOn;t0=Date.now();n=0;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');
+  btn.classList.add('hold');bay.classList.add(dir>0?'ff':'rew');
+  iv=setInterval(()=>{n++;target=spClamp(target+dir*(Date.now()-t0>1500?10000:4000));show();if(n%2===0)sfx('spool')},150)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,end));
+ btn.addEventListener('click',e=>{if(e.detail!==0||!spoolOk())return;target=spClamp(spNowPos()+dir*10000);show();sfx('spool');spJump(target,spOn)});
 }
 spoolKey($('kFf'),1);spoolKey($('kRew'),-1);
 $('bList').onclick=()=>{const f=$('spEmbed').querySelector('iframe');if(!f)return;const big=f.getAttribute('height')!=='352';
@@ -447,7 +451,7 @@ $('shelf').onclick=e=>{
 };
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;
  if(e.key===' '){e.preventDefault();playing?stop():play()}
- if(e.key==='ArrowRight'&&spool(1))sfx('spool');if(e.key==='ArrowLeft'&&spool(-1))sfx('spool');
+ if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&spoolOk()){const d=e.key==='ArrowRight'?1:-1;sfx('spool');spJump(spNowPos()+d*10000,spOn);flash((d>0?'▶▶ ':'◀◀ ')+mmss(spPos))}
  if(e.key==='Escape'){$('dlg').classList.remove('open');closeSheet()}});
 if('mediaSession' in navigator){try{
  navigator.mediaSession.setActionHandler('play',play);navigator.mediaSession.setActionHandler('pause',stop);navigator.mediaSession.setActionHandler('stop',stop);
