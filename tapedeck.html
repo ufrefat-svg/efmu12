@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tapedeck">
+<meta name="apple-mobile-web-app-title" content="Ulis Tapedeck">
 <meta name="theme-color" content="#d6d6d2">
-<title>Tapedeck</title>
+<title>Ulis Tapedeck</title>
 <link rel="manifest" href="tapedeck.webmanifest">
 <link rel="apple-touch-icon" href="tapedeck-icon.png">
 <link rel="icon" href="tapedeck-icon.png">
@@ -172,12 +172,27 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .deck.list #spEmbed{flex:1 1 0;min-height:0}
 .deck.list #spEmbed iframe{height:100%!important}
 @media (max-height:700px){.deck{--bh:30dvh}.top .rb{width:40px;height:40px}.logo{font-size:26px}}
+/* Gebrauchsspuren: fünf Jahre im Einsatz */
+.deck{position:relative}
+.deck::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:var(--w-deck) center/100% 100% no-repeat}
+.logo i b{opacity:.82;filter:saturate(.85)}
+.logo{color:#2e2c29!important}
+.bay{box-shadow:inset 0 3px 10px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(60,50,40,.15)}
+.door{background-image:var(--w-door),linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.07))!important;background-size:100% 100%!important}
+.lcd{background:var(--w-lcd) center/100% 100% no-repeat,radial-gradient(ellipse at 80% 30%,rgba(150,120,40,.18),transparent 60%),linear-gradient(180deg,#c6c9a3,#b0b68c)!important;border-color:#55524c!important}
+.k{position:relative;overflow:hidden}
+.k::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--w-key) center/100% 100% no-repeat;opacity:var(--wo,.7)}
+#kPlay{--wo:.85}#kStop{--wo:.8}#kEj{--wo:.8}#kRew{--wo:.55}#kFf{--wo:.75}
+.k.play.down::after{opacity:.18}
+.k::before{content:"";position:absolute;left:18%;right:18%;top:10%;height:38%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(255,255,255,.10),transparent 70%)}
+.grill{background-image:var(--w-grill),radial-gradient(circle,#3a3a3a 1.6px,transparent 2.1px)!important;background-size:100% 100%,11px 11px!important}
+.rb{border-color:#3a3631!important}
 </style>
 </head>
 <body>
 <main class="deck" id="deck">
  <div class="top">
-  <div class="logo"><i><b style="background:#f5b82e"></b><b style="background:#f08a2c"></b><b style="background:#e2552b"></b></i>tapedeck</div>
+  <div class="logo"><i><b style="background:#f5b82e"></b><b style="background:#f08a2c"></b><b style="background:#e2552b"></b></i>Ulis Tapedeck</div>
   <button class="rb" id="bShelf" aria-label="Taperegal öffnen"><svg viewBox="0 0 24 24" fill="#222"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
  </div>
 
@@ -347,7 +362,7 @@ function render(){
  $('spot').classList.toggle('show',!!t&&t.type==='spotify');if(t&&t.type==='spotify'){const p=t.uri.split(':');$('aApp').href='https://open.spotify.com/'+p[1]+'/'+p[2]}if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
  if(t)lcd(t.name+' — '+(t.sub||''),'BEREIT');else lcd('—','KEIN TAPE');
  shelf();
- if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Tapedeck'})}catch(e){}}
+ if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Ulis Tapedeck'})}catch(e){}}
 }
 function shelf(){
  $('shelf').innerHTML=tapes.map((t,i)=>{const p=PAL[t.c%PAL.length];
@@ -443,7 +458,7 @@ function spRow(){
 function initSdk(){
  if(spx||sdkOff)return;spRow();
  window.onSpotifyWebPlaybackSDKReady=()=>{
-  spx=new Spotify.Player({name:'Tapedeck',volume:.9,getOAuthToken:cb=>{getToken().then(t=>{if(t)cb(t)})}});
+  spx=new Spotify.Player({name:'Ulis Tapedeck',volume:.9,getOAuthToken:cb=>{getToken().then(t=>{if(t)cb(t)})}});
   spx.addListener('ready',({device_id})=>{spDev=device_id;spRow();const t=tapes[cur];if(t&&t.type==='spotify'){lcd(t.name+' — '+t.sub,'BEREIT · GANZE TITEL')}});
   spx.addListener('not_ready',()=>{spDev=null;spRow()});
   spx.addListener('initialization_error',()=>{sdkFail('DIESER BROWSER GEHT NICHT')});
@@ -471,6 +486,37 @@ async function sdkPlay(t){
  if(r.ok){spCtx=t.uri}else{flash('SPOTIFY-START FEHLER '+r.status);sdkOff=true;spRow();prepSp(t,want)}
 }
 setInterval(()=>{const t=tapes[cur];if(isSdk()&&t&&t.type==='spotify'&&spOn&&Date.now()>msgUntil)$('st').textContent='▶ '+mmss(spNowPos())+(spDur?' / '+mmss(spDur):'')},1000);
+
+/* Gebrauchsspuren zeichnen (immer gleich, fester Zufallswert) */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tex(w,h,seed,o){
+ const c=document.createElement('canvas');c.width=Math.max(2,Math.round(w));c.height=Math.max(2,Math.round(h));const g=c.getContext('2d'),r=rng(seed);
+ if(o.grime){for(let i=0;i<o.grime;i++){const x=r()<.5?r()*w*.15:w-r()*w*.15,y=r()*h,rad=30+r()*120,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(70,55,35,${.05+r()*.07})`);gr.addColorStop(1,'rgba(70,55,35,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
+  const v=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);v.addColorStop(0,'rgba(60,45,30,0)');v.addColorStop(1,'rgba(60,45,30,.16)');g.fillStyle=v;g.fillRect(0,0,w,h)}
+ if(o.prints){for(let i=0;i<o.prints;i++){const x=o.px?o.px[0]+r()*o.px[1]:r()*w,y=o.py?o.py[0]+r()*o.py[1]:r()*h,rx=9+r()*7,ry=rx*1.3,a=r()*Math.PI;g.save();g.translate(x,y);g.rotate(a);g.strokeStyle=`rgba(80,70,60,${.05+r()*.05})`;g.lineWidth=.8;
+  for(let k=1;k<9;k++){g.beginPath();g.ellipse(0,0,rx*k/8,ry*k/8,0,r()*.6,Math.PI*2-r()*.6);g.stroke()}g.restore()}}
+ for(let i=0;i<(o.scr||0);i++){const x=r()*w,y=r()*h,len=(o.len||40)*(.3+r()),ang=(o.ang??r()*Math.PI)+(r()-.5)*(o.spread??Math.PI),x2=x+Math.cos(ang)*len,y2=y+Math.sin(ang)*len,cx=(x+x2)/2+(r()-.5)*len*.3,cy=(y+y2)/2+(r()-.5)*len*.3;
+  g.lineWidth=.4+r()*.9;g.strokeStyle=`rgba(255,255,255,${(o.light||.35)*(.3+r()*.7)})`;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(cx,cy,x2,y2);g.stroke();
+  g.strokeStyle=`rgba(40,35,30,${(o.dark||.18)*(.3+r()*.7)})`;g.beginPath();g.moveTo(x+.8,y+.8);g.quadraticCurveTo(cx+.8,cy+.8,x2+.8,y2+.8);g.stroke()}
+ for(let i=0;i<(o.specks||0);i++){g.fillStyle=r()<.5?`rgba(255,255,255,${.25*r()})`:`rgba(50,40,30,${.35*r()})`;g.beginPath();g.arc(r()*w,r()*h,.3+r()*1.1,0,7);g.fill()}
+ if(o.dust){for(let i=0;i<o.dust;i++){const x=r()*w,y=(r()**.5)*h,rad=8+r()*30,gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,`rgba(185,175,155,${.25+r()*.3})`);gr.addColorStop(1,'rgba(185,175,155,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}}
+ if(o.rub){const cy=h*.68;for(let i=0;i<o.rub;i++){const x=w*.2+r()*w*.6,y=cy+(r()-.5)*h*.22,rad=1+r()*4;g.fillStyle=`rgba(72,72,76,${.35+r()*.4})`;g.beginPath();g.ellipse(x,y,rad*1.6,rad,r()*3,0,7);g.fill()}
+  const sh=g.createRadialGradient(w/2,h*.45,0,w/2,h*.45,w*.45);sh.addColorStop(0,'rgba(255,255,255,.10)');sh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(20,20,22,.5)';g.lineWidth=2;g.beginPath();g.moveTo(w*.85,0);g.lineTo(w,h*.12);g.stroke()}
+ if(o.crack){g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=.7;g.beginPath();let x=w-6,y=8;g.moveTo(x,y);for(let k=0;k<6;k++){x-=6+r()*10;y+=3+r()*8;g.lineTo(x,y)}g.stroke()}
+ return 'url('+c.toDataURL('image/png')+')';
+}
+function wear(){
+ try{const d=$('deck'),root=document.documentElement.style;
+  root.setProperty('--w-deck',tex(d.clientWidth,d.clientHeight,1977,{grime:14,prints:9,px:[d.clientWidth*.1,d.clientWidth*.8],py:[d.clientHeight*.72,d.clientHeight*.25],scr:90,len:60,light:.5,dark:.2,specks:260}));
+  const b=$('bay');root.setProperty('--w-door',tex(b.clientWidth,b.clientHeight,42,{scr:55,len:50,ang:.3,spread:.9,light:.55,dark:.05,specks:120,prints:3,crack:1}));
+  const l=document.querySelector('.lcd');root.setProperty('--w-lcd',tex(l.clientWidth,l.clientHeight,7,{scr:18,len:45,light:.4,dark:.08,specks:40,prints:2}));
+  const k=$('kPlay');root.setProperty('--w-key',tex(k.clientWidth,k.clientHeight,5,{rub:13,scr:6,len:20,light:.25,dark:.2,specks:30}));
+  const gr=document.querySelector('.grill');root.setProperty('--w-grill',tex(gr.clientWidth,gr.clientHeight||80,11,{dust:7,specks:60}));
+ }catch(e){}
+}
+let wearT;window.addEventListener('resize',()=>{clearTimeout(wearT);wearT=setTimeout(wear,250)});
+requestAnimationFrame(wear);
 
 /* Steuerung */
 function stopAll(){want=false;au.pause();au.removeAttribute('src');au.load();if(sp)try{sp.pause()}catch(e){}if(spx)try{spx.pause()}catch(e){}setPlaying(false)}
