@@ -224,12 +224,17 @@ const DEF=[
  {type:'radio',name:'BR-Klassik',sub:'Klassik',q:'BR-KLASSIK',urls:["https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high"],c:7},
  {type:'radio',name:'WDR 3',sub:'Kultur',q:'WDR 3',urls:["https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3"],c:6},
  {type:'radio',name:'Swiss Jazz',sub:'Jazz',q:'Radio Swiss Jazz',urls:["https://stream.srg-ssr.ch/m/rsj/mp3_128"],c:4},
- {type:'radio',name:'Klassik Radio',sub:'Klassik',q:'Klassik Radio',urls:["https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"],c:5}
+ {type:'radio',name:'Klassik Radio',sub:'Klassik',q:'Klassik Radio',urls:["https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"],c:5},
+ {type:'radio',name:'MDR Thüringen',sub:'Thüringen',q:'MDR THÜRINGEN',urls:["https://mdr-284300-0.sslcast.mdr.de/mdr/284300/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112898/mdr-284300-0-hls/index.m3u8"],c:2},
+ {type:'radio',name:'Radio F.R.E.I.',sub:'Erfurt',q:'Radio F.R.E.I',urls:["https://stream1.datenkollektiv.net/Radio-F.R.E.I", "https://streaming.fueralle.org/Radio-F.R.E.I"],c:5},
+ {type:'radio',name:'Antenne Thüringen',sub:'Thüringen',q:'Antenne Thüringen',urls:["https://edge65.streamonkey.net/antthue-mitte/stream/mp3?aggregator=rewrite"],c:6},
+ {type:'spotify',name:'Go Right ahead',sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4}
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 let tapes=store.get('td-tapes',null)||DEF.map(t=>({...t,id:uid()}));
 tapes.forEach(t=>{const d=DEF.find(x=>x.q===t.q);if(d&&t.type==='radio'&&!t.urls&&!t.url)t.urls=d.urls});
+if(!store.get('td-def3',false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set('td-def3',true);store.set('td-tapes',tapes)}
 let cur=Math.min(store.get('td-cur',0),tapes.length-1);
 let playing=false,want=false,cands=[],ci=0,sp=null,spApi=null,spWait=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
