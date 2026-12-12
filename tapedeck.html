@@ -351,13 +351,19 @@ function spUri(s){
 }
 window.onSpotifyIframeApiReady=a=>{spApi=a;spWait.splice(0).forEach(f=>f())};
 function loadSp(){return new Promise(r=>{if(spApi)return r();spWait.push(r);if(!document.getElementById('spjs')){const s=document.createElement('script');s.id='spjs';s.src='https://open.spotify.com/embed/iframe-api/v1';s.async=true;s.onerror=()=>lcd('Spotify','NICHT ERREICHBAR');document.body.appendChild(s)}})}
-async function prepSp(t,autoplay){
- await loadSp();
- const go=()=>{if(autoplay){sp.play();}};
- if(!sp){spApi.createController($('spTarget'),{uri:t.uri,width:'100%',height:80},c=>{sp=c;
+let spReady=null,spOk=null,spNow='';
+function getCtrl(uri){
+ if(!spReady)spReady=loadSp().then(()=>new Promise(r=>{let okR;spOk=new Promise(x=>okR=x);
+  spApi.createController($('spTarget'),{uri,width:'100%',height:80},c=>{sp=c;spNow=uri;
    c.addListener('playback_update',e=>{if(tapes[cur]?.type!=='spotify')return;const on=!e.data.isPaused;setPlaying(on);$('st').textContent=on?'SPOTIFY ▸ LÄUFT':'SPOTIFY ▸ PAUSE'});
-   c.addListener('ready',go)});
- }else{sp.loadUri(t.uri);if(autoplay)setTimeout(()=>sp.play(),600)}
+   c.addListener('ready',()=>okR());setTimeout(okR,4000);r(c)})}));
+ return spReady;
+}
+async function prepSp(t,autoplay){
+ const c=await getCtrl(t.uri);await spOk;
+ if(tapes[cur]!==t)return;
+ let wait=0;if(spNow!==t.uri){c.loadUri(t.uri);spNow=t.uri;wait=900}
+ if(autoplay)setTimeout(()=>{if(tapes[cur]===t&&want)c.play()},wait);
 }
 
 /* Steuerung */
