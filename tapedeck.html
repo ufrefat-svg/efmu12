@@ -325,13 +325,14 @@ const DEF=[
  {type:'spotify',name:'Chopin',sub:'album',uri:'spotify:album:0KhgYTveVL5t5xPlltuxET',c:0},
  {type:'spotify',name:'Now Playing',sub:'playlist',uri:'spotify:playlist:4vibCTkDrS9KKVgfoP4h6t',c:6},
  {type:'spotify',name:'Discover Weekly',sub:'playlist',uri:'spotify:playlist:37i9dQZEVXcWQvwXrhsvIw',c:2},
- {type:'spotify',name:'Britpop',sub:'playlist',uri:'spotify:playlist:5CEOU3d1uOdjkiyq7AV1dl',c:5}
+ {type:'spotify',name:'Britpop',sub:'playlist',uri:'spotify:playlist:5CEOU3d1uOdjkiyq7AV1dl',c:5},
+ {type:'spotify',name:'Tango Piazzolla',sub:'playlist',uri:'spotify:playlist:68jNXFoTM5Br1sRYSIcPFw',c:3}
 ];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const uid=()=>Math.random().toString(36).slice(2,9);
 let tapes=store.get('td-tapes',null)||DEF.map(t=>({...t,id:uid()}));
 tapes.forEach(t=>{const d=DEF.find(x=>x.q===t.q);if(d&&t.type==='radio'&&!t.urls&&!t.url)t.urls=d.urls});
-for(const fl of ['td-def3','td-def4','td-def5','td-def6','td-def7','td-def8','td-def9'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
+for(const fl of ['td-def3','td-def4','td-def5','td-def6','td-def7','td-def8','td-def9','td-def10'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
 let cur=Math.min(store.get('td-cur',0),tapes.length-1);
 let playing=false,want=false,cands=[],ci=0,sp=null,spApi=null,spWait=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
