@@ -190,18 +190,56 @@ button,a,.k{touch-action:manipulation}
 .trk.cur{background:#3d3d41!important;color:#ffb38a!important}
 .trk span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trk em{font-style:normal;opacity:.6;font-size:12px;min-width:1.6em}
+@font-face{font-family:Hand;src:url(fonts/caveat-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* Sport-Gelb */
+html,body{background:#151515!important}
+.deck{background:radial-gradient(130% 55% at 25% -5%,rgba(255,255,255,.38),rgba(255,255,255,0) 60%),radial-gradient(90% 50% at 100% 100%,rgba(150,90,0,.22),transparent 70%),linear-gradient(180deg,#ffd43b,#f6bd12 55%,#e6a409)!important;box-shadow:inset 0 0 0 3px rgba(0,0,0,.08),inset 8px 0 0 rgba(255,255,255,.14),inset -8px 0 0 rgba(120,70,0,.14)!important}
+.logo{color:#1b1a17!important;letter-spacing:-.3px}
+.logo i b:nth-child(1){background:#1b1a17!important}.logo i b:nth-child(2){background:#e8602e!important}.logo i b:nth-child(3){background:#c4321b!important}
+.tr{display:flex;align-items:center;gap:14px}
+.rb{background:linear-gradient(180deg,#3b3b3d,#242426)!important;border:2px solid #111!important;box-shadow:0 3px 0 #0d0d0d,inset 0 1px 0 rgba(255,255,255,.12)!important}
+.rb svg{fill:#ffd43b!important}
+.knob{--a:0deg;position:relative;width:46px;height:46px;border-radius:50%;cursor:grab;touch-action:none;flex:none;background:repeating-conic-gradient(#2c2c2e 0 6deg,#3c3c3f 6deg 12deg)!important;box-shadow:0 3px 0 #0d0d0d,0 0 0 3px #1a1a1a,inset 0 2px 3px rgba(255,255,255,.15)}
+.knob i{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#4c4c50,#232325)!important;transform:rotate(var(--a))}
+.knob i::before{content:"";position:absolute;left:50%;top:3px;width:4px;height:11px;margin-left:-2px;border-radius:2px;background:#ffd43b!important}
+.knob::after{content:"VOL";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font:700 9px Figtree,sans-serif;letter-spacing:1px;color:#5a4300!important}
+.knob:focus-visible{outline:3px solid #e8602e;outline-offset:4px}
+.bay{background:linear-gradient(180deg,#1c1c1e,#0b0b0c)!important;border:5px solid #2a2a2c!important;box-shadow:0 0 0 2px #121212,0 4px 0 rgba(120,70,0,.35),inset 0 3px 12px rgba(0,0,0,.9)!important}
+.door{border-color:rgba(255,255,255,.18)!important}
+.meta{color:#3d2d00!important}
+.ctrw{display:flex;align-items:center;gap:6px}
+.ctr{display:flex;gap:2px;padding:3px 4px;border-radius:5px;background:#111!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.4)}
+.dg{display:block;width:13px;height:18px;overflow:hidden;border-radius:2px;background:linear-gradient(180deg,#cfcac0,#fffdf7 40%,#fffdf7 60%,#cfcac0)!important}
+.dg>span{display:block;transition:transform .25s}
+.dg:last-child>span{transition:none}
+.dg i{display:block;height:18px;line-height:18px;text-align:center;font:700 13px Mono,monospace;font-style:normal;color:#151515!important}
+.ctrR{font:700 9px Figtree,sans-serif;letter-spacing:1px;padding:0 8px;min-height:30px;border-radius:6px;background:#2a2a2c!important;color:#ffd43b!important;box-shadow:0 2px 0 #0d0d0d}
+.ctrR:active{transform:translateY(2px);box-shadow:none}
+.lcd{border-color:#161616!important;border-width:4px!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 2px 0 rgba(255,255,255,.35)!important}
+.grill{background:radial-gradient(circle,#0b0b0b 2px,transparent 2.6px) 0 0/12px 12px,linear-gradient(180deg,#303033,#222224)!important;border-radius:18px!important;margin:2px 0!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.7),0 2px 0 rgba(255,255,255,.35);opacity:1!important}
+.keys{background:#1f1f21!important;border-radius:20px!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 3px 0 rgba(120,70,0,.35)!important}
+.k{border-radius:14px!important;background:linear-gradient(180deg,#3f3f42,#2a2a2c)!important;color:#e9e6dc!important;box-shadow:0 5px 0 #0f0f10,inset 0 1px 0 rgba(255,255,255,.12)!important}
+.k svg{fill:#ffd43b!important}
+.k:active,.k.down,.k.hold{transform:translateY(4px);box-shadow:0 1px 0 #0f0f10,inset 0 2px 4px rgba(0,0,0,.5)!important}
+.k.play.down{background:linear-gradient(180deg,#ff8752,#e8602e)!important;color:#3a1204!important;box-shadow:0 1px 0 #8a2f0d,0 0 18px rgba(255,120,60,.8)!important}
+.k.play.down svg{fill:#3a1204!important}
+.tl{background:#232325!important}
+.sprow small{color:#4a3800!important}
+.top{padding-bottom:12px}
+.logo{font-size:clamp(22px,6.4vw,30px)!important;white-space:nowrap}
+@media (max-height:700px){.knob{width:40px;height:40px}.knob i{inset:6px}}
 </style>
 </head>
 <body>
 <main class="deck" id="deck">
  <div class="top">
   <div class="logo"><i><b style="background:#f5b82e"></b><b style="background:#f08a2c"></b><b style="background:#e2552b"></b></i>Ulis Tapedeck</div>
-  <button class="rb" id="bShelf" aria-label="Taperegal öffnen"><svg viewBox="0 0 24 24" fill="#222"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+  <div class="tr"><div class="knob" id="knob" role="slider" tabindex="0" aria-label="Lautstärke" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="rb" id="bShelf" aria-label="Taperegal öffnen"><svg viewBox="0 0 24 24" fill="#222"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button></div>
  </div>
 
  <div class="bay" id="bay"><div class="cas" id="cas"></div><div class="door" aria-hidden="true"></div><div class="empty" id="empty" hidden>Kein Tape eingelegt</div></div>
 
- <div class="meta"><span class="led" id="led">STEREO</span><span id="cnt">00 / 00</span></div>
+ <div class="meta"><span class="led" id="led">STEREO</span><span class="ctrw"><span class="ctr" id="ctr" aria-label="Zählwerk"></span><button class="ctrR" id="ctrR" aria-label="Zählwerk zurücksetzen">RESET</button></span><span id="cnt">00 / 00</span></div>
 
  <div class="lcd" aria-live="polite">
   <div class="txt"><div class="mq" id="mq"><span id="mqt">—</span></div><div class="st" id="st">BEREIT</div></div>
@@ -340,32 +378,47 @@ function sfx(k){try{const a=ctx(),t=a.currentTime+.01;
  else if(k==='stop'){tick(t,.8);th(t+.005,120,52,.1,.5);motor(t+.02,false);nz(t+.09,.03,1600,4,.35)}
  }catch(e){}}
 
-/* Kassette zeichnen */
+/* Kassette zeichnen: durchsichtiges Gehäuse, sichtbares Band */
+let tapeP=0;
+const RMIN=17,RMAX=45,CY=112,XL=108,XR=212;
 function reel(cx){
- return `<g class="reel"><circle cx="${cx}" cy="98" r="15" fill="#efe6d6"/><circle cx="${cx}" cy="98" r="15" fill="none" stroke="#b9ab92" stroke-width="2" stroke-dasharray="3 3.3"/>
- <circle cx="${cx}" cy="98" r="7" fill="#2b2622"/>${[0,60,120].map(a=>`<rect x="${cx-1.6}" y="90" width="3.2" height="16" fill="#efe6d6" transform="rotate(${a} ${cx} 98)"/>`).join('')}</g>`;
+ return `<g class="reel"><circle cx="${cx}" cy="${CY}" r="14" fill="#f1ece2" stroke="#9c9486" stroke-width="1.2"/><circle cx="${cx}" cy="${CY}" r="7.5" fill="#1d1b1a"/>
+ ${[0,60,120,180,240,300].map(a=>`<rect x="${cx-1.5}" y="${CY-7.5}" width="3" height="4" fill="#f1ece2" transform="rotate(${a} ${cx} ${CY})"/>`).join('')}
+ ${[0,120,240].map(a=>`<rect x="${cx-1}" y="${CY-14}" width="2" height="5" fill="#9c9486" transform="rotate(${a} ${cx} ${CY})"/>`).join('')}</g>`;
 }
+function tapeD(rL,rR){
+ const a=.62,lx=XL-rL*Math.cos(a),ly=CY+rL*Math.sin(a),rx=XR+rR*Math.cos(a),ry=CY+rR*Math.sin(a);
+ return `M${lx.toFixed(1)} ${ly.toFixed(1)} L36 166 L52 176 L268 176 L284 166 L${rx.toFixed(1)} ${ry.toFixed(1)}`;
+}
+function packR(p){const k=RMAX*RMAX-RMIN*RMIN;return [Math.sqrt(RMIN*RMIN+k*(1-p)),Math.sqrt(RMIN*RMIN+k*p)]}
 function casSVG(t){
- const p=PAL[t.c%PAL.length];
- const stripes=Array.from({length:16},(_,i)=>`<line x1="${30+i*22}" y1="140" x2="${90+i*22}" y2="62" stroke="${p.s}" stroke-width="5" opacity=".75"/>`).join('');
+ const p=PAL[t.c%PAL.length],[rL,rR]=packR(tapeP);
+ const fs=t.name.length>16?24:t.name.length>11?29:34;
  return `<svg viewBox="0 0 320 200" role="img" aria-label="Kassette ${esc(t.name)}">
- <defs><clipPath id="lb"><rect x="22" y="16" width="276" height="124" rx="8"/></clipPath><clipPath id="wn"><rect x="82" y="72" width="156" height="52" rx="26"/></clipPath></defs>
- <rect x="3" y="3" width="314" height="194" rx="14" fill="${p.b}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
- <rect x="22" y="16" width="276" height="124" rx="8" fill="${p.l}"/>
- <g clip-path="url(#lb)">${t.type==='spotify'?`<circle cx="270" cy="128" r="60" fill="${p.s}" opacity=".35"/><circle cx="270" cy="128" r="40" fill="${p.s}" opacity=".35"/>`:stripes}</g>
- <rect x="22" y="16" width="276" height="44" fill="${p.l}"/>
- <text x="36" y="49" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="${t.name.length>16?17:t.name.length>9?21:27}" fill="${p.i}">${esc(t.name.toUpperCase())}</text>
- <text x="284" y="34" text-anchor="end" font-family="Cond,Arial Narrow,sans-serif" font-weight="500" font-size="13" fill="${p.i}">${t.type==='spotify'?'SPOTIFY':'LIVE'}</text>
- <text x="284" y="50" text-anchor="end" font-family="Mono,monospace" font-size="11" fill="${p.i}" opacity=".8">${esc((t.sub||'').toUpperCase())}</text>
- <rect x="80" y="70" width="160" height="56" rx="28" fill="#17120f" stroke="rgba(0,0,0,.5)" stroke-width="2"/>
- <g clip-path="url(#wn)"><circle cx="122" cy="98" r="34" fill="#5a3418"/><circle cx="198" cy="98" r="24" fill="#5a3418"/>
- <rect x="146" y="80" width="28" height="36" fill="#6b3f1e"/><line x1="160" y1="82" x2="160" y2="114" stroke="#e8dcc6" stroke-width="2"/></g>
- ${reel(122)}${reel(198)}
- <path d="M64 197 L80 156 H240 L256 197 Z" fill="rgba(0,0,0,.22)"/>
- ${[104,136,184,216].map((x,i)=>`<circle cx="${x}" cy="182" r="${i%3?5:6}" fill="rgba(0,0,0,.45)"/>`).join('')}
- ${[[14,14],[306,14],[14,186],[306,186],[160,186]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#cfcfcb" stroke="#777" stroke-width="1"/><line x1="${x-3}" y1="${y}" x2="${x+3}" y2="${y}" stroke="#666" stroke-width="1.2"/>`).join('')}
+ <defs><radialGradient id="tpg"><stop offset="0" stop-color="#6a4426"/><stop offset=".55" stop-color="#4a2e18"/><stop offset="1" stop-color="#2c1a0d"/></radialGradient>
+ <linearGradient id="gls" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs>
+ <rect x="3" y="3" width="314" height="194" rx="12" fill="rgba(70,74,82,.62)" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+ <rect x="9" y="9" width="302" height="182" rx="9" fill="none" stroke="rgba(255,255,255,.12)"/>
+ <circle id="packL" cx="${XL}" cy="${CY}" r="${rL.toFixed(1)}" fill="url(#tpg)" stroke="rgba(0,0,0,.45)"/>
+ <circle id="packR" cx="${XR}" cy="${CY}" r="${rR.toFixed(1)}" fill="url(#tpg)" stroke="rgba(0,0,0,.45)"/>
+ <path id="tapeP" d="${tapeD(rL,rR)}" fill="none" stroke="#3a2412" stroke-width="2.2"/>
+ ${[[36,166],[284,166]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#e9e4da" stroke="#8d877d"/><circle cx="${x}" cy="${y}" r="1.8" fill="#666"/>`).join('')}
+ ${reel(XL)}${reel(XR)}
+ <rect x="94" y="88" width="132" height="48" rx="6" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.28)"/>
+ <rect x="22" y="12" width="276" height="50" rx="5" fill="${p.l}"/>
+ <rect x="22" y="12" width="276" height="9" rx="4" fill="${p.b}"/>
+ ${[34,44,54].map(y=>`<line x1="60" y1="${y}" x2="290" y2="${y}" stroke="rgba(60,80,140,.22)" stroke-width=".8"/>`).join('')}
+ <rect x="28" y="26" width="22" height="22" rx="3" fill="${p.s}"/><text x="39" y="43" text-anchor="middle" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="16" fill="${p.l}">A</text>
+ <text x="60" y="52" font-family="Hand,Caveat,cursive" font-weight="700" font-size="${fs}" fill="#1e2b66">${esc(t.name)}</text>
+ <text x="291" y="19" text-anchor="end" font-family="Mono,monospace" font-size="7.5" fill="${p.i}" opacity=".9">${t.type==='spotify'?'SPOTIFY':'LIVE'} · ${esc((t.sub||'').toUpperCase())}</text>
+ <path d="M58 197 L72 158 H248 L262 197 Z" fill="rgba(25,25,28,.55)" stroke="rgba(255,255,255,.15)"/>
+ ${[110,140,180,210].map((x,i)=>`<circle cx="${x}" cy="182" r="${i%3?5:6}" fill="rgba(0,0,0,.6)"/>`).join('')}
+ <rect x="150" y="166" width="20" height="10" rx="2" fill="rgba(0,0,0,.55)"/>
+ <rect x="3" y="3" width="314" height="194" rx="12" fill="url(#gls)"/>
+ ${[[14,14],[306,14],[14,186],[306,186],[160,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.5" fill="#c9c9c4" stroke="#6b6b6b"/><line x1="${x-3}" y1="${y}" x2="${x+3}" y2="${y}" stroke="#555" stroke-width="1.2" transform="rotate(${(x*7+y)%180} ${x} ${y})"/>`).join('')}
  </svg>`;
 }
+function setPacks(){const c=$('cas'),l=c.querySelector('#packL');if(!l)return;const [rL,rR]=packR(tapeP);l.setAttribute('r',rL.toFixed(1));c.querySelector('#packR').setAttribute('r',rR.toFixed(1));c.querySelector('#tapeP').setAttribute('d',tapeD(rL,rR))}
 
 /* Anzeige */
 function lcd(name,status){
@@ -484,7 +537,7 @@ function initSdk(){
  if(spx||sdkOff)return;spRow();
  window.onSpotifyWebPlaybackSDKReady=()=>{
   spx=new Spotify.Player({name:'Ulis Tapedeck',volume:.9,getOAuthToken:cb=>{getToken().then(t=>{if(t)cb(t)})}});
-  spx.addListener('ready',({device_id})=>{spDev=device_id;spRow();const t=tapes[cur];if(t&&t.type==='spotify'){lcd(t.name+' — '+t.sub,'BEREIT · GANZE TITEL')}});
+  spx.addListener('ready',({device_id})=>{spDev=device_id;try{spx.setVolume(vol)}catch(e){}spRow();const t=tapes[cur];if(t&&t.type==='spotify'){lcd(t.name+' — '+t.sub,'BEREIT · GANZE TITEL')}});
   spx.addListener('not_ready',()=>{spDev=null;spRow()});
   spx.addListener('initialization_error',()=>{sdkFail('DIESER BROWSER GEHT NICHT')});
   spx.addListener('authentication_error',()=>{store.set('td-tok',null);sdkFail('BITTE NEU ANMELDEN')});
@@ -568,7 +621,7 @@ async function insert(i,keep){
  if(!tapes.length||busy)return;busy=true;const was=keep&&want;stopAll();const c=$('cas');
  if(!bay.classList.contains('open')){sfx('eject');bay.classList.add('open');await later(320)}
  c.classList.add('away');await later(280);
- cur=(i+tapes.length)%tapes.length;save();render();const t=tapes[cur];if(t.type==='spotify'&&!isSdk()&&!store.get('td-tok',null))prepSp(t,false);
+ cur=(i+tapes.length)%tapes.length;tapeP=0;radioT0=0;save();render();const t=tapes[cur];if(t.type==='spotify'&&!isSdk()&&!store.get('td-tok',null))prepSp(t,false);
  await later(30);sfx('slide');c.classList.remove('away');await later(360);
  sfx('close');bay.classList.remove('open');await later(300);busy=false;if(was)play();
 }
@@ -651,6 +704,32 @@ $('dOk').onclick=()=>{const u=spUri($('sl').value);if(!u){$('sErr').textContent=
  const nm=$('sn').value.trim()||'Spotify';
  tapes.push({id:uid(),type:'spotify',name:nm.slice(0,22),sub:u.split(':')[1],uri:u,c:col});
  $('dlg').classList.remove('open');$('sheet').classList.remove('open');insert(tapes.length-1,false)};
+
+/* Zählwerk, Bandwickel und Lautstärke */
+let ctrV=store.get('td-ctr',0),radioT0=0,vol=store.get('td-vol',.8);
+$('ctr').innerHTML=[0,1,2].map(()=>`<span class="dg"><span>${[0,1,2,3,4,5,6,7,8,9,0].map(n=>`<i>${n}</i>`).join('')}</span></span>`).join('');
+function showCtr(){const v=((ctrV%1000)+1000)%1000,cols=$('ctr').querySelectorAll('.dg>span'),h=Math.floor(v/100),z=Math.floor(v/10)%10,e=v%10;
+ cols[0].style.transform=`translateY(${-h/11*100}%)`;cols[1].style.transform=`translateY(${-z/11*100}%)`;cols[2].style.transform=`translateY(${-e/11*100}%)`}
+$('ctrR').onclick=()=>{ctrV=0;store.set('td-ctr',0);showCtr();sfx('stop')};
+let lastTick=Date.now(),saveN=0;
+setInterval(()=>{const now=Date.now(),dt=(now-lastTick)/1000;lastTick=now;const t=tapes[cur];
+ if(playing&&t){ctrV+=dt*1.1;if(++saveN%20===0)store.set('td-ctr',ctrV)}
+ const spin=bay.classList.contains('ff')||bay.classList.contains('rew');if(spin)ctrV+=(bay.classList.contains('ff')?1:-1)*dt*12;
+ if(t&&t.type==='spotify'&&spDur)tapeP=Math.min(1,Math.max(0,spNowPos()/spDur));
+ else if(t&&t.type==='radio'&&playing){if(!radioT0)radioT0=now-tapeP*2700000;tapeP=((now-radioT0)%2700000)/2700000}
+ if(t&&t.type==='radio'&&!playing)radioT0=0;
+ showCtr();setPacks()},250);
+function setVol(v,save){vol=Math.min(1,Math.max(0,v));$('knob').style.setProperty('--a',(-135+270*vol)+'deg');$('knob').setAttribute('aria-valuenow',Math.round(vol*100));
+ try{au.volume=vol}catch(e){}if(spx)try{spx.setVolume(vol)}catch(e){}if(save)store.set('td-vol',vol)}
+{const k=$('knob');let y0=null,v0=0;
+ k.addEventListener('pointerdown',e=>{e.preventDefault();y0=e.clientY;v0=vol;try{k.setPointerCapture(e.pointerId)}catch(_){}});
+ k.addEventListener('pointermove',e=>{if(y0===null)return;setVol(v0+(y0-e.clientY)/140,false)});
+ const up=()=>{if(y0!==null){y0=null;store.set('td-vol',vol);sfx('slide')}};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>k.addEventListener(ev,up));
+ k.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){setVol(vol+.05,true);e.preventDefault()}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){setVol(vol-.05,true);e.preventDefault()}});
+ k.addEventListener('wheel',e=>{e.preventDefault();setVol(vol-e.deltaY/1500,true)},{passive:false});
+}
+setVol(vol,false);showCtr();
 
 render();
 {const q=new URLSearchParams(location.search);
