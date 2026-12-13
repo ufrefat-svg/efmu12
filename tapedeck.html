@@ -983,12 +983,13 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.deck,.sheet'))
 document.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('input,textarea'))e.preventDefault()});
 
 /* Bandsalat: Schütteln wirft das Band aus, erneutes Schütteln spult es zurück */
-let tangled=false,motionAsked=false;
-function askMotion(){if(motionAsked)return;motionAsked=true;const D=window.DeviceMotionEvent;
- if(D&&typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')listenShake()}).catch(()=>{});else if(D)listenShake()}
-function listenShake(){let hits=[],last=0;window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(!a)return;
- const m=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0),now=Date.now();if(m>30){hits=hits.filter(h=>now-h<700);hits.push(now);if(hits.length>=3&&now-last>1500){last=now;hits=[];shake()}}})}
-document.addEventListener('pointerdown',askMotion,{once:true});
+let tangled=false,motionOn=false,motionTry=0;
+function askMotion(){if(motionOn||motionTry>3)return;const D=window.DeviceMotionEvent;if(!D)return;
+ if(typeof D.requestPermission==='function'){motionTry++;D.requestPermission().then(r=>{if(r==='granted'){listenShake();flash('SCHÜTTELN AKTIV')}else motionTry=9}).catch(()=>{})}else listenShake()}
+function listenShake(){if(motionOn)return;motionOn=true;let hits=[],last=0,prev=null;window.addEventListener('devicemotion',e=>{const now=Date.now();let m=0;
+ const a=e.acceleration;if(a&&a.x!=null){m=Math.hypot(a.x,a.y,a.z)}else{const g=e.accelerationIncludingGravity;if(!g)return;if(prev)m=Math.abs(g.x-prev.x)+Math.abs(g.y-prev.y)+Math.abs(g.z-prev.z);prev={x:g.x,y:g.y,z:g.z}}
+ if(m>13){hits=hits.filter(h=>now-h<800);if(!hits.length||now-hits[hits.length-1]>90)hits.push(now);if(hits.length>=3&&now-last>1500){last=now;hits=[];shake()}}})}
+['click','touchend'].forEach(ev=>document.addEventListener(ev,askMotion,{passive:true}));
 document.addEventListener('keydown',e=>{if(!e.target.matches('input')&&(e.key==='b'||e.key==='B'))shake()});
 function shake(){if(busy)return;tangled?untangle():tangle()}
 function saladPaths(){const r=rng(Date.now()&65535),ps=[];
@@ -1030,18 +1031,18 @@ function pencilSVG(){const S=$('salad'),R=S.getBoundingClientRect(),h=hubPt();if
  return `<g id="pencil" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-140)"><rect x="12" y="-5" width="104" height="10" rx="1.5" fill="#f2c21b" stroke="#a87b00" stroke-width="1"/><line x1="14" y1="0" x2="114" y2="0" stroke="#d9a800" stroke-width="1"/>
  <path d="M12 -5L-4 0L12 5Z" fill="#ecc89a"/><path d="M2 -2L-4 0L2 2Z" fill="#333"/><rect x="114" y="-5.5" width="8" height="11" fill="#b9b9b9"/><rect x="122" y="-5" width="12" height="10" rx="3" fill="#e57b8c"/></g>
  <text x="${(x+18).toFixed(0)}" y="${(y+62).toFixed(0)}" font-family="Hand,Caveat,cursive" font-weight="700" font-size="17" fill="#2b1a0c" stroke="#ffd43b" stroke-width="3" paint-order="stroke">↻ kreisen zum Aufwickeln</text>`}
-let pen=null,tapDown=null;
+let pen=null,tapDown=null,lpT=0;
 bay.addEventListener('pointerdown',e=>{
  if(tangled){const h=hubPt();if(!h)return;e.preventDefault();try{bay.setPointerCapture(e.pointerId)}catch(_){}pen={h,prev:Math.atan2(e.clientY-h[1],e.clientX-h[0]),tot:0,ang:-140,next:.45};
   $('salad').querySelectorAll('path').forEach(p=>p.style.transition='none');return}
- tapDown={x:e.clientX,y:e.clientY,t:Date.now()}});
-bay.addEventListener('pointermove',e=>{if(!pen||!tangled)return;const a=Math.atan2(e.clientY-pen.h[1],e.clientX-pen.h[0]);let d=a-pen.prev;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;pen.prev=a;pen.tot+=Math.abs(d);pen.ang+=d*180/Math.PI;
+ tapDown={x:e.clientX,y:e.clientY,t:Date.now()};clearTimeout(lpT);lpT=setTimeout(()=>{if(tapDown&&!busy){tapDown=null;tangle()}},1200)});
+bay.addEventListener('pointermove',e=>{if(tapDown&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)>12){clearTimeout(lpT)}if(!pen||!tangled)return;const a=Math.atan2(e.clientY-pen.h[1],e.clientX-pen.h[0]);let d=a-pen.prev;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;pen.prev=a;pen.tot+=Math.abs(d);pen.ang+=d*180/Math.PI;
  const pr=Math.min(1,pen.tot/(2*Math.PI*2.5));$('salad').querySelectorAll('path').forEach(p=>p.style.strokeDashoffset=pr.toFixed(3));
  const g=$('pencil');if(g)g.setAttribute('transform',g.getAttribute('transform').replace(/rotate\([^)]*\)/,'rotate('+pen.ang.toFixed(1)+')'));
  if(pen.tot>pen.next){pen.next+=.45;try{const t=ac.currentTime;tick(t,.18+Math.random()*.1)}catch(_){}}
  if(pr>=1){pen=null;tangled=false;msgUntil=0;try{const t=ctx().currentTime+.01;tick(t,.9);th(t,170,60,.12,.7);tick(t+.06,.4)}catch(_){}
   const S=$('salad');S.setAttribute('hidden','');S.innerHTML='';flash('MIT DEM BLEISTIFT GERETTET')}});
-['pointerup','pointercancel'].forEach(ev=>bay.addEventListener(ev,e=>{if(pen){pen=null;return}
+['pointerup','pointercancel'].forEach(ev=>bay.addEventListener(ev,e=>{clearTimeout(lpT);if(pen){pen=null;return}
  if(ev==='pointerup'&&tapDown&&Date.now()-tapDown.t<350&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)<12)flip();tapDown=null}));
 
 /* Mixtape */
