@@ -326,6 +326,23 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .trk .del{color:#999!important;min-width:28px!important;text-align:center}
 .lcd .ps{display:flex!important;align-items:center;gap:6px;white-space:nowrap}
 .lcd .ps b{display:inline!important;font-size:16px!important;line-height:1}
+/* Display ohne Seitenfeld, Timer nur bei Bedarf */
+.lcd .ps{display:none!important}
+.lcd.tmr .ps{display:flex!important}
+.lcd.tmr .ps b{display:none!important}
+/* BASS BOOST */
+.spk{--d:min(40cqw,96cqh)!important}
+.bass{position:relative;flex:none;width:34px;height:min(70px,80cqh);border-radius:9px;background:#232325!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.45);margin-bottom:14px}
+.bass i{position:absolute;left:4px;right:4px;top:4px;height:44%;border-radius:6px;background:linear-gradient(180deg,#5c5c61,#333336)!important;box-shadow:0 2px 0 #0e0e0f,inset 0 1px 0 rgba(255,255,255,.22);transition:top .15s}
+.bass i::before{content:"";position:absolute;inset:7px 6px;background:repeating-linear-gradient(180deg,#1b1b1d 0 2px,transparent 2px 4px)!important}
+.bass.on i{top:52%}
+.bass::before{content:"";position:absolute;left:50%;top:-12px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#5a1a12!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.bass.on::before{background:#ff3b2a!important;box-shadow:0 0 8px #ff3b2a}
+.bass b{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);white-space:nowrap;font:700 8.5px/1.15 Figtree,sans-serif;letter-spacing:1.2px;text-align:center;color:#3a2b00!important;text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(90,60,0,.45)}
+.deck.bassy.playing .cap{animation:thumpB .3s cubic-bezier(.3,0,.2,1) infinite alternate!important}
+.deck.bassy.playing .mesh{animation:meshB .3s ease-in-out infinite alternate}
+@keyframes thumpB{to{transform:scale(1.16)}}
+@keyframes meshB{to{transform:scale(1.015)}}
 </style>
 </head>
 <body>
@@ -349,7 +366,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
  <div class="spot" id="spot"><div id="spEmbed"><div id="spTarget"></div></div><div class="sprow"><button class="tl" id="bList">Titelliste</button><a class="tl" id="aApp" href="https://open.spotify.com/" target="_blank" rel="noopener">In Spotify</a><button class="tl" id="bLogin" hidden>Anmelden</button><small id="spNote"></small></div></div>
 
  <div class="panel" id="panel" hidden></div>
- <div class="grill" aria-hidden="true"><div class="spk"><div class="mesh"></div><div class="cap"></div><b>L</b></div><div class="spk"><div class="mesh"></div><div class="cap"></div><b>R</b></div></div>
+ <div class="grill"><div class="spk"><div class="mesh"></div><div class="cap"></div><b>L</b></div><button class="bass" id="bass" role="switch" aria-checked="false" aria-label="Bass-Boost"><i></i><b>BASS<br>BOOST</b></button><div class="spk"><div class="mesh"></div><div class="cap"></div><b>R</b></div></div>
 
  <div class="keys">
   <button class="k rec" id="kRec" aria-label="Laufenden Titel aufs Mixtape aufnehmen"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.5"/></svg><span class="kl">REC</span></button>
@@ -988,7 +1005,7 @@ function untangle(){if(!tangled)return;tangled=false;sfx('fix');const S=$('salad
 let holdOn=store.get('td-hold',false);
 function setHold(on){holdOn=on;$('hold').classList.toggle('on',on);$('hold').setAttribute('aria-checked',on);$('deck').classList.toggle('held',on);store.set('td-hold',on)}
 $('hold').addEventListener('click',()=>{setHold(!holdOn);try{const a=ctx(),t=a.currentTime+.01;tick(t,.6);nz(t,.05,1800,3,.2)}catch(e){};flash(holdOn?'HOLD · TASTEN GESPERRT':'HOLD AUS')});
-const HOLDSEL='.k,.knob,#ctrR,.tl,.trk,#bay,.lcd,.sp,.add';
+const HOLDSEL='.bass,.k,.knob,#ctrR,.tl,.trk,#bay,.lcd,.sp,.add';
 function holdNag(){flash('HOLD');try{const a=ctx();tick(a.currentTime+.01,.3)}catch(e){}$('hold').classList.remove('nag');void $('hold').offsetWidth;$('hold').classList.add('nag')}
 ['pointerdown','click'].forEach(ev=>document.addEventListener(ev,e=>{if(holdOn&&e.target.closest&&e.target.closest(HOLDSEL)){e.preventDefault();e.stopImmediatePropagation();if(ev==='pointerdown')holdNag()}},true));
 document.addEventListener('keydown',e=>{if(holdOn&&!e.target.matches('input')&&[' ','ArrowLeft','ArrowRight','b','B'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();holdNag()}},true);
@@ -1039,11 +1056,17 @@ function mixPanel(){const P=$('panel'),L=mixList();++panTok;
 
 /* Einschlaf-Timer: Display antippen */
 let tmrEnd=0,tmrStep=0;const TSTEPS=[0,15,30,60];
-function updPs(){const t=tapes[cur];if(tmrEnd){$('psT').textContent='☾'+Math.max(1,Math.ceil((tmrEnd-Date.now())/60000))}else $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE'}
+function updPs(){const t=tapes[cur];$('lcdBox').classList.toggle('tmr',!!tmrEnd);if(tmrEnd){$('psT').textContent='☾'+Math.max(1,Math.ceil((tmrEnd-Date.now())/60000))}else $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE'}
 $('lcdBox').addEventListener('click',()=>{tmrStep=(tmrStep+1)%TSTEPS.length;const m=TSTEPS[tmrStep];tmrEnd=m?Date.now()+m*60000:0;try{tick(ctx().currentTime+.01,.4)}catch(e){}flash(m?'EINSCHLAF-TIMER '+m+' MIN':'TIMER AUS');updPs()});
 setInterval(()=>{if(!tmrEnd)return;updPs();if(Date.now()>=tmrEnd){tmrEnd=0;tmrStep=0;windDown()}},1000);
 async function windDown(){flash('GUTE NACHT');sfx('wind');const v0=vol;for(let i=10;i>=0;i--){const v=v0*i/10;try{au.volume=v}catch(e){}if(spx)try{spx.setVolume(v)}catch(e){}await later(800)}
  stopAll();try{const t=ctx().currentTime+.01;tick(t,.8);th(t,110,45,.12,.5)}catch(e){}try{au.volume=vol}catch(e){}if(spx)try{spx.setVolume(vol)}catch(e){}updPs()}
+
+/* BASS BOOST */
+let bassOn=store.get('td-bass',false);
+function setBass(on){bassOn=on;$('bass').classList.toggle('on',on);$('bass').setAttribute('aria-checked',on);$('deck').classList.toggle('bassy',on);store.set('td-bass',on)}
+$('bass').addEventListener('click',()=>{setBass(!bassOn);try{const a=ctx(),t=a.currentTime+.01;tick(t,.6);if(bassOn){th(t+.02,90,38,.35,.8);th(t+.05,60,30,.4,.6)}}catch(e){}flash(bassOn?'BASS BOOST AN':'BASS BOOST AUS')});
+setBass(bassOn);
 
 render();
 {const q=new URLSearchParams(location.search);
