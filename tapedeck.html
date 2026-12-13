@@ -295,13 +295,42 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 .k:active,.k.down,.k.hold{transform:translateY(6px)!important;box-shadow:0 1px 0 #141415,0 2px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.25)!important}
 .k.play.down{box-shadow:0 1px 0 #8a2f0d,0 0 18px rgba(255,120,60,.8),inset 0 1px 0 rgba(255,255,255,.3)!important}
 .k:active .kl,.k.down .kl,.k.hold .kl{transform:translateY(-6px)}
+/* HOLD, REC, Seite A/B, Inlay */
+.hold{position:relative;width:54px;height:28px;border-radius:14px;flex:none;background:#232325!important;box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.45)}
+.hold::before{content:"";position:absolute;left:7px;top:9px;width:16px;height:10px;border-radius:3px;background:#ff7a2a!important;opacity:0;transition:opacity .15s}
+.hold.on::before{opacity:1}
+.hold i{position:absolute;top:3px;left:3px;width:26px;height:22px;border-radius:11px;background:linear-gradient(180deg,#5c5c61,#333336)!important;box-shadow:0 2px 0 #0e0e0f,inset 0 1px 0 rgba(255,255,255,.22);transition:left .15s}
+.hold i::before{content:"";position:absolute;inset:6px 8px;background:repeating-linear-gradient(90deg,#1b1b1d 0 2px,transparent 2px 4px)!important}
+.hold.on i{left:25px}
+.hold::after{content:"HOLD";position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font:700 9px Figtree,sans-serif;letter-spacing:1.5px;color:#4a3700!important;text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(90,60,0,.45)}
+.hold.on::after{color:#c4321b!important}
+.hold.nag{animation:nag .3s}
+@keyframes nag{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.deck.held .keys{filter:saturate(.7) brightness(.9)}
+.keys{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important}
+.k.rec svg{fill:#e63946!important}
+.k.rec.lit{background:linear-gradient(180deg,#ff5d6c,#c92a3a)!important}
+.k.rec.lit svg{fill:#fff!important}
+.cas.flip{transform:translateY(-13%) rotateY(90deg)!important;transition:transform .24s ease-in!important}
+.lcd{cursor:pointer}
+/* Inlay-Karte */
+.panel{background:repeating-linear-gradient(180deg,transparent 0 31px,rgba(70,110,200,.28) 31px 32px),linear-gradient(90deg,transparent 0 34px,rgba(214,40,40,.45) 34px 35px,transparent 35px),#fbf6e6!important;
+ color:#1e2b66!important;font-family:Hand,Caveat,cursive!important;border-radius:6px!important;box-shadow:0 3px 0 rgba(120,70,0,.35),inset 0 0 0 1px rgba(0,0,0,.08);padding:4px 10px 10px!important}
+.panel h4{font:700 22px Hand,Caveat,cursive!important;color:#c4321b!important;margin:0!important;line-height:32px!important;padding-left:30px}
+.panel p{font:700 19px/32px Hand,Caveat,cursive!important;color:#1e2b66!important;margin:0!important;padding-left:30px}
+.panel .dim{color:#5a6390!important;font-size:18px!important}
+.panel .tl{font-family:Figtree,sans-serif!important;margin:4px 0 0 30px}
+.trk{min-height:32px!important;height:32px;padding:0 4px!important;border-radius:0!important;color:#1e2b66!important;font:700 19px Hand,Caveat,cursive!important;gap:8px!important}
+.trk em{color:#c4321b!important;opacity:1!important;font-size:17px!important;min-width:22px!important;font-style:normal}
+.trk.cur{background:linear-gradient(180deg,transparent 30%,rgba(255,220,60,.75) 30% 85%,transparent 85%)!important;color:#1e2b66!important}
+.trk .del{color:#999!important;min-width:28px!important;text-align:center}
 </style>
 </head>
 <body>
 <main class="deck" id="deck">
  <div class="top">
   <div class="logow"><div class="logo"><i><b style="background:#f5b82e"></b><b style="background:#f08a2c"></b><b style="background:#e2552b"></b></i>Ulis Tapedeck</div><small>STEREO CASSETTE PLAYER</small></div>
-  <div class="tr"><div class="knob" id="knob" role="slider" tabindex="0" aria-label="Lautstärke" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="rb" id="bShelf" aria-label="Taperegal öffnen"><svg viewBox="0 0 24 24" fill="#222"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button></div>
+  <div class="tr"><div class="knob" id="knob" role="slider" tabindex="0" aria-label="Lautstärke" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="hold" id="hold" role="switch" aria-checked="false" aria-label="Tastensperre HOLD"><i></i></button></div>
  </div>
 
  <svg class="salad" id="salad" viewBox="0 0 320 420" aria-hidden="true" hidden></svg>
@@ -309,7 +338,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
 
  <div class="meta"><span class="led" id="led">STEREO</span><span class="ctrw"><span class="ctr" id="ctr" aria-label="Zählwerk"></span><button class="ctrR" id="ctrR" aria-label="Zählwerk zurücksetzen">RESET</button></span><span id="cnt">00 / 00</span></div>
 
- <div class="lcd" aria-live="polite">
+ <div class="lcd" id="lcdBox" aria-live="polite" title="Antippen: Einschlaf-Timer">
   <div class="txt"><div class="mq" id="mq"><span id="mqt">—</span></div><div class="st" id="st">BEREIT</div></div>
   <div class="ps"><b id="psI">▶</b><span id="psT">LIVE</span></div>
  </div>
@@ -321,6 +350,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important}
  <div class="grill" aria-hidden="true"><div class="spk"><div class="mesh"></div><div class="cap"></div><b>L</b></div><div class="spk"><div class="mesh"></div><div class="cap"></div><b>R</b></div></div>
 
  <div class="keys">
+  <button class="k rec" id="kRec" aria-label="Laufenden Titel aufs Mixtape aufnehmen"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6.5"/></svg><span class="kl">REC</span></button>
   <button class="k" id="kRew" aria-label="Zurückspulen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12L2 12zM21 6v12l-9-6z"/></svg><span class="kl">REW</span></button>
   <button class="k" id="kFf" aria-label="Vorspulen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6v12l9-6zM13 6v12l9-6z"/></svg><span class="kl">FF</span></button>
   <button class="k play" id="kPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4v16l14-8z"/></svg><span class="kl">PLAY</span></button>
@@ -376,23 +406,23 @@ const PAL=[
  {b:'#cfe6e2',l:'#e8f4f2',i:'#0f4a44',s:'#1a9c8c'}
 ];
 const DEF=[
- {type:'radio',name:'MDR Kultur',look:'wort',fi:0,sub:'Kultur',q:'MDR KULTUR',urls:["https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112903/mdr-284310-0-hls/index.m3u8"],c:1},
- {type:'radio',name:'MDR Klassik',look:'klassik',fi:0,sub:'Klassik',q:'MDR KLASSIK',urls:["https://mdr-284350-0.sslcast.mdr.de/mdr/284350/0/mp3/max/stream.mp3"],c:2},
+ {type:'radio',name:'MDR Kultur',b:'Dlf Kultur',look:'wort',fi:0,sub:'Kultur',q:'MDR KULTUR',urls:["https://mdr-284310-0.sslcast.mdr.de/mdr/284310/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112903/mdr-284310-0-hls/index.m3u8"],c:1},
+ {type:'radio',name:'MDR Klassik',b:'BR-Klassik',look:'klassik',fi:0,sub:'Klassik',q:'MDR KLASSIK',urls:["https://mdr-284350-0.sslcast.mdr.de/mdr/284350/0/mp3/max/stream.mp3"],c:2},
  {type:'radio',name:'Dlf Kultur',look:'wort',fi:1,sub:'Kultur',q:'Deutschlandfunk Kultur',urls:["https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3?aggregator=web"],c:3},
- {type:'radio',name:'Deutschlandfunk',look:'wort',fi:2,sub:'Info',q:'Deutschlandfunk',urls:["https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"],c:0},
+ {type:'radio',name:'Deutschlandfunk',b:'MDR Thüringen',look:'wort',fi:2,sub:'Info',q:'Deutschlandfunk',urls:["https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3?aggregator=web"],c:0},
  {type:'radio',name:'BR-Klassik',look:'klassik',fi:2,sub:'Klassik',q:'BR-KLASSIK',urls:["https://dispatcher.rndfnk.com/br/brklassik/live/mp3/high"],c:7},
- {type:'radio',name:'WDR 3',look:'klassik',fi:1,sub:'Kultur',q:'WDR 3',urls:["https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3"],c:6},
- {type:'radio',name:'Swiss Jazz',look:'jazz',fi:2,sub:'Jazz',q:'Radio Swiss Jazz',urls:["https://stream.srg-ssr.ch/m/rsj/mp3_128"],c:4},
+ {type:'radio',name:'WDR 3',b:'Klassik Radio',look:'klassik',fi:1,sub:'Kultur',q:'WDR 3',urls:["https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/256/stream.mp3"],c:6},
+ {type:'radio',name:'Swiss Jazz',b:'Tango Piazzolla',look:'jazz',fi:2,sub:'Jazz',q:'Radio Swiss Jazz',urls:["https://stream.srg-ssr.ch/m/rsj/mp3_128"],c:4},
  {type:'radio',name:'Klassik Radio',look:'klassik',fi:3,sub:'Klassik',q:'Klassik Radio',urls:["https://live.streams.klassikradio.de/klassikradio-deutschland/stream/mp3"],c:5},
  {type:'radio',name:'MDR Thüringen',look:'lokal',fi:0,sub:'Thüringen',q:'MDR THÜRINGEN',urls:["https://mdr-284300-0.sslcast.mdr.de/mdr/284300/0/mp3/high/stream.mp3", "https://radio-hls.mdr.de/hls/live/2112898/mdr-284300-0-hls/index.m3u8"],c:2},
- {type:'radio',name:'Radio F.R.E.I.',look:'pop',fi:1,sub:'Erfurt',q:'Radio F.R.E.I',urls:["https://stream1.datenkollektiv.net/Radio-F.R.E.I", "https://streaming.fueralle.org/Radio-F.R.E.I"],c:0},
+ {type:'radio',name:'Radio F.R.E.I.',b:'Antenne Thüringen',look:'pop',fi:1,sub:'Erfurt',q:'Radio F.R.E.I',urls:["https://stream1.datenkollektiv.net/Radio-F.R.E.I", "https://streaming.fueralle.org/Radio-F.R.E.I"],c:0},
  {type:'radio',name:'Antenne Thüringen',look:'pop',fi:2,sub:'Thüringen',q:'Antenne Thüringen',urls:["https://edge65.streamonkey.net/antthue-mitte/stream/mp3?aggregator=rewrite"],c:6},
- {type:'spotify',name:'Go Right ahead',look:'pop',fi:0,sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4},
- {type:'spotify',name:'Magische Tiere',look:'kids',fi:0,sub:'playlist',uri:'spotify:playlist:4uTTbiUnAYyFnnvGKqvRhf',c:7},
+ {type:'spotify',name:'Go Right ahead',b:'Now Playing',look:'pop',fi:0,sub:'playlist',uri:'spotify:playlist:7jxzpLbHSX3xsc9yUCBWvt',c:4},
+ {type:'spotify',name:'Magische Tiere',b:'Bibi und Tina',look:'kids',fi:0,sub:'playlist',uri:'spotify:playlist:4uTTbiUnAYyFnnvGKqvRhf',c:7},
  {type:'spotify',name:'Bibi und Tina',look:'kids',fi:1,sub:'album',uri:'spotify:album:57NP74TWpA3PpsqZSgaPXX',c:3},
  {type:'spotify',name:'Chopin',look:'klassik',fi:0,sub:'album',uri:'spotify:album:0KhgYTveVL5t5xPlltuxET',c:0},
  {type:'spotify',name:'Now Playing',look:'pop',fi:3,sub:'playlist',uri:'spotify:playlist:4vibCTkDrS9KKVgfoP4h6t',c:1},
- {type:'spotify',name:'Discover Weekly',look:'pop',fi:2,sub:'playlist',uri:'spotify:playlist:37i9dQZEVXcWQvwXrhsvIw',c:2},
+ {type:'spotify',name:'Discover Weekly',b:'aug',look:'pop',fi:2,sub:'playlist',uri:'spotify:playlist:37i9dQZEVXcWQvwXrhsvIw',c:2},
  {type:'spotify',name:'Britpop',look:'pop',fi:4,sub:'playlist',uri:'spotify:playlist:5CEOU3d1uOdjkiyq7AV1dl',c:3},
  {type:'spotify',name:'Tango Piazzolla',look:'tango',fi:0,sub:'playlist',uri:'spotify:playlist:68jNXFoTM5Br1sRYSIcPFw',c:3},
  {type:'spotify',name:'aug',look:'pop',fi:1,sub:'playlist',uri:'spotify:playlist:2S0qv6haKZJGQzCiMWYsyQ',c:7}
@@ -402,7 +432,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 let tapes=store.get('td-tapes',null)||DEF.map(t=>({...t,id:uid()}));
 tapes.forEach(t=>{const d=DEF.find(x=>x.q===t.q);if(d&&t.type==='radio'&&!t.urls&&!t.url)t.urls=d.urls});
 for(const fl of ['td-def3','td-def4','td-def5','td-def6','td-def7','td-def8','td-def9','td-def10','td-def11'])if(!store.get(fl,false)){DEF.forEach(d=>{if(!tapes.some(t=>(d.q&&t.q===d.q)||(d.uri&&t.uri===d.uri)))tapes.push({...d,id:uid()})});store.set(fl,true);store.set('td-tapes',tapes)}
-tapes.forEach(t=>{const d=DEF.find(x=>(x.q&&x.q===t.q)||(x.uri&&x.uri===t.uri));if(d&&d.look){t.look=d.look;t.c=d.c;t.fi=d.fi}});
+tapes.forEach(t=>{const d=DEF.find(x=>(x.q&&x.q===t.q)||(x.uri&&x.uri===t.uri));if(d&&d.look){t.look=d.look;t.c=d.c;t.fi=d.fi;if(d.b)t.b=d.b;else delete t.b}});
 let cur=Math.min(store.get('td-cur',0),tapes.length-1);
 let playing=false,want=false,cands=[],ci=0,sp=null,spApi=null,spWait=[];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -451,6 +481,7 @@ function sfx(k){try{const a=ctx(),t=a.currentTime+.01;
   const w=a.createOscillator(),wl=a.createOscillator(),wlg=a.createGain(),wg=a.createGain();w.frequency.setValueAtTime(720,t);w.frequency.exponentialRampToValueAtTime(110,t+.95);wl.frequency.value=7;wlg.gain.value=70;wl.connect(wlg).connect(w.frequency);wg.gain.setValueAtTime(.06,t);wg.gain.exponentialRampToValueAtTime(.0001,t+1);w.connect(wg).connect(OUT);w.start(t);wl.start(t);w.stop(t+1);wl.stop(t+1);
   for(let i=0;i<45;i++)nz(t+Math.random()*1.2,.012,2800+Math.random()*3500,3,.08+Math.random()*.22);tick(t+1.05,.6);th(t+1.05,110,45,.12,.5)}
  else if(k==='fix'){swoosh(t,.5,800,3200,.22);nz(t+.1,.4,4000,1,.05);tick(t+.5,.9);th(t+.5,170,60,.12,.7);tick(t+.56,.4)}
+ else if(k==='wind'){const o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(55,t+3);l.frequency.setValueAtTime(6,t);l.frequency.linearRampToValueAtTime(1.5,t+3);lg.gain.value=18;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+3.2);o.connect(g).connect(OUT);o.start(t);l.start(t);o.stop(t+3.3);l.stop(t+3.3);motor(t,false)}
  else if(k==='stop'){tick(t,.8);th(t+.005,120,52,.1,.5);motor(t+.02,false);nz(t+.09,.03,1600,4,.35)}
  }catch(e){}}
 
@@ -458,15 +489,18 @@ function sfx(k){try{const a=ctx(),t=a.currentTime+.01;
 let spl=null;
 function noiseSrc(a){const nb=a.createBuffer(1,a.sampleRate,a.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=nb;n.loop=true;return n}
 function spoolStart(dir,cue){try{const a=ctx(),t=a.currentTime+.01;if(spl)spoolStop(true);tick(t,.8);th(t,140,60,.08,.45);
- const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cue?.11:.14,t+.18);g.connect(OUT);
+ const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(cue?.11:.16,t+.25);g.connect(OUT);
  const nodes=[],timers=[],S={g,nodes,timers,cue};
  if(!cue){
-  const n=noiseSrc(a),bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1100,t);bp.frequency.exponentialRampToValueAtTime(2300,t+1.6);bp.Q.value=.55;
-  const am=a.createGain();am.gain.value=.55;n.connect(bp).connect(am).connect(g);
-  const lfo=a.createOscillator();lfo.frequency.setValueAtTime(4,t);lfo.frequency.exponentialRampToValueAtTime(22,t+1.6);const lg=a.createGain();lg.gain.value=.4;lfo.connect(lg).connect(am.gain);
-  const hum=a.createOscillator();hum.frequency.setValueAtTime(95,t);hum.frequency.exponentialRampToValueAtTime(165,t+1.6);const hg=a.createGain();hg.gain.value=.12;hum.connect(hg).connect(g);
-  nodes.push(n,lfo,hum);S.f=[[hum.frequency,60],[lfo.frequency,2]];
-  const t0=Date.now();timers.push(setInterval(()=>{if(Math.random()<.55){const tt=ac.currentTime+Math.random()*.03;nz(tt,.008,2600+Math.random()*1800,5,.05+Math.random()*.08)}},Math.max(45,90-(Date.now()-t0)/40)));
+  const up=dir>0?1:.85,T=1.8;
+  const m1=a.createOscillator(),m2=a.createOscillator(),mg=a.createGain();m1.frequency.setValueAtTime(70,t);m1.frequency.exponentialRampToValueAtTime(130*up,t+T);m2.type='triangle';m2.frequency.setValueAtTime(140,t);m2.frequency.exponentialRampToValueAtTime(260*up,t+T);mg.gain.value=.16;m1.connect(mg);m2.connect(mg);mg.connect(g);
+  const n=noiseSrc(a),wb=a.createBiquadFilter();wb.type='bandpass';wb.Q.value=9;wb.frequency.setValueAtTime(260,t);wb.frequency.exponentialRampToValueAtTime(820*up,t+T);const wg=a.createGain();wg.gain.value=.9;n.connect(wb).connect(wg).connect(g);
+  const n2=noiseSrc(a),rb=a.createBiquadFilter();rb.type='lowpass';rb.frequency.setValueAtTime(900,t);rb.frequency.exponentialRampToValueAtTime(1700,t+T);const am=a.createGain();am.gain.value=.22;n2.connect(rb).connect(am).connect(g);
+  const lfo=a.createOscillator();lfo.frequency.setValueAtTime(3,t);lfo.frequency.exponentialRampToValueAtTime(14,t+T);const lg=a.createGain();lg.gain.value=.08;lfo.connect(lg).connect(am.gain);
+  nodes.push(m1,m2,n,n2,lfo);S.f=[[m1.frequency,35],[m2.frequency,70],[wb.frequency,120],[lfo.frequency,1]];
+  const t0=Date.now();let nextT=ac.currentTime+.15;
+  timers.push(setInterval(()=>{const now=ac.currentTime,k=Math.min(1,(Date.now()-t0)/1800),per=1/(3+11*k);
+   while(nextT<now+.12){nz(nextT,.006,1500+Math.random()*600,4,.05+.04*Math.random());if(Math.random()<.18)nz(nextT+per/2,.01,3200,5,.04);nextT+=per}},40));
  }else{
   const h=noiseSrc(a),hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=4200;const hg=a.createGain();hg.gain.value=.18;h.connect(hp).connect(hg).connect(g);nodes.push(h);
   const vf=a.createBiquadFilter();vf.type='bandpass';vf.frequency.value=1700;vf.Q.value=.9;vf.connect(g);
@@ -507,6 +541,7 @@ const LOOKS={
  kids:{font:"Fkids,'Lilita One',sans-serif",k:.5,shell:null,kshell:1,edge:'rgba(255,255,255,.55)'},
  lokal:{font:"Hand,Caveat,cursive",k:.42,shell:'rgba(70,74,82,.62)',edge:'rgba(255,255,255,.35)'}
 };
+function sideOf(t){return t&&!t.b&&tapes.some(x=>x.b===t.name)?'B':'A'}
 function lookOf(t){if(t.look&&LOOKS[t.look])return t.look;
  const s=((t.sub||'')+' '+(t.name||'')+' '+(t.tags||'')).toLowerCase();
  if(/klassik|classic|chopin|mozart|bach|beethoven|oper/.test(s))return 'klassik';
@@ -538,7 +573,7 @@ function drawTitle(T,L,x,yMid,anchor,attrs){
  return T.lines.map((ln,i)=>`<text x="${x}" y="${(y0+i*lh).toFixed(1)}" text-anchor="${anchor}" font-family="${L.font}" font-size="${fs}" ${L.ws} ${attrs}>${esc(ln)}</text>`).join('');
 }
 function labelSVG(t,p,lk){
- const L=fontOf(t,lk),name=t.name,kind=(t.type==='spotify'?'SPOTIFY':'LIVE')+' · '+(t.sub||'').toUpperCase();
+ const L=fontOf(t,lk),name=t.name,side=sideOf(t),kind='SEITE '+side+' · '+(t.type==='spotify'?'SPOTIFY':'LIVE')+' · '+(t.sub||'').toUpperCase();
  const X=14,Y=10,W=292,H=142,foot=`font-family="Mono,monospace" font-size="8" letter-spacing="1.5"`;
  if(lk==='klassik'){const T=titleLines(name,L,250,44,30);
   return `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="8" fill="#f4ecd8"/>
@@ -551,7 +586,7 @@ function labelSVG(t,p,lk){
   return `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="6" fill="#fbfbf6"/><rect x="${X}" y="${Y}" width="${W}" height="12" rx="6" fill="#d62828"/>
   ${[34,48,62,76,148].map(y=>`<line x1="${X+4}" y1="${y}" x2="${X+W-4}" y2="${y}" stroke="rgba(70,110,200,.3)" stroke-width=".8"/>`).join('')}
   <line x1="52" y1="22" x2="52" y2="${Y+H}" stroke="rgba(214,40,40,.5)" stroke-width="1"/>
-  <text x="33" y="60" text-anchor="middle" font-family="Fwort,'Special Elite',monospace" font-size="34" fill="#d62828">A</text>
+  <text x="33" y="60" text-anchor="middle" font-family="Fwort,'Special Elite',monospace" font-size="34" fill="#d62828">${side}</text>
   ${drawTitle(T,L,60,52,'start','fill="#1b1b1b"')}
   <text x="${X+W-8}" y="${Y+H-8}" text-anchor="end" ${foot} fill="#555">${esc(kind)}</text>`}
  if(lk==='jazz'||lk==='tango'){const bg=lk==='jazz'?'#16213e':'#121012',c=lk==='jazz'?'#e9c46a':'#e63946',T=titleLines(name,L,240,46,30);
@@ -579,7 +614,7 @@ function labelSVG(t,p,lk){
  const T=titleLines(name,L,250,48,30);
  return `<rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="8" fill="${p.l}"/><rect x="${X}" y="${Y}" width="${W}" height="12" rx="6" fill="${p.b}"/>
   ${[42,62,82].map(y=>`<line x1="${X+6}" y1="${y}" x2="${X+W-6}" y2="${y}" stroke="rgba(60,80,140,.25)" stroke-width=".9"/>`).join('')}
-  <rect x="24" y="100" width="28" height="28" rx="4" fill="${p.s}"/><text x="38" y="121" text-anchor="middle" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="20" fill="${p.l}">A</text>
+  <rect x="24" y="100" width="28" height="28" rx="4" fill="${p.s}"/><text x="38" y="121" text-anchor="middle" font-family="Cond,Arial Narrow,sans-serif" font-weight="700" font-size="20" fill="${p.l}">${side}</text>
   ${drawTitle(T,L,160,52,'middle','fill="#1e2b66"')}
   <text x="${X+W-8}" y="${Y+H-8}" text-anchor="end" ${foot} fill="${p.i}">${esc(kind)}</text>`;
 }
@@ -623,8 +658,8 @@ function render(){
  $('cnt').textContent=String(tapes.length?cur+1:0).padStart(2,'0')+' / '+String(tapes.length).padStart(2,'0');
  $('empty').hidden=!!t;
  $('cas').innerHTML=t?casSVG(t):'';
- $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE';
- $('spot').classList.toggle('show',!!t&&t.type==='spotify');$('prow').hidden=!(t&&t.type==='radio');if(typeof panOn!=='undefined'&&panOn)setTimeout(fillPanel,0);if(t&&t.type==='spotify'){const p=t.uri.split(':');$('aApp').href='https://open.spotify.com/'+p[1]+'/'+p[2]}if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
+ if(typeof updPs==='function')updPs();else $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE';
+ $('spot').classList.toggle('show',!!t&&t.type==='spotify');$('prow').hidden=!(t&&t.type==='radio');if(typeof panOn!=='undefined'&&panOn)setTimeout(fillPanel,0);$('aApp').hidden=!!(t&&t.mix);if(t&&t.type==='spotify'&&!t.mix){const p=t.uri.split(':');$('aApp').href='https://open.spotify.com/'+p[1]+'/'+p[2]}if(!(t&&t.type==='spotify')){$('deck').classList.remove('list');$('bList').textContent='Titelliste'}
  if(t)lcd(t.name+' — '+(t.sub||''),'BEREIT');else lcd('—','KEIN TAPE');
  shelf();
  if(t&&'mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.type==='spotify'?'Spotify':'Live-Radio',album:'Ulis Tapedeck'})}catch(e){}}
@@ -683,7 +718,7 @@ function getCtrl(uri){
    c.addListener('ready',()=>okR());setTimeout(okR,4000);r(c)})}));
  return spReady;
 }
-async function prepSp(t,autoplay){
+async function prepSp(t,autoplay){if(t.mix){flash('MIXTAPE NUR MIT SPOTIFY-ANMELDUNG');return}
  const c=await getCtrl(t.uri);await spOk;
  if(tapes[cur]!==t)return;
  let wait=0;if(spNow!==t.uri){c.loadUri(t.uri);spNow=t.uri;spPos=0;spDur=0;wait=900}
@@ -734,7 +769,7 @@ function initSdk(){
    if(!st)return;spLast=st;const t=tapes[cur];if(!t||t.type!=='spotify'||!isSdk())return;
    spPos=st.position;spDur=st.duration;spAt=Date.now();spOn=!st.paused;setPlaying(spOn);
    const tr=st.track_window&&st.track_window.current_track;
-   if(tr){const u=tr.uri,lu=tr.linked_from&&tr.linked_from.uri;if(u!==curTrk&&lu!==curTrk){curTrk=lu||u;markTrk(true)}const nm=tr.name+' – '+tr.artists.map(a=>a.name).join(', ');if($('mqt').textContent!==nm)lcd(nm,$('st').textContent)}
+   if(tr){const u=tr.uri,lu=tr.linked_from&&tr.linked_from.uri;if(u!==curTrk&&lu!==curTrk){curTrk=lu||u;markTrk(true)}const nm=tr.name+' – '+tr.artists.map(a=>a.name).join(', ');curNm=nm;if($('mqt').textContent!==nm)lcd(nm,$('st').textContent)}
   });
   spx.connect();
  };
@@ -744,16 +779,16 @@ function sdkFail(msg){sdkOff=true;spDev=null;try{spx&&spx.disconnect()}catch(e){
 async function sdkPlay(t){
  try{spx.activateElement&&spx.activateElement()}catch(e){}
  lcd(t.name+' — '+t.sub,'SPOTIFY ▸ START');
- if(spCtx===t.uri&&spLast&&spLast.context&&spLast.context.uri===t.uri){spx.resume();return}
+ if(spCtx===t.uri&&spLast&&((spLast.context&&spLast.context.uri===t.uri)||t.mix)){spx.resume();return}if(t.mix&&!mixList().length){flash('MIXTAPE IST NOCH LEER');return}
  const tok=await getToken();if(!tok){sdkFail('BITTE NEU ANMELDEN');return}
- const body=t.uri.startsWith('spotify:track:')?{uris:[t.uri]}:{context_uri:t.uri};
+ const body=t.mix?{uris:mixList().map(x=>x.u)}:t.uri.startsWith('spotify:track:')?{uris:[t.uri]}:{context_uri:t.uri};
  let r;try{r=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+spDev,{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){r={ok:false,status:0}}
  if(r.ok){spCtx=t.uri}else{flash('SPOTIFY-START FEHLER '+r.status);sdkOff=true;spRow();prepSp(t,want)}
 }
 setInterval(()=>{const t=tapes[cur];if(isSdk()&&t&&t.type==='spotify'&&spOn&&Date.now()>msgUntil)$('st').textContent='▶ '+mmss(spNowPos())+(spDur?' / '+mmss(spDur):'')},1000);
 
 /* Klapp-Listen: Titelliste (Spotify) und Programm (Radio) */
-let panOn=false,panTok=0,curTrk='';
+let panOn=false,panTok=0,curTrk='',curNm='';
 function updBtns(){$('bProg').textContent=panOn?'Programm ▴':'Programm ▾';if(isSdk())$('bList').textContent=panOn?'Titelliste ▴':'Titelliste ▾'}
 function panelToggle(force){panOn=force===undefined?!panOn:force;$('deck').classList.toggle('pan',panOn);$('panel').hidden=!panOn;updBtns();if(panOn)fillPanel()}
 function fillPanel(){const t=tapes[cur];if(!panOn)return;if(!t){panelToggle(false);return}
@@ -775,6 +810,7 @@ async function radioPanel(t){
  P.replaceChildren(...kids);
 }
 async function trackPanel(t){
+ if(t.mix){mixPanel();return}
  const P=$('panel'),my=++panTok;P.replaceChildren(el('p','Lade Titel …'));
  const [,type,id]=t.uri.split(':');const tok=await getToken();
  const paths=type==='playlist'?['/v1/playlists/'+id+'/items?limit=100','/v1/playlists/'+id+'/tracks?limit=100']:type==='album'?['/v1/albums/'+id+'/tracks?limit=50']:[];
@@ -787,16 +823,16 @@ async function trackPanel(t){
  markTrk(true);
 }
 function markTrk(scroll){const P=$('panel');let c=null;P.querySelectorAll('.trk').forEach(b=>{const on=b.dataset.u===curTrk;b.classList.toggle('cur',on);if(on)c=b});if(c&&scroll)c.scrollIntoView({block:'center'})}
-$('panel').addEventListener('click',async e=>{const b=e.target.closest('.trk');if(!b||!isSdk())return;const t=tapes[cur];
+$('panel').addEventListener('click',async e=>{const dl=e.target.closest('.del');if(dl){const L=mixList();L.splice(+dl.dataset.i,1);store.set('td-mix',L);mixPanel();return}const b=e.target.closest('.trk');if(!b||!isSdk())return;const t=tapes[cur];
  try{spx.activateElement&&spx.activateElement()}catch(_){}sfx('play');want=true;
- const tok=await getToken();let r;try{r=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+spDev,{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({context_uri:t.uri,offset:{uri:b.dataset.u}})})}catch(_){r={ok:false,status:0}}
+ const tok=await getToken();let r;try{r=await fetch('https://api.spotify.com/v1/me/player/play?device_id='+spDev,{method:'PUT',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(t.mix?{uris:mixList().map(x=>x.u),offset:{uri:b.dataset.u}}:{context_uri:t.uri,offset:{uri:b.dataset.u}})})}catch(_){r={ok:false,status:0}}
  if(r.ok){spCtx=t.uri;curTrk=b.dataset.u;markTrk()}else flash('TITEL-START FEHLER '+r.status)});
 $('bProg').onclick=()=>panelToggle();
 
 /* Steuerung */
 function stopAll(){want=false;au.pause();au.removeAttribute('src');au.load();if(sp)try{sp.pause()}catch(e){}if(spx)try{spx.pause()}catch(e){}setPlaying(false)}
 function play(){
- const t=tapes[cur];if(!t)return;if(tangled){sfx('stop');flash('BANDSALAT – ERST SCHÜTTELN');return}sfx('play');want=true;
+ const t=tapes[cur];if(!t)return;if(tangled){sfx('stop');flash('BANDSALAT – KREISEN ODER SCHÜTTELN');return}if(t.mix&&!isSdk()){sfx('stop');flash('MIXTAPE NUR MIT SPOTIFY-ANMELDUNG');return}sfx('play');want=true;
  if(t.type==='spotify'&&isSdk()){sdkPlay(t)}
  else if(t.type==='spotify'){prepSp(t,true);lcd(t.name,'SPOTIFY ▸ START');}
  else playRadio(t);
@@ -845,7 +881,6 @@ spoolKey($('kFf'),1);spoolKey($('kRew'),-1);
 $('bList').onclick=()=>{if(isSdk()){panelToggle();return}const on=$('deck').classList.toggle('list');$('bList').textContent=on?'Liste schließen':'Titelliste';const f=$('spEmbed').querySelector('iframe');if(f&&!on){f.setAttribute('height','80');f.style.height=''}};
 $('kEj').onclick=()=>{if(busy)return;stopAll();if(!bay.classList.contains('open')){sfx('eject');bay.classList.add('open')}openSheet()};
 const openSheet=()=>{$('sheet').classList.add('open');setTimeout(()=>$('shelf').querySelector('.cur')?.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}),350)};
-$('bShelf').onclick=()=>$('sheet').classList.contains('open')?closeSheet():openSheet();
 $('bClose').onclick=closeSheet;
 $('bEdit').onclick=()=>{const e=$('sheet').classList.toggle('edit');$('bEdit').textContent=e?'Fertig':'Bearbeiten'};
 $('shelf').onclick=e=>{
@@ -942,10 +977,71 @@ function tangle(){tangled=true;stopAll();sfx('salat');const S=$('salad'),d=$('de
  S.innerHTML=saladPaths().map((p,i)=>`<path d="${p}" pathLength="1" fill="none" stroke="${i%3?'#3a2412':'#5a3a1e'}" stroke-width="${2.2+(i%3)*.6}" stroke-linecap="round" style="stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset ${.7+i*.08}s cubic-bezier(.2,.7,.3,1) ${i*.05}s"/>`).join('');
  S.removeAttribute('hidden');requestAnimationFrame(()=>requestAnimationFrame(()=>S.querySelectorAll('path').forEach(p=>p.style.strokeDashoffset='0')));
  bay.classList.add('wobble');setTimeout(()=>bay.classList.remove('wobble'),1100);
- msgUntil=Date.now()+86400000;$('st').textContent='BANDSALAT! SCHÜTTELN';}
+ msgUntil=Date.now()+86400000;$('st').textContent='BANDSALAT! KREISEN / SCHÜTTELN';S.insertAdjacentHTML('beforeend',pencilSVG());}
 function untangle(){if(!tangled)return;tangled=false;sfx('fix');const S=$('salad');
  S.querySelectorAll('path').forEach(p=>{p.style.transition='stroke-dashoffset .5s cubic-bezier(.6,0,.9,.4)';p.style.strokeDashoffset='1'});
  setTimeout(()=>{S.setAttribute('hidden','');S.innerHTML=''},560);msgUntil=0;flash('WIEDER EINGERASTET')}
+
+/* HOLD-Schieber: Tastensperre */
+let holdOn=store.get('td-hold',false);
+function setHold(on){holdOn=on;$('hold').classList.toggle('on',on);$('hold').setAttribute('aria-checked',on);$('deck').classList.toggle('held',on);store.set('td-hold',on)}
+$('hold').addEventListener('click',()=>{setHold(!holdOn);try{const a=ctx(),t=a.currentTime+.01;tick(t,.6);nz(t,.05,1800,3,.2)}catch(e){};flash(holdOn?'HOLD · TASTEN GESPERRT':'HOLD AUS')});
+const HOLDSEL='.k,.knob,#ctrR,.tl,.trk,#bay,.lcd,.sp,.add';
+function holdNag(){flash('HOLD');try{const a=ctx();tick(a.currentTime+.01,.3)}catch(e){}$('hold').classList.remove('nag');void $('hold').offsetWidth;$('hold').classList.add('nag')}
+['pointerdown','click'].forEach(ev=>document.addEventListener(ev,e=>{if(holdOn&&e.target.closest&&e.target.closest(HOLDSEL)){e.preventDefault();e.stopImmediatePropagation();if(ev==='pointerdown')holdNag()}},true));
+document.addEventListener('keydown',e=>{if(holdOn&&!e.target.matches('input')&&[' ','ArrowLeft','ArrowRight','b','B'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();holdNag()}},true);
+setHold(holdOn);
+
+/* Seite A/B */
+function partnerIdx(t){if(!t)return -1;if(t.b)return tapes.findIndex(x=>x.name===t.b);return tapes.findIndex(x=>x.b===t.name)}
+async function flip(){const t=tapes[cur];if(!t||busy||tangled)return;const j=partnerIdx(t);if(j<0){flash('KEINE SEITE B');sfx('stop');return}
+ busy=true;const was=want;stopAll();const c=$('cas');sfx('eject');bay.classList.add('open');await later(300);
+ c.classList.add('flip');await later(240);cur=j;tapeP=0;radioT0=0;save();render();const n=tapes[cur];if(n.type==='spotify'&&!isSdk()&&!store.get('td-tok',null))prepSp(n,false);
+ await later(30);c.classList.remove('flip');sfx('slide');await later(320);sfx('close');bay.classList.remove('open');await later(260);busy=false;
+ flash('SEITE '+sideOf(n));if(was)play()}
+
+/* Bleistift-Rettung und Antippen der Kassette */
+function hubPt(){const svg=$('cas').querySelector('svg');if(!svg)return null;const r=svg.getBoundingClientRect(),sc=Math.min(r.width/320,r.height/200),ox=r.left+(r.width-320*sc)/2,oy=r.top+(r.height-200*sc)/2;return [ox+XL*sc,oy+CY*sc]}
+function pencilSVG(){const S=$('salad'),R=S.getBoundingClientRect(),h=hubPt();if(!h)return '';const k=320/R.width,x=(h[0]-R.left)*k,y=(h[1]-R.top)*k;
+ return `<g id="pencil" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-140)"><rect x="12" y="-5" width="104" height="10" rx="1.5" fill="#f2c21b" stroke="#a87b00" stroke-width="1"/><line x1="14" y1="0" x2="114" y2="0" stroke="#d9a800" stroke-width="1"/>
+ <path d="M12 -5L-4 0L12 5Z" fill="#ecc89a"/><path d="M2 -2L-4 0L2 2Z" fill="#333"/><rect x="114" y="-5.5" width="8" height="11" fill="#b9b9b9"/><rect x="122" y="-5" width="12" height="10" rx="3" fill="#e57b8c"/></g>
+ <text x="${(x+18).toFixed(0)}" y="${(y+62).toFixed(0)}" font-family="Hand,Caveat,cursive" font-weight="700" font-size="17" fill="#2b1a0c" stroke="#ffd43b" stroke-width="3" paint-order="stroke">↻ kreisen zum Aufwickeln</text>`}
+let pen=null,tapDown=null;
+bay.addEventListener('pointerdown',e=>{
+ if(tangled){const h=hubPt();if(!h)return;e.preventDefault();try{bay.setPointerCapture(e.pointerId)}catch(_){}pen={h,prev:Math.atan2(e.clientY-h[1],e.clientX-h[0]),tot:0,ang:-140,next:.45};
+  $('salad').querySelectorAll('path').forEach(p=>p.style.transition='none');return}
+ tapDown={x:e.clientX,y:e.clientY,t:Date.now()}});
+bay.addEventListener('pointermove',e=>{if(!pen||!tangled)return;const a=Math.atan2(e.clientY-pen.h[1],e.clientX-pen.h[0]);let d=a-pen.prev;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;pen.prev=a;pen.tot+=Math.abs(d);pen.ang+=d*180/Math.PI;
+ const pr=Math.min(1,pen.tot/(2*Math.PI*2.5));$('salad').querySelectorAll('path').forEach(p=>p.style.strokeDashoffset=pr.toFixed(3));
+ const g=$('pencil');if(g)g.setAttribute('transform',g.getAttribute('transform').replace(/rotate\([^)]*\)/,'rotate('+pen.ang.toFixed(1)+')'));
+ if(pen.tot>pen.next){pen.next+=.45;try{const t=ac.currentTime;tick(t,.18+Math.random()*.1)}catch(_){}}
+ if(pr>=1){pen=null;tangled=false;msgUntil=0;try{const t=ctx().currentTime+.01;tick(t,.9);th(t,170,60,.12,.7);tick(t+.06,.4)}catch(_){}
+  const S=$('salad');S.setAttribute('hidden','');S.innerHTML='';flash('MIT DEM BLEISTIFT GERETTET')}});
+['pointerup','pointercancel'].forEach(ev=>bay.addEventListener(ev,e=>{if(pen){pen=null;return}
+ if(ev==='pointerup'&&tapDown&&Date.now()-tapDown.t<350&&Math.hypot(e.clientX-tapDown.x,e.clientY-tapDown.y)<12)flip();tapDown=null}));
+
+/* Mixtape */
+function mixList(){return store.get('td-mix',[])}
+function mixTape(){let i=tapes.findIndex(t=>t.mix);if(i<0){tapes.push({id:uid(),type:'spotify',mix:true,name:'Ulis Mixtape',sub:'mixtape',look:'lokal',fi:1,uri:'mix:local',c:3});save();shelf();i=tapes.length-1}return i}
+$('kRec').addEventListener('click',()=>{const t=tapes[cur];
+ if(!t||t.type!=='spotify'){sfx('stop');flash('RADIO LÄSST SICH NICHT AUFNEHMEN');return}
+ if(!isSdk()||!curTrk){sfx('stop');flash(isSdk()?'ERST EINEN TITEL SPIELEN':'AUFNEHMEN NUR MIT SPOTIFY-ANMELDUNG');return}
+ if(t.mix){sfx('stop');flash('LÄUFT SCHON VOM MIXTAPE');return}
+ const L=mixList();if(L.some(x=>x.u===curTrk)){flash('SCHON AUF DEM MIXTAPE');return}
+ L.push({u:curTrk,n:curNm||'Titel'});store.set('td-mix',L);mixTape();
+ try{const a=ctx(),t0=a.currentTime+.01;tick(t0,.9);th(t0,120,50,.1,.5);const o=a.createOscillator(),g=a.createGain();o.frequency.value=1000;g.gain.setValueAtTime(.05,t0+.12);g.gain.setValueAtTime(0,t0+.3);o.connect(g).connect(OUT);o.start(t0+.12);o.stop(t0+.32)}catch(e){}
+ $('kRec').classList.add('lit');setTimeout(()=>$('kRec').classList.remove('lit'),900);flash('● AUFGENOMMEN · '+L.length+' TITEL')});
+function mixPanel(){const P=$('panel'),L=mixList();++panTok;
+ if(!L.length){P.replaceChildren(el('p','Noch leer. Spiele ein Spotify-Tape und drücke REC, um den laufenden Titel aufzunehmen.','dim'));return}
+ P.replaceChildren(el('h4','Ulis Mixtape · Seite A'),...L.map((x,i)=>{const b=el('button',null,'trk');b.dataset.u=x.u;const d=el('em','✕','del');d.dataset.i=i;d.setAttribute('aria-label','Entfernen');b.append(el('em',String(i+1)),el('span',x.n),d);return b}));markTrk(true)}
+
+/* Einschlaf-Timer: Display antippen */
+let tmrEnd=0,tmrStep=0;const TSTEPS=[0,15,30,60];
+function updPs(){const t=tapes[cur];if(tmrEnd){$('psT').textContent='☾'+Math.max(1,Math.ceil((tmrEnd-Date.now())/60000))}else $('psT').textContent=t&&t.type==='spotify'?'SPOT':'LIVE'}
+$('lcdBox').addEventListener('click',()=>{tmrStep=(tmrStep+1)%TSTEPS.length;const m=TSTEPS[tmrStep];tmrEnd=m?Date.now()+m*60000:0;try{tick(ctx().currentTime+.01,.4)}catch(e){}flash(m?'EINSCHLAF-TIMER '+m+' MIN':'TIMER AUS');updPs()});
+setInterval(()=>{if(!tmrEnd)return;updPs();if(Date.now()>=tmrEnd){tmrEnd=0;tmrStep=0;windDown()}},1000);
+async function windDown(){flash('GUTE NACHT');sfx('wind');const v0=vol;for(let i=10;i>=0;i--){const v=v0*i/10;try{au.volume=v}catch(e){}if(spx)try{spx.setVolume(v)}catch(e){}await later(800)}
+ stopAll();try{const t=ctx().currentTime+.01;tick(t,.8);th(t,110,45,.12,.5)}catch(e){}try{au.volume=vol}catch(e){}if(spx)try{spx.setVolume(vol)}catch(e){}updPs()}
 
 render();
 {const q=new URLSearchParams(location.search);
