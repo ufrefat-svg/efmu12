@@ -1,21 +1,9 @@
-<!doctype html><html lang="de"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
-/* Web-Fassung: KI-Erzeugung und Handy-Fernbedienung brauchen ein Claude-Konto und sind hier ausgeblendet */
-section.card[aria-labelledby="genH"], #btnRemote, #gRemote { display:none !important; }
-.note a.kilink{color:#FFD43B;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.note a.kilink:hover{color:#fff}
-#pane-fragen .cols { grid-template-columns: minmax(0, 1fr) !important; }
-</style></head><body>
+<!doctype html><html lang="de"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Kompetenz Fußball</title>
 <meta name="theme-color" content="#070B14">
-
-
-<style>
-/* Lokale Schriften, keine Verbindung zu Google: Lexend wird Poppins, Saira Condensed wird DejaVu Sans Condensed */
-@font-face{font-family:'Lexend';src:url('fonts/Poppins-Regular.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'Lexend';src:url('fonts/Poppins-Medium.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}
-@font-face{font-family:'Lexend';src:url('fonts/Poppins-Bold.ttf') format('truetype');font-weight:600 700;font-style:normal;font-display:swap}
-@font-face{font-family:'Saira Condensed';src:url('fonts/DejaVuSansCondensed-Bold.ttf') format('truetype');font-weight:600 800;font-style:normal;font-display:swap}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap">
 <style>
 /* Layout: Flutlicht-Arena. Lobby = Kabine (links Matchcard und Anpfiff, rechts Reiter).
    Spiel = Anzeigetafel oben, Spielfeld als Band, darunter Spieler:in | Frage | Schiri-Knöpfe.
@@ -824,6 +812,125 @@ body.calm .field::after{animation:none}
   .volrow{display:flex;align-items:center;gap:12px;margin-top:8px}
   .volrow input[type=range]{flex:1;min-width:120px;accent-color:var(--wf-a,#4DB8FF)}
   body.dropping::after{content:'Datei hier ablegen: PDF, Word, PowerPoint, Text oder Foto';position:fixed;inset:12px;z-index:60;border:3px dashed #FFD43B;border-radius:18px;background:rgba(11,19,34,.72);color:#FFD43B;font:700 22px/1.2 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:none}
+
+/* ---------- Werkstatt: Lehrkraft (Reiter 5) ---------- */
+.wk-t{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:start}
+.wk-qr{margin:0;display:grid;gap:6px;justify-items:center}
+.wk-qr svg{width:clamp(150px,27vh,210px);height:auto;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.45)}
+.wk-qr figcaption{max-width:220px;font-size:12px;line-height:1.3;color:var(--wf-dim);text-align:center;overflow-wrap:anywhere}
+.wk-tt{display:grid;gap:12px;min-width:0}
+.wk-tlead,.wk-p{margin:0;font-size:15px;line-height:1.5;color:var(--wf-text)}
+.wk-flow{margin:0;padding-left:1.35em;display:grid;gap:8px;font-size:14.5px;line-height:1.45}
+.wk-flow li::marker{font-family:var(--f-display);font-weight:800;color:var(--wf-flood)}
+.wk-flow b{font-weight:700}
+.wk-tacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.wk-merge{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.wk-merge .fld{flex:1 1 220px}
+.wk-merge .btn{flex:0 1 auto}
+.li.wk-li{grid-template-columns:auto minmax(0,1fr) auto}
+.wk-sel{display:grid;place-items:center;width:30px;height:30px;cursor:pointer}
+.wk-sel input{width:22px;height:22px;margin:0;accent-color:#FFD43B;cursor:pointer}
+.wk-bg{display:grid;gap:10px}
+.wk-bg p{margin:0;font-size:14px;line-height:1.5;color:var(--wf-text)}
+.wk-src{margin:4px 0 0;padding-left:1.1em;display:grid;gap:6px;font-size:12.5px;line-height:1.42;color:var(--wf-mute)}
+.wk-src i{font-style:italic}
+@media (max-width:700px){
+  .wk-t{grid-template-columns:minmax(0,1fr)}
+  .wk-qr svg{width:min(190px,56vw)}
+}
+
+/* ---------- Werkstatt: Lernende (eigener Bildschirm) ---------- */
+.wk{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;width:min(980px,100%);margin-inline:auto}
+.wk-top{display:flex;align-items:center;gap:10px;min-height:44px;min-width:0}
+.wk-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.wk-ball{width:34px;flex:none}
+.wk-ball svg{width:100%;height:auto}
+.wk-brand b{min-width:0;font-family:var(--f-display);font-weight:800;font-size:clamp(21px,3.6vh,30px);line-height:1;letter-spacing:.02em;text-transform:uppercase;transform:skewX(-8deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-brand b span{color:var(--wf-flood)}
+.wk-team{flex:none;max-width:38%;padding:4px 10px;border-radius:8px;background:rgba(255,212,59,.12);border:1px solid rgba(255,212,59,.35);font-size:13px;font-weight:700;color:#FFE9A3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wk-step{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 4px;border-radius:11px;background:var(--wf-panel);border:1px solid var(--wf-edge);font-size:13px;font-weight:600;line-height:1.1;color:var(--wf-mute);text-align:center;min-width:0;overflow-wrap:anywhere}
+.wk-step i{font-style:normal;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1;color:var(--wf-dim)}
+.wk-step:hover{color:var(--wf-text);border-color:var(--wf-edge-2)}
+.wk-step.done i{color:var(--wf-ok)}
+.wk-step[aria-current="step"]{color:var(--wf-text);border-color:var(--wf-flood);box-shadow:inset 0 0 0 1px var(--wf-flood)}
+.wk-step[aria-current="step"] i{color:var(--wf-flood)}
+.wk.probing .wk-steps{display:none}
+.wk-body{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;gap:14px;align-content:start;padding:4px 2px 30px;scrollbar-width:thin}
+.wk-h{margin:2px 0 0;font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5.6vh,46px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;transform:skewX(-8deg);transform-origin:left bottom;text-wrap:balance}
+.wk-lead{margin:0;max-width:64ch;font-size:16.5px;line-height:1.5;color:var(--wf-text)}
+.wk-card{gap:10px}
+.wk-card .fld input{font-size:17px}
+.wk-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}
+.wk-navr{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.wk-cnt{flex:1 1 140px;text-align:center;font-size:14px;font-weight:600;color:var(--wf-mute)}
+.wk-tips{border-radius:12px;background:var(--wf-panel);border:1px solid var(--wf-edge);padding:0 14px}
+.wk-tips summary,.wk-out summary{list-style:none}
+.wk-tips summary::-webkit-details-marker,.wk-out summary::-webkit-details-marker{display:none}
+.wk-tips summary::before,.wk-out summary::before{content:"";flex:none;width:0;height:0;margin-right:10px;border-style:solid;border-width:6px 0 6px 9px;border-color:transparent transparent transparent currentColor;transition:transform .2s ease}
+.wk-tips[open] summary::before,.wk-out[open] summary::before{transform:rotate(90deg)}
+.wk-tips summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:#FFE9A3}
+.wk-tips ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:6px;font-size:15px;line-height:1.45}
+.wk-start{display:grid;gap:4px}
+.wk-starters{display:flex;flex-wrap:wrap;gap:6px}
+.wk-starters .chip{min-height:38px;font-size:14px}
+.wk-ql{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.wk-qc{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:12px 12px 10px;border-radius:13px;background:var(--wf-panel);border:1px solid var(--wf-edge)}
+.wk-qc.flag{border-color:rgba(255,159,28,.62);box-shadow:inset 0 0 0 1px rgba(255,159,28,.25)}
+.wk-qn{padding-top:20px;text-align:right;font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1;color:var(--wf-flood)}
+.wk-qf{display:grid;gap:8px;min-width:0}
+.wk-qf textarea{min-height:60px;font-size:17px}
+.wk-qf input{font-size:16px}
+.wk-row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.wk-fl{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(255,159,28,.10);border:1px solid rgba(255,159,28,.4);font-size:14px;line-height:1.4;color:#FFD9A8}
+.wk-qa{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;min-height:36px}
+.wk-ask{font-size:14px;font-weight:600;color:#FFC4CB}
+.wk-checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wk-ck{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--wf-raise);font-size:15px;line-height:1.42}
+.wk-ck .dot{width:13px;height:13px;border-radius:50%;justify-self:center;background:var(--wf-dim)}
+.wk-ck.red .dot{background:var(--wf-no);box-shadow:0 0 0 4px rgba(255,85,103,.18)}
+.wk-ck.yel .dot{background:var(--wf-flood);box-shadow:0 0 0 4px rgba(255,212,59,.16)}
+.wk-ck.info .dot{background:#4DB8FF}
+.wk-ck.grn .dot{background:var(--wf-ok);box-shadow:0 0 0 4px rgba(34,212,127,.18)}
+.wk-ck b{font-weight:700}
+.wk-pn{color:var(--wf-mute)}
+.wk-res{margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.wk-res b{padding:6px 12px;border-radius:9px;font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.wk-res .ok,.wk-sum .ok{background:rgba(34,212,127,.14);color:#BDF5D7}
+.wk-res .un{background:rgba(255,159,28,.14);color:#FFD9A8}
+.wk-sum{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15.5px;line-height:1.4}
+.wk-sum b{font-weight:700}
+.wk-sum .un{color:#FFC4CB}
+.wk-out summary{min-height:40px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600;color:var(--wf-mute)}
+.wk-out textarea{font-size:13px;line-height:1.4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wk-confirm{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;font-size:14px;font-weight:600;color:#FFC4CB}
+.wk-probe{display:grid;gap:clamp(12px,2.2vh,18px);padding:clamp(16px,3vh,28px);border-radius:16px;background:var(--wf-panel);border:1px solid var(--wf-edge-2)}
+.wk-pq{margin:0;font-size:clamp(22px,4.4vh,34px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.wk-pgo{display:grid;gap:8px;justify-items:start}
+.wk-pa{display:grid;gap:6px;padding:14px 16px;border-radius:14px;background:rgba(34,212,127,.10);border:1px solid rgba(34,212,127,.42)}
+.wk-pa strong{font-size:clamp(22px,4.6vh,32px);font-weight:700;line-height:1.15;color:#CBF8DF;overflow-wrap:anywhere}
+.wk-pa span:not(.q-ans-k){font-size:15px;line-height:1.45;color:var(--wf-mute)}
+.wk-pask{margin:0;font-size:17px;font-weight:600}
+.wk-rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.wk-rate .btn{min-height:clamp(60px,10vh,84px);font-size:clamp(22px,4.4vh,30px)}
+.btn.ok-c{color:var(--wf-ok-ink)}
+.btn.ok-c::before{background:linear-gradient(180deg,#4BEBA1,#16BE6E);border-color:#7BF2BC}
+.wk-pfoot{display:flex;justify-content:flex-end}
+@media (max-width:560px){
+  .wk-team{display:none}
+  .wk-brand b{font-size:clamp(19px,5.6vw,24px)}
+  .wk-step{min-height:48px;font-size:11.5px}
+  .wk-step i{font-size:17px}
+  .wk-qc{grid-template-columns:minmax(0,1fr);padding:10px}
+  .wk-qn{padding:0;text-align:left;font-size:20px}
+  .wk-nav .btn{flex:1 1 auto}
+}
+@media (max-height:520px){
+  .wk{gap:6px}
+  .wk-step{min-height:40px;flex-direction:row;gap:6px}
+  .wk-step i{font-size:16px}
+  .wk-h{font-size:28px}
+}
 </style>
 
 <div id="app" lang="de">
@@ -853,15 +960,12 @@ body.calm .field::after{animation:none}
         <button class="tab" type="button" role="tab" id="tab-sammlung" data-tab="sammlung" aria-controls="pane-sammlung"><span class="n">2</span>Sammlung</button>
         <button class="tab" type="button" role="tab" id="tab-teams" data-tab="teams" aria-controls="pane-teams"><span class="n">3</span>Teams</button>
         <button class="tab" type="button" role="tab" id="tab-regeln" data-tab="regeln" aria-controls="pane-regeln"><span class="n">4</span>Regeln</button>
+        <button class="tab" type="button" role="tab" id="tab-werkstatt" data-tab="werkstatt" aria-controls="pane-werkstatt"><span class="n">5</span>Werkstatt</button>
       </nav>
       <div class="panes" id="panes">
 
         <div class="pane" id="pane-fragen" data-pane="fragen" role="tabpanel" aria-labelledby="tab-fragen">
           <div class="cols">
-            <section class="card webki" aria-labelledby="webkiH">
-              <div class="card-h"><h2 id="webkiH">Fragen erzeugen</h2><span class="kicker">mit Claude</span></div>
-              <p class="note">Die KI-Funktionen gibt es in der <a class="kilink" href="https://claude.ai/artifact/KQvasCkTS8qk6c94fRxqRq" target="_blank" rel="noopener">Fassung als Claude-Artefakt</a>. Dort erzeugt Claude Fragen zu einem Thema oder aus eigenem Material wie PDF, Word oder Fotos von Buchseiten, und das Handy wird zur Fernbedienung. Dafür braucht die Lehrperson ein Claude-Konto.</p>
-            </section>
             <section class="card" aria-labelledby="genH">
               <div class="card-h"><h2 id="genH">Fragen erzeugen</h2><span class="kicker">mit Claude</span></div>
               <div class="fld">
@@ -937,7 +1041,7 @@ body.calm .field::after{animation:none}
             </section>
             <section class="card" aria-labelledby="listH">
               <div class="card-h"><h2 id="listH">Liste einfügen</h2><span class="kicker">eigene Fragen</span></div>
-              <p class="hint">Eine Frage pro Zeile. Frage und Antwort mit Semikolon, Tabulator, Gleichheitszeichen oder Strich trennen. Spalten aus Excel oder Word lassen sich direkt einfügen, eine Textdatei (.txt oder .csv) auch per Datei oder Drag and Drop auf das Feld.</p>
+              <p class="hint">Eine Frage pro Zeile. Frage und Antwort mit Semikolon, Tabulator, Gleichheitszeichen oder Strich trennen. Spalten aus Excel oder Word lassen sich direkt einfügen, eine Textdatei (.txt oder .csv) auch per Datei oder Drag and Drop auf das Feld. Abgaben aus der Werkstatt erkennt das Feld von selbst.</p>
               <textarea id="inList" rows="7" placeholder="la maison ; das Haus&#10;Hauptstadt von Portugal ; Lissabon&#10;7 · 8 = 56"></textarea>
               <div><input type="file" id="inListFile" hidden accept=".txt,.csv,.tsv,text/plain,text/csv"><button class="btn ghost sm" id="btnListFile" type="button">Liste aus Datei laden</button></div>
               <div class="fld"><span class="lbl">Gefragt wird</span>
@@ -1038,6 +1142,58 @@ body.calm .field::after{animation:none}
           </section>
         </div>
 
+        <div class="pane" id="pane-werkstatt" data-pane="werkstatt" role="tabpanel" aria-labelledby="tab-werkstatt" hidden>
+          <section class="card" aria-labelledby="wkH">
+            <div class="card-h"><h2 id="wkH">Werkstatt für Lernende</h2><span class="kicker">Gruppen bauen Fragen für andere</span></div>
+            <div class="wk-t">
+              <figure class="wk-qr" id="wkQr"></figure>
+              <div class="wk-tt">
+                <p class="wk-tlead">Gruppen bauen ein Fragenset für eine andere Gruppe oder die Parallelklasse. Sie prüfen es selbst, lassen es von einer Nachbargruppe testen und geben es als Text mit Code ab. Danach spielt die Klasse damit an der Tafel.</p>
+                <ol class="wk-flow">
+                  <li><b>Öffnen.</b> Die Gruppen scannen den QR-Code und landen direkt in der Werkstatt.</li>
+                  <li><b>Start.</b> Ein Teamname ohne echte Namen und ein Thema.</li>
+                  <li><b>Fragen bauen.</b> Jede Frage mit kurzer Antwort und einem Satz, warum sie stimmt. Frageanfänge helfen beim Formulieren.</li>
+                  <li><b>Check und Test.</b> Die Werkstatt meldet typische Fehler. Eine Nachbargruppe spielt die Fragen am selben Gerät durch und markiert, was unklar ist.</li>
+                  <li><b>Abgeben.</b> Die Gruppen kopieren ihre Abgabe, etwa ins Klassen-Padlet. Du fügst sie unten bei „Abgaben“ ein.</li>
+                </ol>
+                <div class="seg" id="wkQrv" hidden><button type="button" data-wkqr="gh" aria-pressed="true">GitHub-Fassung</button><button type="button" data-wkqr="cl" aria-pressed="false">Claude-Fassung</button></div>
+                <p class="hint" id="wkQrHint"></p>
+                <div class="wk-tacts"><button class="btn primary" type="button" data-wk="open">Werkstatt hier öffnen</button><button class="chip" type="button" data-wk="copyurl">Adresse kopieren</button></div>
+                <p class="hint">Gespeichert wird nur auf dem jeweiligen Gerät. Namen von Lernenden fragt die Werkstatt nicht ab.</p>
+              </div>
+            </div>
+          </section>
+          <div class="cols">
+            <section class="card" aria-labelledby="wkAbH">
+              <div class="card-h"><h2 id="wkAbH">Abgaben</h2><span class="kicker" id="wkCount">von Lernenden</span></div>
+              <p class="hint">Abgaben hier einfügen, auch viele auf einmal, etwa alles aus einem Padlet. Textdateien aus der Werkstatt gehen auch, per Knopf oder Drag and Drop auf das Feld. Jede Abgabe landet zusätzlich unter Sammlung bei „Meine Sets“.</p>
+              <textarea id="wkIn" rows="4" placeholder="Kompetenz Fußball · Werkstatt&#10;Set „…“ von Team …&#10;#KFW1:…#" aria-label="Abgaben einfügen"></textarea>
+              <div class="wk-tacts"><input type="file" id="wkFile" hidden multiple accept=".txt,text/plain"><button class="btn ghost sm" id="wkFileBtn" type="button">Dateien laden</button><button class="btn primary sm" type="button" data-wk="import">Übernehmen</button></div>
+              <p class="note" id="wkNote" hidden></p>
+              <ul class="lib" id="wkList"></ul>
+              <div class="wk-merge">
+                <div class="fld"><label class="lbl" for="wkMergeT">Titel für das gemeinsame Spiel</label><input type="text" id="wkMergeT" maxlength="70" placeholder="z. B. Klasse 7b, alle Gruppen" autocomplete="off"></div>
+                <button class="btn ghost sm" type="button" data-wk="merge" id="wkMerge" disabled>Auswahl zusammenlegen</button>
+              </div>
+              <p class="hint">Vor dem Spiel einmal fachlich durchsehen. Unter „Fragen“ lässt sich jede Frage bearbeiten.</p>
+            </section>
+            <section class="card wk-bg" aria-labelledby="wkBgH">
+              <div class="card-h"><h2 id="wkBgH">Hintergrund</h2><span class="kicker">warum selbst bauen</span></div>
+              <p>Wer Fragen, Antworten und Begründungen selbst formuliert, muss den Stoff ordnen, Wichtiges auswählen und eine eindeutige Lösung finden. Im ICAP-Modell gilt dieses Erzeugen eigener Beiträge als konstruktive Aktivität. Für sie sagt das Modell mehr Lernzuwachs voraus als für Zuhören, Markieren oder Abschreiben (Chi &amp; Wylie 2014).</p>
+              <p>In Trainingsstudien zum Textverstehen half das Fragenstellen den Lernenden, am deutlichsten mit Hilfen wie Fragewörtern und allgemeinen Frageanfängen (Rosenshine, Meister &amp; Chapman 1996). Deshalb bietet die Werkstatt Frageanfänge zum Antippen an.</p>
+              <p>Selbst erklären und andere unterrichten gehören zu den acht Formen generativen Lernens, die Fiorella &amp; Mayer (2016) beschreiben. Das Warum zu jeder Antwort und der Test durch die Nachbargruppe greifen das auf.</p>
+              <p>Auch Aschenbrenner (2022) schlägt vor, dass Lernende Fragen und Übungen für ihre Mitschüler:innen selbst erstellen, bei Kahoot und bei LearningApps.</p>
+              <p>Die Werkstatt prüft nur die Form der Fragen. Ob die Inhalte stimmen, prüft die Lehrkraft vor dem Spiel.</p>
+              <ul class="wk-src">
+                <li>Aschenbrenner, Florian (2022): <i>33 Ideen Digitale Medien Musik.</i> Augsburg: Auer, S. 31 und 37.</li>
+                <li>Chi, Michelene T. H. &amp; Wylie, Ruth (2014): The ICAP Framework. Linking Cognitive Engagement to Active Learning Outcomes. In: <i>Educational Psychologist</i> 49 (4), S. 219–243.</li>
+                <li>Fiorella, Logan &amp; Mayer, Richard E. (2016): Eight Ways to Promote Generative Learning. In: <i>Educational Psychology Review</i> 28 (4), S. 717–741.</li>
+                <li>Rosenshine, Barak; Meister, Carla &amp; Chapman, Saul (1996): Teaching Students to Generate Questions. A Review of the Intervention Studies. In: <i>Review of Educational Research</i> 66 (2), S. 181–221.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
       </div>
     </main>
   </section>
@@ -1089,6 +1245,16 @@ body.calm .field::after{animation:none}
     <div class="rc-body" id="rcBody"></div>
     <div class="rc-acts" id="rcActs"></div>
     <div class="rc-more" id="rcMore"></div>
+  </section>
+
+  <section id="werk" class="screen wk" aria-label="Fragen-Werkstatt" hidden>
+    <header class="wk-top">
+      <div class="wk-brand"><span class="wk-ball" id="wkBall"></span><b>Fragen-<span>Werkstatt</span></b></div>
+      <span class="wk-team" id="wkTeam" hidden></span>
+      <button class="btn ghost sm" type="button" data-wk="close">Schließen</button>
+    </header>
+    <nav class="wk-steps" id="wkSteps" aria-label="Schritte der Werkstatt"></nav>
+    <div class="wk-body" id="wkBody"></div>
   </section>
 
   <div class="ov" id="ov" hidden><div class="ov-fx" id="ovFx" aria-hidden="true"></div><div class="ov-card" id="ovCard" role="dialog" aria-modal="true" aria-label="Spielmeldung"></div></div>
@@ -1359,7 +1525,7 @@ var LS = {
   set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
   del: function(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-var K = {prefs:'wf_prefs_v1', cur:'wf_cur_v1', lib:'wf_lib_v1', game:'wf_game_v1', draft:'wf_draft_v1', tab:'wf_tab_v1', rc:'wf_rc_v1', rcb:'wf_rcb_v1', dev:'wf_dev_v1'};
+var K = {prefs:'wf_prefs_v1', cur:'wf_cur_v1', lib:'wf_lib_v1', game:'wf_game_v1', draft:'wf_draft_v1', tab:'wf_tab_v1', rc:'wf_rc_v1', rcb:'wf_rcb_v1', dev:'wf_dev_v1', werk:'wf_werk_v1'};
 
 /* ================= Symbole ================= */
 function I(d, extra){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra ? ' ' + extra : '') + '>' + d + '</svg>'; }
@@ -1468,6 +1634,276 @@ var MATCHUPS = [
 var MODE_NAME = {besitz:'Ballbesitz', wechsel:'Abwechselnd', duell:'Zweikampf'};
 
 var EXAMPLES = [
+  {id:"sam-cage-ideen", titel:"John Cage: Stille, Geräusch, Zufall", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"20. Jahrhundert", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Was steht in der Partitur von 4’33’’ über jedem der drei Sätze?", a:"TACET", d:["Pianissimo","Ad libitum","Fermate"], x:"Lateinisch „es schweigt“: Die Spielenden spielen keinen Ton."},
+    {q:"Wer spielte 1952 in Woodstock die Uraufführung von 4’33’’?", a:"David Tudor", d:["John Cage selbst","Merce Cunningham","Morton Feldman"], x:"Zu Beginn jedes Satzes schloss er den Tastaturdeckel, am Ende öffnete er ihn wieder."},
+    {q:"Was ist bei einer Aufführung von 4’33’’ zu hören?", a:"Die Klänge, die ohne Absicht im Raum entstehen", d:["Eine leise Melodie, die nur die Pianistin hört","Ein Tonband mit Naturklängen","Eine Improvisation am Schluss"], x:"Bei der Uraufführung waren es Wind, Regen und die Geräusche des Publikums."},
+    {q:"Welche zwei Klänge hörte Cage 1951 im schalltoten Raum der Harvard-Universität?", a:"Sein Nervensystem und seinen Blutkreislauf", d:["Die Lüftung und das Licht","Sein Echo und seine Schritte","Verkehr und Stimmen von draußen"], x:"So erklärte ihm der Toningenieur den hohen und den tiefen Klang. Cage folgerte: Absolute Stille gibt es nicht."},
+    {q:"Wie bestimmt Cage den Begriff Stille?", a:"Als die Klänge, die wir nicht beabsichtigen", d:["Als völlige Abwesenheit von Schall","Als Pause zwischen zwei Tönen","Als leiseste Dynamikstufe"], x:"Stille ist für ihn hörbar und kann Teil jedes Stücks sein."},
+    {q:"Was steckt beim präparierten Klavier zwischen den Saiten?", a:"Gegenstände wie Schrauben, Bolzen, Gummi oder Filz", d:["Zusätzliche Saiten aus Darm","Mikrofone und Verstärker","Kleine Schalen mit Wasser"], x:"Jede Taste bekommt so eine eigene Klangfarbe, oft mit Geräusch."},
+    {q:"Wofür präparierte Cage 1940 zum ersten Mal ein Klavier?", a:"Für einen Tanz von Syvilla Fort in Seattle", d:["Für ein Fernsehquiz in Mailand","Für einen Stummfilm","Für eine Orgelweihe"], x:"Für Schlagzeug fehlte auf der Bühne der Platz, es gab nur ein Klavier. Das Stück heißt „Bacchanale“."},
+    {q:"Welches alte chinesische Buch nutzte Cage ab 1951, um mit Münzwürfen zu komponieren?", a:"Das I Ging", d:["Das Tao te king","Das Buch der Lieder","Die Gespräche des Konfuzius"], x:"Das „Buch der Wandlungen“ schenkte ihm der Komponist Christian Wolff."},
+    {q:"Welches Klavierwerk komponierte Cage 1951 durchgehend mit Zufallsoperationen?", a:"„Music of Changes“", d:["„Sonatas and Interludes“","„Bacchanale“","„In C“"], x:"Er schrieb es für den Pianisten David Tudor."},
+    {q:"Was legt Cage bei seinen Zufallsoperationen selbst fest?", a:"Die Tabellen und Fragen, aus denen der Zufall wählt", d:["Jeden einzelnen Ton","Nur die Tonart","Gar nichts"], x:"Der Zufall entscheidet innerhalb eines Verfahrens, das Cage genau plant."},
+    {q:"Warum arbeitete Cage mit dem Zufall?", a:"Um seinen Geschmack und seine Absichten zurückzunehmen", d:["Um schneller fertig zu werden","Weil er keine Noten lesen konnte","Um beim Glücksspiel zu gewinnen"], x:"Die Klänge sollten sie selbst sein dürfen."},
+    {q:"Welcher Satz stammt aus Cages „Lecture on Nothing“?", a:"„Ich habe nichts zu sagen, und ich sage es.“", d:["„Musik ist nur, was notiert ist.“","„Jeder Ton braucht eine Absicht.“","„Geräusche gehören nicht in den Konzertsaal.“"], x:"Der Satz geht weiter: Das sei Dichtung, wie er sie brauche."},
+    {q:"Welche Lehre prägte Cages Denken über Stille und Absichtslosigkeit?", a:"Der Zen-Buddhismus", d:["Der Pietismus","Die Affektenlehre","Der Futurismus"], x:"In New York hörte er Vorträge von Daisetz T. Suzuki."},
+    {q:"Welche Bilder nannte Cage als Anregung für 4’33’’?", a:"Die weißen Bilder von Robert Rauschenberg", d:["Die Seerosenbilder von Claude Monet","Die kubistischen Bilder von Pablo Picasso","Die Suppendosen von Andy Warhol"], x:"Rauschenberg malte sie 1951. Cage schrieb, die weißen Bilder seien zuerst da gewesen."},
+    {q:"Was schreibt Cage in seinem frühen Text „The Future of Music: Credo“ über Geräusche?", a:"Wer ihnen zuhört, findet sie faszinierend.", d:["Sie zerstören jede Musik.","Sie gehören nur in den Film.","Man muss sie aus dem Konzertsaal verbannen."], x:"Er wollte Geräusche wie Instrumente nutzen."},
+    {q:"Wie heißt Cages Buch mit Vorträgen und Schriften von 1961?", a:"„Silence“", d:["„Noise“","„Music of Changes“","„Indeterminacy Now“"], x:"Darin steht auch die Geschichte vom schalltoten Raum."}
+  ]},
+  {id:"sam-cage-leben", titel:"John Cage: Leben und Werk", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"20. Jahrhundert", quelle:"Sammlung", mc:true, fragen:[
+    {q:"In welcher Stadt wurde John Cage 1912 geboren?", a:"Los Angeles", d:["New York","Chicago","Seattle"], x:"Am 5. September 1912. Sein Vater war Erfinder."},
+    {q:"Bei welchem Komponisten nahm Cage Mitte der 1930er-Jahre in Los Angeles Unterricht?", a:"Arnold Schönberg", d:["Igor Strawinsky","Paul Hindemith","Kurt Weill"], x:"Schönberg sagte ihm voraus, ohne Gefühl für Harmonie stoße er an eine Wand."},
+    {q:"An welcher Schule in Seattle begleitete Cage ab 1938 Tanzklassen?", a:"An der Cornish School", d:["An der Juilliard School","An der Harvard-Universität","Am Black Mountain College"], x:"Dort lernte er den Tänzer Merce Cunningham kennen."},
+    {q:"Wer war Cages Lebenspartner und sein Partner im Tanz?", a:"Merce Cunningham", d:["David Tudor","Robert Rauschenberg","Morton Feldman"], x:"Ab 1953 leitete Cage die Musik von Cunninghams Tanzkompanie."},
+    {q:"Wie heißt Cages bekanntestes Werk für präpariertes Klavier (1946 bis 1948)?", a:"„Sonatas and Interludes“", d:["„Music of Changes“","„Water Walk“","„HPSCHD“"], x:"20 Stücke: 16 Sonaten und 4 Interludien."},
+    {q:"Für welche Besetzung schrieb Cage 1951 „Imaginary Landscape No. 4“?", a:"Zwölf Radios mit 24 Spielenden", d:["Zwölf Klaviere","Tonband und Orgel","Streichquartett"], x:"Je zwei Personen drehen an Sender und Lautstärke. Was gerade gesendet wird, weiß vorher niemand."},
+    {q:"Wo fand 1952 „Theater Piece No. 1“ statt, oft als erstes Happening bezeichnet?", a:"Am Black Mountain College", d:["In der Carnegie Hall","Bei den Darmstädter Ferienkursen","In einem Fernsehstudio in Mailand"], x:"Mit dabei waren Cunningham, Tudor und Rauschenberg."},
+    {q:"In welcher italienischen Quizshow gewann Cage 1959 fünf Millionen Lire?", a:"„Lascia o raddoppia?“", d:["„Wetten, dass..?“","„Was bin ich?“","„Jeopardy!“"], x:"Sein Fachgebiet waren Pilze."},
+    {q:"Welches Stück führte Cage 1959 und 1960 im Fernsehen mit Badewanne, Mixer und Radios auf?", a:"„Water Walk“", d:["4’33’’","„Bacchanale“","„Musicircus“"], x:"Die Partitur besteht aus Zeitangaben für Aktionen und einem Plan der Bühne."},
+    {q:"Wie heißt Cages Stück von 1967, in dem viele Gruppen gleichzeitig in einem großen Raum spielen?", a:"„Musicircus“", d:["„Variations V“","„Atlas Eclipticalis“","„Cheap Imitation“"], x:"Bei der Uraufführung in Urbana, Illinois, ging das Publikum zwischen den Gruppen umher."},
+    {q:"Bei welchen Ferienkursen löste Cage 1958 eine Debatte über den Zufall aus?", a:"In Darmstadt", d:["In Donaueschingen","In Bayreuth","In Salzburg"], x:"Seine Vorträge hießen „Composition as Process“."},
+    {q:"Mit wem schrieb Cage 1969 „HPSCHD“ für Cembalo und Computerklänge?", a:"Lejaren Hiller", d:["Karlheinz Stockhausen","Philip Glass","Pierre Schaeffer"], x:"Die Uraufführung in Urbana dauerte rund fünf Stunden."},
+    {q:"Was bedeutet ASLSP im Titel von ORGAN²/ASLSP?", a:"As SLow aS Possible, so langsam wie möglich", d:["A Silent Last Song Played","Alle Saiten leise spielen","After Silence, Long Sounds Play"], x:"Die Partitur legt die Dauer nicht fest."},
+    {q:"Wie lange soll die Aufführung von ORGAN²/ASLSP in Halberstadt dauern?", a:"639 Jahre", d:["63,9 Jahre","6 Stunden und 39 Minuten","6390 Jahre"], x:"Von 2001 bis 2640."},
+    {q:"Warum dauert das Halberstädter Projekt 639 Jahre?", a:"So viele Jahre lagen zwischen dem Bau der Domorgel 1361 und dem Jahr 2000.", d:["Cage hat diese Dauer vorgeschrieben.","Die Partitur hat 639 Takte.","So viele Sandsäcke liegen auf den Tasten."], x:"Der erste Klang erklang am 5. Februar 2003."},
+    {q:"In welchem Jahr starb John Cage?", a:"1992", d:["1972","1982","2002"], x:"Am 12. August in New York, kurz vor seinem 80. Geburtstag."}
+  ]},
+  {id:"sam-neue-musik-begriffe", titel:"Neue Musik: Fachbegriffe zum Hören und Beschreiben", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"20. Jahrhundert", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt eine Melodie, deren Töne nacheinander von verschiedenen Instrumenten gespielt werden, sodass die Klangfarbe wechselt?", a:"Klangfarbenmelodie", d:["Kanon","Ostinato","Glissando"], x:"Den Begriff prägte Arnold Schönberg 1911 in seiner Harmonielehre. Anton Webern nutzte das Verfahren oft."},
+    {q:"Wie nennt man Musik aus vereinzelten Tönen in großen Abständen, wie Punkte auf einem Bild?", a:"Pointillismus", d:["Impressionismus","Minimalismus","Expressionismus"], x:"Typisch für Weberns Spätwerk und frühe serielle Musik."},
+    {q:"Wie heißt das Gleiten von einem Ton zum anderen ohne Stufen?", a:"Glissando", d:["Staccato","Vibrato","Portato"], x:"In Pendereckis „Threnos“ gleiten ganze Streichergruppen."},
+    {q:"Wie heißt ein Ton, bei dem die Saite nur leicht berührt wird, sodass ein heller, pfeifender Oberton erklingt?", a:"Flageolett", d:["Pizzicato","Tremolo","Col legno"], x:"Auch bei Gitarre und Harfe möglich."},
+    {q:"Wie heißt die Spielweise, bei der Streicher mit der Holzstange des Bogens spielen?", a:"Col legno", d:["Sul ponticello","Arco","Pizzicato"], x:"Italienisch „mit dem Holz“."},
+    {q:"Wie heißt das Streichen nahe am Steg, das einen fahlen, rauschenden Klang ergibt?", a:"Sul ponticello", d:["Sul tasto","Con sordino","Spiccato"], x:"Sul tasto ist das Gegenteil: über dem Griffbrett, weich und flötend."},
+    {q:"Wie heißt das Pizzicato, bei dem die Saite so stark gezupft wird, dass sie auf das Griffbrett knallt?", a:"Bartók-Pizzicato", d:["Doppelgriff","Flageolett","Tremolo"], x:"Benannt nach Béla Bartók, der es oft vorschrieb."},
+    {q:"Wie nennt man Intervalle, die kleiner sind als ein Halbton?", a:"Mikrointervalle", d:["Ganztöne","Leittöne","Tritoni"], x:"Etwa Vierteltöne, die zwischen den Tasten des Klaviers liegen."},
+    {q:"Wie heißt die Vortragsart zwischen Sprechen und Singen in Schönbergs „Pierrot lunaire“ (1912)?", a:"Sprechgesang", d:["Belcanto","Falsett","Scat"], x:"Die Tonhöhen sind notiert, werden aber nur angedeutet. Schönberg nennt es Sprechstimme."},
+    {q:"Wie nennt man es, wenn zwei Tonarten gleichzeitig erklingen?", a:"Bitonalität", d:["Atonalität","Modalität","Chromatik"], x:"Strawinsky verbindet in „Petruschka“ C-Dur und Fis-Dur."},
+    {q:"Wie nennt man es, wenn verschiedene Taktarten gleichzeitig ablaufen?", a:"Polymetrik", d:["Synkope","Rubato","Ostinato"], x:"Charles Ives lässt manchmal mehrere Kapellen in eigenem Takt spielen."},
+    {q:"Wie heißt eine Komposition aus Zitaten anderer Musik, die neben- oder übereinandergestellt werden?", a:"Collage", d:["Variation","Rondo","Fuge"], x:"Etwa bei Charles Ives oder im dritten Satz von Luciano Berios „Sinfonia“ (1968/69)."},
+    {q:"Wie heißt eine Notation, bei der die Länge auf dem Papier die Dauer anzeigt?", a:"Proportionale Notation", d:["Tabulatur","Generalbassschrift","Neumen"], x:"Cage schrieb 4’33’’ 1953 auch in dieser Form auf."},
+    {q:"Wie heißt ein ständig wiederholtes kurzes Muster, etwa in Strawinskys „Sacre du printemps“?", a:"Ostinato", d:["Kadenz","Sequenz","Coda"], x:"Italienisch „hartnäckig“."},
+    {q:"Wie nennt Helmut Lachenmann seine Musik, in der vor allem die Geräusche der Spielweise hörbar werden?", a:"Musique concrète instrumentale", d:["Musique concrète","Elektronische Musik","Neue Einfachheit"], x:"Zum Beispiel Atmen, Kratzen und Klopfen auf Instrumenten."},
+    {q:"Wie heißt ein Tonbandstück, das an den Enden zusammengeklebt wird und sich endlos wiederholt?", a:"Bandschleife (Loop)", d:["Sample","Mixtape","Spur"], x:"Steve Reich arbeitet 1965 in „It’s Gonna Rain“ mit Schleifen."}
+  ]},
+  {id:"sam-fuge-analyse", titel:"Fuge: Bauplan und Analyse", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"Bis zur Wiener Klassik", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Was bedeutet das lateinische Wort fuga?", a:"Flucht", d:["Fest","Folge","Fülle"], x:"Die Stimmen scheinen einander nachzujagen."},
+    {q:"Auf welchem Intervall antwortet der Comes meist?", a:"Auf der Oberquinte", d:["Auf der Oberterz","Auf der Oktave","Auf der Sekunde"], x:"Oder eine Quarte tiefer, was dieselbe Tonstufe ergibt."},
+    {q:"Wie heißt die Beantwortung, wenn der Comes intervallgetreu transponiert ist?", a:"Reale Beantwortung", d:["Tonale Beantwortung","Freie Beantwortung","Gespiegelte Beantwortung"], x:"Werden Intervalle angepasst, heißt sie tonal."},
+    {q:"Warum wird der Comes manchmal tonal verändert?", a:"Damit die Fuge die Grundtonart nicht zu früh verlässt", d:["Damit das Thema kürzer wird","Weil die Stimme sonst zu hoch läge","Weil Bach Fehler korrigierte"], x:"Beginnt der Dux auf dem Quintton, antwortet der Comes dort meist mit dem Grundton."},
+    {q:"Wie heißt eine Gegenstimme zum Thema, die bei späteren Einsätzen wiederkehrt?", a:"Kontrasubjekt", d:["Zwischenspiel","Orgelpunkt","Coda"], x:"Man nennt es auch beibehaltenen Kontrapunkt."},
+    {q:"Wie heißt ein Satz, bei dem Thema und Gegenstimme ihre Lage tauschen können, ohne falsch zu klingen?", a:"Doppelter Kontrapunkt", d:["Engführung","Krebs","Umkehrung"], x:"So kann das Kontrasubjekt über oder unter dem Thema stehen."},
+    {q:"Wie heißen die themenfreien Abschnitte zwischen den Durchführungen?", a:"Zwischenspiele", d:["Expositionen","Reprisen","Kadenzen"], x:"Sie entstehen oft aus Motiven des Themas und modulieren."},
+    {q:"Welche Sequenz ist in Zwischenspielen besonders typisch?", a:"Die Quintfallsequenz", d:["Die Ganztonleiter","Die chromatische Rückung","Der Orgelpunkt"], x:"Die Akkordgrundtöne fallen jeweils eine Quinte."},
+    {q:"Was ist eine Engführung?", a:"Ein neuer Einsatz beginnt, bevor der vorige zu Ende ist.", d:["Das Thema erklingt rückwärts.","Zwei Themen werden nacheinander vorgestellt.","Das Thema erscheint in doppelt so langen Notenwerten."], x:"Meist eine Steigerung gegen Ende."},
+    {q:"Wie heißt ein lang ausgehaltener Basston am Ende vieler Fugen?", a:"Orgelpunkt", d:["Leitton","Vorhalt","Durchgang"], x:"Oft auf der Dominante oder der Tonika."},
+    {q:"Wie heißt eine Fuge mit zwei Themen, die nacheinander vorgestellt und später verbunden werden?", a:"Doppelfuge", d:["Engführungsfuge","Spiegelfuge","Fughetta"], x:"Mit drei Themen spricht man von einer Tripelfuge."},
+    {q:"Wie heißt ein fugenartiger Abschnitt innerhalb eines größeren Satzes, etwa einer Sinfonie?", a:"Fugato", d:["Ricercar","Toccata","Invention"], x:"Zum Beispiel in Durchführungen von Sonatensätzen."},
+    {q:"Wie heißt ein Einsatz in der Exposition, der über die Zahl der Stimmen hinausgeht?", a:"Überzähliger Einsatz", d:["Scheineinsatz","Binnenzwischenspiel","Kontrasubjekt"], x:"Eine dreistimmige Fuge bringt dann vier Einsätze in der Exposition."},
+    {q:"Wie heißt ein Einsatz, bei dem nur der Anfang des Themas erklingt?", a:"Scheineinsatz", d:["Engführung","Kontrasubjekt","Comes"], x:"Er weckt die Erwartung eines Einsatzes, ohne sie zu erfüllen."},
+    {q:"Wie heißt die Vorform der Fuge im 16. und 17. Jahrhundert?", a:"Ricercar", d:["Rondo","Menuett","Chaconne"], x:"Daneben gilt die Canzona als Vorläuferin."},
+    {q:"Wie viele Stimmen hat die Fuge c-Moll BWV 847 aus dem Wohltemperierten Klavier I?", a:"Drei", d:["Zwei","Vier","Fünf"], x:"Das Thema erscheint zuerst im Alt, dann im Sopran, dann im Bass."}
+  ]},
+  {id:"sam-fuge-wandel", titel:"Fuge von Bach bis heute", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"Bis zur Wiener Klassik", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Welcher italienische Organist veröffentlichte 1635 die „Fiori musicali“ mit Ricercaren?", a:"Girolamo Frescobaldi", d:["Antonio Vivaldi","Arcangelo Corelli","Claudio Monteverdi"], x:"Das Ricercar ist ein Vorläufer der Fuge."},
+    {q:"Aus welchem Jahr stammt das Titelblatt von Teil I des Wohltemperierten Klaviers?", a:"1722", d:["1685","1750","1801"], x:"Gedruckt wurde das Werk erst 1801."},
+    {q:"In welchen Tonarten steht in jedem Teil des Wohltemperierten Klaviers ein Präludium mit Fuge?", a:"In allen 24 Dur- und Molltonarten", d:["In den zwölf Durtonarten","In den sieben Kirchentonarten","Nur in C-Dur und c-Moll"], x:"Zwei Teile, zusammen 48 Präludien und Fugen."},
+    {q:"Was gab Friedrich der Große Bach 1747 in Potsdam?", a:"Ein Thema, über das Bach improvisieren sollte", d:["Eine neue Orgel","Den Titel Hofkapellmeister","Eine Handschrift Händels"], x:"Daraus entstand das „Musikalische Opfer“."},
+    {q:"Wann erschien „Die Kunst der Fuge“ im Druck?", a:"1751, ein Jahr nach Bachs Tod", d:["1722","1747","1829"], x:"Die letzte Fuge bricht unvollendet ab."},
+    {q:"Welche Tonfolge baute Bach in die letzte Fuge der „Kunst der Fuge“ ein?", a:"B-A-C-H", d:["C-A-G-E","E-S-C-H","A-B-E-G-G"], x:"Carl Philipp Emanuel Bach notierte, über dieser Fuge sei der Verfasser gestorben."},
+    {q:"Wer beendete 1772 drei Streichquartette seines op. 20 mit Fugen?", a:"Joseph Haydn", d:["Wolfgang Amadeus Mozart","Ludwig van Beethoven","Luigi Boccherini"], x:"Die Quartette Nr. 2, 5 und 6."},
+    {q:"Was bearbeitete Mozart 1782 für Streichquartett, nachdem er bei Baron van Swieten Bachs Musik kennengelernt hatte?", a:"Fünf Fugen aus dem Wohltemperierten Klavier", d:["Sechs Sinfonien von Haydn","Die Matthäus-Passion","Händels Wassermusik"], x:"Die Bearbeitungen tragen die Nummer KV 405."},
+    {q:"Welches Werk Mozarts von 1788 verbindet ein langsames Vorspiel mit einer strengen Fuge für Streicher?", a:"Adagio und Fuge c-Moll", d:["„Eine kleine Nachtmusik“","Das Requiem","Die Sinfonie Nr. 40"], x:"Die Fuge hatte er 1783 für zwei Klaviere geschrieben (KV 426)."},
+    {q:"Wie heißt Beethovens riesige Quartettfuge, später als op. 133 veröffentlicht?", a:"Große Fuge", d:["Kleine Fuge","Kunst der Fuge","Fuga brevis"], x:"Sie war zuerst das Finale des Streichquartetts op. 130."},
+    {q:"Über welchen Namen schrieb Robert Schumann 1845 sechs Fugen?", a:"BACH", d:["ABEGG","Clara","Händel"], x:"Für Orgel oder Pedalflügel, op. 60."},
+    {q:"Womit endet Verdis letzte Oper „Falstaff“ (1893)?", a:"Mit einer Fuge aller Beteiligten", d:["Mit einem Trauermarsch","Mit einer Arie des Titelhelden","Mit einem Walzer"], x:"Ihr Text beginnt mit „Tutto nel mondo è burla“: Alles auf der Welt ist Spaß."},
+    {q:"Womit beginnt Bartóks „Musik für Saiten, Schlagzeug und Celesta“ (1936)?", a:"Mit einer Fuge", d:["Mit einem Rondo","Mit einem Walzer","Mit einem Choral"], x:"Die Einsätze breiten sich vom Ton a nach beiden Seiten des Quintenzirkels aus."},
+    {q:"Mit welchem Werk antwortete Paul Hindemith 1942 auf Bachs Wohltemperiertes Klavier?", a:"„Ludus tonalis“", d:["„Mathis der Maler“","„Kleine Kammermusik“","„Gebrauchsmusik“"], x:"Zwölf Fugen mit Zwischenspielen, je eine auf jedem Ton."},
+    {q:"Wer schrieb 1950/51 nach einem Bachfest in Leipzig 24 Präludien und Fugen?", a:"Dmitri Schostakowitsch", d:["Sergei Prokofjew","Igor Strawinsky","Béla Bartók"], x:"Die Uraufführung spielte Tatjana Nikolajewa 1952."},
+    {q:"Welches Vokalensemble sang 1963 Bachs Musik ohne Text, begleitet von Bass und Schlagzeug?", a:"The Swingle Singers", d:["The King’s Singers","Comedian Harmonists","Pentatonix"], x:"Ihr Album heißt „Jazz Sébastien Bach“."}
+  ]},
+  {id:"sam-operatoren", titel:"Operatoren im Fach Musik", thema:"Musik, Klasse 10 und Oberstufe", gruppe:"mos", ordner:"Hören und Analyse", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Welcher Operator verlangt: Informationen zusammentragen, musikalische Sachverhalte bezeichnen?", a:"(Be)nennen", d:["Erläutern","Beurteilen","Gliedern"], x:"Anforderungsbereich I. Beispiel im Lehrplan: Benennen Sie die Instrumente, die gespielt werden."},
+    {q:"Welcher Operator verlangt: Sachverhalte strukturiert und fachsprachlich darlegen?", a:"Beschreiben", d:["Begründen","Überprüfen","Verfolgen"], x:"Anforderungsbereich I bis II."},
+    {q:"Welcher Operator verlangt: Begriffe mit gelernten Sachverhalten in Verbindung bringen?", a:"Zuordnen", d:["Erörtern","Arrangieren","Erklären"], x:"Beispiel: Ordnen Sie den Musikbeispielen die Epochen zu."},
+    {q:"Welcher Operator verlangt: Strukturen und Merkmale nach Kriterien untersuchen und belegen?", a:"Analysieren", d:["Zusammenfassen","Benennen","Präsentieren"], x:"Beispiel im Lehrplan: Analysieren Sie die Exposition der Fuge."},
+    {q:"Welcher Operator verlangt: eine Aussage durch Argumente stützen?", a:"Begründen", d:["Beschreiben","Notieren","Verfolgen"], x:"Anforderungsbereich II bis III."},
+    {q:"Welcher Operator verlangt: musiktheoretische Muster übertragen, etwa Akkorde erkennen?", a:"Bestimmen", d:["Gestalten","Diskutieren","Improvisieren"], x:"Beispiel: Bestimmen Sie die vorliegenden Akkorde."},
+    {q:"Welcher Operator verlangt: Sachverhalte in einen Begründungszusammenhang stellen?", a:"Erklären", d:["Zuordnen","Nennen","Musizieren"], x:"Anforderungsbereich II."},
+    {q:"Welcher Operator verlangt: Thesen oder Zusammenhänge durch Beispiele und Details veranschaulichen?", a:"Erläutern", d:["Bestimmen","Verfolgen","Zusammenfassen"], x:"Erklären stellt den Zusammenhang her, erläutern macht ihn an Beispielen anschaulich."},
+    {q:"Welcher Operator verlangt: Sachverhalte begründet in einen größeren Kontext stellen?", a:"Einordnen", d:["Notieren","Begleiten","Singen"], x:"Beispiel: Ordnen Sie die Werke in die Epoche ein."},
+    {q:"Welcher Operator verlangt: Musik nach Sinnabschnitten oder Formmodellen einteilen?", a:"Gliedern", d:["Vergleichen","Beurteilen","Produzieren"], x:"Beispiel im Lehrplan: Gliedern Sie das Madrigal in sinnvolle Abschnitte."},
+    {q:"Welcher Operator verlangt: eine oder mehrere Stimmen einer Notation während des Hörens mitlesen?", a:"Verfolgen", d:["Notieren","Verklanglichen","Erörtern"], x:"Anforderungsbereich II bis III."},
+    {q:"Welcher Operator verlangt: Gemeinsamkeiten und Unterschiede darlegen?", a:"Vergleichen", d:["Zuordnen","Überprüfen","Beschreiben"], x:"Beispiel im Lehrplan: Vergleichen Sie das Lied mit der Schubert-Fassung."},
+    {q:"Welcher Operator verlangt: eine begründete Einschätzung auf Basis von Kriterien abgeben?", a:"Beurteilen", d:["Beschreiben","Erläutern","Bestimmen"], x:"Gleichbedeutend: bewerten, Stellung nehmen. Anforderungsbereich III."},
+    {q:"Welcher Operator verlangt: eine Argumentation entwickeln und zu einer Bewertung kommen?", a:"Diskutieren", d:["Zusammenfassen","Verfolgen","Nennen"], x:"Gleichbedeutend: erörtern."},
+    {q:"Welcher Operator verlangt: eine Aussage oder These kritisch hinterfragen und bewerten?", a:"Überprüfen", d:["Beschreiben","Gliedern","Begleiten"], x:"Beispiel im Lehrplan: Überprüfen Sie die stilistische Einordnung der Komposition."},
+    {q:"Welcher Anforderungsbereich soll in Aufgaben den Schwerpunkt bilden?", a:"Anforderungsbereich II", d:["Anforderungsbereich I","Anforderungsbereich III","Alle drei gleich stark"], x:"AFB II heißt Reorganisation: Gelerntes in verändertem Zusammenhang anwenden."}
+  ]},
+  {id:"sam-kadenz-funktionen", titel:"Kadenz und Funktionen: Grundlagen", thema:"Musik, Klasse 9 und 10", gruppe:"m710", ordner:"Musiklehre", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt der Dreiklang auf der I. Stufe einer Tonart?", a:"Tonika", d:["Dominante","Subdominante","Parallele"], x:"Zu ihm kehrt die Musik am Ende zurück."},
+    {q:"Welche Funktion hat in C-Dur der G-Dur-Akkord?", a:"Dominante", d:["Subdominante","Tonika","Tonikaparallele"], x:"Die Dominante steht auf der V. Stufe, eine Quinte über der Tonika."},
+    {q:"Welche Funktion hat in C-Dur der F-Dur-Akkord?", a:"Subdominante", d:["Dominante","Doppeldominante","Subdominantparallele"], x:"Die Subdominante steht auf der IV. Stufe, eine Quinte unter der Tonika."},
+    {q:"Wie heißt die Akkordfolge Tonika, Subdominante, Dominante, Tonika?", a:"Kadenz", d:["Sequenz","Modulation","Rückung"], x:"Sie bestätigt die Tonart."},
+    {q:"Auf welchen Stufen stehen die drei Hauptdreiklänge?", a:"Auf der I., IV. und V. Stufe", d:["Auf der I., II. und III. Stufe","Auf der I., III. und V. Stufe","Auf der II., V. und VI. Stufe"], x:"Tonika, Subdominante und Dominante."},
+    {q:"Welche Töne hat der C-Dur-Dreiklang?", a:"c, e, g", d:["c, es, g","c, f, a","c, e, gis"], x:"Grundton, große Terz und Quinte."},
+    {q:"Welche Funktion hat in G-Dur der D-Dur-Akkord?", a:"Dominante", d:["Subdominante","Tonika","Doppeldominante"], x:"D-Dur steht in G-Dur auf der V. Stufe."},
+    {q:"Welche Funktion hat in F-Dur der B-Dur-Akkord?", a:"Subdominante", d:["Dominante","Tonikaparallele","Doppeldominante"], x:"B-Dur steht in F-Dur auf der IV. Stufe."},
+    {q:"Welcher Akkord ist in C-Dur die Tonikaparallele?", a:"a-Moll", d:["e-Moll","d-Moll","F-Dur"], x:"Er liegt eine kleine Terz unter der Tonika. C-Dur und a-Moll haben dieselben Vorzeichen."},
+    {q:"Welcher Akkord ist in C-Dur die Subdominantparallele?", a:"d-Moll", d:["a-Moll","e-Moll","G-Dur"], x:"Er liegt eine kleine Terz unter der Subdominante F-Dur."},
+    {q:"Welcher Akkord ist in C-Dur die Dominantparallele?", a:"e-Moll", d:["a-Moll","d-Moll","h-Moll"], x:"Er liegt eine kleine Terz unter der Dominante G-Dur."},
+    {q:"Wie heißt ein Schluss, der auf der Dominante stehen bleibt?", a:"Halbschluss", d:["Ganzschluss","Trugschluss","Plagalschluss"], x:"Er wirkt offen, wie ein Komma."},
+    {q:"Was ist ein Trugschluss?", a:"Die Dominante führt statt zur Tonika zur Tonikaparallele.", d:["Das Stück endet auf der Dominante.","Die Subdominante führt zur Tonika.","Die Tonart wechselt plötzlich."], x:"In C-Dur also G-Dur nach a-Moll."},
+    {q:"Welcher Ton ist in C-Dur der Leitton?", a:"h", d:["f","g","b"], x:"Er liegt einen Halbton unter dem Grundton und strebt zu ihm."},
+    {q:"Welcher Ton kommt beim G7-Akkord zum G-Dur-Dreiklang hinzu?", a:"f", d:["fis","e","a"], x:"Die kleine Septime über dem Grundton. Der Dominantseptakkord drängt zur Tonika."},
+    {q:"Welche Funktionen hat die Pop-Akkordfolge C, G, a, F in C-Dur?", a:"T, D, Tp, S", d:["T, S, D, T","T, Tp, S, D","S, D, T, Tp"], x:"Diese Folge, in Stufen I, V, vi, IV, trägt sehr viele Popsongs."}
+  ]},
+  {id:"sam-formen-gattungen", titel:"Formen und Gattungen im Überblick", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"Hören und Analyse", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt die Form A–B–A?", a:"Dreiteilige Liedform", d:["Rondo","Bogenform","Strophenlied"], x:"Der Mittelteil bringt einen Kontrast."},
+    {q:"Wie heißt die Rondoform A–B–A–C–A–B–A, deren C-Teil oft wie eine Durchführung wirkt?", a:"Sonatenrondo", d:["Kettenrondo","Bogenform","Liedform"], x:"Typisch für Schlusssätze der Wiener Klassik."},
+    {q:"Aus welchen Teilen besteht die Sonatenhauptsatzform?", a:"Exposition, Durchführung, Reprise, oft mit Coda", d:["Strophe, Refrain, Bridge","Präludium, Fuge, Choral","Allemande, Courante, Sarabande, Gigue"], x:"Typisch für Kopfsätze von Sinfonien und Sonaten der Klassik."},
+    {q:"Wie heißt eine Folge von Tanzsätzen im Barock?", a:"Suite", d:["Sinfonie","Konzert","Kantate"], x:"Kern: Allemande, Courante, Sarabande, Gigue."},
+    {q:"Wie heißt eine Variationsform über einem ständig wiederholten Bassthema?", a:"Passacaglia", d:["Rondo","Toccata","Fuge"], x:"Ähnlich ist die Chaconne."},
+    {q:"Wie heißt ein Vokalwerk mit Solist:innen, Chor und Orchester, das ohne szenische Darstellung aufgeführt wird?", a:"Oratorium", d:["Oper","Musical","Singspiel"], x:"Etwa Händels „Messiah“."},
+    {q:"Wie heißt ein mehrsätziges Vokalwerk für den Gottesdienst, wie Bach es in Leipzig wöchentlich schrieb?", a:"Kantate", d:["Motette","Messe","Passion"], x:"Mit Chören, Arien, Rezitativen und Chorälen."},
+    {q:"Welche Teile hat das Ordinarium der Messe, das Komponist:innen meist vertonen?", a:"Kyrie, Gloria, Credo, Sanctus, Agnus Dei", d:["Introitus, Graduale, Alleluja, Offertorium, Communio","Ouvertüre, Arie, Rezitativ, Chor, Finale","Präludium, Fuge, Choral, Toccata, Coda"], x:"Diese Texte bleiben in jedem Gottesdienst gleich. Die wechselnden Teile heißen Proprium."},
+    {q:"Wie heißt eine mehrstimmige geistliche Vokalkomposition, in der Renaissance meist a cappella gesungen?", a:"Motette", d:["Kantate","Oper","Sonate"], x:"Zum Beispiel von Josquin des Prez oder Palestrina."},
+    {q:"Welche Satzfolge hat ein Solokonzert seit Vivaldi meist?", a:"Schnell, langsam, schnell", d:["Langsam, schnell, langsam","Schnell, langsam, Menuett, schnell","Nur ein einziger Satz"], x:"Die Ecksätze stehen oft in Ritornellform."},
+    {q:"Wie heißt ein einsätziges Orchesterwerk, das einen außermusikalischen Inhalt darstellt?", a:"Sinfonische Dichtung", d:["Sinfonie","Suite","Konzert"], x:"Etwa Smetanas „Moldau“ oder Dukas’ „Zauberlehrling“."},
+    {q:"Wie heißt ein Lied, bei dem jede Strophe neue Musik bekommt?", a:"Durchkomponiertes Lied", d:["Strophenlied","Refrainlied","Kanon"], x:"Etwa Schuberts „Erlkönig“."},
+    {q:"Wie viele Takte hat das klassische Bluesschema?", a:"Zwölf", d:["Acht","Sechzehn","Zweiunddreißig"], x:"Mit den Stufen I, IV und V."},
+    {q:"Wie heißt die Form A–A–B–A mit je acht Takten, typisch für viele Jazzstandards?", a:"32-taktige Liedform", d:["Rondo","Bluesschema","Strophenlied"], x:"Der B-Teil heißt auch Bridge."},
+    {q:"Was ist das Prinzip einer Fuge?", a:"Ein Thema wandert durch alle Stimmen.", d:["Ein Refrain kehrt immer wieder.","Zwei Themen stehen sich gegenüber.","Tänze folgen aufeinander."], x:"Polyphon: Alle Stimmen sind gleich wichtig."},
+    {q:"Wie heißt ein freies, virtuoses Tastenstück mit schnellen Läufen, oft vor einer Fuge?", a:"Toccata", d:["Invention","Sarabande","Romanze"], x:"Etwa Bachs Toccata und Fuge d-Moll für Orgel."}
+  ]},
+  {id:"sam-leitmotiv", titel:"Leitmotiv in Oper, Film und Pop", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"Musiktheater", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Was ist ein Leitmotiv?", a:"Ein kurzes Motiv, das für eine Person, einen Gegenstand oder eine Idee steht", d:["Ein Lied am Ende einer Oper","Die Melodie der Ouvertüre","Ein Takt, in dem alle Instrumente spielen"], x:"Es kehrt wieder, wenn das Gemeinte auftritt oder gemeint ist."},
+    {q:"Wer machte den Begriff Leitmotiv mit einem „thematischen Leitfaden“ zum Ring (1876) bekannt?", a:"Hans von Wolzogen", d:["Richard Wagner selbst","Eduard Hanslick","Friedrich Nietzsche"], x:"Gedruckt erschien das Wort zuerst 1871 bei Friedrich Wilhelm Jähns, in einem Werkverzeichnis zu Carl Maria von Weber."},
+    {q:"Wie heißt die Vorform des Leitmotivs: ein Motiv, das an ein früheres Ereignis erinnert?", a:"Erinnerungsmotiv", d:["Kontrasubjekt","Ritornell","Ostinato"], x:"Schon in Opern von Méhul und Weber."},
+    {q:"Wie nennt Hector Berlioz die wiederkehrende Melodie der Geliebten in der „Symphonie fantastique“ (1830)?", a:"Idée fixe", d:["Ritornell","Kontrasubjekt","Refrain"], x:"Sie erscheint in allen fünf Sätzen, jedes Mal verwandelt."},
+    {q:"Wie nannte Wagner sein Ideal, das Dichtung, Musik und Bühne verbindet?", a:"Gesamtkunstwerk", d:["Programmmusik","Singspiel","Grand opéra"], x:"Seine späten Bühnenwerke nennt man Musikdramen."},
+    {q:"Aus wie vielen Teilen besteht Wagners „Der Ring des Nibelungen“?", a:"Aus vier", d:["Aus zwei","Aus drei","Aus fünf"], x:"Das Rheingold, Die Walküre, Siegfried, Götterdämmerung."},
+    {q:"Wo wurde der Ring 1876 zum ersten Mal vollständig aufgeführt?", a:"Im Festspielhaus Bayreuth", d:["In der Staatsoper München","An der Wiener Hofoper","In der Semperoper Dresden"], x:"„Das Rheingold“ und „Die Walküre“ hatten vorher schon einzeln in München Premiere."},
+    {q:"Zu welcher Oper gehört der „Walkürenritt“?", a:"„Die Walküre“", d:["„Tannhäuser“","„Lohengrin“","„Parsifal“"], x:"Er eröffnet den dritten Akt."},
+    {q:"Wie kann ein Leitmotiv eine neue Situation zeigen?", a:"Durch veränderte Tonart, Tempo, Instrumentation oder Harmonik", d:["Gar nicht, es bleibt immer gleich","Nur durch einen neuen Text","Nur durch ein anderes Ende der Oper"], x:"Ein Motiv in Moll und langsam kann etwa Trauer zeigen."},
+    {q:"Wie heißt das Verfahren, bei dem Motive zerlegt, verändert und weitergeführt werden?", a:"Motivisch-thematische Arbeit", d:["Generalbass","Terrassendynamik","Pointillismus"], x:"Wagner verwebt so seine Leitmotive im Orchester."},
+    {q:"Welcher Komponist aus Wien bekam für „The Adventures of Robin Hood“ (1938) einen Oscar und arbeitete mit Leitmotiven?", a:"Erich Wolfgang Korngold", d:["Max Steiner","Bernard Herrmann","Franz Waxman"], x:"Vor Hollywood war er ein gefeierter Opernkomponist."},
+    {q:"Wie heißt das Leitmotiv für Darth Vader in „Star Wars“?", a:"„The Imperial March“", d:["„Duel of the Fates“","„Across the Stars“","„Binary Sunset“"], x:"John Williams schrieb es für „Das Imperium schlägt zurück“ (1980)."},
+    {q:"Wer schrieb die Musik zu „Game of Thrones“ mit eigenen Motiven für die Adelshäuser?", a:"Ramin Djawadi", d:["Hans Zimmer","Howard Shore","Hildur Guðnadóttir"], x:"Zum Beispiel „The Rains of Castamere“ für die Lannisters."},
+    {q:"In welchem musikalischen Märchen hat jede Figur ein eigenes Instrument und Thema?", a:"„Peter und der Wolf“", d:["„Der Karneval der Tiere“","„Der Nussknacker“","„Bilder einer Ausstellung“"], x:"Sergei Prokofjew, 1936: etwa die Flöte für den Vogel und drei Hörner für den Wolf."},
+    {q:"Wie nennt man im Pop ein kurzes, ständig wiederkehrendes Instrumentalmotiv?", a:"Riff", d:["Bridge","Outro","Pre-Chorus"], x:"Ein Riff kann wie ein Leitmotiv einen Song prägen."},
+    {q:"Woran erkennt man ein Leitmotiv beim Hören am sichersten?", a:"An seiner wiederkehrenden Gestalt aus Rhythmus und Melodie", d:["An seiner Lautstärke","Am Gesangstext","An seiner Länge"], x:"Auch wenn Instrumente oder Tonart wechseln."}
+  ]},
+  {id:"sam-musik-wirkung", titel:"Musik und Wirkung", thema:"Musik, Klasse 9 und 10", gruppe:"m710", ordner:"Medien und Recht", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt das Fach, das erforscht, wie Menschen Musik wahrnehmen, erleben und verarbeiten?", a:"Musikpsychologie", d:["Musikethnologie","Instrumentenkunde","Akustik"], x:"Sie arbeitet mit Experimenten, Befragungen und Messungen."},
+    {q:"Was behauptete der sogenannte Mozart-Effekt von 1993?", a:"Kurz nach dem Hören von Mozart lösen Studierende bestimmte Raumaufgaben etwas besser.", d:["Wer Mozart hört, wird dauerhaft klüger.","Mozart heilt Krankheiten.","Babys lernen mit Mozart schneller sprechen."], x:"Spätere Studien fanden einen kleinen, kurzen Effekt, der nicht an Mozart gebunden ist."},
+    {q:"Wie nennt die Forschung angenehme Schauer und Gänsehaut beim Musikhören?", a:"Chills", d:["Earworms","Habituation","Placebo"], x:"Sie treten oft an überraschenden oder besonders intensiven Stellen auf."},
+    {q:"Wie heißt eine Melodie, die einem nicht mehr aus dem Kopf geht?", a:"Ohrwurm", d:["Leitmotiv","Jingle","Refrain"], x:"Oft ein kurzer, einfacher Ausschnitt."},
+    {q:"Wie wirkt ein schnelles Tempo meist auf Hörende?", a:"Eher aktivierend", d:["Eher einschläfernd","Immer traurig","Gar nicht"], x:"Puls und Erregung können steigen."},
+    {q:"Welche Stimmung verbinden Hörende westlicher Musik häufiger mit Moll?", a:"Eher traurig oder ernst", d:["Eher fröhlich","Eher komisch","Keine"], x:"Die Zuordnung ist zum Teil kulturell gelernt."},
+    {q:"Wie heißt der Effekt, dass uns Musik oft besser gefällt, je öfter wir sie hören?", a:"Mere-Exposure-Effekt", d:["Placebo-Effekt","Mozart-Effekt","Doppler-Effekt"], x:"Bis zu einem Punkt: Zu oft gehört, kann sie auch nerven."},
+    {q:"Wie heißt ein kurzes Klangzeichen, an dem man eine Marke erkennt?", a:"Audio-Logo", d:["Leitmotiv","Ostinato","Klingelton"], x:"Es gehört zum Sound-Branding einer Firma."},
+    {q:"Was fand Ronald Milliman 1982 zur Musik im Supermarkt heraus?", a:"Bei langsamer Musik gingen die Kund:innen langsamer und kauften mehr.", d:["Musik hatte keinerlei Wirkung.","Laute Musik verdoppelte den Umsatz.","Bei Musik verließen alle sofort den Laden."], x:"Ein frühes Beispiel für die Wirkung von Hintergrundmusik."},
+    {q:"Was zeigte 1997 ein Versuch am Weinregal eines englischen Supermarkts?", a:"Bei französischer Musik wurde mehr französischer Wein gekauft, bei deutscher Musik mehr deutscher.", d:["Musik im Laden hatte keinen Einfluss.","Bei lauter Musik wurde gar kein Wein verkauft.","Klassische Musik verdoppelte die Zahl der Kund:innen."], x:"Die meisten Befragten glaubten, die Musik habe sie nicht beeinflusst (North, Hargreaves und McKendrick, Nature 1997)."},
+    {q:"Wie hieß die Firma, deren Hintergrundmusik für Fahrstühle und Büros sprichwörtlich wurde?", a:"Muzak", d:["Spotify","Decca","Polydor"], x:"Man spricht bis heute von Fahrstuhlmusik."},
+    {q:"Wie heißt es, wenn sich Bewegungen wie Schritte an einen musikalischen Puls angleichen?", a:"Synchronisation", d:["Resonanz","Interferenz","Modulation"], x:"Fachbegriff: Entrainment."},
+    {q:"Wie nennt man die körperliche Aktivierung, die Musik verändern kann, etwa Puls und Hautleitwert?", a:"Erregung (Arousal)", d:["Habituation","Konsonanz","Synästhesie"], x:"Messbar mit Pulsmesser oder Hautleitwert."},
+    {q:"Ab etwa welchem dauerhaften Schallpegel droht ein Gehörschaden?", a:"Ab etwa 85 dB", d:["Ab 30 dB","Ab 55 dB","Erst ab 140 dB"], x:"Am Arbeitsplatz ist dann Gehörschutz Pflicht."},
+    {q:"Was zeigen Studien zur Bewertung von Konsonanz und Dissonanz in verschiedenen Kulturen?", a:"Die Vorlieben sind stark kulturell geprägt.", d:["Alle Menschen finden dieselben Klänge schön.","Dissonanz klingt überall fröhlich.","Konsonanz ist eine Erfindung des Radios."], x:"Hörgewohnheiten prägen, was wir als angenehm empfinden."},
+    {q:"Warum erkennen Menschen mit Demenz oft noch alte Lieder?", a:"Das musikalische Gedächtnis bleibt oft lange erhalten.", d:["Lieder werden im Ohr gespeichert.","Demenz betrifft nie das Gedächtnis.","Alte Lieder sind lauter."], x:"Musiktherapie nutzt das in der Pflege."}
+  ]},
+  {id:"sam-leadsheet-band", titel:"Leadsheet und Bandpraxis", thema:"Musik, Klasse 7 bis 10", gruppe:"m710", ordner:"Pop und Jazz", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Was steht auf einem Leadsheet?", a:"Melodie, Text und Akkordsymbole", d:["Die ganze Partitur","Nur der Text","Nur das Schlagzeug"], x:"Die Band gestaltet die Begleitung selbst."},
+    {q:"Was bedeutet das Akkordsymbol „Am“?", a:"a-Moll", d:["A-Dur","a-Moll mit Septime","A vermindert"], x:"Das kleine m steht für Moll."},
+    {q:"Was bedeutet das Akkordsymbol „G7“?", a:"G-Dur mit kleiner Septime", d:["G-Dur mit großer Septime","g-Moll","G mit sieben Tönen"], x:"Der Dominantseptakkord: G, H, D, F."},
+    {q:"Was bedeutet das Akkordsymbol „Cmaj7“?", a:"C-Dur mit großer Septime", d:["C-Dur mit kleiner Septime","c-Moll","C-Dur sieben Takte lang"], x:"C, E, G, H: ein weicher, jazziger Klang."},
+    {q:"Was bedeutet „F/A“?", a:"F-Dur mit dem Ton a im Bass", d:["F-Dur oder a-Moll","Erst F, dann A","F-Dur ohne a"], x:"Ein Slash-Akkord: Hinter dem Schrägstrich steht der Basston."},
+    {q:"Wie heißt der deutsche Ton h im Englischen?", a:"B", d:["H","Bb","C"], x:"Das deutsche b heißt im Englischen B flat."},
+    {q:"Wie viele Saiten hat eine Ukulele?", a:"Vier", d:["Drei","Fünf","Sechs"], x:"Meist aus Nylon."},
+    {q:"Wie ist eine Sopran-Ukulele meist gestimmt?", a:"G, C, E, A", d:["E, A, D, G","D, G, H, E","C, G, D, A"], x:"Das g ist oft höher gestimmt als das c."},
+    {q:"Was spielt im typischen Rockbeat auf den Zählzeiten 2 und 4?", a:"Die Snare", d:["Die Bassdrum","Das Crashbecken","Die Standtom"], x:"Man nennt das den Backbeat."},
+    {q:"Was zeigt eine Gitarrentabulatur?", a:"Auf welcher Saite und in welchem Bund man greift", d:["Welche Akkorde gesungen werden","Wie laut man spielt","Wie das Lied heißt"], x:"Die Linien stehen für die Saiten."},
+    {q:"Was bedeutet „Capo 2“ über einem Song?", a:"Kapodaster in den zweiten Bund", d:["Zweimal wiederholen","Zwei Takte Pause","Im Zweiertakt spielen"], x:"So klingen die Griffe einen Ganzton höher."},
+    {q:"Wie heißt ein kurzer Schlagzeug-Übergang zum nächsten Songteil?", a:"Fill", d:["Groove","Riff","Loop"], x:"Er kündigt den nächsten Teil an."},
+    {q:"Was bedeutet „N.C.“ im Leadsheet?", a:"No Chord: An dieser Stelle erklingt kein Akkord.", d:["Neu beginnen","Nicht crescendieren","Normaler Chor"], x:"Oft spielt dann nur die Melodie."},
+    {q:"Was ist ein Count-in?", a:"Einzählen vor dem Einsatz", d:["Das Ende eines Songs","Ein Solo der Gitarre","Eine Pause im Refrain"], x:"Etwa: eins, zwei, drei, vier."},
+    {q:"Welchen Ton eines Akkords spielt der Bass meist auf der Eins?", a:"Den Grundton", d:["Die Septime","Die None","Einen beliebigen Ton"], x:"So steht die Harmonie fest auf dem Boden."},
+    {q:"Wie heißt der gleichmäßige Rhythmus, auf dem eine Band ein Stück trägt?", a:"Groove", d:["Fill","Break","Intro"], x:"Bass und Schlagzeug bilden ihn gemeinsam."}
+  ]},
+  {id:"sam-latin", titel:"Latin: Samba bis Reggaeton", thema:"Musik, Klasse 7 bis 10", gruppe:"m710", ordner:"Epochen und Welt", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Aus welchem Land stammt der Samba?", a:"Brasilien", d:["Argentinien","Kuba","Mexiko"], x:"Besonders bekannt ist der Karneval von Rio de Janeiro."},
+    {q:"Wie heißt die Trommelgruppe einer Sambaschule?", a:"Bateria", d:["Mariachi","Orquesta","Banda"], x:"Sie kann mehrere Hundert Mitglieder haben."},
+    {q:"Welche große Trommel spielt im Samba den tiefen Grundschlag?", a:"Surdo", d:["Tamborim","Agogô","Cuíca"], x:"Sie hält den Puls für alle."},
+    {q:"Mit welcher kleinen Rahmentrommel spielt man im Samba schnelle, helle Muster?", a:"Tamborim", d:["Surdo","Conga","Cajón"], x:"Gespielt mit einem Stöckchen."},
+    {q:"Wie heißt die Reibetrommel im Samba, die wie eine Stimme quietscht?", a:"Cuíca", d:["Surdo","Agogô","Pandeiro"], x:"Ein Stab im Inneren wird mit einem feuchten Tuch gerieben."},
+    {q:"Was ist ein Samba-Enredo?", a:"Das Lied, mit dem eine Sambaschule beim Umzug ihr Thema vorstellt", d:["Ein Kostüm für den Karneval","Ein Tanzschritt im Paartanz","Eine Gitarre aus Brasilien"], x:"Jedes Jahr schreibt jede Schule ein neues."},
+    {q:"Welcher Stil entstand Ende der 1950er-Jahre in Rio aus Samba und Jazz?", a:"Bossa Nova", d:["Salsa","Tango","Reggaeton"], x:"Leise gesungen, mit raffinierten Akkorden."},
+    {q:"Wie heißt der berühmteste Bossa-Nova-Song über ein Mädchen am Strand (1962)?", a:"„The Girl from Ipanema“", d:["„La Bamba“","„Despacito“","„Oye Como Va“"], x:"Original: „Garota de Ipanema“."},
+    {q:"Wo entstand der Tango?", a:"Am Río de la Plata in Argentinien und Uruguay", d:["In Spanien","In Kuba","In Brasilien"], x:"In Buenos Aires und Montevideo um 1900."},
+    {q:"Welches Instrument prägt den Klang des Tangos?", a:"Das Bandoneon", d:["Die Panflöte","Die Steel Drum","Die Marimba"], x:"Ein Balginstrument, ursprünglich aus Deutschland."},
+    {q:"Wie heißt das Rhythmusmuster aus fünf Schlägen, das viele kubanische Stile trägt?", a:"Clave", d:["Backbeat","Shuffle","Polka"], x:"Etwa als 3-2-Clave: drei Schläge, dann zwei."},
+    {q:"Welcher Stil entwickelte sich in New York aus kubanischer Musik und Jazz?", a:"Salsa", d:["Samba","Tango","Cumbia"], x:"In den 1960er- und 1970er-Jahren."},
+    {q:"Welcher Rhythmus prägt den Reggaeton?", a:"Der Dembow", d:["Der Swing","Die Clave allein","Der Walzer"], x:"Benannt nach einem Reggae-Song von 1990."},
+    {q:"Wo entwickelte sich der Reggaeton in den 1990er-Jahren?", a:"In Puerto Rico", d:["In Brasilien","In Spanien","In Chile"], x:"Mit Wurzeln in Panama und im jamaikanischen Dancehall."},
+    {q:"Welcher Song von Luis Fonsi und Daddy Yankee wurde 2017 ein weltweiter Hit?", a:"„Despacito“", d:["„Macarena“","„La Bamba“","„Bailando“"], x:"Sein Video war lange das meistgesehene auf YouTube."},
+    {q:"Aus welcher Tradition stammt „La Bamba“, das Ritchie Valens 1958 als Rocksong aufnahm?", a:"Aus dem Son jarocho aus Veracruz in Mexiko", d:["Aus dem Tango aus Buenos Aires","Aus dem Samba aus Rio","Aus dem Flamenco aus Sevilla"], x:"Ein altes Volkslied der mexikanischen Golfküste."}
+  ]},
+  {id:"sam-ki-musik", titel:"KI-Musik: erkennen, nutzen, Rechte", thema:"Musik, Klasse 9 und 10", gruppe:"m710", ordner:"Medien und Recht", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wer kann nach deutschem Urheberrecht Urheber:in eines Werks sein?", a:"Nur ein Mensch mit einer eigenen geistigen Schöpfung", d:["Jede Software","Die Firma, die die KI anbietet","Das Gerät, auf dem das Lied entsteht"], x:"Ein rein von KI erzeugtes Stück gilt nach herrschender Meinung nicht als geschütztes Werk."},
+    {q:"Welche Verwertungsgesellschaft gewann im Juli 2026 vor dem Landgericht München I gegen den KI-Musikdienst Suno?", a:"Die GEMA", d:["Die GVL","Die VG Wort","Die VG Bild-Kunst"], x:"Es ging um sechs Lieder, etwa „Atemlos durch die Nacht“. Das Urteil ist noch nicht rechtskräftig."},
+    {q:"Worum ging es im Urteil des Landgerichts München I gegen OpenAI im November 2025?", a:"Um Liedtexte, die ChatGPT gespeichert hatte und wiedergab", d:["Um gefälschte Konzerttickets","Um Werbung im Radio","Um Noten in Schulbüchern"], x:"Das Gericht gab der GEMA weitgehend recht. Auch dieses Urteil ist noch nicht rechtskräftig."},
+    {q:"Was warfen die drei größten Plattenfirmen 2024 den Diensten Suno und Udio vor?", a:"Training mit ihren Aufnahmen ohne Erlaubnis", d:["Zu niedrige Preise","Zu kurze Songs","Fehlende Werbung"], x:"Die Klagen wurden im Juni 2024 in den USA eingereicht."},
+    {q:"Was ist ein Prompt bei einem KI-Musikdienst?", a:"Die Eingabe, die beschreibt, was erzeugt werden soll", d:["Der fertige Song","Ein Tonstudio","Eine Abrechnung"], x:"Etwa Stil, Stimmung, Instrumente und Text."},
+    {q:"Was erzeugt ein Text-to-Music-Dienst?", a:"Musik aus einer Textbeschreibung", d:["Noten aus einer Aufnahme","Liedtexte aus einer Melodie","Untertitel zu einem Video"], x:"Etwa: ruhiger Lo-Fi-Beat mit Klavier, 80 BPM."},
+    {q:"Was ist ein Trainingsdatensatz?", a:"Eine Sammlung von Beispielen, aus denen ein Modell Muster lernt", d:["Ein Fitnessplan","Eine Playlist","Eine Rechnung"], x:"Bei Musik-KI oft große Mengen an Aufnahmen."},
+    {q:"Wie können Rechteinhaber:innen nach § 44b UrhG verhindern, dass ihre Werke online für Text und Data Mining genutzt werden?", a:"Mit einem maschinenlesbaren Nutzungsvorbehalt", d:["Mit einem Kopierschutz auf der CD","Mit einer Anzeige bei der Polizei","Gar nicht"], x:"Bei Werken im Netz wirkt der Vorbehalt nur in maschinenlesbarer Form."},
+    {q:"Was ist ein Deepfake in der Musik?", a:"Eine täuschend echte KI-Nachbildung der Stimme einer realen Person", d:["Ein Fehler im Mischpult","Ein besonders tiefer Bass","Ein gefälschtes Konzertticket"], x:"2023 verbreitete sich „Heart on My Sleeve“ mit KI-Stimmen, die wie Drake und The Weeknd klangen."},
+    {q:"Was bedeutet Voice Cloning?", a:"Eine KI lernt eine echte Stimme und singt oder spricht damit neue Texte.", d:["Ein Chor singt einstimmig.","Eine Stimme wird lauter gemischt.","Ein Mikrofon nimmt zwei Stimmen zugleich auf."], x:"Ohne Erlaubnis kann das die Rechte der Person verletzen."},
+    {q:"Welches Recht ist bei Stimmen realer Personen zusätzlich zum Urheberrecht betroffen?", a:"Das Persönlichkeitsrecht", d:["Das Verkehrsrecht","Das Mietrecht","Das Steuerrecht"], x:"Die eigene Stimme gehört zur Persönlichkeit."},
+    {q:"Was verlangt die KI-Verordnung der EU für KI-erzeugte Inhalte wie Deepfakes?", a:"Dass sie als KI-erzeugt erkennbar gemacht werden", d:["Dass sie verboten werden","Dass sie nur nachts laufen","Dass sie kostenlos sind"], x:"Transparenz soll Täuschung verhindern."},
+    {q:"Was bedeutet Stem-Separation?", a:"Ein Song wird in einzelne Spuren wie Gesang, Bass und Schlagzeug zerlegt.", d:["Ein Song wird lauter gemacht.","Ein Song wird gekürzt.","Ein Song wird übersetzt."], x:"Nützlich für Remixe und Übungsspuren."},
+    {q:"Wie heißt das erste mit einem Computer erzeugte Streichquartett von 1957?", a:"„Illiac Suite“", d:["„HPSCHD“","„Daisy Bell“","„Autobahn“"], x:"Von Lejaren Hiller und Leonard Isaacson."},
+    {q:"Woran lassen sich KI-Songs beim Hören manchmal erkennen?", a:"An verwaschenen Konsonanten und unsauberen Übergängen", d:["An besonders langen Gitarrensoli","An der Tonart C-Dur","Am Fehlen von Schlagzeug"], x:"Ein sicheres Erkennungszeichen gibt es nicht. Die Dienste werden ständig besser."},
+    {q:"Was sollte man prüfen, bevor man einen KI-Song veröffentlicht?", a:"Die Nutzungsbedingungen des Dienstes und die Rechte an Text und Stimme", d:["Nur die Lautstärke","Nur die Länge","Gar nichts"], x:"Und den Einsatz von KI offen angeben."}
+  ]},
+  {id:"sam-musikberufe", titel:"Berufe rund um Musik", thema:"Musik, Klasse 9", gruppe:"m710", ordner:"Medien und Recht", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wer leitet bei Aufnahmen klassischer Musik die Klangregie und braucht dafür musikalisches und technisches Wissen?", a:"Tonmeister:in", d:["Korrepetitor:in","Kantor:in","Musikjournalist:in"], x:"Ein eigener Studiengang an Musikhochschulen."},
+    {q:"Wer hilft Menschen mit Musik, etwa nach einem Schlaganfall oder bei Demenz?", a:"Musiktherapeut:in", d:["Tonmeister:in","A&R-Manager:in","Instrumentenbauer:in"], x:"Ein eigener Studiengang mit Praxisanteilen."},
+    {q:"Wie heißt das Vorspiel, mit dem Orchester neue Mitglieder auswählen?", a:"Probespiel", d:["Casting","Generalprobe","Soundcheck"], x:"Oft spielen die Bewerber:innen in der ersten Runde hinter einem Vorhang."},
+    {q:"Wer unterrichtet an Musikschulen ein Instrument und hat dafür meist Instrumentalpädagogik studiert?", a:"Instrumentalpädagog:in", d:["Tonmeister:in","Kantor:in","Musiktherapeut:in"], x:"Viele spielen daneben in Ensembles oder Orchestern."},
+    {q:"Wer entdeckt bei einer Plattenfirma neue Künstler:innen und betreut ihre Veröffentlichungen?", a:"A&R-Manager:in", d:["Tonmeister:in","Konzertmeister:in","Kantor:in"], x:"A&R steht für Artists and Repertoire."},
+    {q:"Was braucht man für den Schuldienst als Musiklehrkraft am Gymnasium?", a:"Ein Lehramtsstudium und den Vorbereitungsdienst", d:["Nur einen Preis bei „Jugend musiziert“","Eine Lehre als Tontechniker:in","Nur eine eigene Band"], x:"Der Vorbereitungsdienst findet an Studienseminar und Ausbildungsschule statt."},
+    {q:"Wer schreibt Musik, die sich im Videospiel an die Situation anpasst?", a:"Game-Komponist:in", d:["Kantor:in","Klavierstimmer:in","Musikkritiker:in"], x:"Man spricht von adaptiver Musik."},
+    {q:"Wie heißt der Ausbildungsberuf für Menschen, die Licht und Ton bei Konzerten aufbauen und bedienen?", a:"Fachkraft für Veranstaltungstechnik", d:["Mediengestalter:in","Elektroniker:in für Geräte","Hörakustiker:in"], x:"Eine duale Ausbildung von drei Jahren."},
+    {q:"Wer leitet die Musik in einer evangelischen Gemeinde, spielt Orgel und leitet Chöre?", a:"Kantor:in", d:["Konzertmeister:in","Korrepetitor:in","Dramaturg:in"], x:"Johann Sebastian Bach war Thomaskantor in Leipzig."},
+    {q:"Wer pflegt, repariert und baut Klaviere und Flügel?", a:"Klavierbauer:in", d:["Orgelbauer:in","Tontechniker:in","Instrumentalpädagog:in"], x:"Viele arbeiten auch als Klavierstimmer:innen."},
+    {q:"Wer baut und restauriert Orgeln, von der kleinsten Pfeife bis zum Spieltisch?", a:"Orgelbauer:in", d:["Klavierbauer:in","Kantor:in","Tonmeister:in"], x:"Orgelbau und Orgelmusik gehören seit 2017 zum immateriellen Kulturerbe der UNESCO."},
+    {q:"Wer leitet ein Orchester von vorne und probt mit ihm ein Werk?", a:"Dirigent:in", d:["Konzertmeister:in","Intendant:in","Inspizient:in"], x:"Konzertmeister:in spielt die erste Geige und führt die Streicher an."},
+    {q:"Wer vermittelt Konzerte und Tourneen für Künstler:innen?", a:"Konzertagent:in", d:["Kantor:in","Musiktherapeut:in","Korrepetitor:in"], x:"Im Popbereich spricht man oft vom Booking."},
+    {q:"Welche Verwertungsgesellschaft vertritt in Deutschland Komponist:innen und Textdichter:innen?", a:"Die GEMA", d:["Die GVL","Die Telekom","Die Bundesagentur für Arbeit"], x:"Die GVL vertritt ausübende Künstler:innen und Tonträgerhersteller."},
+    {q:"Wer schreibt über Konzerte und neue Alben für Zeitungen, Radio oder Online-Medien?", a:"Musikjournalist:in", d:["Musiktherapeut:in","Tonmeister:in","Korrepetitor:in"], x:"Oft nach einem Studium der Musikwissenschaft oder Journalistik."},
+    {q:"Wer produziert Songs im Studio, arrangiert und entscheidet über den Klang?", a:"Musikproduzent:in", d:["Kantor:in","Musiktherapeut:in","Konzertagent:in"], x:"Viele arbeiten heute vor allem am Computer."}
+  ]},
+  {id:"sam-musical-klassiker", titel:"Musical: Begriffe und Klassiker", thema:"Musik, Klasse 7 bis 10", gruppe:"m710", ordner:"Musiktheater und Moderne", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt das berühmteste Theaterviertel für Musicals in New York?", a:"Broadway", d:["West End","Hollywood","Soho"], x:"Rund 40 große Theater."},
+    {q:"Wie heißt das Theaterviertel für Musicals in London?", a:"West End", d:["Broadway","Camden","Covent Market"], x:"Dort läuft etwa „Les Misérables“ seit 1985."},
+    {q:"Wie heißt das Textbuch eines Musicals mit allen gesprochenen Szenen?", a:"Book", d:["Score","Lyrics","Cast"], x:"Die Musik heißt Score, die Songtexte heißen Lyrics."},
+    {q:"Wie heißen die gesungenen Texte im Musical?", a:"Lyrics", d:["Book","Score","Cues"], x:"Sie stammen oft von einer eigenen Person."},
+    {q:"Wie heißt ein Song, in dem eine Figur früh im Stück ihren größten Wunsch ausdrückt?", a:"I-Want-Song", d:["Eleven o’clock number","Showstopper","Reprise"], x:"Etwa „Part of Your World“ in „Arielle“."},
+    {q:"Wie heißt ein großer Song kurz vor Schluss, oft der Höhepunkt der Hauptfigur?", a:"Eleven o’clock number", d:["I-Want-Song","Ouvertüre","Entr’acte"], x:"Früher begannen Shows um halb neun, der Song kam gegen elf."},
+    {q:"Wie heißt die Wiederholung eines Songs an späterer Stelle, oft mit neuem Text?", a:"Reprise", d:["Ouvertüre","Bridge","Medley"], x:"Sie zeigt, wie sich eine Figur verändert hat."},
+    {q:"Wer schrieb die Musik zu „Cats“ (1981) und „Das Phantom der Oper“ (1986)?", a:"Andrew Lloyd Webber", d:["Stephen Sondheim","Leonard Bernstein","Elton John"], x:"Zwei der am längsten gespielten Musicals."},
+    {q:"Welches Musical von 2015 erzählt die Geschichte eines Gründervaters der USA mit Hip-Hop?", a:"„Hamilton“", d:["„Rent“","„Wicked“","„Hair“"], x:"Von Lin-Manuel Miranda."},
+    {q:"Welches Musical baut auf Songs von ABBA auf?", a:"„Mamma Mia!“", d:["„We Will Rock You“","„Starlight Express“","„Grease“"], x:"Uraufführung 1999 in London."},
+    {q:"Wie heißt ein Musical aus bekannten Songs einer Band oder eines Stars?", a:"Jukebox-Musical", d:["Rockoper","Singspiel","Revue"], x:"Etwa „We Will Rock You“ mit Songs von Queen."},
+    {q:"Welches Musical erzählt die Vorgeschichte der Hexen aus „Der Zauberer von Oz“?", a:"„Wicked“", d:["„Into the Woods“","„Shrek“","„Matilda“"], x:"Musik und Liedtexte von Stephen Schwartz, Broadway 2003."},
+    {q:"Wie nennt man Darsteller:innen, die singen, tanzen und spielen können?", a:"Triple Threat", d:["Leading Lady","Swing","Cover"], x:"Im Musical wird alles drei verlangt."},
+    {q:"Wie heißt eine Zweitbesetzung, die eine Hauptrolle übernimmt, wenn jemand ausfällt?", a:"Cover", d:["Swing","Ensemble","Stagehand"], x:"Swings vertreten dagegen mehrere Ensemblerollen."},
+    {q:"Welches deutschsprachige Musical über eine Kaiserin wurde 1992 in Wien uraufgeführt?", a:"„Elisabeth“", d:["„Mozart!“","„Tanz der Vampire“","„Ludwig²“"], x:"Text von Michael Kunze, Musik von Sylvester Levay."},
+    {q:"Welches Musical mit Musik von Elton John (Broadway 1997) spielt in der afrikanischen Savanne?", a:"„Der König der Löwen“", d:["„Aida“","„Tarzan“","„Dschungelbuch“"], x:"Nach dem Disney-Film von 1994."}
+  ]},
   {id:"bsp-franz", titel:"Französisch: Wochentage und Monate", thema:"Deutsch → Französisch, Klasse 6", gruppe:"weitere", quelle:"Sammlung", mc:false, fragen:[
     {q:"Montag", a:"lundi", x:"Wochentage schreibt man klein."},
     {q:"Dienstag", a:"mardi", x:""},
@@ -5154,7 +5590,7 @@ function renderHero(){
   applyTeamVars(P.teams);
   $('#mcA').innerHTML = crestSVG(A, 'crest') + '<b>' + esc(A.name) + '</b>';
   $('#mcB').innerHTML = '<b>' + esc(B.name) + '</b>' + crestSVG(B, 'crest');
-  $('#mcSet').innerHTML = '<b>' + esc(CUR.titel || 'Ohne Titel') + '</b> · ' + CUR.fragen.length + ' Fragen' + (isBuiltIn(CUR) ? '<span class="badge">Sammlung</span>' : '');
+  $('#mcSet').innerHTML = '<b>' + esc(CUR.titel || 'Ohne Titel') + '</b> · ' + CUR.fragen.length + ' Fragen' + (isBuiltIn(CUR) ? '<span class="badge">Sammlung</span>' : '') + (CUR.quelle === 'Lernende' ? '<span class="badge">Lernende</span>' : '');
   var end = P.endType === 'fragen' ? 'bis die Fragen durch sind' : (P.endType === 'zeit' ? P.endMinutes + ' Minuten' : 'bis ' + P.endGoals + ' Tore');
   var mode = effMode(), vari = [P.rueckpass ? 'Rückpass' : '', (P.konter && mode !== 'duell') ? 'Konter' : '', P.auswahl ? 'Antwortauswahl' : ''].filter(Boolean).join(' und ');
   $('#mcRules').textContent = MODE_NAME[mode] + (vari ? ' mit ' + vari : '') + ' · ' + P.steps + ' Felder bis zum Tor · ' + (P.timer ? P.timer + ' s Antwortzeit' : 'ohne Uhr') + ' · ' + end + (cpuPrefs() ? ' · ' + A.size + ' Spieler:innen gegen den Computer' : ' · je ' + A.size + ' und ' + B.size + ' Spieler:innen');
@@ -5172,7 +5608,7 @@ function renderFiles(){
 }
 function renderCur(){
   var ti = $('#curTitle'); if (document.activeElement !== ti) ti.value = CUR.titel || '';
-  $('#curMeta').textContent = CUR.fragen.length + ' Fragen' + (isBuiltIn(CUR) ? ' · fertige Sammlung' : '');
+  $('#curMeta').textContent = CUR.fragen.length + ' Fragen' + (isBuiltIn(CUR) ? ' · fertige Sammlung' : '') + (CUR.quelle === 'Lernende' ? ' · von Lernenden' + (CUR.team && !CUR.teile ? ', Team ' + CUR.team : '') : '');
   $('#btnMore').hidden = !(AI.state === 'ready' || AI.state === 'pending');
   var ol = $('#qList');
   if (!CUR.fragen.length) { ol.innerHTML = '<li class="empty">Noch keine Fragen. Erzeuge welche oder füge unter „Sammlung“ eine Liste ein.</li>'; return; }
@@ -5197,7 +5633,7 @@ function touchCur(){
 function libRow(s, ex){
   var active = CUR.id === s.id, d = s.erstellt ? new Date(s.erstellt) : null;
   var date = d && !isNaN(d) ? d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit', year:'2-digit'}) : '';
-  var meta = s.fragen.length + ' Fragen' + (s.quelle ? ' · ' + esc(s.quelle) : '') + (date ? ' · ' + date : '') + (s.thema ? ' · ' + esc(trunc(s.thema, 46)) : '');
+  var meta = s.fragen.length + ' Fragen' + (s.quelle ? ' · ' + esc(s.quelle === 'Lernende' ? (s.teile ? 'Lernende, ' + s.teile + ' Gruppen' : 'Lernende' + (s.team ? ', Team ' + s.team : '')) : s.quelle) : '') + (date ? ' · ' + date : '') + (s.thema ? ' · ' + esc(trunc(s.thema, 46)) : '');
   var acts = DEL === s.id
     ? '<button type="button" class="btn sm no-c" data-act="libdel2" data-id="' + s.id + '">Löschen</button><button type="button" class="btn sm ghost" data-act="libdel0">Behalten</button>'
     : (ex ? '' : '<button type="button" class="mini" data-act="libdel" data-id="' + s.id + '" aria-label="' + esc(s.titel) + ' löschen">' + IC.trash + '</button>') +
@@ -5357,6 +5793,7 @@ function renderLibrary(){
   $('#libMine').innerHTML = Lib.sets.length ? Lib.sets.map(function(s){ return libRow(s, false); }).join('') : '<li class="empty">Noch keine eigenen Sets. Erzeugte und eingefügte Sets landen automatisch hier.</li>';
   renderExamples();
   renderLibSync();
+  wkRenderList();
 }
 function renderLibSync(){ $('#libSync').textContent = Lib.cloud ? (Lib.writable ? 'in deinem Claude-Konto' : 'nur auf diesem Gerät') : 'auf diesem Gerät'; }
 /* ================= Tür: Seiten so, wie die Klasse den Raum sieht ================= */
@@ -6099,7 +6536,7 @@ function newGame(fromSet){
   enterGame(); save(); showKickoff();
 }
 function enterGame(){
-  $('#lobby').hidden = true; $('#game').hidden = false;
+  werkHide(); $('#lobby').hidden = true; $('#game').hidden = false;
   applyTeamVars(G.st.teams); G.shown = null; TLN.sig = ''; G.tlCued = '';
   buildPitch(); renderAll(false);
   requestWake(); startClock(); Crowd.start(); Crowd.led(defaultLed(), '#FFD43B', 0);
@@ -6430,7 +6867,7 @@ function resumeFromMenu(){ G.paused = false; closeOv(); }
 /* ================= Fernbedienung (Handy) ================= */
 /* Tafel und Handy teilen zwei private Dokumente im Speicher des eigenen Claude-Kontos:
    kfboard (Zustand der Tafel mit Frage und Lösung) und kfcmd (letzter Befehl vom Handy). */
-var RC_URL = (typeof location !== 'undefined' && /^https?:/.test(location.protocol) ? location.origin + location.pathname : '');
+var RC_URL = 'https://claude.ai/artifact/KQvasCkTS8qk6c94fRxqRq';
 var RC_QR = 'M0 0h7v1h-7zM8 0h2v1h-2zM11 0h1v1h-1zM13 0h1v1h-1zM15 0h2v1h-2zM18 0h1v1h-1zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h2v1h-2zM16 1h1v1h-1zM18 1h4v1h-4zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h2v1h-2zM14 2h5v1h-5zM20 2h5v1h-5zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM15 3h3v1h-3zM23 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM13 4h1v1h-1zM16 4h2v1h-2zM19 4h1v1h-1zM22 4h1v1h-1zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h5v1h-5zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h1v1h-1zM10 7h2v1h-2zM17 7h5v1h-5zM24 7h1v1h-1zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h7v1h-7zM15 8h3v1h-3zM21 8h1v1h-1zM24 8h6v1h-6zM32 8h1v1h-1zM0 9h4v1h-4zM5 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h3v1h-3zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM29 9h3v1h-3zM0 10h3v1h-3zM6 10h2v1h-2zM9 10h1v1h-1zM11 10h5v1h-5zM18 10h1v1h-1zM21 10h4v1h-4zM26 10h1v1h-1zM29 10h1v1h-1zM31 10h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM12 11h2v1h-2zM16 11h1v1h-1zM19 11h1v1h-1zM21 11h6v1h-6zM31 11h2v1h-2zM2 12h12v1h-12zM15 12h2v1h-2zM19 12h1v1h-1zM21 12h2v1h-2zM24 12h3v1h-3zM28 12h2v1h-2zM31 12h2v1h-2zM1 13h4v1h-4zM9 13h2v1h-2zM13 13h2v1h-2zM18 13h6v1h-6zM27 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM10 14h1v1h-1zM14 14h2v1h-2zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM30 14h2v1h-2zM1 15h1v1h-1zM3 15h2v1h-2zM10 15h1v1h-1zM12 15h2v1h-2zM15 15h3v1h-3zM21 15h8v1h-8zM0 16h2v1h-2zM3 16h5v1h-5zM9 16h1v1h-1zM12 16h3v1h-3zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h2v1h-2zM26 16h1v1h-1zM28 16h4v1h-4zM0 17h3v1h-3zM5 17h1v1h-1zM7 17h2v1h-2zM11 17h3v1h-3zM16 17h1v1h-1zM18 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM29 17h4v1h-4zM0 18h3v1h-3zM4 18h3v1h-3zM9 18h1v1h-1zM11 18h3v1h-3zM15 18h1v1h-1zM17 18h1v1h-1zM20 18h6v1h-6zM27 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM17 19h2v1h-2zM21 19h1v1h-1zM23 19h1v1h-1zM26 19h2v1h-2zM31 19h2v1h-2zM0 20h1v1h-1zM4 20h4v1h-4zM10 20h2v1h-2zM13 20h3v1h-3zM18 20h3v1h-3zM22 20h1v1h-1zM26 20h4v1h-4zM31 20h2v1h-2zM0 21h3v1h-3zM11 21h3v1h-3zM16 21h1v1h-1zM19 21h1v1h-1zM22 21h4v1h-4zM27 21h1v1h-1zM29 21h3v1h-3zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM11 22h2v1h-2zM16 22h2v1h-2zM19 22h1v1h-1zM21 22h4v1h-4zM27 22h3v1h-3zM31 22h1v1h-1zM5 23h1v1h-1zM9 23h4v1h-4zM17 23h5v1h-5zM23 23h1v1h-1zM25 23h3v1h-3zM31 23h1v1h-1zM0 24h2v1h-2zM6 24h1v1h-1zM8 24h2v1h-2zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM20 24h13v1h-13zM8 25h1v1h-1zM10 25h2v1h-2zM14 25h2v1h-2zM17 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM0 26h7v1h-7zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM15 26h2v1h-2zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h4v1h-4zM15 27h1v1h-1zM19 27h4v1h-4zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h1v1h-1zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h2v1h-2zM16 28h1v1h-1zM20 28h3v1h-3zM24 28h6v1h-6zM31 28h2v1h-2zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM10 29h4v1h-4zM18 29h5v1h-5zM24 29h1v1h-1zM26 29h3v1h-3zM30 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM9 30h2v1h-2zM13 30h1v1h-1zM15 30h1v1h-1zM20 30h3v1h-3zM24 30h1v1h-1zM26 30h3v1h-3zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM11 31h1v1h-1zM13 31h1v1h-1zM15 31h4v1h-4zM21 31h1v1h-1zM24 31h1v1h-1zM29 31h1v1h-1zM0 32h7v1h-7zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h2v1h-2zM16 32h2v1h-2zM19 32h3v1h-3zM24 32h1v1h-1zM29 32h1v1h-1zM32 32h1v1h-1z';
 var RC_OV = {go:1, next:1, resume:1, rematch:1, rcclose:1, doorl:1, doorr:1, doorx:1};
 function rcRand(n){ var s = ''; while (s.length < n) s += Math.random().toString(36).slice(2); return s.slice(0, n); }
@@ -6673,14 +7110,14 @@ function rcMarks(){
 function rcBanner(){
   var ban = $('#rcBan'); if (!ban) return;
   var d = RC.bs, show = !RC.mode && !RC.banOff && RC.state === 'ok' && !!d && String(d.dev || '').split('.')[0] !== RC.base &&
-    Math.abs(Date.now() - (+d.at || 0)) < 2 * 3600e3 && $('#game').hidden;
+    Math.abs(Date.now() - (+d.at || 0)) < 2 * 3600e3 && $('#game').hidden && !(W && W.open);
   if (show && ban.hidden) ban.innerHTML = IC.phone + '<span>Kompetenz Fußball ist auf einem anderen Gerät geöffnet' + (d.titel ? ', Fragenset „' + esc(d.titel) + '“' : '') + '.</span>' +
     '<button type="button" class="btn primary sm" data-rcb="go">Als Fernbedienung nutzen</button><button type="button" class="mini" data-rcb="x" aria-label="Hinweis schließen">' + IC.close + '</button>';
   ban.hidden = !show;
 }
 function rcEnter(){
   if (!$('#game').hidden) { save(); showLobby(); }
-  closeOv();
+  closeOv(); werkHide();
   RC.mode = true; RC.conn = false; RC.late = false; RC.sent = ''; RC.msg = ''; RC.banOff = true; RC.view = {};
   LS.set(K.rc, Date.now());
   $('#lobby').hidden = true; $('#game').hidden = true; $('#rc').hidden = false; $('#rcBan').hidden = true;
@@ -7082,6 +7519,7 @@ function bindEvents(){
   $('#btnAddQ').addEventListener('click', function(){ ensureOwnSet(); CUR.fragen.push({q:'', a:'', x:''}); EDIT = CUR.fragen.length - 1; saveCur(); renderCur(); renderHero(); var q = $('#eQ'); if (q) { q.focus(); q.scrollIntoView({block:'center', behavior:'smooth'}); } });
   $('#curTitle').addEventListener('change', function(e){ var v = e.target.value.trim(); if (!v || v === CUR.titel) { e.target.value = CUR.titel || ''; return; } CUR.titel = v; touchCur(); renderLibrary(); });
   $('#btnList').addEventListener('click', function(){
+    if (wkImport($('#inList').value, 'listNote')) { if (wkDecode($('#inList').value).sets.length) { $('#inList').value = ''; $('#inListTitle').value = ''; } return; }
     var r = WF.parseList($('#inList').value, P.listDir);
     if (!r.fragen.length) { note('listNote', 'Keine Zeile mit Trennzeichen gefunden. Beispiel: „la maison ; das Haus“.', 'err'); return; }
     var titel = $('#inListTitle').value.trim() || 'Eigene Liste';
@@ -7237,8 +7675,553 @@ function commitEdit(){
   return true;
 }
 
+/* ================= Werkstatt: Lernende bauen Fragensets für andere ================= */
+/* Gruppen: Start → Fragen bauen → Check → Testen durch eine Nachbargruppe → Abgeben.
+   Die Abgabe ist Text: lesbare Zeilen „Frage ; Antwort ; Warum“ und am Ende ein Code #KFW1:…#
+   (JSON als base64url). Der Code wird unter „Werkstatt“ und unter „Liste einfügen“ erkannt,
+   auch mehrere auf einmal. Gespeichert wird nur auf dem jeweiligen Gerät. */
+var WK_GH = 'https://ufrefat-svg.github.io/efmu12/kompetenz-fussball.html#werkstatt';
+var WK_CL = RC_URL + '#werkstatt';
+var WK_QR = {gh: {n: 37, d: 'M0 0h7v1h-7zM8 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM18 0h2v1h-2zM23 0h1v1h-1zM26 0h3v1h-3zM30 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM15 1h2v1h-2zM20 1h1v1h-1zM22 1h1v1h-1zM24 1h2v1h-2zM30 1h1v1h-1zM36 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM13 2h2v1h-2zM16 2h6v1h-6zM23 2h2v1h-2zM26 2h2v1h-2zM30 2h1v1h-1zM32 2h3v1h-3zM36 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h5v1h-5zM19 3h2v1h-2zM23 3h6v1h-6zM30 3h1v1h-1zM32 3h3v1h-3zM36 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h2v1h-2zM23 4h1v1h-1zM27 4h1v1h-1zM30 4h1v1h-1zM32 4h3v1h-3zM36 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM14 5h3v1h-3zM18 5h2v1h-2zM24 5h2v1h-2zM30 5h1v1h-1zM36 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h7v1h-7zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM17 7h2v1h-2zM20 7h2v1h-2zM23 7h1v1h-1zM26 7h2v1h-2zM0 8h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h2v1h-2zM14 8h2v1h-2zM18 8h1v1h-1zM21 8h3v1h-3zM28 8h6v1h-6zM36 8h1v1h-1zM1 9h4v1h-4zM11 9h2v1h-2zM14 9h1v1h-1zM16 9h1v1h-1zM19 9h2v1h-2zM22 9h2v1h-2zM25 9h4v1h-4zM32 9h4v1h-4zM0 10h1v1h-1zM3 10h2v1h-2zM6 10h2v1h-2zM9 10h1v1h-1zM11 10h4v1h-4zM16 10h2v1h-2zM20 10h1v1h-1zM22 10h4v1h-4zM27 10h2v1h-2zM31 10h3v1h-3zM2 11h3v1h-3zM7 11h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM17 11h2v1h-2zM21 11h2v1h-2zM26 11h3v1h-3zM34 11h2v1h-2zM0 12h1v1h-1zM4 12h3v1h-3zM11 12h5v1h-5zM17 12h5v1h-5zM24 12h1v1h-1zM27 12h4v1h-4zM33 12h4v1h-4zM5 13h1v1h-1zM9 13h5v1h-5zM15 13h3v1h-3zM23 13h1v1h-1zM27 13h2v1h-2zM32 13h2v1h-2zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h2v1h-2zM11 14h2v1h-2zM15 14h2v1h-2zM18 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM26 14h2v1h-2zM29 14h1v1h-1zM31 14h4v1h-4zM1 15h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM7 15h2v1h-2zM11 15h1v1h-1zM15 15h2v1h-2zM19 15h6v1h-6zM27 15h6v1h-6zM34 15h1v1h-1zM0 16h1v1h-1zM5 16h2v1h-2zM9 16h2v1h-2zM13 16h2v1h-2zM16 16h1v1h-1zM19 16h4v1h-4zM26 16h1v1h-1zM29 16h2v1h-2zM33 16h4v1h-4zM1 17h1v1h-1zM3 17h3v1h-3zM10 17h1v1h-1zM13 17h1v1h-1zM18 17h2v1h-2zM21 17h3v1h-3zM25 17h4v1h-4zM32 17h1v1h-1zM34 17h2v1h-2zM1 18h3v1h-3zM5 18h2v1h-2zM9 18h2v1h-2zM13 18h3v1h-3zM19 18h1v1h-1zM23 18h6v1h-6zM31 18h3v1h-3zM0 19h2v1h-2zM3 19h1v1h-1zM11 19h1v1h-1zM15 19h3v1h-3zM19 19h4v1h-4zM29 19h2v1h-2zM33 19h3v1h-3zM0 20h2v1h-2zM4 20h4v1h-4zM9 20h2v1h-2zM14 20h1v1h-1zM16 20h3v1h-3zM20 20h4v1h-4zM27 20h1v1h-1zM29 20h3v1h-3zM34 20h1v1h-1zM2 21h3v1h-3zM9 21h1v1h-1zM11 21h1v1h-1zM14 21h3v1h-3zM18 21h1v1h-1zM23 21h1v1h-1zM25 21h5v1h-5zM31 21h2v1h-2zM0 22h4v1h-4zM5 22h2v1h-2zM10 22h1v1h-1zM12 22h4v1h-4zM17 22h1v1h-1zM20 22h2v1h-2zM23 22h3v1h-3zM27 22h3v1h-3zM31 22h4v1h-4zM0 23h1v1h-1zM2 23h1v1h-1zM10 23h4v1h-4zM15 23h1v1h-1zM17 23h2v1h-2zM20 23h4v1h-4zM26 23h1v1h-1zM31 23h2v1h-2zM34 23h2v1h-2zM0 24h1v1h-1zM4 24h1v1h-1zM6 24h2v1h-2zM9 24h4v1h-4zM14 24h2v1h-2zM18 24h2v1h-2zM23 24h2v1h-2zM29 24h2v1h-2zM33 24h4v1h-4zM0 25h2v1h-2zM3 25h2v1h-2zM7 25h3v1h-3zM12 25h2v1h-2zM16 25h2v1h-2zM19 25h3v1h-3zM23 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM32 25h3v1h-3zM2 26h3v1h-3zM6 26h2v1h-2zM16 26h1v1h-1zM18 26h1v1h-1zM20 26h4v1h-4zM25 26h5v1h-5zM31 26h1v1h-1zM34 26h1v1h-1zM5 27h1v1h-1zM7 27h2v1h-2zM10 27h3v1h-3zM14 27h1v1h-1zM17 27h2v1h-2zM21 27h1v1h-1zM26 27h2v1h-2zM29 27h3v1h-3zM34 27h3v1h-3zM0 28h2v1h-2zM4 28h1v1h-1zM6 28h2v1h-2zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h4v1h-4zM24 28h1v1h-1zM26 28h7v1h-7zM34 28h3v1h-3zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h7v1h-7zM23 29h1v1h-1zM25 29h2v1h-2zM28 29h1v1h-1zM32 29h1v1h-1zM35 29h1v1h-1zM0 30h7v1h-7zM8 30h3v1h-3zM14 30h2v1h-2zM18 30h1v1h-1zM20 30h7v1h-7zM28 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM12 31h1v1h-1zM14 31h1v1h-1zM19 31h4v1h-4zM24 31h1v1h-1zM26 31h1v1h-1zM28 31h1v1h-1zM32 31h3v1h-3zM0 32h1v1h-1zM2 32h3v1h-3zM6 32h1v1h-1zM8 32h1v1h-1zM10 32h4v1h-4zM15 32h2v1h-2zM20 32h1v1h-1zM28 32h9v1h-9zM0 33h1v1h-1zM2 33h3v1h-3zM6 33h1v1h-1zM9 33h1v1h-1zM11 33h3v1h-3zM17 33h3v1h-3zM21 33h1v1h-1zM23 33h1v1h-1zM26 33h2v1h-2zM29 33h3v1h-3zM33 33h1v1h-1zM36 33h1v1h-1zM0 34h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM14 34h2v1h-2zM19 34h1v1h-1zM23 34h4v1h-4zM28 34h3v1h-3zM33 34h1v1h-1zM0 35h1v1h-1zM6 35h1v1h-1zM9 35h1v1h-1zM12 35h1v1h-1zM15 35h7v1h-7zM23 35h2v1h-2zM27 35h1v1h-1zM30 35h1v1h-1zM32 35h1v1h-1zM34 35h2v1h-2zM0 36h7v1h-7zM8 36h1v1h-1zM11 36h4v1h-4zM17 36h1v1h-1zM20 36h2v1h-2zM24 36h1v1h-1zM27 36h1v1h-1zM30 36h2v1h-2zM33 36h4v1h-4z'}, cl: {n: 33, d: 'M0 0h7v1h-7zM8 0h5v1h-5zM17 0h2v1h-2zM21 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h2v1h-2zM16 1h6v1h-6zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM15 2h2v1h-2zM18 2h5v1h-5zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM16 3h2v1h-2zM21 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h1v1h-1zM14 4h2v1h-2zM18 4h2v1h-2zM21 4h3v1h-3zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h3v1h-3zM16 5h3v1h-3zM20 5h1v1h-1zM23 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h2v1h-2zM13 7h2v1h-2zM19 7h1v1h-1zM22 7h2v1h-2zM0 8h1v1h-1zM3 8h7v1h-7zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM19 8h2v1h-2zM22 8h1v1h-1zM24 8h2v1h-2zM28 8h1v1h-1zM30 8h3v1h-3zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h1v1h-1zM14 9h1v1h-1zM17 9h3v1h-3zM21 9h3v1h-3zM28 9h3v1h-3zM1 10h8v1h-8zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h3v1h-3zM18 10h1v1h-1zM20 10h2v1h-2zM23 10h1v1h-1zM28 10h5v1h-5zM1 11h2v1h-2zM4 11h2v1h-2zM7 11h1v1h-1zM10 11h3v1h-3zM14 11h4v1h-4zM19 11h1v1h-1zM22 11h2v1h-2zM25 11h3v1h-3zM30 11h3v1h-3zM0 12h2v1h-2zM6 12h2v1h-2zM9 12h3v1h-3zM13 12h2v1h-2zM16 12h1v1h-1zM19 12h2v1h-2zM23 12h5v1h-5zM31 12h2v1h-2zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM10 13h3v1h-3zM21 13h3v1h-3zM27 13h1v1h-1zM0 14h3v1h-3zM4 14h1v1h-1zM6 14h1v1h-1zM11 14h2v1h-2zM14 14h4v1h-4zM19 14h2v1h-2zM24 14h1v1h-1zM26 14h1v1h-1zM28 14h2v1h-2zM0 15h1v1h-1zM2 15h3v1h-3zM9 15h4v1h-4zM14 15h1v1h-1zM18 15h2v1h-2zM22 15h1v1h-1zM25 15h1v1h-1zM28 15h3v1h-3zM32 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM6 16h5v1h-5zM15 16h1v1h-1zM22 16h2v1h-2zM25 16h4v1h-4zM30 16h1v1h-1zM0 17h2v1h-2zM3 17h2v1h-2zM7 17h1v1h-1zM12 17h3v1h-3zM17 17h4v1h-4zM22 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM30 17h1v1h-1zM2 18h8v1h-8zM12 18h2v1h-2zM15 18h1v1h-1zM18 18h2v1h-2zM21 18h3v1h-3zM26 18h2v1h-2zM29 18h2v1h-2zM32 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM8 19h5v1h-5zM15 19h2v1h-2zM19 19h2v1h-2zM22 19h1v1h-1zM24 19h2v1h-2zM28 19h3v1h-3zM1 20h3v1h-3zM5 20h3v1h-3zM12 20h1v1h-1zM17 20h1v1h-1zM19 20h3v1h-3zM29 20h1v1h-1zM31 20h1v1h-1zM0 21h2v1h-2zM3 21h1v1h-1zM5 21h1v1h-1zM9 21h3v1h-3zM15 21h1v1h-1zM19 21h1v1h-1zM23 21h2v1h-2zM27 21h4v1h-4zM0 22h1v1h-1zM2 22h1v1h-1zM6 22h2v1h-2zM10 22h3v1h-3zM15 22h1v1h-1zM17 22h2v1h-2zM21 22h1v1h-1zM23 22h1v1h-1zM26 22h2v1h-2zM29 22h4v1h-4zM0 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM10 23h1v1h-1zM13 23h2v1h-2zM17 23h1v1h-1zM19 23h1v1h-1zM23 23h4v1h-4zM30 23h3v1h-3zM0 24h2v1h-2zM4 24h1v1h-1zM6 24h3v1h-3zM11 24h2v1h-2zM15 24h2v1h-2zM19 24h2v1h-2zM24 24h5v1h-5zM30 24h2v1h-2zM8 25h3v1h-3zM13 25h3v1h-3zM18 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM0 26h7v1h-7zM8 26h3v1h-3zM14 26h3v1h-3zM19 26h2v1h-2zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h4v1h-4zM13 27h2v1h-2zM18 27h2v1h-2zM22 27h3v1h-3zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM15 28h2v1h-2zM19 28h2v1h-2zM22 28h7v1h-7zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM12 29h1v1h-1zM15 29h1v1h-1zM17 29h3v1h-3zM21 29h1v1h-1zM23 29h3v1h-3zM27 29h1v1h-1zM29 29h4v1h-4zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM18 30h2v1h-2zM21 30h2v1h-2zM25 30h1v1h-1zM27 30h2v1h-2zM31 30h2v1h-2zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM12 31h3v1h-3zM19 31h2v1h-2zM22 31h2v1h-2zM25 31h4v1h-4zM30 31h3v1h-3zM0 32h7v1h-7zM8 32h4v1h-4zM15 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM24 32h1v1h-1zM26 32h4v1h-4z'}};
+var WK_STEPS = [['start', 'Start'], ['fragen', 'Fragen'], ['check', 'Check'], ['test', 'Testen'], ['abgabe', 'Abgeben']];
+var WK_STARTERS = ['Wie heißt …?', 'Was bedeutet …?', 'Warum …?', 'Woran erkennt man …?', 'Was passiert, wenn …?', 'Wie viele …?', 'Wer …?', 'Was ist der Unterschied zwischen … und …?'];
+var WK_TICKS = [['nach', 'Wir haben jede Antwort im Heft, im Buch oder bei der Lehrkraft nachgeprüft.'], ['eine', 'Jede Frage hat genau eine richtige Antwort.'], ['klar', 'Alle im Team verstehen jede Frage.']];
+var WK_MAX = 60, WK_MIN = 5;
+var WK_YN = /^(ja|nein|yes|no|oui|non|si|richtig|falsch|stimmt|wahr)$/i;
+var WK_ONGH = /(^|\.)github\.io$/i.test(location.hostname || '');
+var W = {open: false, d: null, probe: null, del: -1, focus: -1, saveT: 0, confirmNew: false, sel: [], dl: null, qrVar: WK_ONGH ? 'gh' : (LS.get('wf_wkqr_v1', 'gh') === 'cl' ? 'cl' : 'gh')};
+
+/* ---------- Text und Code ---------- */
+function b64uEnc(str){
+  var bytes = new TextEncoder().encode(str), bin = '';
+  for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uDec(s){
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  var bin = atob(s), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function wkKey(s){ var k = exNorm(s).replace(/[^a-z0-9]+/g, ' ').trim(); return k || String(s || '').toLowerCase().trim(); }
+function wkDateDE(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? m[3] + '.' + m[2] + '.' + m[1] : ''; }
+function wkLine(s){ return String(s == null ? '' : s).replace(/[;\t\r\n]+/g, ', ').replace(/\s+/g, ' ').trim(); }
+function wkMetaSafe(s){ return wkLine(s).replace(/[=|]/g, ' ').replace(/\s+[–—-]\s+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function wkSlug(s){ return exNorm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36); }
+function wkTitle(d){ d = d || W.d; return String(d.thema || '').trim() || ('Fragen von ' + (String(d.team || '').trim() || 'eurem Team')); }
+function wkValid(){ return W.d.fragen.filter(function(f){ return String(f.q || '').trim() && String(f.a || '').trim(); }); }
+function wkPayload(){
+  var d = W.d, t = d.test;
+  return {v: 1, id: d.id, t: wkTitle(d).slice(0, 70), th: String(d.thema || '').trim(), tm: String(d.team || '').trim(), d: new Date().toISOString().slice(0, 10),
+    f: wkValid().map(function(f){ var r = [String(f.q).trim(), String(f.a).trim()], x = String(f.x || '').trim(); if (x) r.push(x); return r; }),
+    n: t ? {g: t.n, k: t.ok, u: t.un} : null};
+}
+function wkCode(p){ return 'KFW1:' + b64uEnc(JSON.stringify(p)) + '#'; }
+function wkText(p){
+  p = p || wkPayload();
+  var meta = 'Set „' + wkMetaSafe(p.t) + '“' + (p.tm ? ' von Team ' + wkMetaSafe(p.tm) : '') + ', ' + p.f.length + (p.f.length === 1 ? ' Frage' : ' Fragen') + ', ' + wkDateDE(p.d);
+  var lines = p.f.map(function(r, i){ return (i + 1) + '. ' + r.map(wkLine).join(' ; '); });
+  return ['Kompetenz Fußball · Werkstatt', meta, 'Jede Zeile mit Frage, Antwort und Warum', ''].concat(lines, ['', 'Für die Lehrkraft: alles kopieren und in Kompetenz Fußball unter Werkstatt einfügen.', '#' + wkCode(p)]).join('\n');
+}
+function wkFileName(p){ return 'Werkstatt_' + (wkSlug(p.t) || 'Fragen') + (p.tm ? '_' + wkSlug(p.tm) : '') + '.txt'; }
+function wkParse(data){
+  try {
+    var p = JSON.parse(b64uDec(data));
+    if (!p || p.v !== 1 || !Array.isArray(p.f)) return null;
+    var seen = {}, fr = p.f.slice(0, WK_MAX).map(function(r){
+      if (!Array.isArray(r)) return null;
+      var q = String(r[0] == null ? '' : r[0]).trim().slice(0, 300), a = String(r[1] == null ? '' : r[1]).trim().slice(0, 160), x = String(r[2] == null ? '' : r[2]).trim().slice(0, 300);
+      return q && a ? {q: q, a: a, x: x} : null;
+    }).filter(function(f){ if (!f) return false; var k = wkKey(f.q); if (seen[k]) return false; seen[k] = 1; return true; });
+    if (!fr.length) return null;
+    var id = String(p.id || '').replace(/[^\w-]/g, '').slice(0, 40) || uid('w');
+    var n = p.n && typeof p.n === 'object' ? {g: Math.max(0, +p.n.g || 0), k: Math.max(0, +p.n.k || 0), u: Math.max(0, +p.n.u || 0)} : null;
+    var day = /^\d{4}-\d{2}-\d{2}$/.test(String(p.d || '')) ? p.d + 'T12:00:00.000Z' : new Date().toISOString();
+    return {id: 'l' + id, titel: String(p.t || '').trim().slice(0, 70) || 'Set von Lernenden', thema: String(p.th || '').trim().slice(0, 120), team: String(p.tm || '').trim().slice(0, 40),
+      quelle: 'Lernende', erstellt: day, fragen: fr, test: n};
+  } catch(e){ return null; }
+}
+/* Findet alle Codes in einem Text (auch umbrochen), liefert Sets und die Zahl kaputter Codes */
+function wkDecode(text){
+  var out = [], bad = 0, seen = {}, found = false, s = String(text || '');
+  var take = function(data){ found = true; var set = wkParse(data.replace(/\s+/g, '')); if (!set) { bad++; return; } if (seen[set.id]) return; seen[set.id] = 1; out.push(set); };
+  s.replace(/KFW1:([A-Za-z0-9_\-\s]+?)#/g, function(all, data){ take(data); return ''; });
+  if (!found) s.replace(/KFW1:([A-Za-z0-9_-]{8,})/g, function(all, data){ take(data); return ''; });
+  return {sets: out, bad: bad, found: found};
+}
+
+/* ---------- Lehrkraft: Abgaben übernehmen ---------- */
+function wkLoadSet(set){
+  CUR = clone(set); delete CUR.cloud; EDIT = -1; saveCur();
+  renderCur(); renderHero(); renderLibrary();
+}
+function wkImport(text, noteId){
+  var r = wkDecode(text);
+  if (!r.found) return false;
+  if (!r.sets.length) { note(noteId, 'Der Werkstatt-Code ist unvollständig. Bitte den ganzen Text noch einmal kopieren, bis zum Zeichen # am Ende.', 'err'); return true; }
+  r.sets.forEach(function(s){ Lib.put(s); if (W.sel.indexOf(s.id) < 0) W.sel.push(s.id); });
+  var badTxt = r.bad ? ' ' + r.bad + (r.bad === 1 ? ' Code war' : ' Codes waren') + ' unvollständig.' : '';
+  if (r.sets.length === 1) {
+    var s = r.sets[0]; wkLoadSet(s);
+    note(noteId, '„' + s.titel + '“' + (s.team ? ' von Team ' + s.team : '') + ' übernommen, ' + s.fragen.length + (s.fragen.length === 1 ? ' Frage' : ' Fragen') + '. Das Set ist jetzt aktiv. Bitte vor dem Spiel fachlich durchsehen.' + badTxt, 'ok');
+  } else {
+    renderLibrary();
+    note(noteId, r.sets.length + ' Abgaben übernommen. Sie sind unter Werkstatt ausgewählt und lassen sich dort zu einem Spiel zusammenlegen.' + badTxt, 'ok');
+  }
+  return true;
+}
+function wkMerge(ids, titel){
+  var sets = ids.map(function(id){ return Lib.sets.filter(function(s){ return s.id === id; })[0]; }).filter(Boolean);
+  if (sets.length < 2) return null;
+  var fr = [], seen = {}, teams = [];
+  sets.forEach(function(s){
+    if (s.team && teams.indexOf(s.team) < 0) teams.push(s.team);
+    s.fragen.forEach(function(f){
+      var k = wkKey(f.q); if (seen[k]) return; seen[k] = 1;
+      var o = clone(f), tm = s.team ? 'Team ' + s.team : '';
+      if (tm) o.x = o.x ? tm + ': ' + o.x : 'Frage von ' + tm;
+      fr.push(o);
+    });
+  });
+  var set = {id: uid('s'), titel: String(titel || '').trim().slice(0, 70) || 'Alle Gruppen', thema: sets.map(function(s){ return s.thema; }).filter(Boolean).join(', ').slice(0, 120),
+    team: teams.join(', ').slice(0, 80), teile: sets.length, quelle: 'Lernende', erstellt: new Date().toISOString(), fragen: fr};
+  Lib.put(set); wkLoadSet(set);
+  return set;
+}
+function wkRenderList(){
+  var el = document.getElementById('wkList'); if (!el || !W) return;
+  var mine = Lib.sets.filter(function(s){ return s.quelle === 'Lernende'; });
+  W.sel = W.sel.filter(function(id){ return mine.some(function(s){ return s.id === id; }); });
+  $('#wkCount').textContent = mine.length ? mine.length + (mine.length === 1 ? ' Abgabe' : ' Abgaben') : 'von Lernenden';
+  el.innerHTML = mine.length ? mine.map(function(s){
+    var active = CUR.id === s.id, on = W.sel.indexOf(s.id) >= 0;
+    var who = s.teile ? s.teile + ' Gruppen' : (s.team ? 'Team ' + s.team : 'ohne Teamname');
+    var test = s.teile ? '' : (s.test && s.test.g ? ' · getestet' + (s.test.u ? ', ' + s.test.u + ' unklar' : ', alles klar') : ' · nicht getestet');
+    var d = s.erstellt ? wkDateDE(s.erstellt) : '';
+    return '<li class="li wk-li' + (active ? ' active' : '') + '"><label class="wk-sel"><input type="checkbox" data-wksel="' + esc(s.id) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(s.titel) + ' auswählen"></label>' +
+      '<div><div class="tt">' + esc(s.titel || 'Ohne Titel') + (active ? '<span class="badge">aktiv</span>' : '') + '</div><div class="mm">' + s.fragen.length + ' Fragen · ' + esc(who) + esc(test) + (d ? ' · ' + d : '') + '</div></div>' +
+      '<div class="acts"><button type="button" class="btn sm ' + (active ? 'ghost' : 'primary') + '" data-wk="load" data-id="' + esc(s.id) + '"' + (active ? ' disabled' : '') + '>' + (active ? 'Geladen' : 'Laden') + '</button></div></li>';
+  }).join('') : '<li class="empty">Noch keine Abgaben. Codes oben einfügen und übernehmen.</li>';
+  var mb = $('#wkMerge'); if (mb) { mb.disabled = W.sel.length < 2; mb.textContent = W.sel.length >= 2 ? W.sel.length + ' Abgaben zusammenlegen' : 'Auswahl zusammenlegen'; }
+}
+function wkQrSVG(v){
+  var q = WK_QR[v], s = q.n + 8;
+  return '<svg viewBox="-4 -4 ' + s + ' ' + s + '" role="img" aria-label="QR-Code zur Werkstatt" shape-rendering="crispEdges"><rect x="-4" y="-4" width="' + s + '" height="' + s + '" fill="#FFFFFF"/><path fill="#0A0F1A" d="' + q.d + '"/></svg>';
+}
+function wkUrl(){ return W.qrVar === 'cl' ? WK_CL : WK_GH; }
+function wkRenderQr(){
+  var url = wkUrl();
+  $('#wkQr').innerHTML = wkQrSVG(W.qrVar) + '<figcaption>' + esc(url.replace(/^https:\/\//, '')) + '</figcaption>';
+  var sw = $('#wkQrv'); sw.hidden = WK_ONGH;
+  $$('#wkQrv button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.wkqr === W.qrVar)); });
+  $('#wkQrHint').textContent = W.qrVar === 'cl' ? 'Der Code öffnet die Werkstatt in dieser Fassung auf claude.ai.' : 'Der Code öffnet die Werkstatt in der Fassung auf GitHub. Die Lernenden brauchen kein Konto.';
+}
+function wkReadFiles(files, cb){
+  var list = Array.prototype.slice.call(files || []).filter(function(f){ return /\.(txt|text)$/i.test(f.name) || /^text\//.test(f.type || ''); });
+  if (!list.length) { toast('Bitte Textdateien (.txt) aus der Werkstatt wählen.'); return; }
+  var texts = [], left = list.length;
+  list.forEach(function(f, i){
+    var rd = new FileReader();
+    rd.onload = function(){ texts[i] = String(rd.result || ''); if (--left === 0) cb(texts.join('\n')); };
+    rd.onerror = function(){ texts[i] = ''; if (--left === 0) cb(texts.join('\n')); };
+    rd.readAsText(f);
+  });
+}
+function wkCopyText(text, okMsg, failSel){
+  var done = function(){ toast(okMsg); };
+  var legacy = function(){
+    try { var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); return ok; } catch(e){ return false; }
+  };
+  var fail = function(){
+    var ta = failSel ? $(failSel) : null;
+    if (ta) { var det = ta.closest('details'); if (det) det.open = true; try { ta.focus(); ta.select(); } catch(e){} toast('Kopieren ging hier nicht. Der Text ist markiert und lässt sich von Hand kopieren.'); }
+    else toast('Kopieren ging hier nicht.');
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, function(){ if (legacy()) done(); else fail(); }); return; }
+  } catch(e){}
+  if (legacy()) done(); else fail();
+}
+function wkTop(){ try { return window.top === window.self; } catch(e){ return false; } }
+
+/* ---------- Lernende: Zustand ---------- */
+function wkBlank(){ return {v: 1, id: uid('w'), team: '', thema: '', fragen: [{q: '', a: '', x: ''}], ticks: {}, test: null, sent: '', step: 'start', at: new Date().toISOString()}; }
+function wkLoad(){
+  var d = LS.get(K.werk, null);
+  if (!d || d.v !== 1 || !Array.isArray(d.fragen)) d = wkBlank();
+  d.fragen = d.fragen.filter(function(f){ return f && typeof f === 'object'; }).slice(0, WK_MAX).map(function(f){ return {q: String(f.q || ''), a: String(f.a || ''), x: String(f.x || ''), pr: f.pr === 'ok' || f.pr === 'unklar' ? f.pr : '', pn: String(f.pn || '')}; });
+  if (!d.fragen.length) d.fragen.push({q: '', a: '', x: ''});
+  if (!d.ticks || typeof d.ticks !== 'object') d.ticks = {};
+  if (!WK_STEPS.some(function(s){ return s[0] === d.step; })) d.step = 'start';
+  W.d = d;
+}
+function wkSave(now){
+  clearTimeout(W.saveT);
+  var f = function(){ if (!W.d) return; W.d.at = new Date().toISOString(); LS.set(K.werk, W.d); };
+  if (now) f(); else W.saveT = setTimeout(f, 300);
+}
+function wkIssues(){
+  var out = [], seen = {}, nValid = 0, noX = 0;
+  W.d.fragen.forEach(function(f, i){
+    var q = String(f.q || '').trim(), a = String(f.a || '').trim(), x = String(f.x || '').trim();
+    if (!q && !a && !x) return;
+    if (!q || !a) { out.push({lv: 'red', i: i, t: !q ? 'Hier fehlt die Frage.' : 'Hier fehlt die Antwort.'}); return; }
+    nValid++;
+    var k = wkKey(q);
+    if (seen[k] != null) out.push({lv: 'red', i: i, t: 'Diese Frage gibt es schon bei Nummer ' + (seen[k] + 1) + '.'}); else seen[k] = i;
+    if (a.length > 60 || a.split(/\s+/).length > 8) out.push({lv: 'yel', i: i, t: 'Die Antwort ist lang. Geht es kürzer?'});
+    var ak = wkKey(a);
+    if (ak.length >= 4 && (' ' + k + ' ').indexOf(' ' + ak + ' ') >= 0) out.push({lv: 'yel', i: i, t: 'Die Antwort steht schon in der Frage. Ist das Absicht?'});
+    if (WK_YN.test(a.replace(/[.!]+$/, ''))) out.push({lv: 'yel', i: i, t: 'Ja oder Nein kann man leicht raten. Fragt lieber nach etwas Genauem.'});
+    if (!x) noX++;
+    if (f.pr === 'unklar') out.push({lv: 'yel', i: i, t: f.pn ? 'Die Testgruppe schreibt „' + f.pn + '“.' : 'Die Testgruppe fand die Frage unklar.'});
+  });
+  if (nValid < WK_MIN) out.unshift({lv: nValid ? 'yel' : 'red', i: -1, t: nValid ? 'Erst ' + nValid + (nValid === 1 ? ' fertige Frage' : ' fertige Fragen') + '. Gut sind mindestens ' + WK_MIN + '.' : 'Noch keine fertige Frage mit Antwort.'});
+  if (noX) out.push({lv: 'info', i: -1, t: 'Bei ' + noX + (noX === 1 ? ' Frage' : ' Fragen') + ' fehlt noch das Warum. Es erscheint im Spiel nach der Lösung.'});
+  var rank = {red: 0, yel: 1, info: 2};
+  return out.map(function(x, k){ x.k = k; return x; }).sort(function(a, b){ return (rank[a.lv] - rank[b.lv]) || (a.k - b.k); });
+}
+function wkDone(step){
+  var d = W.d;
+  if (step === 'start') return !!(String(d.team).trim() && String(d.thema).trim());
+  if (step === 'fragen') return wkValid().length >= WK_MIN;
+  if (step === 'check') return wkValid().length >= WK_MIN && !wkIssues().some(function(x){ return x.lv === 'red'; }) && WK_TICKS.every(function(t){ return !!d.ticks[t[0]]; });
+  if (step === 'test') return !!(d.test && d.test.n);
+  if (step === 'abgabe') return !!d.sent;
+  return false;
+}
+function wkMarks(){
+  if (!W.d) return;
+  $('#wkSteps').innerHTML = WK_STEPS.map(function(s, i){
+    var cur = W.d.step === s[0];
+    return '<button type="button" class="wk-step' + (wkDone(s[0]) ? ' done' : '') + '" data-wk="go" data-to="' + s[0] + '"' + (cur ? ' aria-current="step"' : '') + '><i>' + (wkDone(s[0]) && !cur ? '✓' : (i + 1)) + '</i>' + s[1] + '</button>';
+  }).join('');
+  var tm = String(W.d.team || '').trim();
+  $('#wkTeam').textContent = tm ? 'Team ' + tm : '';
+  $('#wkTeam').hidden = !tm;
+  var c = $('#wkCnt');
+  if (c) { var n = wkValid().length; c.textContent = n + (n === 1 ? ' fertige Frage' : ' fertige Fragen') + (n < WK_MIN ? ', mindestens ' + WK_MIN : (n < 8 ? ', gut sind 8 bis 15' : '')); }
+}
+
+/* ---------- Lernende: Ansichten ---------- */
+function wkNav(left, right){ return '<div class="wk-nav">' + (left || '<span></span>') + (right || '') + '</div>'; }
+function wkGo(to, label, cls){ return '<button type="button" class="btn ' + (cls || 'primary') + '" data-wk="go" data-to="' + to + '">' + label + '</button>'; }
+function wkViewStart(){
+  var d = W.d;
+  return '<h2 class="wk-h">Fragen-Werkstatt</h2>' +
+    '<p class="wk-lead">Ihr baut Fragen für Kompetenz Fußball. Eine andere Gruppe spielt sie später an der Tafel. Darum müssen die Fragen klar sein und die Antworten stimmen.</p>' +
+    '<section class="card wk-card">' +
+      '<div class="fld"><label class="lbl" for="wkTm">Euer Teamname</label><input type="text" id="wkTm" data-wd="team" maxlength="30" autocomplete="off" placeholder="z. B. Hornissen" value="' + esc(d.team) + '"></div>' +
+      '<p class="hint">Ein Fantasiename. Bitte keine echten Namen.</p>' +
+      '<div class="fld"><label class="lbl" for="wkTh">Thema</label><input type="text" id="wkTh" data-wd="thema" maxlength="70" autocomplete="off" placeholder="z. B. Instrumente des Orchesters" value="' + esc(d.thema) + '"></div>' +
+      '<p class="hint">Worum geht es in euren Fragen? Das Thema wird der Titel eures Sets.</p>' +
+    '</section>' +
+    '<section class="card wk-card"><div class="card-h"><h2>So geht es</h2></div><ol class="wk-flow">' +
+      '<li><b>Fragen bauen.</b> Zu jeder Frage gehören eine kurze Antwort und ein Satz, warum sie stimmt.</li>' +
+      '<li><b>Check.</b> Die Werkstatt zeigt, was noch fehlt. Dann prüft ihr selbst.</li>' +
+      '<li><b>Testen.</b> Eine Nachbargruppe spielt eure Fragen durch und sagt, was unklar ist.</li>' +
+      '<li><b>Abgeben.</b> Ihr kopiert eure Abgabe und gebt sie eurer Lehrkraft.</li></ol></section>' +
+    '<p class="note err" id="wkStartNote" hidden></p>' +
+    wkNav('', '<button type="button" class="btn primary" data-wk="begin">Los geht’s</button>');
+}
+function wkCard(f, i){
+  var flag = f.pr === 'unklar';
+  var del = W.del === i
+    ? '<span class="wk-ask">Frage ' + (i + 1) + ' löschen?</span><button type="button" class="btn sm no-c" data-wk="del2" data-i="' + i + '">Löschen</button><button type="button" class="btn sm ghost" data-wk="del0">Behalten</button>'
+    : '<button type="button" class="mini" data-wk="del" data-i="' + i + '" aria-label="Frage ' + (i + 1) + ' löschen">' + IC.trash + '</button>';
+  return '<li class="wk-qc' + (flag ? ' flag' : '') + '" id="wkq' + i + '"><span class="wk-qn">' + (i + 1) + '</span><div class="wk-qf">' +
+    '<div><label class="lbl" for="wkQ' + i + '">Frage</label><textarea id="wkQ' + i + '" rows="2" maxlength="300" data-wf="q" data-i="' + i + '" placeholder="Eure Frage">' + esc(f.q) + '</textarea></div>' +
+    '<div class="wk-row2"><div><label class="lbl" for="wkA' + i + '">Antwort, kurz</label><input type="text" id="wkA' + i + '" maxlength="160" data-wf="a" data-i="' + i + '" autocomplete="off" value="' + esc(f.a) + '"></div>' +
+    '<div><label class="lbl" for="wkX' + i + '">Warum stimmt das?</label><input type="text" id="wkX' + i + '" maxlength="300" data-wf="x" data-i="' + i + '" autocomplete="off" placeholder="Ein Satz zur Erklärung" value="' + esc(f.x) + '"></div></div>' +
+    (flag ? '<p class="wk-fl"><span>Die Testgruppe fand das unklar' + (f.pn ? ' und schreibt „' + esc(f.pn) + '“' : '') + '.</span><button type="button" class="chip" data-wk="prok" data-i="' + i + '">Erledigt</button></p>' : '') +
+    '<div class="wk-qa">' + del + '</div></div></li>';
+}
+function wkViewFragen(){
+  return '<h2 class="wk-h">Fragen bauen</h2>' +
+    '<details class="wk-tips"><summary>Tipps für gute Fragen</summary><ul>' +
+      '<li>Eine Frage hat genau eine richtige Antwort.</li>' +
+      '<li>Die Antwort ist kurz, ein Wort oder ein kurzer Satz.</li>' +
+      '<li>Nur Ja oder Nein ist zu leicht. Fragt nach etwas Genauem.</li>' +
+      '<li>Schreibt dazu, warum die Antwort stimmt. Das zeigt die Tafel nach der Lösung.</li>' +
+      '<li>Schaut im Heft oder im Buch nach, ob alles stimmt.</li></ul></details>' +
+    '<div class="wk-start"><span class="lbl">Frageanfänge zum Antippen</span><div class="wk-starters">' +
+      WK_STARTERS.map(function(s, i){ return '<button type="button" class="chip" data-wk="st" data-s="' + i + '">' + esc(s) + '</button>'; }).join('') + '</div></div>' +
+    '<ol class="wk-ql" id="wkQl">' + W.d.fragen.map(wkCard).join('') + '</ol>' +
+    '<div class="wk-nav"><button type="button" class="btn ghost" data-wk="add">' + IC.plus + 'Neue Frage</button><span class="wk-cnt" id="wkCnt"></span>' + wkGo('check', 'Weiter zum Check') + '</div>';
+}
+function wkViewCheck(){
+  var iss = wkIssues();
+  var rows = iss.length ? iss.map(function(x){
+    return '<li class="wk-ck ' + x.lv + '"><i class="dot" aria-hidden="true"></i><span>' + (x.i >= 0 ? '<b>Frage ' + (x.i + 1) + '.</b> ' : '') + esc(x.t) + '</span>' +
+      (x.i >= 0 ? '<button type="button" class="chip" data-wk="jump" data-i="' + x.i + '">Zur Frage</button>' : '<span></span>') + '</li>';
+  }).join('') : '<li class="wk-ck grn"><i class="dot" aria-hidden="true"></i><span>Die Werkstatt findet nichts mehr. Stark!</span><span></span></li>';
+  return '<h2 class="wk-h">Check</h2>' +
+    '<p class="wk-lead">Die Werkstatt findet typische Fehler. Ob die Antworten stimmen, prüft ihr selbst.</p>' +
+    '<section class="card wk-card"><div class="card-h"><h2>Das findet die Werkstatt</h2></div><ul class="wk-checks">' + rows + '</ul></section>' +
+    '<section class="card wk-card"><div class="card-h"><h2>Das prüft ihr selbst</h2></div>' +
+      WK_TICKS.map(function(t){ return '<label class="rule"><div><b>' + esc(t[1]) + '</b></div><span class="swl"><input type="checkbox" data-wt="' + t[0] + '"' + (W.d.ticks[t[0]] ? ' checked' : '') + '><span class="track"></span></span></label>'; }).join('') +
+    '</section>' +
+    wkNav(wkGo('fragen', 'Zurück zu den Fragen', 'ghost'), wkGo('test', 'Weiter zum Testen'));
+}
+function wkViewTest(){
+  var t = W.d.test, n = wkValid().length, res = '';
+  if (t && t.n) {
+    var un = W.d.fragen.map(function(f, i){ return {f: f, i: i}; }).filter(function(o){ return o.f.pr === 'unklar'; });
+    res = '<section class="card wk-card"><div class="card-h"><h2>Ergebnis</h2><span class="kicker">' + esc(wkDateDE(t.at)) + '</span></div>' +
+      '<p class="wk-res"><b class="ok">' + t.ok + ' klar</b><b class="un">' + t.un + ' unklar</b></p>' +
+      (un.length ? '<ul class="wk-checks">' + un.map(function(o){ return '<li class="wk-ck yel"><i class="dot" aria-hidden="true"></i><span><b>Frage ' + (o.i + 1) + '.</b> ' + esc(trunc(o.f.q, 80)) + (o.f.pn ? '<br><i class="wk-pn">„' + esc(o.f.pn) + '“</i>' : '') + '</span><button type="button" class="chip" data-wk="jump" data-i="' + o.i + '">Verbessern</button></li>'; }).join('') + '</ul>'
+        : '<p class="hint">Alle Fragen waren klar. Weiter zum Abgeben.</p>') + '</section>';
+  }
+  return '<h2 class="wk-h">Testen lassen</h2>' +
+    '<p class="wk-lead">Gebt euer Gerät an eine Nachbargruppe. Sie spielt eure Fragen durch. Bei jeder Frage überlegt sie zuerst die Antwort, schaut dann die Lösung an und sagt, ob die Frage klar war.</p>' +
+    res + (n ? '' : '<p class="note err">Erst Fragen bauen, dann testen.</p>') +
+    '<div class="wk-nav">' + wkGo('check', 'Zurück', 'ghost') +
+      '<span class="wk-navr">' + (n ? '<button type="button" class="btn ' + (t && t.n ? 'ghost' : 'primary') + '" data-wk="probe">' + (t && t.n ? 'Noch einmal testen' : 'Test starten') + '</button>' : '') +
+      wkGo('abgabe', t && t.n ? 'Weiter zum Abgeben' : 'Ohne Test weiter', t && t.n ? 'primary' : 'ghost') + '</span></div>';
+}
+function wkViewProbe(){
+  var p = W.probe, team = String(W.d.team || '').trim();
+  if (p.pos >= p.list.length) {
+    return '<div class="wk-probe"><p class="eyebrow">Test fertig</p><h2 class="wk-h">Danke!</h2>' +
+      '<p class="wk-res"><b class="ok">' + p.ok + ' klar</b><b class="un">' + p.un + ' unklar</b></p>' +
+      '<p class="wk-lead">Gebt das Gerät jetzt zurück' + (team ? ' an Team ' + esc(team) : '') + '.</p>' +
+      wkNav('', '<button type="button" class="btn primary" data-wk="pend">Zur Auswertung</button>') + '</div>';
+  }
+  var f = W.d.fragen[p.list[p.pos]];
+  var body = !p.shown
+    ? '<div class="wk-pgo"><button type="button" class="btn primary big" data-wk="pshow">' + IC.eye + 'Lösung zeigen</button><p class="hint">Erst im Kopf antworten, dann tippen.</p></div>'
+    : '<div class="wk-pa"><span class="q-ans-k">Lösung</span><strong>' + esc(f.a) + '</strong>' + (String(f.x || '').trim() ? '<span>' + esc(f.x) + '</span>' : '') + '</div>' +
+      (p.unklar
+        ? '<div class="fld"><label class="lbl" for="wkPn">Was war unklar? Freiwillig</label><input type="text" id="wkPn" maxlength="140" autocomplete="off" placeholder="z. B. Zwei Antworten passen" value="' + esc(p.note || '') + '"></div>' +
+          wkNav('<button type="button" class="btn ghost sm" data-wk="pback">Doch klar</button>', '<button type="button" class="btn primary" data-wk="pnext">Weiter</button>')
+        : '<p class="wk-pask">War die Frage klar?</p><div class="wk-rate"><button type="button" class="btn ok-c" data-wk="pok">' + IC.check + 'Klar</button><button type="button" class="btn no-c" data-wk="pun">' + IC.cross + 'Unklar</button></div>');
+  return '<div class="wk-probe"><p class="eyebrow">Test' + (team ? ' für Team ' + esc(team) : '') + ' · Frage ' + (p.pos + 1) + ' von ' + p.list.length + '</p>' +
+    '<p class="wk-pq">' + esc(f.q) + '</p>' + body +
+    '<div class="wk-pfoot"><button type="button" class="chip" data-wk="pstop">Test abbrechen</button></div></div>';
+}
+function wkViewAbgabe(){
+  var p = wkPayload(), n = p.f.length, red = wkIssues().filter(function(x){ return x.lv === 'red'; }).length, t = W.d.test;
+  var canFile = wkTop() || !!W.dl, canShare = wkTop() && !!navigator.share;
+  var sum = '<ul class="wk-sum"><li><b>' + n + '</b> ' + (n === 1 ? 'fertige Frage' : 'fertige Fragen') + '</li>' +
+    '<li>' + (red ? '<b class="un">' + red + '</b> rote Punkte im Check' : 'Check ohne rote Punkte') + '</li>' +
+    '<li>' + (t && t.n ? 'Getestet, ' + t.ok + ' klar und ' + t.un + ' unklar' : 'Noch nicht getestet') + '</li></ul>';
+  var acts = '<div class="wk-tacts"><button type="button" class="btn primary" data-wk="copy"' + (n ? '' : ' disabled') + '>Abgabe kopieren</button>' +
+    (canFile ? '<button type="button" class="btn ghost" data-wk="file"' + (n ? '' : ' disabled') + '>Als Datei sichern</button>' : '') +
+    (canShare ? '<button type="button" class="btn ghost" data-wk="share"' + (n ? '' : ' disabled') + '>Teilen</button>' : '') + '</div>';
+  var neu = W.confirmNew
+    ? '<div class="wk-confirm"><span>Alles löschen und neu beginnen? Habt ihr eure Abgabe schon kopiert?</span><button type="button" class="btn sm no-c" data-wk="new2">Neu beginnen</button><button type="button" class="btn sm ghost" data-wk="new0">Abbrechen</button></div>'
+    : '<button type="button" class="chip" data-wk="new">Neues Set beginnen</button>';
+  return '<h2 class="wk-h">Abgeben</h2>' +
+    '<section class="card wk-card"><div class="card-h"><h2>' + esc(p.t) + '</h2><span class="kicker">' + esc(p.tm ? 'Team ' + p.tm : 'ohne Teamname') + '</span></div>' + sum +
+      (red ? '<p class="note">Im Check gibt es noch rote Punkte. Fragen ohne Antwort kommen nicht mit.</p>' : '') + '</section>' +
+    '<section class="card wk-card"><div class="card-h"><h2>So gebt ihr ab</h2></div>' +
+      '<p class="wk-p">Kopiert eure Abgabe und fügt sie dort ein, wo eure Klasse Ergebnisse sammelt, zum Beispiel im Klassen-Padlet. Eure Lehrkraft übernimmt sie dann ins Spiel.</p>' + acts +
+      '<details class="wk-out"><summary>Abgabe ansehen</summary><textarea id="wkOut" rows="8" readonly aria-label="Text der Abgabe">' + esc(n ? wkText(p) : '') + '</textarea></details>' +
+      '<p class="hint">Ihr arbeitet am Gerät eurer Lehrkraft? Dann geht es auch direkt.</p>' +
+      '<div><button type="button" class="btn ghost sm" data-wk="here"' + (n ? '' : ' disabled') + '>Direkt hier abgeben</button></div>' +
+      '<p class="note ok" id="wkDoneNote" hidden></p></section>' +
+    wkNav(wkGo('test', 'Zurück', 'ghost'), neu);
+}
+function wkRender(){
+  if (!W.d) wkLoad();
+  var v = W.probe ? 'probe' : W.d.step, html = '';
+  if (v === 'probe') html = wkViewProbe();
+  else if (v === 'fragen') html = wkViewFragen();
+  else if (v === 'check') html = wkViewCheck();
+  else if (v === 'test') html = wkViewTest();
+  else if (v === 'abgabe') html = wkViewAbgabe();
+  else html = wkViewStart();
+  $('#werk').classList.toggle('probing', !!W.probe);
+  $('#wkBody').innerHTML = html;
+  wkMarks();
+}
+function wkStep(to){
+  if (!WK_STEPS.some(function(s){ return s[0] === to; })) return;
+  W.d.step = to; W.del = -1; W.confirmNew = false; wkSave(true); wkRender();
+  var b = $('#wkBody'); if (b) b.scrollTop = 0;
+}
+function wkFocusQ(i, sel){
+  var el = $('#wkQ' + i); if (!el) return;
+  try { el.focus({preventScroll: true}); } catch(e){ el.focus(); }
+  var li = $('#wkq' + i); if (li && li.scrollIntoView) li.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
+  if (sel) { var k = el.value.indexOf('…'); if (k >= 0) try { el.setSelectionRange(k, k + 1); } catch(e){} }
+}
+function wkAdd(text){
+  W.d.fragen.push({q: text || '', a: '', x: '', pr: '', pn: ''});
+  wkSave(); wkRender(); wkFocusQ(W.d.fragen.length - 1, !!text);
+}
+function wkProbeStart(){
+  var list = []; W.d.fragen.forEach(function(f, i){ if (String(f.q || '').trim() && String(f.a || '').trim()) list.push(i); });
+  if (!list.length) return;
+  W.probe = {list: list, pos: 0, shown: false, unklar: false, note: '', ok: 0, un: 0, res: {}};
+  wkRender(); $('#wkBody').scrollTop = 0;
+}
+function wkProbeRate(ok){
+  var p = W.probe, i = p.list[p.pos], f = W.d.fragen[i];
+  p.res[i] = ok ? {pr: 'ok', pn: ''} : {pr: 'unklar', pn: String(p.note || '').trim().slice(0, 140)};
+  f.pr = p.res[i].pr; f.pn = p.res[i].pn;
+  p.pos++; p.shown = false; p.unklar = false; p.note = '';
+  if (p.pos >= p.list.length) {
+    var k = 0, u = 0; Object.keys(p.res).forEach(function(key){ if (p.res[key].pr === 'ok') k++; else u++; });
+    p.ok = k; p.un = u; W.d.test = {n: p.list.length, ok: k, un: u, at: new Date().toISOString()};
+  }
+  wkSave(true); wkRender(); $('#wkBody').scrollTop = 0;
+}
+function wkHere(){
+  var set = wkParse(b64uEnc(JSON.stringify(wkPayload())));
+  if (!set) return;
+  Lib.put(set); W.d.sent = new Date().toISOString(); wkSave(true); wkMarks();
+  var el = $('#wkDoneNote'); if (el) { el.textContent = 'Abgegeben. Das Set liegt jetzt auf diesem Gerät unter Sammlung bei „Meine Sets“ und unter Werkstatt bei den Abgaben.'; el.hidden = false; }
+}
+
+/* ---------- Öffnen und Schließen ---------- */
+function werkOpen(fromHash){
+  if (RC.mode || !$('#game').hidden) return;
+  closeOv(); if (!W.d) wkLoad();
+  W.open = true; W.probe = null; W.del = -1; W.confirmNew = false;
+  $('#lobby').hidden = true; $('#rcBan').hidden = true; $('#werk').hidden = false;
+  if (!fromHash) { try { history.replaceState(null, '', location.pathname + location.search + '#werkstatt'); } catch(e){} }
+  wkRender(); $('#wkBody').scrollTop = 0;
+}
+function werkHide(){
+  if (!W || !W.open) return;
+  wkSave(true); W.open = false; W.probe = null; $('#werk').hidden = true;
+}
+function werkClose(){
+  werkHide();
+  try { if (/^#werkstatt$/i.test(location.hash || '')) history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  showLobby();
+}
+
+/* ---------- Ereignisse ---------- */
+function werkInit(){
+  $('#wkBall').innerHTML = ballSVG();
+  wkRenderQr();
+  if (!wkTop()) cap('downloads').then(function(d){ W.dl = d && typeof d.save === 'function' ? d : null; if (W.dl && W.open && W.d && W.d.step === 'abgabe' && !W.probe) wkRender(); });
+  var root = $('#werk'), pane = $('#pane-werkstatt');
+  root.addEventListener('input', function(e){
+    var t = e.target;
+    if (t.dataset.wd) { W.d[t.dataset.wd] = t.value; wkSave(); wkMarks(); var sn = $('#wkStartNote'); if (sn && !sn.hidden && String(W.d.team).trim() && String(W.d.thema).trim()) sn.hidden = true; return; }
+    if (t.dataset.wf) { var f = W.d.fragen[+t.dataset.i]; if (!f) return; f[t.dataset.wf] = t.value; wkSave(); wkMarks(); return; }
+    if (t.id === 'wkPn' && W.probe) W.probe.note = t.value;
+  });
+  root.addEventListener('change', function(e){
+    var t = e.target; if (t.dataset.wf || t.dataset.wd) { wkSave(true); return; }
+    if (!t.dataset.wt) return;
+    W.d.ticks[t.dataset.wt] = !!t.checked; wkSave(true); wkMarks();
+  });
+  root.addEventListener('focusin', function(e){ var t = e.target; if (t.dataset && t.dataset.wf === 'q') W.focus = +t.dataset.i; });
+  root.addEventListener('keydown', function(e){
+    var t = e.target;
+    if (e.key === 'Enter' && t.id === 'wkPn') { e.preventDefault(); wkProbeRate(false); return; }
+    if (e.key === 'Enter' && t.dataset && t.dataset.wf === 'x' && +t.dataset.i === W.d.fragen.length - 1 && String(W.d.fragen[+t.dataset.i].q || '').trim()) { e.preventDefault(); wkAdd(''); }
+  });
+  ['dragover', 'drop'].forEach(function(ev){ root.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); document.body.classList.remove('dropping'); }); });
+  root.addEventListener('click', function(e){
+    var b = e.target.closest('[data-wk]'); if (!b || b.disabled) return;
+    var a = b.dataset.wk, i = +b.dataset.i;
+    if (a === 'close') { werkClose(); return; }
+    if (a === 'go') { if (W.probe) return; wkStep(b.dataset.to); return; }
+    if (a === 'begin') {
+      if (!String(W.d.team).trim() || !String(W.d.thema).trim()) { var sn = $('#wkStartNote'); sn.textContent = 'Tragt zuerst euren Teamnamen und das Thema ein.'; sn.hidden = false; var miss = !String(W.d.team).trim() ? $('#wkTm') : $('#wkTh'); if (miss) miss.focus(); return; }
+      wkStep('fragen'); var emp = W.d.fragen.findIndex(function(f){ return !String(f.q || '').trim(); }); if (emp >= 0) wkFocusQ(emp); return;
+    }
+    if (a === 'add') { wkAdd(''); return; }
+    if (a === 'st') {
+      var s = WK_STARTERS[+b.dataset.s]; if (!s) return;
+      var fi = W.focus >= 0 && W.d.fragen[W.focus] && !String(W.d.fragen[W.focus].q || '').trim() ? W.focus : W.d.fragen.findIndex(function(f){ return !String(f.q || '').trim(); });
+      if (fi < 0) { wkAdd(s); return; }
+      W.d.fragen[fi].q = s; wkSave(); var ta = $('#wkQ' + fi); if (ta) ta.value = s; wkFocusQ(fi, true); return;
+    }
+    if (a === 'del') { W.del = i; wkRender(); return; }
+    if (a === 'del0') { W.del = -1; wkRender(); return; }
+    if (a === 'del2') { W.d.fragen.splice(i, 1); if (!W.d.fragen.length) W.d.fragen.push({q: '', a: '', x: '', pr: '', pn: ''}); W.del = -1; W.focus = -1; wkSave(true); wkRender(); return; }
+    if (a === 'prok') { var fq = W.d.fragen[i]; if (fq) { fq.pr = ''; fq.pn = ''; } wkSave(true); wkRender(); return; }
+    if (a === 'jump') { wkStep('fragen'); wkFocusQ(i); return; }
+    if (a === 'probe') { wkProbeStart(); return; }
+    if (a === 'pshow') { W.probe.shown = true; wkRender(); return; }
+    if (a === 'pok') { wkProbeRate(true); return; }
+    if (a === 'pun') { W.probe.unklar = true; wkRender(); var pn = $('#wkPn'); if (pn) pn.focus(); return; }
+    if (a === 'pback') { W.probe.unklar = false; W.probe.note = ''; wkRender(); return; }
+    if (a === 'pnext') { wkProbeRate(false); return; }
+    if (a === 'pstop') {
+      Object.keys(W.probe.res).forEach(function(key){ var o = W.probe.res[key], fx = W.d.fragen[+key]; if (fx) { fx.pr = o.pr; fx.pn = o.pn; } });
+      W.probe = null; wkSave(true); wkRender(); return;
+    }
+    if (a === 'pend') { W.probe = null; W.d.step = 'test'; wkSave(true); wkRender(); $('#wkBody').scrollTop = 0; return; }
+    if (a === 'copy') { var tx = wkText(); W.d.sent = new Date().toISOString(); wkSave(true); wkMarks(); wkCopyText(tx, 'Abgabe kopiert. Jetzt dort einfügen, wo eure Klasse abgibt.', '#wkOut'); return; }
+    if (a === 'file') {
+      var pf = wkPayload();
+      if (!wkTop() && W.dl) {
+        W.dl.save({filename: wkFileName(pf), data: wkText(pf)}).then(function(){ W.d.sent = new Date().toISOString(); wkSave(true); wkMarks(); toast('Datei „' + wkFileName(pf) + '“ gesichert'); },
+          function(err){ var c = err && err.code; if (c === 'declined') return; if (c === 'rate_limited') { toast('Einen Moment, dann noch einmal.'); return; } toast('Sichern ging hier nicht. Bitte „Abgabe kopieren“ nutzen.'); });
+        return;
+      }
+      try { var blob = new Blob([wkText(pf)], {type: 'text/plain;charset=utf-8'}), url = URL.createObjectURL(blob), lk = document.createElement('a'); lk.href = url; lk.download = wkFileName(pf); document.body.appendChild(lk); lk.click(); setTimeout(function(){ URL.revokeObjectURL(url); lk.remove(); }, 2000); W.d.sent = new Date().toISOString(); wkSave(true); wkMarks(); toast('Datei „' + wkFileName(pf) + '“ gesichert'); }
+      catch(err){ toast('Sichern ging hier nicht. Bitte „Abgabe kopieren“ nutzen.'); }
+      return;
+    }
+    if (a === 'share') {
+      var ps = wkPayload(), txt = wkText(ps), done = function(){ W.d.sent = new Date().toISOString(); wkSave(true); wkMarks(); };
+      try {
+        var file = typeof File === 'function' ? new File([txt], wkFileName(ps), {type: 'text/plain'}) : null;
+        var pr = (file && navigator.canShare && navigator.canShare({files: [file]})) ? navigator.share({files: [file], title: ps.t}) : navigator.share({title: ps.t, text: txt});
+        Promise.resolve(pr).then(done, function(err){ if (!err || err.name !== 'AbortError') toast('Teilen ging nicht. Bitte „Abgabe kopieren“ nutzen.'); });
+      } catch(err){ toast('Teilen ging nicht. Bitte „Abgabe kopieren“ nutzen.'); }
+      return;
+    }
+    if (a === 'here') { wkHere(); return; }
+    if (a === 'new') { W.confirmNew = true; wkRender(); return; }
+    if (a === 'new0') { W.confirmNew = false; wkRender(); return; }
+    if (a === 'new2') { W.d = wkBlank(); W.confirmNew = false; W.focus = -1; wkSave(true); wkRender(); $('#wkBody').scrollTop = 0; var tm = $('#wkTm'); if (tm) tm.focus(); return; }
+  });
+
+  /* Lehrkraft */
+  pane.addEventListener('click', function(e){
+    var q = e.target.closest('[data-wkqr]');
+    if (q) { W.qrVar = q.dataset.wkqr === 'cl' ? 'cl' : 'gh'; LS.set('wf_wkqr_v1', W.qrVar); wkRenderQr(); return; }
+    var b = e.target.closest('[data-wk]'); if (!b || b.disabled) return;
+    var a = b.dataset.wk;
+    if (a === 'open') { werkOpen(false); return; }
+    if (a === 'copyurl') { wkCopyText(wkUrl(), 'Adresse kopiert'); return; }
+    if (a === 'import') {
+      var v = $('#wkIn').value;
+      if (!String(v).trim()) { note('wkNote', 'Zuerst Abgaben einfügen. Sie enden mit einem Code wie #KFW1:…#', 'err'); return; }
+      if (wkImport(v, 'wkNote')) { if (wkDecode(v).sets.length) $('#wkIn').value = ''; }
+      else note('wkNote', 'Kein Werkstatt-Code gefunden. Eine Abgabe endet mit #KFW1:…#. Normale Listen gehören unter Sammlung bei „Liste einfügen“.', 'err');
+      return;
+    }
+    if (a === 'merge') {
+      var set = wkMerge(W.sel.slice(), $('#wkMergeT').value);
+      if (set) { $('#wkMergeT').value = ''; note('wkNote', '„' + set.titel + '“ ist jetzt aktiv, ' + set.fragen.length + ' Fragen aus ' + set.teile + ' Abgaben. Die Teamnamen stehen in der Erklärung nach der Lösung.', 'ok'); }
+      return;
+    }
+    if (a === 'load') {
+      var src = Lib.sets.filter(function(s){ return s.id === b.dataset.id; })[0]; if (!src) return;
+      wkLoadSet(src); showTab('fragen'); toast('„' + (CUR.titel || 'Set') + '“ geladen');
+    }
+  });
+  pane.addEventListener('change', function(e){
+    var t = e.target; if (!t.dataset || !t.dataset.wksel) return;
+    var id = t.dataset.wksel, k = W.sel.indexOf(id);
+    if (t.checked && k < 0) W.sel.push(id); else if (!t.checked && k >= 0) W.sel.splice(k, 1);
+    wkRenderList();
+  });
+  $('#wkFileBtn').addEventListener('click', function(){ $('#wkFile').click(); });
+  $('#wkFile').addEventListener('change', function(){ var fl = this.files; this.value = ''; wkReadFiles(fl, function(txt){ $('#wkIn').value = txt; if (!wkImport(txt, 'wkNote')) note('wkNote', 'In den Dateien steckt kein Werkstatt-Code.', 'err'); else if (wkDecode(txt).sets.length) $('#wkIn').value = ''; }); });
+  $('#wkIn').addEventListener('drop', function(e){
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault(); e.stopPropagation(); document.body.classList.remove('dropping');
+    wkReadFiles(e.dataTransfer.files, function(txt){ $('#wkIn').value = txt; if (!wkImport(txt, 'wkNote')) note('wkNote', 'In den Dateien steckt kein Werkstatt-Code.', 'err'); else if (wkDecode(txt).sets.length) $('#wkIn').value = ''; });
+  });
+  window.addEventListener('pagehide', function(){ if (W.d) wkSave(true); });
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden' && W.d) wkSave(true); });
+  wkRenderList();
+}
+
 /* Direktlink: kompetenz-fussball.html#set=<id> lädt eine fertige Sammlung samt ihren Empfehlungen (etwa für einen QR-Code) */
 function openFromHash(){
+  if (/^#werkstatt$/i.test(location.hash || '')) { werkOpen(true); return true; }
   var m = /(?:^#|[&#])set=([\w-]+)/.exec(location.hash || ''); if (!m) return false;
   var src = EXAMPLES.filter(function(s){ return s.id === m[1]; })[0];
   try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
@@ -7254,13 +8237,14 @@ function openFromHash(){
 /* ================= Start ================= */
 function start(data){
   data = data || {};
-  Voice.init(); bindStatic(); bindEvents();
+  Voice.init(); bindStatic(); bindEvents(); werkInit();
   showTab(UI.tab);
   renderLobby(); fitLogo();
   try { window.addEventListener('resize', fitAll); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll); } catch(e){}
   Lib.connect();
   if (data.st && data.st.v === 2 && data.st.cfg && data.st.teams) { G.st = data.st; G.hist = []; enterGame(); reopenPhase(); }
   else if (data.inGame === false && data.tab) showTab(data.tab);
+  if (data.werk && $('#game').hidden) werkOpen(true);
   if ($('#game').hidden) openFromHash();
   try { window.addEventListener('hashchange', function(){ if ($('#game').hidden) openFromHash(); }); } catch(e){}
   rcInit();
@@ -7273,11 +8257,11 @@ function boot(data){
   start(data);
 }
 var hot = window.claude && window.claude.hot;
-try { if (hot && hot.snapshot) hot.snapshot(function(){ return {st: !$('#game').hidden ? G.st : null, tab: UI.tab}; }); } catch(e){}
+try { if (hot && hot.snapshot) hot.snapshot(function(){ return {st: !$('#game').hidden ? G.st : null, tab: UI.tab, werk: !!(W && W.open)}; }); } catch(e){}
 if (hot && hot.ready) { try { hot.ready(boot); } catch(e){ boot({}); } setTimeout(function(){ if (!booted) boot({}); }, 1500); }
 else boot((hot && hot.data) || {});
 /* Prüfzugang für automatische Tests (ohne Wirkung im Spiel) */
-try { window.__wf = {get P(){ return P; }, get G(){ return G; }, get CUR(){ return CUR; }, set CUR(v){ CUR = v; }, EXAMPLES: EXAMPLES, onJudge: onJudge, onNext: onNext, onPick: onPick, showTab: showTab, saveCur: saveCur, savePrefs: savePrefs, renderCur: renderCur, renderHero: renderHero, renderRules: renderRules, syncSegs: syncSegs, Sound: Sound, Voice: Voice, newGame: newGame, cfgFromPrefs: cfgFromPrefs, kickoffGo: kickoffGo, closeOv: closeOv}; } catch(e){}
+try { window.__wf = {get P(){ return P; }, get G(){ return G; }, get CUR(){ return CUR; }, set CUR(v){ CUR = v; }, EXAMPLES: EXAMPLES, onJudge: onJudge, onNext: onNext, onPick: onPick, showTab: showTab, saveCur: saveCur, savePrefs: savePrefs, renderCur: renderCur, renderHero: renderHero, renderRules: renderRules, syncSegs: syncSegs, Sound: Sound, Voice: Voice, newGame: newGame, cfgFromPrefs: cfgFromPrefs, kickoffGo: kickoffGo, closeOv: closeOv, W: W, Lib: Lib, werkOpen: werkOpen, werkClose: werkClose, wkDecode: wkDecode, wkPayload: wkPayload, wkText: wkText, wkImport: wkImport, wkMerge: wkMerge, wkRender: wkRender, wkStep: wkStep}; } catch(e){}
 })();
 </script>
 
