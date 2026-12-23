@@ -126,6 +126,7 @@ button:disabled{opacity:.45;cursor:default}
 .pap label{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:18px}.pap input{width:24px;height:24px;accent-color:#8a2f1b}
 .pap a{color:#8a2f1b}
 #load{position:fixed;inset:0;background:#120c08;display:grid;place-items:center;z-index:9;transition:opacity .8s}
+.ohne3d{max-width:34rem;padding:20px;text-align:center;font-size:19px;line-height:1.45}.ohne3d p{margin:0 0 12px}
 @media(max-width:620px){#txt{font-size:16px}button{padding:8px 13px;font-size:16px}#rolle{font-size:15px}.pap{padding:20px 18px}.pap h1{font-size:30px}}
 @media(max-height:480px){.tipp{display:none}#txt{font-size:15px;padding:6px 14px}#sheet{top:58px;max-height:40vh}button{min-height:42px}}
 .mz{display:flex;align-items:center;justify-content:center;gap:18px}
@@ -930,8 +931,27 @@ function record(T, cb) {
 }
 
 /* ---------- Szene ---------- */
-const cv = $('c'),
+const cv = $('c');
+/* Ohne 3D-Grafik (WebGL aus oder gesperrt, etwa auf verwalteten Schulgeräten) gibt es keinen Raum: klare Auskunft statt endlosem Laden */
+function ohne3d() {
+  const l = $('load');
+  if (l) {
+    l.innerHTML = `<div class="ohne3d"><p><b>Dieser Browser zeigt keine 3D-Grafik an.</b></p><p>Der Dachboden braucht WebGL. Auf manchen Schulgeräten ist das abgeschaltet. Auf einem iPad oder in einem anderen Browser klappt es meistens.</p>${KT_KNOPF}</div>`;
+    const k = l.querySelector('[data-x=kt]');
+    if (k) k.onclick = () => parent.postMessage({ kt: 'raum-zu' }, '*');
+  }
+  if (IM_KT)
+    try {
+      parent.postMessage({ kt: 'raum-ohne3d' }, '*');
+    } catch (e) {}
+}
+let R;
+try {
   R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  ohne3d();
+  throw e;
+}
 R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.shadowMap.autoUpdate = false;

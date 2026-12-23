@@ -7161,6 +7161,7 @@ function raumClose() { clearTimeout(RAUM.tm); const w = $('raumwrap'); if (w) w.
 window.addEventListener('message', e => {
   const f = $('raumframe'); if (!f || e.source !== f.contentWindow || !e.data) return;
   if (e.data.kt === 'raum-da') raumDa();
+  if (e.data.kt === 'raum-ohne3d') { clearTimeout(RAUM.tm); const t = $('raumLadeTxt'); if (t) t.innerHTML = '<b>Dieser Browser zeigt keine 3D-Grafik an.</b><br>Der Dachboden braucht WebGL, auf manchen Schulgeräten ist das abgeschaltet. Auf einem iPad oder in einem anderen Browser klappt es meistens. Alle anderen Abenteuer laufen auch ohne.'; }
   if (e.data.kt === 'raum-zu') raumClose();
 });
 Object.assign(ACT, {

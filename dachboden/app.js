@@ -776,8 +776,27 @@ function record(T, cb) {
 }
 
 /* ---------- Szene ---------- */
-const cv = $('c'),
+const cv = $('c');
+/* Ohne 3D-Grafik (WebGL aus oder gesperrt, etwa auf verwalteten Schulgeräten) gibt es keinen Raum: klare Auskunft statt endlosem Laden */
+function ohne3d() {
+  const l = $('load');
+  if (l) {
+    l.innerHTML = `<div class="ohne3d"><p><b>Dieser Browser zeigt keine 3D-Grafik an.</b></p><p>Der Dachboden braucht WebGL. Auf manchen Schulgeräten ist das abgeschaltet. Auf einem iPad oder in einem anderen Browser klappt es meistens.</p>${KT_KNOPF}</div>`;
+    const k = l.querySelector('[data-x=kt]');
+    if (k) k.onclick = () => parent.postMessage({ kt: 'raum-zu' }, '*');
+  }
+  if (IM_KT)
+    try {
+      parent.postMessage({ kt: 'raum-ohne3d' }, '*');
+    } catch (e) {}
+}
+let R;
+try {
   R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  ohne3d();
+  throw e;
+}
 R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.shadowMap.autoUpdate = false;
