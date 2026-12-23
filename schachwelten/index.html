@@ -565,6 +565,8 @@ body.party #panel > * { pointer-events: none !important; }
   color: #f6eedf !important; font: 600 16px/1.2 "Lexend", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
 #partyMenu button:hover { background: rgba(255, 244, 224, .18) !important; }
 #partyMenu button.on { background: #e7b955 !important; color: #2a1a0c !important; border-color: #e7b955 !important; }
+#partyMenu button:first-child { grid-column: 1 / -1; }
+#partyMenu button.laedt { opacity: .75; }
 #partyMenu button:focus-visible { outline: 3px solid #f6eedf; outline-offset: 2px; }
 #partyBar .pb-prog { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 3px; border-radius: 2px; background: rgba(255, 244, 224, .12) !important; overflow: hidden; }
 #partyBar .pb-prog i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #e53935, #f58a1f, #f2c21a, #7cc043, #6a5acd, #e8479a) !important; }
@@ -13595,7 +13597,9 @@ var SND = (function () {
    1. Jeder Ton ist Grundton, Terz oder Quinte des Akkords, der gerade klingt. Ausnahmen gibt es nicht.
    2. Der Akkord bleibt so lange liegen, wie die nächsten Töne noch hineinpassen. Gewechselt wird nur auf Schlag 1 oder 3.
    3. Unter allen Möglichkeiten gewinnt die, deren Akkordfolge am ehesten wie eine Kadenz klingt
-      (Tonika, Subdominante, Dominante, Tonika, dazu Parallelen). Am Schluss steht immer Dominante und Tonika.
+      (Tonika, Subdominante, Dominante, Tonika, dazu Parallelen). Am Schluss steht die Tonika, meist über die Dominante.
+   Jazz: dieselben Regeln mit Septakkorden. Jeder Ton ist Grundton, Terz, Quinte oder Septime, und die Akkorde folgen
+   Quintfällen (II–V–I). Weil vier Töne im Akkord liegen, trägt er längere Strecken der Melodie.
    Gerechnet wird mit dynamischer Programmierung über die Takte, für vier Tonarten (C-Dur, a-Moll, F-Dur, d-Moll).
    ========================================================================== */
 var KADENZ = (function () {
@@ -13653,6 +13657,46 @@ var KADENZ = (function () {
     return { name: name, tonic: tonic, moll: moll, ch: ch, trans: trans };
   }
   var KEYS = [makeKey('C-Dur', 0, false), makeKey('F-Dur', 5, false), makeKey('a-Moll', 9, true), makeKey('d-Moll', 2, true)];
+
+  // ---- Jazz: Stufen mit Septakkorden. a: Akkordart (maj7, m7, 7, m7b5)
+  var ART = { maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], '7': [0, 4, 7, 10], m7b5: [0, 3, 6, 10] }, ART_NAME = { maj7: 'maj7', m7: 'm7', '7': '7', m7b5: 'm7♭5' };
+  var ROOT_JAZZ = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'H'];
+  var DUR7 = [
+    { k: 'I', r: 0, a: 'maj7', f: 'T', w: 0 }, { k: 'ii', r: 2, a: 'm7', f: 'S', w: 0 }, { k: 'iii', r: 4, a: 'm7', f: 't', w: 0.1 }, { k: 'IV', r: 5, a: 'maj7', f: 'S', w: 0.05 },
+    { k: 'V', r: 7, a: '7', f: 'D', w: 0 }, { k: 'vi', r: 9, a: 'm7', f: 't', w: 0 }, { k: 'VI7', r: 9, a: '7', f: 'd', w: 0.25 }, { k: 'II7', r: 2, a: '7', f: 'd', w: 0.3 },
+    { k: 'I7', r: 0, a: '7', f: 'd', w: 0.25 }, { k: 'III7', r: 4, a: '7', f: 'd', w: 0.35 }, { k: 'v', r: 7, a: 'm7', f: 's', w: 0.3 }, { k: 'VII7', r: 10, a: '7', f: 's', w: 0.3 }, { k: 'vii', r: 11, a: 'm7b5', f: 's', w: 0.4 }
+  ];
+  var MOLL7 = [
+    { k: 'i', r: 0, a: 'm7', f: 'T', w: 0 }, { k: 'ii', r: 2, a: 'm7b5', f: 'S', w: 0 }, { k: 'III', r: 3, a: 'maj7', f: 't', w: 0.05 }, { k: 'iv', r: 5, a: 'm7', f: 'S', w: 0 },
+    { k: 'V', r: 7, a: '7', f: 'D', w: 0 }, { k: 'v', r: 7, a: 'm7', f: 's', w: 0.35 }, { k: 'VI', r: 8, a: 'maj7', f: 't', w: 0.05 }, { k: 'VII', r: 10, a: '7', f: 'd', w: 0.05 },
+    { k: 'IV7', r: 5, a: '7', f: 's', w: 0.25 }, { k: 'I7', r: 0, a: '7', f: 'd', w: 0.35 }, { k: 'bII', r: 1, a: 'maj7', f: 'S', w: 0.35 }
+  ];
+  // Übergänge: Quintfall klingt am selbstverständlichsten, ein Dominantseptakkord will aufgelöst werden
+  function geht7(a, b, moll) {
+    var d = (b.r - a.r + 12) % 12, c;
+    if (a.a === '7') {
+      if (d === 5) return 0;
+      if (d === 11) return 0.2;
+      if (a.k === 'V' && d === (moll ? 1 : 2)) return 0.2;
+      if (a.k === 'VII7' && b.k === 'I') return 0.1;
+      if (a.k === 'II7' && b.k === 'ii') return 0.3;
+      if (d === 0 && b.a === 'm7') return 0.35;
+      return 1.1;
+    }
+    c = { 0: 0.3, 1: 0.55, 2: 0.25, 3: 0.4, 4: 0.4, 5: 0, 6: 0.7, 7: 0.45, 8: 0.3, 9: 0.2, 10: 0.45, 11: 0.35 }[d];
+    if (a.f === 'S' && b.f === 'D') c -= 0.1;
+    return c;
+  }
+  function makeKey7(name, tonic, moll) {
+    var T = moll ? MOLL7 : DUR7;
+    var ch = T.map(function (d) {
+      var r = (tonic + d.r) % 12, p = ART[d.a].map(function (x) { return (r + x) % 12; }), m = 0;
+      p.forEach(function (x) { m |= 1 << x; });
+      return { deg: d.k, fn: d.f, root: r, art: d.a, moll: d.a === 'm7' || d.a === 'm7b5', inMoll: moll, pcs: p, mask: m, name: ROOT_JAZZ[r] + ART_NAME[d.a], w: d.w };
+    });
+    return { name: name, tonic: tonic, moll: moll, sept: true, ch: ch, trans: T.map(function (a, i) { return T.map(function (b, j) { return i === j ? 0.3 : geht7(a, b, moll); }); }) };
+  }
+  var KEYS7 = [makeKey7('C-Dur', 0, false), makeKey7('F-Dur', 5, false), makeKey7('a-Moll', 9, true), makeKey7('d-Moll', 2, true)];
 
   // Platz im achttaktigen Bogen: vorn Tonika, am Ende der Hälften Dominante
   function bogen(fn, p) {
@@ -13734,6 +13778,7 @@ var KADENZ = (function () {
         if (C[y].deg !== 'V' && !(C[y].fn === 'S' && C[y].deg === 'IV' && !key.moll)) continue;
         if (C[x].fn === 'D' && x !== y) continue;
         if (C[x].fn === 'T' && x !== c) continue;
+        if (key.sept && (C[y].deg !== 'V' || C[x].deg !== 'ii')) continue;   // Jazz schließt mit II–V–I
         var z = e + (x === c ? 0.12 : TR[c][x] + C[x].w) + (x === y ? 0.2 : TR[x][y] + C[y].w) + (C[y].fn === 'S' ? 0.45 : 0) + (C[x].fn === 'S' ? -0.15 : 0);
         if (!end || z < end.z) end = { z: z, k: id(N, c, p), coda: [x, y] };
       }
@@ -13748,7 +13793,7 @@ var KADENZ = (function () {
   function plan(notes, o) {
     o = Object.assign({ beta: 1, k1: [0, 0.75, 0.2, 0, 0.05, 0.3, 0.6], k2: [0.55, 0.12, 0, 0.3], half: 0.25, drops: {}, strong: {}, moll: 0 }, o || {});
     var best = null;
-    KEYS.forEach(function (K) { var r = solve(notes, o, K); if (r && (!best || r.cost < best.cost)) best = r; });
+    (o.sept ? KEYS7 : KEYS).forEach(function (K) { var r = solve(notes, o, K); if (r && (!best || r.cost < best.cost)) best = r; });
     return best;
   }
 
@@ -13791,7 +13836,7 @@ var KADENZ = (function () {
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  return { plan: plan, lagen: lagen, voicing: voicing, hz: hz, SEMI: SEMI, KEYS: KEYS };
+  return { plan: plan, lagen: lagen, voicing: voicing, hz: hz, SEMI: SEMI, KEYS: KEYS, KEYS7: KEYS7 };
 })();
 
 /* ---- src/audio/beats.js ---- */
@@ -13904,9 +13949,10 @@ var BEATS = (function () {
     return b;
   }
   // g: { ctx, out } aus SND, tonika: Grundton der Partie (0 = c). Ein Mischpult je Party, nach dem Stopp wird es verworfen.
-  function open(g, tonika) {
+  // ohne: kein Schlagzeug berechnen (die Jazzband bringt ihres mit)
+  function open(g, tonika, ohne) {
     var c = g.ctx;
-    if (!c.__kit || c.__kit.tonika !== tonika) { c.__kit = makeKit(c, tonika); if (G && G.ctx === c) G.kit = c.__kit; }
+    if (!ohne && (!c.__kit || c.__kit.tonika !== tonika)) { c.__kit = makeKit(c, tonika); if (G && G.ctx === c) G.kit = c.__kit; }
     if (G && G.out === g.out) return G;
     G = { ctx: c, out: g.out, dips: {} };
     if (!c.__hall) c.__hall = hall(c, 1.5);
@@ -14146,6 +14192,303 @@ var BEATS = (function () {
   }
 
   return { open: open, close: close, get G() { return G; }, STIL: STIL, aufbau: aufbau, hit: hit, duck: duck, pad: pad, stab: stab, sub: sub, lead: lead, boom: boom, rausch: rausch, hz: hz };
+})();
+
+/* ---- src/audio/jazz.js ---- */
+/* ==========================================================================
+   Schachwelten – Jazzband zur Party. Echte Einzeltöne aus zwei freien Klangbibliotheken (VSCO 2 Community Edition und
+   Versilian Community Sample Library, beide CC0), zusammengefasst in klang/jazz.mp3. Die Datei lädt erst, wenn jemand Jazz wählt.
+   Was die Band spielt, entsteht aus der Partie: Der Bass läuft in Vierteln von Grundton zu Grundton, das Klavier legt
+   Akkorde ohne Grundton dazu, das Schlagzeug swingt, Saxofon und Trompete teilen sich die Melodie. Vor den Höhepunkten
+   hat das Schlagzeug zwei Takte für sich, danach setzen die Bläser ein.
+   Lädt die Datei nicht, spielt der Synthesizer (src/audio/beats.js) eine schlichte Fassung.
+   ========================================================================== */
+var JAZZ = (function () {
+  'use strict';
+  // Aufnahmen: [Beginn, Länge in Sekunden, Tonhöhe als MIDI-Zahl]
+  var SRC = 'klang/jazz.mp3', MARKE = 0.2, T = {
+    bass: [[0.45, 1.5, 28], [2.02, 1.5, 31], [3.59, 1.5, 34], [5.16, 1.5, 36], [6.73, 1.5, 38], [8.3, 1.5, 40], [9.87, 1.5, 42], [11.44, 1.5, 45], [13.01, 1.5, 49]],
+    klavier: [[14.58, 1.9, 48.0], [16.55, 1.9, 52.01], [18.52, 1.9, 55.99], [20.49, 1.9, 60.03], [22.46, 1.9, 64.01], [24.43, 1.9, 68.0], [26.4, 1.9, 70.01], [28.37, 1.1, 74], [29.54, 1.1, 78], [30.71, 1.1, 82], [31.88, 1.1, 86]],
+    sax: [[33.05, 1.35, 56.0], [34.47, 1.35, 58.0], [35.89, 1.35, 60.0], [37.31, 1.35, 62.0], [38.73, 1.35, 64.0], [40.15, 1.35, 66.0], [41.57, 1.35, 68.0], [42.99, 1.35, 70.0], [44.41, 1.35, 72.0], [45.83, 1.35, 74.0], [47.25, 1.35, 76.0], [48.67, 1.35, 78.01]],
+    saxv: [[50.09, 2.8, 57.91], [52.96, 2.8, 62.08], [55.83, 2.8, 65.89], [58.6999, 2.8, 69.94], [61.5699, 2.8, 74.08], [64.4399, 2.8, 75.96]],
+    trompete: [[67.3099, 2.4, 59.97], [69.7799, 2.4, 63.07], [72.2499, 2.4, 65.07], [74.7199, 2.4, 66.97], [77.1899, 2.4, 69.98], [79.6599, 2.4, 73.94], [82.1299, 2.4, 77.0], [84.5999, 2.4, 81.01]],
+    harmon: [[87.0699, 2.4, 59.97], [89.5399, 2.4, 62.98], [92.0099, 2.4, 68.0], [94.4799, 2.4, 70.01], [96.9499, 2.4, 73.96], [99.4199, 2.4, 77.01], [101.8899, 2.4, 81.02]],
+    trps: [[104.3599, 0.62, 60.04], [105.0499, 0.62, 65.0], [105.7399, 0.62, 69.99], [106.4299, 0.62, 74.07], [107.1199, 0.62, 77.08]],
+    pos: [[107.8099, 0.75, 45.99], [108.6299, 0.75, 52.99], [109.4499, 0.75, 58.02], [110.2699, 0.75, 62.0], [111.0899, 0.75, 64.99]],
+    horn: [[111.9099, 2.4, 45.99], [114.3799, 2.4, 49.91], [116.8499, 2.4, 52.93], [119.3199, 2.4, 57.0], [121.7899, 2.4, 59.97]],
+    vibra: [[124.2599, 2.2, 64.0], [126.5299, 2.2, 67.0], [128.7999, 2.2, 71.0], [131.0699, 2.2, 74.0], [133.3399, 2.2, 77.0], [135.6099, 2.2, 81.0]],
+    fall: [[137.8799, 0.692, 53], [138.6419, 0.621, 58]],
+    ride: [[139.3326, 1.7]],
+    ride2: [[141.1026, 1.5]],
+    ride3: [[142.6726, 1.1]],
+    crash: [[143.8426, 2.6]],
+    fuss: [[146.5126, 0.26]],
+    fuss2: [[146.8426, 0.26]],
+    snare: [[147.1726, 0.42]],
+    snare1: [[147.6626, 0.36]],
+    snare2: [[148.0926, 0.36]],
+    rand: [[148.5226, 0.5]],
+    stock: [[149.0926, 0.24]],
+    wirbel: [[149.4026, 1.9]],
+    tomh: [[151.3726, 0.75]],
+    tomt: [[152.1926, 0.85]],
+    bd: [[153.1126, 0.42]],
+    bd2: [[153.6026, 0.5]]
+  };
+  var datei = null, buf = null, versatz = 0, B = null, K = null, S8 = 2 / 3;
+
+  // ------------------------------------------------------------------ Klangdatei
+  function laden() {
+    if (!datei) datei = (location.protocol === 'file:' ? skript() : fetch(SRC).then(function (r) { if (!r.ok) throw new Error('Klangdatei ' + r.status); return r.arrayBuffer(); })).catch(function (e) { datei = null; throw e; });
+    return datei;
+  }
+  // Kopie auf der Festplatte: Dort darf eine Seite keine Dateien lesen, ein Skript mit denselben Daten (klang/jazz.js) aber schon.
+  function skript() {
+    return new Promise(function (ja, nein) {
+      var e = document.createElement('script');
+      e.src = SRC.replace('.mp3', '.js');
+      e.onload = function () { var s = atob(window.JAZZ_DATEN || ''), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); window.JAZZ_DATEN = null; ja(u.buffer); };
+      e.onerror = function () { nein(new Error('Klangdatei fehlt')); };
+      document.head.appendChild(e);
+    });
+  }
+  function bereit(ctx) {
+    if (buf) return Promise.resolve(true);
+    return laden().then(function (ab) { return new Promise(function (ja, nein) { var p = ctx.decodeAudioData(ab.slice(0), ja, nein); if (p && p.catch) p.catch(function () { /* nein() hat es schon gemeldet */ }); }); }).then(function (b) {
+      // Jeder Browser packt MP3 mit etwas anderem Vorlauf aus. Eine Marke am Anfang zeigt, um wie viel verschoben ist.
+      var d = b.getChannelData(0), n = Math.floor(b.sampleRate * 0.4), p = 0;
+      for (var i = 1; i < n; i++) if (Math.abs(d[i]) > Math.abs(d[p])) p = i;
+      versatz = p / b.sampleRate - (MARKE + 15 / 44100);
+      if (Math.abs(versatz) > 0.12) versatz = 0;
+      buf = b;
+      return true;
+    });
+  }
+
+  // ------------------------------------------------------------------ Spielen
+  function gain(v) { var g = B.ctx.createGain(); g.gain.value = v; return g; }
+  // Platz auf der Bühne: Lautstärke, links oder rechts, Anteil Raum
+  function platz(v, pan, raum) {
+    var g = gain(v * 1.32), z = g;
+    if (B.ctx.createStereoPanner && pan) { z = B.ctx.createStereoPanner(); z.pan.value = pan; g.connect(z); }
+    z.connect(B.sum); if (raum) { var r = gain(raum); g.connect(r); r.connect(B.vin); }
+    return g;
+  }
+  function open(graph, tonika) {
+    var neu = BEATS.open(graph, tonika, !!buf);
+    if (B === neu && K) return;
+    B = neu;
+    K = { bass: platz(0.78, 0, 0.04), klavier: platz(1.05, -0.34, 0.14), sax: platz(1.75, 0.06, 0.16), trompete: platz(1.5, -0.1, 0.18), vibra: platz(0.5, 0.32, 0.2), horn: platz(0.9, -0.22, 0.24),
+      blech: platz(0.56, 0.26, 0.22), becken: platz(0.95, 0.36, 0.06), trommel: platz(1.05, 0, 0.12), fuss: platz(1.15, -0.26, 0.05) };
+  }
+  // ein Ton: die nächstgelegene Aufnahme, passend gestimmt. rel: Ausklang in Sekunden, von: Anfang der Tonhöhe (Reinrutschen), weg: Platz im Mischpult
+  function ton(k, m, t, dur, v, o) {
+    o = o || {};
+    var L = T[k], b = L[0], i;
+    for (i = 1; i < L.length; i++) if (Math.abs(L[i][2] - m) < Math.abs(b[2] - m)) b = L[i];
+    var r = Math.pow(2, (m - b[2]) / 12), rel = o.rel || 0.07, end = Math.max(0.03, Math.min(dur, b[1] / r - rel)), s = B.ctx.createBufferSource(), g = B.ctx.createGain();
+    s.buffer = buf; s.playbackRate.setValueAtTime(o.von ? r * o.von : r, t);
+    if (o.von) s.playbackRate.linearRampToValueAtTime(r, t + 0.09);                          // von unten hineinziehen
+    g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + end); g.gain.linearRampToValueAtTime(0.0001, t + end + rel);
+    s.connect(g); g.connect(K[o.weg || k]);
+    s.start(t, Math.max(0, b[0] + versatz), (end + rel) * r + 0.02);
+  }
+  // ein Schlag: dur kürzt ihn, auf lässt ihn anschwellen
+  function schlag(k, t, v, o) {
+    o = o || {};
+    var b = T[k][0], r = o.rate || 1, len = Math.min(o.dur || 9, b[1] / r), s = B.ctx.createBufferSource(), g = B.ctx.createGain();
+    s.buffer = buf; s.playbackRate.value = r; g.gain.setValueAtTime(v, t);
+    if (o.dur) { g.gain.setValueAtTime(v, t + len * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + len); }
+    if (o.auf) { g.gain.setValueAtTime(v * 0.15, t); g.gain.linearRampToValueAtTime(v, t + len * 0.95); }
+    s.connect(g); g.connect(K[o.weg || 'trommel']); s.start(t, Math.max(0, b[0] + versatz), len * r);
+  }
+
+  // ------------------------------------------------------------------ Klavier: Akkorde ohne Grundton, denn den spielt der Bass
+  // M: Melodietöne im selben Akkord. Kein Akkordton liegt einen Halbton unter der Melodie, das würde reiben.
+  var FARBE = { maj7: [4, 7, 11, 2], m7: [3, 7, 10, 2], '7': [4, 9, 10, 2], '7b9': [4, 7, 10, 1], m7b5: [3, 6, 10, 0], '6': [4, 7, 9, 2], m6: [3, 7, 9, 2] };
+  function voicing(ch, M, prev, art) {
+    var a = art || ch.art, name = ch.name, r = ch.root, pc;
+    function reibt(x) { return M.some(function (m) { return (m - x + 12) % 12 === 1; }); }
+    // Grundton in der Melodie: Sexte statt großer Septime
+    if (a === 'maj7' && M.indexOf(r) >= 0) { a = '6'; if (M.indexOf((r + 11) % 12) < 0) name = name.replace('maj7', '6'); }
+    if (art) name = name.replace('maj7', '6').replace(/m7$/, 'm6');
+    // Dominanten, die nach Moll führen, bekommen die kleine None
+    if (a === '7' && (ch.deg === 'VI7' || ch.deg === 'III7' || (ch.inMoll && (ch.deg === 'V' || ch.deg === 'I7')))) a = '7b9';
+    pc = FARBE[a].map(function (x) { return (r + x) % 12; });
+    if ((a === 'm7' && (ch.deg === 'iii' || ch.deg === 'v')) || (a === '7b9' && M.indexOf(r) >= 0)) pc.pop();   // die None läge außerhalb der Tonart oder riebe sich am Grundton
+    if (a === '7' && reibt(pc[1])) pc[1] = (r + 7) % 12;
+    pc = pc.filter(function (x, i) { return i === 0 || !reibt(x); });
+    var best = null, bs = 1e9;
+    for (var b = 50; b <= 61; b++) {
+      if (pc.indexOf(b % 12) < 0) continue;
+      var v = [b], m = b;
+      while (v.length < pc.length) { m++; if (pc.indexOf(m % 12) >= 0) v.push(m); }
+      if (v[v.length - 1] > 71) continue;
+      var c = Math.abs((v[0] + v[v.length - 1]) / 2 - 60.5) * 0.4;
+      if (v[1] - v[0] === 1) c += 2;                                                         // kein Halbton ganz unten
+      c += Math.max(0, v[v.length - 1] - 66) * 0.7;                                          // oben Platz für die Melodie
+      if (prev) c += Math.abs(v[0] - prev[0]) + Math.abs(v[v.length - 1] - prev[prev.length - 1]);
+      if (c < bs) { bs = c; best = v; }
+    }
+    return { v: best, name: name };
+  }
+
+  // ------------------------------------------------------------------ Walking Bass
+  var LEITER = { maj7: [0, 2, 4, 5, 7, 9, 11], m7: [0, 2, 3, 5, 7, 9, 10], '7': [0, 2, 4, 5, 7, 9, 10], m7b5: [0, 3, 5, 6, 8, 10] };
+  function zahl(i, k) { var v = Math.sin(i * 127.1 + k * 311.7 + 7.7) * 43758.5453; return v - Math.floor(v); }
+  function nahe(pc, m, lo, hi) { var b = null; for (var x = lo; x <= hi; x++) if (x % 12 === pc && (b === null || Math.abs(x - m) < Math.abs(b - m))) b = x; return b; }
+  // Der Reihe nach für jeden Akkord: Grundton auf die Eins, Akkordtöne dazwischen, auf dem letzten Viertel ein Leitton zum nächsten Grundton
+  function lauf(s) {
+    var Z = [], out = [], pos = 38, i, k;
+    s.bars.forEach(function (T) { T.cells.forEach(function (c) { Z.push({ bar: T, c: c }); }); });
+    Z.forEach(function (z, i) { z.g = nahe(z.c.ch.root, i ? Z[i - 1].g : pos, 28, 43); });
+    for (i = 0; i < Z.length; i++) {
+      var z = Z[i], a = z.c.ch, R = z.g, N = i + 1 < Z.length ? Z[i + 1].g : nahe(s.schluss.ch.root, R, 28, 43), d = z.c.d, L = LEITER[a.art] || LEITER['7'], ak = a.pcs, seq = null, best = 1e9;
+      if (i && Z[i - 1].c.ch === a && Z[i - 1].bar !== z.bar && zahl(i, 3) < 0.6) R = nahe(ak[2], R, 28, 45);     // gleicher Akkord noch einmal: auf der Quinte beginnen
+      if (z.bar.kind === 'build') { out.push({ b: z.bar.b0 + z.c.b, m: z.g, d: 0.5, v: 1 }); continue; }
+      if (i + 1 === Z.length || z.bar.kind === 'tag') { out.push({ b: z.bar.b0 + z.c.b, m: z.g, d: 0.6, v: 1 }); continue; }
+      if (z.bar.zwei && d === 4) {                                                             // ruhiger Beginn: zwei Halbe je Takt
+        var q = nahe(ak[2], R + (N > R ? 4 : -4), 28, 47);
+        out.push({ b: z.bar.b0, m: R, d: 1.85, v: 0.95 }); out.push({ b: z.bar.b0 + 2, m: q, d: zahl(i, 5) < 0.5 ? 1.5 : 1.85, v: 0.85 });
+        if (zahl(i, 5) < 0.5) out.push({ b: z.bar.b0 + 3 + S8, m: N + (N > q ? -1 : 1), d: 0.3, v: 0.7 });
+        continue;
+      }
+      var nah = [N - 1, N + 1, N - 2, N + 2, N - 5, N + 7].filter(function (x) { return x >= 28 && x <= 48; }), T1 = [];
+      for (k = R - 9; k <= R + 12; k++) if (k >= 28 && k <= 50 && k !== R && L.indexOf(((k - a.root) % 12 + 12) % 12) >= 0) T1.push(k);
+      var w = function (x) { x = Math.abs(x); return x === 0 ? 1.6 : x <= 2 ? 0 : x <= 5 ? 0.3 : x === 7 ? 0.5 : x === 12 ? 0.7 : x < 12 ? 1.1 : 3; };
+      var ak1 = function (x) { return ak.indexOf(x % 12) >= 0 ? 0 : 0.25; };
+      nah.forEach(function (c, ci) {
+        var ca = ci < 2 ? 0 : ci < 4 ? (L.indexOf(((c - a.root) % 12 + 12) % 12) >= 0 ? 0.1 : 0.6) : 0.35;
+        if (d === 2) { var x = w(c - R) + w(N - c) + ca + zahl(i, ci) * 0.3; if (x < best) { best = x; seq = [R, c]; } return; }
+        T1.forEach(function (p, pi) {
+          T1.forEach(function (q, qi) {
+            var u = w(p - R) + w(q - p) + w(c - q) + w(N - c) + ca + ak1(p) * 0.6 + ak1(q) * 1.4 + (zahl(i, pi * 7 + qi) * 0.35);
+            // Bögen klingen besser als Hin und Her
+            if ((p - R) * (q - p) < 0) u += 0.25; if ((q - p) * (c - q) < 0) u += 0.15;
+            if (u < best) { best = u; seq = [R, p, q, c]; }
+          });
+        });
+      });
+      seq.forEach(function (m, x) {
+        out.push({ b: z.bar.b0 + z.c.b + x, m: m, d: 0.94, v: x % 2 ? 0.88 : 0.96 });
+        if (x && zahl(i * 5 + x, 9) < 0.13) out.push({ b: z.bar.b0 + z.c.b + x - 1 + S8, m: m, d: 0.2, v: 0.42 });          // kleiner Vorschlag
+      });
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ Die Band
+  // Muster: [Schlag, Länge in Schlägen]
+  var KLAVIER = [[[0, 1.2], [1 + S8, 0.35]], [[S8, 0.35], [2 + S8, 1.1]], [[1 + S8, 1.2], [3 + S8, 0.3]], [[0, 0.35], [1 + S8, 0.35], [2 + S8, 0.7]], [[1, 0.35], [2 + S8, 1.1]], [[0, 2.4], [2 + S8, 0.9]], [[S8, 0.4], [1 + S8, 1.5]]];
+  var KLAVIER2 = [[[0, 0.4], [1 + S8, 1.4]], [[0, 1.3], [2, 1.2]], [[S8, 0.4], [2, 1.3]]];
+  var SOLO = [
+    [[1, 'snare', 0.75], [1 + 1 / 3, 'snare1', 0.45], [1 + S8, 'tomh', 0.8], [2, 'bd2', 0.7], [2 + 1 / 3, 'snare1', 0.45], [2 + S8, 'snare', 0.8], [3, 'tomt', 0.8], [3 + 1 / 3, 'snare1', 0.45], [3 + S8, 'bd2', 0.75]],
+    [[S8, 'snare', 0.75], [1, 'tomh', 0.75], [1 + 1 / 3, 'tomh', 0.6], [1 + S8, 'tomt', 0.85], [2, 'snare', 0.85], [2 + 1 / 3, 'snare1', 0.6], [2 + S8, 'rand', 0.7]],
+    [[1, 'tomh', 0.75], [1 + 1 / 3, 'tomh', 0.55], [1 + S8, 'tomh', 0.7], [2, 'tomt', 0.8], [2 + 1 / 3, 'tomt', 0.55], [2 + S8, 'tomt', 0.8], [3, 'bd2', 0.8], [3 + 1 / 3, 'snare1', 0.5], [3 + S8, 'snare', 0.8]],
+    [[S8, 'rand', 0.7], [1, 'snare1', 0.5], [1 + S8, 'bd2', 0.75], [2, 'snare', 0.8], [2 + 1 / 3, 'tomh', 0.7], [2 + S8, 'tomt', 0.85]]
+  ];
+  // sek(b0, b1): Sekunden zwischen zwei Schlägen, at(Schlag, Funktion, gehört zur Melodie)
+  function band(s, at, sek, voice, formel) {
+    var bars = s.bars, bass = lauf(s);
+    // Bläsersatz: zwei Posaunen, bei den großen Akzenten (voll) darüber zwei Trompeten
+    function bl(c, t, d, v, voll) {
+      var u = c.v;
+      ton('pos', u[0] > 56 ? u[0] - 12 : u[0], t, d, v, { weg: 'blech', rel: 0.09 }); ton('pos', u[1] > 61 ? u[1] - 12 : u[1], t + 0.004, d, v, { weg: 'blech', rel: 0.09 });
+      if (voll) u.slice(-2).forEach(function (m, i) { ton(d > 0.5 ? 'trompete' : 'trps', m < 62 ? m + 12 : m, t + 0.006 * i, d, v * 0.95, { weg: 'blech', rel: 0.09 }); });
+    }
+    // Klavier: ein paar Tausendstel nach dem Schlag, jedes Mal etwas anders, wie bei einer Hand
+    function kl(c, t, d, v) { t += 0.003 + 0.009 * zahl(Math.round(t * 50), 7); c.v.forEach(function (m, i) { ton('klavier', m, t + i * 0.004, d, v * (i === c.v.length - 1 ? 1.1 : 0.9), { rel: 0.12 }); }); }
+    // Einzählen, dazu ein Auftakt
+    [0, 1, 2, 3].forEach(function (b) { at(b, function (t) { schlag('stock', t, b % 2 ? 0.85 : 0.6); }); });
+    at(3, function (t) { schlag('snare1', t, 0.5); }); at(3 + S8, function (t) { schlag('tomh', t, 0.55); schlag('bd', t, 0.6); });
+    bass.forEach(function (n) { at(n.b, function (t) { ton('bass', n.m, t, sek(n.b, n.b + n.d), n.v, { rel: 0.06 }); }); });
+    bars.forEach(function (B, j) {
+      function rel(x, fn) { at(B.b0 + x, fn); }
+      function zelle(x) { if (x > 3.5 && bars[j + 1] && bars[j + 1].kind !== 'build') return bars[j + 1].cells[0]; var i = 0; while (i < B.cells.length - 1 && x >= B.cells[i + 1].b - 0.4) i++; return B.cells[i]; }
+      if (B.kind === 'build') {
+        // Schlagzeugsolo: Die Band schlägt den Akkord an und lässt dem Schlagzeug den Rest
+        rel(0, function (t, sp) { var c = B.cells[0]; bl(c, t, sp * 0.32, 0.8, true); kl(c, t, sp * 0.35, 0.75); schlag('bd2', t, 0.8); schlag('crash', t, B.half ? 0.35 : 0.5, { weg: 'becken', dur: 0.5 }); });
+        SOLO[(B.half ? 1 : 0) + 2 * (B.teil % 2)].forEach(function (h) { rel(h[0], function (t) { schlag(h[1], t, h[2] * (B.half ? 1 : 0.9)); }); });
+        if (B.half) { rel(3, function (t) { schlag('wirbel', t, 0.8, { dur: sek(B.b0 + 3, B.b0 + 3 + S8), auf: true }); }); rel(3 + S8, function (t) { schlag('bd2', t, 0.8); schlag('snare', t, 0.7); }); }
+        [1, 3].forEach(function (x) { rel(x, function (t) { schlag('fuss', t, 0.5, { weg: 'fuss' }); }); });
+        return;
+      }
+      if (B.kind === 'tag') {
+        // Schluss mit drei leisen Klaviertupfern
+        var tp = B.cells[0].ch.root, dur = B.cells[0].ch.moll ? [3, 7, 12] : [4, 7, 12], g = 60 + tp; if (g > 67) g -= 12;
+        rel(0, function (t, sp) { bl(B.cells[0], t, sp * 0.4, 0.55); kl(B.cells[0], t, sp * 0.4, 0.6); schlag('bd', t, 0.6); schlag('ride', t, 0.5, { weg: 'becken' }); });
+        [[1, 0], [2, 1], [3, 2]].forEach(function (x) { rel(x[0], function (t, sp) { [0, 1, 2].forEach(function (i) { ton('klavier', g + dur[(i + x[1]) % 3] + (i + x[1] > 2 ? 12 : 0), t, sp * 0.22, 0.62, { rel: 0.09 }); }); }); });
+        return;
+      }
+      var still = B.kind === 'pause', h = zahl(j, 1), shout = B.teil > 0 && !still && B.i < 8;
+      // Schlagzeug: Ride im Swing, Hi-Hat auf zwei und vier, Bassdrum ganz leise auf allen Vierteln
+      if (!still) {
+        [[0, 'ride', 0.62], [1, 'ride2', 0.95], [1 + S8, 'ride3', 0.6], [2, 'ride', 0.66], [3, 'ride2', 1], [3 + S8, 'ride3', 0.62]].forEach(function (r, i) {
+          if (i === 2 && h < 0.16) return;
+          rel(r[0], function (t) { schlag(r[1], t, r[2] * (0.92 + 0.16 * zahl(j, i + 20)), { weg: 'becken' }); });
+        });
+        if (h > 0.84) rel(2 + S8, function (t) { schlag('ride3', t, 0.5, { weg: 'becken' }); });
+        [0, 1, 2, 3].forEach(function (x) { rel(x, function (t) { schlag('bd', t, 0.17); }); });
+        // kleine Antworten auf der Snare
+        [S8, 1 + S8, 2 + S8, 3 + S8].forEach(function (x, i) { var q = zahl(j, 40 + i); if (q < (B.zwei ? 0.18 : 0.36)) rel(x, function (t) { schlag(q < 0.07 ? 'snare2' : 'snare1', t, 0.2 + q); }); });
+        if (shout && B.i % 2 === 1) rel(3 + S8, function (t) { schlag('snare', t, 0.42); schlag('bd', t, 0.5); });
+      } else [0, 2].forEach(function (x) { rel(x, function (t) { schlag('ride3', t, 0.5, { weg: 'becken' }); }); });
+      [1, 3].forEach(function (x) { rel(x, function (t) { schlag(x === 1 ? 'fuss' : 'fuss2', t, 0.8, { weg: 'fuss' }); }); });
+      if (B.first && B.kind === 'drop') rel(0, function (t) { schlag('crash', t, 0.75, { weg: 'becken' }); schlag('bd2', t, 0.8); });
+      if (B.last && B.kind !== 'drop') [[2 + S8, 'snare1', 0.6], [3, 'snare', 0.6], [3 + 1 / 3, 'tomh', 0.6], [3 + S8, 'tomt', 0.7]].forEach(function (f) { rel(f[0], function (t) { schlag(f[1], t, f[2]); }); });
+      // Klavier
+      var M = B.cells.length > 1 ? KLAVIER2[Math.floor(zahl(j, 2) * 3)] : KLAVIER[Math.floor(zahl(j, 2) * KLAVIER.length)];
+      if (still) M = [[0, 1.6], [2 + S8, 1]];
+      M.forEach(function (x) { var c = zelle(x[0]); rel(x[0], function (t) { kl(c, t, sek(B.b0 + x[0], B.b0 + x[0] + x[1]), shout ? 0.62 : 0.72); }); });
+      // Bläser: zum Höhepunkt ein voller Akkord, danach kurze Einwürfe
+      if (B.kind === 'drop') { rel(0, function (t, sp) { bl(B.cells[0], t, sp * 1.5, 0.95, true); ton('fall', B.cells[0].v[0], t + sp * 1.5, 0.7, 0.7, { weg: 'blech' }); }); }
+      else if (shout) (B.i % 2 ? [[1 + S8, 0.3], [3, 0.3]] : [[S8, 0.28], [2 + S8, 0.5]]).forEach(function (x) { var c = zelle(x[0]); rel(x[0], function (t, sp) { bl(c, t, sp * x[1], 0.55); }); });
+    });
+    // Melodie: erst das Tenorsaxofon, nach dem ersten Schlagzeugsolo die Trompete, danach beide
+    s.plies.forEach(function (p) {
+      at(p.land, function (t) {
+        var d = sek(p.land, p.land + p.hold), w = p.bar.teil % 3, cap = p.victim != null, v = p.drop ? 1.12 : cap ? 1.06 : (p.land % 1 ? 1 : 0.94), m = p.midi, lang = d > 0.8;
+        t += 0.012;                                                                           // einen Hauch hinter dem Schlag
+        if (w !== 1) ton(lang ? 'saxv' : 'sax', m, t, d * 0.97, v, { weg: 'sax', von: cap && lang ? 0.955 : 0 });
+        if (w !== 0) ton(p.bar.kind === 'pause' ? 'harmon' : 'trompete', m, t, d * 0.97, v * (w === 2 ? 0.7 : 1), { weg: 'trompete', von: cap && lang ? 0.965 : 0 });
+        if (cap && !p.drop) { schlag('snare', t, 0.3); schlag('bd', t, 0.45); }                     // geschlagen: Der Schlagzeuger spielt den Ton mit
+        if (voice === 'horn') ton('horn', m - 12, t, Math.max(0.3, d * 0.95), 0.8); else ton('vibra', m < 65 ? m + 12 : m, t, Math.max(0.5, d * 1.2), 0.75, { rel: 0.3 });
+      }, true);
+    });
+    formel.forEach(function (n) {
+      at(n.b, function (t) {
+        var d = n.ende ? 2.6 : sek(n.b, n.b + n.d);
+        ton(d > 0.8 ? 'saxv' : 'sax', n.m, t + 0.01, d * 0.96, n.ende ? 0.9 : 0.95, { weg: 'sax', rel: n.ende ? 0.4 : 0.07 });
+        if (n.ende) ton('trompete', nahe((n.m + 7) % 12, n.m + 4, 60, 81), t + 0.01, 2.3, 0.45, { rel: 0.4 });
+        ton('vibra', n.m < 65 ? n.m + 12 : n.m, t, Math.max(0.5, d), 0.7, { rel: 0.4 });
+      }, true);
+    });
+    at(s.fin, function (t) {
+      var c = s.schluss;
+      kl(c, t, 1.75, 0.95); bl(c, t, 0.55, 0.7); ton('bass', nahe(c.ch.root, 34, 28, 39), t, 1.4, 1, { rel: 0.1 });
+      schlag('bd2', t, 0.8); schlag('crash', t, 0.6, { weg: 'becken' }); schlag('ride', t + 0.02, 0.8, { weg: 'becken' });
+    });
+  }
+
+  // ------------------------------------------------------------------ Schlichte Fassung ohne Klangdatei
+  function notband(s, at, sek, voice, formel) {
+    var X = BEATS;
+    lauf(s).forEach(function (n) { at(n.b, function (t) { X.sub(X.hz(n.m), t, Math.min(0.5, sek(n.b, n.b + n.d)) * 0.8, 0.5 * n.v); }); });
+    [0, 1, 2, 3].forEach(function (b) { at(b, function (t) { X.hit('pe', t, 0.4); }); });
+    s.bars.forEach(function (B, j) {
+      function rel(x, fn) { at(B.b0 + x, fn); }
+      if (B.kind === 'build') { for (var k = 0; k < 12; k++) (function (k) { rel(k / 3, function (t) { X.hit(k % 3 ? 'sJ' : 'co', t, 0.25 + 0.03 * k + (B.half ? 0.15 : 0), { dur: 0.12 }); }); })(k); }
+      else [[0, 0.3], [1, 0.45], [1 + S8, 0.25], [2, 0.3], [3, 0.45], [3 + S8, 0.25]].forEach(function (r) { rel(r[0], function (t) { X.hit('ri', t, r[1]); }); });
+      [1, 3].forEach(function (x) { rel(x, function (t) { X.hit('hc', t, 0.4); }); });
+      B.cells.forEach(function (c) { rel(c.b, function (t, sp) { X.stab(c.v.map(X.hz), t, sp * 0.5, 0.05, { cut: 1500, cut1: 600 }); }); if (c.d > 2) rel(c.b + 1 + S8, function (t, sp) { X.stab(c.v.map(X.hz), t, sp * 0.3, 0.05, { cut: 1500, cut1: 600 }); }); });
+    });
+    s.plies.forEach(function (p) { at(p.land, function (t) { var d = sek(p.land, p.land + p.hold); X.lead(X.hz(p.midi), t, d * 0.9, 0.36, { delay: 0.05 }); SND.party.tone(X.hz(p.midi), t, { voice: voice, top: true, peak: 0.16, dur: Math.max(0.4, d) }); }, true); });
+    formel.forEach(function (n) { at(n.b, function (t) { X.lead(X.hz(n.m), t, n.ende ? 2 : 0.6, 0.34, { delay: 0.05 }); }, true); });
+    at(s.fin, function (t) { X.pad(s.schluss.v.map(X.hz), t, 2.2, 0.1, { cut: 2200 }); X.hit('cr', t, 0.35); });
+  }
+
+  return { laden: laden, bereit: bereit, open: open, voicing: voicing, lauf: lauf, nahe: nahe,
+    band: function (s, at, sek, voice, formel) { (buf ? band : notband)(s, at, sek, voice, formel); }, get da() { return !!buf; }, get K() { return K; } };
 })();
 
 /* ---- src/audio/speech.js ---- */
@@ -17339,6 +17682,8 @@ var APP = (function () {
    Beats: Club-Mix (wechselt zwischen den folgenden), Drum ’n’ Bass, Jungle, Techno, Dubstep (src/audio/beats.js) und Disco.
    Außer bei Disco bekommen die Höhepunkte der Partie einen Aufbau (zwei Takte Wirbel, steigendes Rauschen, alle ducken sich)
    und landen als Drop auf einem Taktanfang.
+   Jazz (src/audio/jazz.js) nimmt Septakkorde statt Dreiklänge und II–V–I als Kadenz, die Züge landen im Swing, der Aufbau ist
+   ein Schlagzeugsolo.
    ========================================================================== */
 var DISCO = (function () {
   'use strict';
@@ -17352,9 +17697,10 @@ var DISCO = (function () {
     jungle: { name: 'Jungle', kurz: 'Jungle', ruf: 'JUNGLE', bpm: 168, tanz: 0.5 },
     techno: { name: 'Techno', kurz: 'Techno', ruf: 'TECHNO', bpm: 138, tanz: 1 },
     dubstep: { name: 'Dubstep', kurz: 'Dubstep', ruf: 'DUBSTEP', bpm: 141, tanz: 0.5 },
-    disco: { name: 'Disco', kurz: 'Disco', bpm: 116, tanz: 1 }
+    disco: { name: 'Disco', kurz: 'Disco', bpm: 116, tanz: 1 },
+    jazz: { name: 'Jazz', kurz: 'Jazz', ruf: 'JAZZ', bpm: 146, tanz: 1 }
   };
-  var STYLE_ORDER = ['mix', 'dnb', 'jungle', 'techno', 'dubstep', 'disco'], MIX_ORDER = ['techno', 'jungle', 'dubstep', 'dnb'];
+  var STYLE_ORDER = ['mix', 'dnb', 'jungle', 'techno', 'dubstep', 'disco', 'jazz'], MIX_ORDER = ['techno', 'jungle', 'dubstep', 'dnb'];
   // Rhythmus der Melodie: Auf welchen Schlägen landen 1, 2, 3 … Züge, die sich einen Akkord teilen (über 4 oder 2 Schläge)?
   // Mehrere Fassungen wechseln sich im Viertakter ab, so kehren Motive wieder.
   var SYNKOPEN = {
@@ -17365,6 +17711,14 @@ var DISCO = (function () {
     4: [null, [[0]], [[0, 2]], [[0, 1, 2]], [[0, 1, 2, 3]], [[0, 1, 2, 2.5, 3]], [[0, 0.5, 1, 2, 2.5, 3]]],
     2: [null, [[0]], [[0, 1]], [[0, 0.5, 1]]]
   };
+  // Swing: Die Achtel dazwischen kommen erst nach zwei Dritteln des Schlags
+  var S8 = 2 / 3, SWING = {
+    4: [null, [[0]], [[0, 1 + S8], [0, 2], [0, 1 + S8], [0, 2 + S8]], [[0, 1, 2 + S8], [0, 1 + S8, 3], [0, S8, 2], [0, 1 + S8, 2 + S8]], [[0, 1, 1 + S8, 3], [0, S8, 2, 2 + S8], [0, 1, 2, 2 + S8], [0, S8, 1 + S8, 3]],
+      [[0, S8, 1 + S8, 2 + S8, 3], [0, 1, 1 + S8, 2 + S8, 3]], [[0, S8, 1, 1 + S8, 2 + S8, 3]]],
+    2: [null, [[0]], [[0, 1], [0, 1], [0, S8], [0, 1]], [[0, S8, 1]]]
+  };
+  // Licht im Jazzkeller: Bernstein, Blau, Rosé. Die Farbe des Tons mischt sich dazu.
+  var KELLER = [[1, 0.5, 0.14], [0.16, 0.3, 1], [1, 0.26, 0.3]];
   // Im Zimmer: Diskokugel (Mitte, Radius) und drei Scheinwerfer (links vorn, rechts vorn, hinter dem Automaten)
   var BALL = [4.5, 9.9, -3.1, 1.4], BALL_UP = 21;
   var LAMP_POS = [[-9, 19, 6], [10, 19, 2], [-1, 22, -16]], LAMP_COL0 = [2, 4, 0];
@@ -17375,6 +17729,7 @@ var DISCO = (function () {
   function norm1(c) { var m = Math.max(c[0], c[1], c[2], 0.001); return [c[0] / m, c[1] / m, c[2] / m]; }
   var NOTE_RGB = NOTE_COLORS.map(hexRgb), NOTE_LIN = NOTE_RGB.map(function (c) { return norm1(lin(c)); }), NOTE_TINT = NOTE_RGB.map(norm1);
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function misch(a, b, k) { return a.map(function (v, i) { return v + (b[i] - v) * k; }); }
   function smooth(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
   function perfSec() { return performance.now() / 1000; }
 
@@ -17568,7 +17923,7 @@ var DISCO = (function () {
     o.x = q.hx; o.z = q.hz; o.captured = q.cap; o.scale = q.restSc != null ? q.restSc : (q.cap ? 0.6 : 1); o.busy = false; o.visible = true; o.alpha = 1;
     var y = 0, rot = 0, sx = 1, sy = 1, pose = 'idle';
     if (D.amp > 0) {
-      var sn = Math.sin(Math.PI * D.vb), ab = Math.abs(sn), touch = Math.pow(1 - ab, 8), amp = D.amp * (q.cap ? 0.7 : 1);
+      var sn = Math.sin(Math.PI * D.vb * (S.style === 'jazz' ? 0.5 : 1)), ab = Math.abs(sn), touch = Math.pow(1 - ab, 8), amp = D.amp * (q.cap ? 0.7 : 1);
       if (D.hop) { y = amp * 0.13 * ab; sy = 1 - amp * 0.08 * touch; sx = 1 + amp * 0.05 * touch; pose = 'cheer'; }
       rot = amp * 0.065 * sn * (q.side === 'w' ? 1 : -1);
     }
@@ -17597,7 +17952,8 @@ var DISCO = (function () {
     if (c.kind === 'drop') return { vb: vb, amp: 1, hop: true, move: 'up', robot: 1, jump: (b - c.B.b1) * 0.5 / spb(s, b) * 0.6 };
     if (c.kind === 'break') return { vb: vb, amp: 0.45, hop: false, move: 'clap', robot: 0.6 };
     var chorus = (Math.floor((b - 4) / 4) % 8) >= 4 || b > s.lastLand + 0.6;
-    return { vb: vb, amp: chorus ? 1 : 0.6, hop: chorus, move: chorus ? 'up' : 'clap', robot: 1 };
+    // im Jazz klatscht der Automat durchgehend auf zwei und vier
+    return { vb: vb, amp: chorus ? 1 : 0.6, hop: chorus, move: chorus && s.style !== 'jazz' ? 'up' : 'clap', robot: 1 };
   }
 
   // ------------------------------------------------------------------ Licht
@@ -17624,7 +17980,9 @@ var DISCO = (function () {
       // Club-Aufbau: alle drei Scheinwerfer wandern auf das Ziel des Höhepunkts, in seiner Tonfarbe
       if (conv) { ax += (conv.x - ax) * conv.w; az += (conv.z - az) * conv.w; L.note = conv.note; }
       L.aim[0] = ax; L.aim[1] = 0; L.aim[2] = az;
-      for (var c = 0; c < 3; c++) { L.lin[c] += (NOTE_LIN[L.note][c] - L.lin[c]) * ck; L.tintC[c] += (NOTE_TINT[L.note][c] - L.tintC[c]) * ck; }
+      var li = NOTE_LIN[L.note], ti = NOTE_TINT[L.note];
+      if (s.style === 'jazz') { li = norm1(misch(KELLER[j], li, 0.35)); ti = norm1(misch(KELLER[j], ti, 0.35)); }
+      for (var c = 0; c < 3; c++) { L.lin[c] += (li[c] - L.lin[c]) * ck; L.tintC[c] += (ti[c] - L.tintC[c]) * ck; }
       var I = 2.3 * (1 + pulse + boost);
       L.col[0] = L.lin[0] * I; L.col[1] = L.lin[1] * I; L.col[2] = L.lin[2] * I;
       L.beam = 0.27 * (1 + pulse * 0.5);
@@ -17687,7 +18045,7 @@ var DISCO = (function () {
     // Licht, Kugel, Automat
     var k = lights(s, b, dt), P = s.party;
     P.time = t - s.t0; P.beat = D.vb; P.bps = s.vk[idx(s, b)] / spb(s, b);
-    P.rot = s.reduce ? D.vb * 0.05 : D.vb * Math.PI * 2 / 32;
+    P.rot = s.reduce ? D.vb * 0.05 : D.vb * Math.PI * 2 / (s.style === 'jazz' ? 64 : 32);
     var down = smooth((b + 0.5) / 3.5) * (b > s.fin ? 1 - smooth((danach(s, b) - 1) / 3.5) : 1);
     P.ball[1] = BALL_UP + (BALL[1] - BALL_UP) * down;
     P.dance = D.robot; P.move = D.move;
@@ -17697,10 +18055,10 @@ var DISCO = (function () {
     // Fortschritt
     if (s.bar) s.barProg.style.width = (clamp((b - 4) / Math.max(1, s.lastLand - 4), 0, 1) * 100).toFixed(1) + '%';
     if (s.bar) akkordText(s, b);
-    // Club-Mix: Ein Schriftzug nennt den Beat, der gerade beginnt
-    if (s.style === 'mix' && b >= 4 && b < s.fin) {
+    // Club-Mix: Ein Schriftzug nennt den Beat, der gerade beginnt. Beim Jazz steht er nur am Anfang.
+    if ((s.style === 'mix' || s.style === 'jazz') && b >= 4 && b < s.fin) {
       var BB = barAt(s, b);
-      if (BB.first && !BB.genannt) { BB.genannt = true; SCENE.word(STYLES[BB.st].ruf + '!', 0.2, 3.5, -3.2, { w: 3.4, fill: '#ffd166', life: 1.5 }); }
+      if (BB.first && !BB.genannt && (s.style === 'mix' || BB === s.bars[0])) { BB.genannt = true; SCENE.word(STYLES[BB.st].ruf + '!', 0.2, 3.5, -3.2, { w: 3.4, fill: '#ffd166', life: 1.5 }); }
     }
     if (danach(s, b) >= 6) finish(true);
   }
@@ -17735,13 +18093,13 @@ var DISCO = (function () {
   function dropFx(s, pl) {
     if (s.reduce) return;
     var xz = toPos(s, pl), col = NOTE_RGB[pl.file];
-    SCENE.shake(0.12);
+    SCENE.shake(s.style === 'jazz' ? 0.05 : 0.12);
     SCENE.burst('confetti', xz[0], 0.6, xz[1], 34, { speed: 3.4, up: 3.6, size: 0.15, life: 1.6, g: -3, spin: 14, colors: [col, [1, 0.9, 0.4], [1, 1, 1], NOTE_RGB[(pl.file + 2) % 8]] });
     SCENE.burst('spark', xz[0], 0.4, xz[1], 16, { speed: 4, up: 2, size: 0.3, size1: 0.05, life: 0.45, add: true, g: -2 });
   }
   function land(s, pl, b) {
     if (pl.drop) dropFx(s, pl);
-    else if (s.style !== 'disco' && pl.victim != null && !s.reduce) SCENE.shake(0.045);
+    else if (s.style !== 'disco' && s.style !== 'jazz' && pl.victim != null && !s.reduce) SCENE.shake(0.045);
     if (s.mill) { landMuehle(s, pl); return; }
     var xz = sqPos(pl.to), f = pl.file, col = NOTE_RGB[f];
     SCENE.note(NOTE_NAMES[f], NOTE_COLORS[f], xz[0], 1.75, xz[1], { life: pl.life });
@@ -17774,11 +18132,11 @@ var DISCO = (function () {
     if (!s.reduce) SCENE.burst('confetti', 0, 2.8, 0, 40, { speed: 3, up: 3.2, size: 0.16, life: 2.4, g: -2.4, spin: 14, colors: NOTE_RGB });
     if (s.bar) s.barZug.textContent = 'Ende der Partie';
   }
-  // Unten steht, welcher Dreiklang gerade klingt
+  // Unten steht, welcher Akkord gerade klingt
   function akkordText(s, b) {
     var c = null;
     if (b >= s.fin) c = s.schluss; else if (b >= 0) c = cellAt(s, Math.max(4, b));
-    var n = c ? c.ch.name : '';
+    var n = c ? c.name : '';
     if (n !== s.akkord) { s.akkord = n; s.barAkk.textContent = n; }
   }
   function cellAt(s, b) { var B = barAt(s, b), x = b - B.b0, i = 0; while (i < B.cells.length - 1 && x >= B.cells[i + 1].b - 1e-6) i++; return B.cells[i]; }
@@ -17811,7 +18169,7 @@ var DISCO = (function () {
     var ev = [];
     // mel: gehört zur Melodie (nur zum Prüfen der Mischung)
     function at(b, fn, mel) { ev.push({ b: b, t: timeOf(s, b), sp: spb(s, b), fn: fn, mel: !!mel }); }
-    if (s.style === 'disco') musicDisco(s, at); else musicClub(s, at);
+    if (s.style === 'disco') musicDisco(s, at); else if (s.style === 'jazz') musicJazz(s, at); else musicClub(s, at);
     ev.sort(function (x, y) { return x.t - y.t; });
     return ev;
   }
@@ -17825,6 +18183,21 @@ var DISCO = (function () {
     else out.push({ b: C.b0 + 2, d: 1.95, m: leit });
     out.push({ b: s.fin, d: 5, m: ziel, ende: true });
     return out;
+  }
+  // Jazz: Über II und V läuft die Melodie in Achteln durch den Akkord, der Leitton gleitet in die Terz der Tonika, am Ende steht der Grundton
+  function formelJazz(s) {
+    var C = s.bars[s.bars.length - 2], a = C.cells[0].ch, d = C.cells[1].ch, t = s.schluss.ch, von = s.plies[s.plies.length - 1].midi, g = JAZZ.nahe(a.root, Math.min(von, 67) - 4, 57, 68), out = [], m = [g, g + 3, g + (a.art === 'm7b5' ? 6 : 7), g + 10];
+    var gt = JAZZ.nahe(d.root, g + 5, 55, 79);                                              // Grundton der Dominante: eine Quarte über dem ersten Ton
+    m.push(gt + 4, gt + (t.moll ? 1 : 2), gt, gt - 2);
+    m.forEach(function (x, i) { out.push({ b: C.b0 + Math.floor(i / 2) + (i % 2 ? S8 : 0), d: i % 2 ? 1 - S8 : S8, m: x }); });
+    var ti = JAZZ.nahe(t.root, m[7] - 5, 50, 74) + (t.moll ? 3 : 4);
+    out.push({ b: C.b0 + 4, d: 0.9, m: ti });
+    out.push({ b: s.fin, d: 5, m: JAZZ.nahe(t.root, ti, 58, 74), ende: true });
+    return out;
+  }
+  function musicJazz(s, at) {
+    at(0, function () { JAZZ.open(SND.party.graph(), s.key.tonic); });
+    JAZZ.band(s, at, function (b0, b1) { return sek(s, b0, b1); }, s.o.voice, formelJazz(s));
   }
   function musicClub(s, at) {
     var M = SND.party, X = BEATS, voice = s.o.voice, first = s.bars[0], st0 = first.st;
@@ -17925,7 +18298,7 @@ var DISCO = (function () {
     s.menu.addEventListener('click', function (e) { var k = e.target && e.target.getAttribute('data-st'); if (k) chooseStyle(k); });
     // Pfeiltasten wandern durch die Auswahl
     s.menu.addEventListener('keydown', function (e) {
-      var l = [].slice.call(s.menu.children), i = l.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key];
+      var l = [].slice.call(s.menu.children), i = l.indexOf(document.activeElement), n = l.length, d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: !i ? 1 : i > n - 3 ? n - i : 2, ArrowUp: i === 1 ? -1 : !i ? -1 : -2 }[e.key];
       if (d && i >= 0) { e.preventDefault(); l[(i + d + l.length) % l.length].focus(); }
     });
     if (!s.table) {
@@ -17944,6 +18317,8 @@ var DISCO = (function () {
   function menu(s, open) {
     if (!s.menu) return;
     s.menu.hidden = !open; s.menuBtn.setAttribute('aria-expanded', String(!!open));
+    // Die Aufnahmen für den Jazz schon einmal holen, dann beginnt er ohne Wartezeit
+    if (open && s.audio) JAZZ.laden().catch(function () { /* dann spielt der Synthesizer */ });
     if (open) { var on = s.menu.querySelector('.on'); if (on) { try { on.focus({ preventScroll: true }); } catch (e) { /* egal */ } } }
   }
   // Beat wechseln: Die Party beginnt im neuen Stil von vorn. Die Wahl merkt sich die App für das nächste Mal.
@@ -17953,18 +18328,32 @@ var DISCO = (function () {
     if (k === s.style) { menu(s, false); try { s.menuBtn.focus({ preventScroll: true }); } catch (e) { /* egal */ } return; }
     var o = Object.assign({}, s.o, { style: k, back: s.focusBack, view: s.view });
     try { if (typeof APP !== 'undefined' && APP.setPartyStyle) APP.setPartyStyle(k); } catch (e) { /* nur eine Bequemlichkeit */ }
-    start(o);
+    var nr = ++warteNr;
+    if (k !== 'jazz' || !s.audio || JAZZ.da) { start(o); return; }
+    // Solange die Aufnahmen laden, läuft die Party im bisherigen Beat weiter
+    var kn = s.menu.querySelector('[data-st="jazz"]');
+    kn.classList.add('laedt'); kn.textContent = 'Jazz lädt …';
+    instrumente(function () { if (nr === warteNr && S === s) start(o); });
+  }
+  var warteNr = 0;
+  // Jazz spielt mit Aufnahmen. Kommen sie nicht in acht Sekunden, übernimmt der Synthesizer.
+  function instrumente(fn) {
+    var u = setTimeout(los, 8000);
+    function los() { if (u === null) return; clearTimeout(u); u = null; fn(); }
+    JAZZ.bereit(SND.ctx).then(los, los);
   }
   function start(o) {
     if (S) finish(false, true);
     if (pending) { clearTimeout(pending); pending = null; }
     if (!o || !o.moves || !o.moves.length) return false;
     SND.unlock();
-    var tries = 0;
+    var tries = 0, nr = ++warteNr;
     (function wait() {
       pending = null;
-      if (!o.sound || SND.party.ready || tries++ >= 12) begin(o);
-      else pending = setTimeout(wait, 30);
+      if (o.sound && !SND.party.ready && tries++ < 12) { pending = setTimeout(wait, 30); return; }
+      if (o.style !== 'jazz' || !o.sound || !SND.party.ready || JAZZ.da) { begin(o); return; }
+      pending = setTimeout(function () { if (typeof APP !== 'undefined' && APP.toast) APP.toast('Die Band baut auf …', 1600); }, 350);
+      instrumente(function () { if (nr !== warteNr) return; clearTimeout(pending); pending = null; if (!document.hidden) begin(o); });
     })();
     return true;
   }
@@ -17992,7 +18381,7 @@ var DISCO = (function () {
   function timing(o) {
     var pl = plan(o);
     if (!pl.plies.length) return null;
-    var style = STYLES[o.style] ? o.style : 'mix', disco = style === 'disco', n = pl.plies.length, i;
+    var style = STYLES[o.style] ? o.style : 'mix', disco = style === 'disco', jazz = style === 'jazz', n = pl.plies.length, i;
     var s = {
       o: o, mill: o.game === 'muehle', style: style, builds: [], bars: [], P: pl.P, plies: pl.plies, alive: pl.alive, reduce: !!SCENE.reduceMotion,
       glows: [], gid: 0, fi: 0, vi: 0, ai: 0, bi: 0, finalDone: false, off: null, lat: 0
@@ -18004,12 +18393,20 @@ var DISCO = (function () {
     var teilung = { drops: drops, strong: strong, half: n > 130 ? 0.25 : disco ? 0.6 : n > 80 ? 0.7 : 1.3 };
     // Disco bleibt gerade: ein Zug je Schlag, manche Töne liegen zwei Schläge. Achtel nur in sehr langen Partien
     if (disco && n <= 128) { teilung.k1 = [0, 0.75, 0.2, 0, 0.05, 2, 3]; teilung.k2 = [0.55, 0.12, 0, 1.6]; }
+    // Jazz: Septakkorde, gern zwei je Takt, vier bis fünf Töne im Takt
+    if (jazz) { teilung.sept = true; teilung.half = n > 130 ? 0.2 : 0.35; teilung.k1 = [0, 0.8, 0.25, 0, 0, 0.15, 0.5]; teilung.k2 = [0.6, 0.12, 0, 0.35]; }
     var H = KADENZ.plan(files, teilung);
-    var lagen = KADENZ.lagen(files, s.plies.map(function (p) { return p.rank * (s.mill ? 7 / 6 : 1); }));
+    // Lage der Melodie: hell für den Synthesizer, im Jazz dort, wo Tenorsaxofon und Trompete zu Hause sind
+    var lagen = KADENZ.lagen(files, s.plies.map(function (p) { return p.rank * (s.mill ? 7 / 6 : 1); }), jazz ? { lo: 60, hi: 77 } : null);
     s.key = H.key;
-    var K = H.key.ch, stimmen = null, beat = 4, at = 0, no = 0, RH = disco ? GERADE : SYNKOPEN;
-    function cell(ch, b, d) { stimmen = KADENZ.voicing(ch, stimmen); return { b: b, d: d, ch: ch, v: stimmen, r: 28 + (ch.root + 8) % 12, moll: ch.moll }; }
-    function takt(kind, cs) { var x = 0, B = { b0: beat, kind: kind, cells: cs.map(function (c) { var e = cell(K[c[1]], x, c[0]); x += c[0]; return e; }) }; s.bars.push(B); beat += 4; return B; }
+    var K = H.key.ch, stimmen = null, beat = 4, at = 0, no = 0, RH = disco ? GERADE : jazz ? SWING : SYNKOPEN;
+    // M: Töne der Melodie in diesem Akkord. Das Klavier im Jazz spielt um sie herum.
+    function cell(ch, b, d, M, art) {
+      var name = ch.name;
+      if (jazz) { var W = JAZZ.voicing(ch, M || [], stimmen, art); stimmen = W.v; name = W.name; } else stimmen = KADENZ.voicing(ch, stimmen);
+      return { b: b, d: d, ch: ch, name: name, v: stimmen, r: 28 + (ch.root + 8) % 12, moll: ch.moll };
+    }
+    function takt(kind, cs) { var x = 0, B = { b0: beat, kind: kind, cells: cs.map(function (c) { var e = cell(K[c[1]], x, c[0], c[3], c[4]); x += c[0]; return e; }) }; s.bars.push(B); beat += 4; return B; }
     H.bars.forEach(function (T) {
       var D = null, B;
       if (T.pre) {
@@ -18017,11 +18414,13 @@ var DISCO = (function () {
         takt('build', [[4, T.pre[0]]]).B = D; B = takt('build', [[4, T.pre[1]]]); B.B = D; B.half = true;
         s.plies[at].drop = true; s.plies[at].build = D.b0; no = 0;
       }
+      var q = at;
+      T.cells.forEach(function (c) { c[3] = files.slice(q, q + c[2]).map(function (f) { return KADENZ.SEMI[f]; }); q += c[2]; });
       B = takt(D ? 'drop' : 'groove', T.cells); B.B = D || (s.bars.length > 1 && s.bars[s.bars.length - 2].kind === 'drop' ? s.bars[s.bars.length - 2].B : null);
       T.cells.forEach(function (c, ci) {
         if (!c[2]) return;
         var var4 = RH[c[0]][c[2]], r = var4[no % var4.length];
-        for (var j = 0; j < c[2]; j++) { var p = s.plies[at + j]; p.land = B.b0 + B.cells[ci].b + r[j]; p.cell = B.cells[ci]; p.midi = lagen[at + j]; }
+        for (var j = 0; j < c[2]; j++) { var p = s.plies[at + j]; p.land = B.b0 + B.cells[ci].b + r[j]; p.cell = B.cells[ci]; p.bar = B; p.midi = lagen[at + j]; }
         at += c[2];
       });
       no++;
@@ -18030,8 +18429,10 @@ var DISCO = (function () {
     // Schlusstakt mit Subdominante und Dominante, dann die Tonika
     var C = takt('coda', H.coda[0] === H.coda[1] ? [[4, H.coda[0]]] : [[2, H.coda[0]], [2, H.coda[1]]]);
     if (s.bars[s.bars.length - 2].kind === 'drop') C.B = s.bars[s.bars.length - 2].B;
+    // Jazz: erst ein Takt Tonika mit drei Tupfern vom Klavier, dann der letzte Akkord
+    if (jazz) takt('tag', [[4, 0, 0, [], K[0].moll ? 'm6' : '6']]);
     s.fin = beat;
-    s.schluss = cell(K[0], 0, 4);
+    s.schluss = cell(K[0], 0, 4, [], jazz ? (K[0].moll ? 'm6' : '6') : null);
     // Wie lange klingt ein Ton? Bis zum nächsten, aber nie über seinen Akkord hinaus
     s.plies.forEach(function (p, k) {
       var B = barAt(s, p.land), end = B.b0 + p.cell.b + p.cell.d, nx = s.plies[k + 1];
@@ -18064,13 +18465,18 @@ var DISCO = (function () {
       if (B.kind === 'build' && j && bars[j - 1].kind !== 'build') bars[j - 1].last = true;
       if (B.kind === 'coda') B.last = true;
     }
+    // Jazz: Nach jedem Solo und jeder Atempause übernimmt ein anderes Instrument die Melodie. Längere Partien beginnen mit ruhigem Bass in Halben.
+    if (s.style === 'jazz') for (j = 0, k = 0; j < m; j++) {
+      if (j && (bars[j].kind === 'drop' || (bars[j - 1].kind === 'pause' && bars[j].kind !== 'pause'))) k++;
+      bars[j].teil = k; bars[j].zwei = m > 12 && j < 4 && bars[j].kind === 'groove';
+    }
     // im Aufbau gilt schon der Beat, der danach kommt
     for (j = m - 2; j >= 0; j--) if (bars[j].kind === 'build') bars[j].st = bars[j + 1].st;
   }
   // Tempo je Schlag. Kurze Partien laufen gemütlich, lange etwas schneller. Vor einem Wechsel gleitet das Tempo hinüber.
   function tempo(s, n) {
     var len = s.fin + 12, bpm = new Float64Array(len), i, j, mal = n > 110 ? 1.05 : 1;
-    function von(st) { return st === 'disco' ? (n > 110 ? 132 : n > 70 ? 124 : 116) : STYLES[st].bpm * mal; }
+    function von(st) { return st === 'disco' ? (n > 110 ? 132 : n > 70 ? 124 : 116) : st === 'jazz' ? (n > 110 ? 184 : n > 70 ? 164 : 146) : STYLES[st].bpm * mal; }
     for (i = 0; i < len; i++) bpm[i] = von(barAt(s, i).st);
     for (j = 1; j < s.bars.length; j++) {
       var A = s.bars[j - 1], B = s.bars[j], a = von(A.st), b = von(B.st), x;
@@ -18147,7 +18553,8 @@ var DISCO = (function () {
     // Uhr und Musik
     s.audio = !!(o.sound && SND.party.ready);
     // Schlagzeug vorab berechnen, damit der erste Schlag pünktlich kommt
-    if (s.audio && s.style !== 'disco') BEATS.open(SND.party.graph(), s.key.tonic);
+    if (s.audio && s.style === 'jazz') JAZZ.open(SND.party.graph(), s.key.tonic);
+    else if (s.audio && s.style !== 'disco') BEATS.open(SND.party.graph(), s.key.tonic);
     if (s.audio) {
       s.lat = SND.party.latency();
       s.t0 = SND.party.now() + 0.3;
@@ -18206,6 +18613,7 @@ var DISCO = (function () {
     if (fb && fb.isConnected && fb.offsetParent !== null && fb.focus) { try { fb.focus({ preventScroll: true }); } catch (e) { /* egal */ } }
   }
   function stop(quiet) {
+    warteNr++;
     if (pending) { clearTimeout(pending); pending = null; }
     finish(false, quiet);
   }

@@ -1,0 +1,7 @@
+Jazzband der Schachwelten: jazz.mp3
+
+Einzeltöne aus zwei freien Klangbibliotheken von Versilian Studios, beide unter CC0 1.0 (gemeinfrei):
+- VSCO 2 Community Edition, https://github.com/sgossner/VSCO-2-CE (Kontrabass, Trompete, Posaune, Horn)
+- Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL (Klavier, Tenorsaxofon, Vibrafon, Schlagzeug)
+
+92 Töne, geschnitten, in der Lautstärke angeglichen und zu einer Datei zusammengefasst. Was die Band spielt, rechnet die App aus den Zügen der Partie.
