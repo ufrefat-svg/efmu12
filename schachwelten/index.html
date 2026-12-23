@@ -548,10 +548,24 @@ body.party #panel > * { pointer-events: none !important; }
 #partyBar .pb-txt { display: flex; flex-direction: column; min-width: 0; }
 #partyBar .pb-san { font-family: "Fraunces", "Lora", Georgia, serif !important; font-weight: 600; font-size: 20px; line-height: 1.1; white-space: nowrap; color: #f6eedf !important; min-width: 7.5em; }
 #partyBar .pb-count { font-size: 12px; color: #cdbca2 !important; white-space: nowrap; }
-/* Stil wechseln (Disco oder Club): kleiner, heller Knopf rechts */
+#partyBar .pb-akk { font-weight: 600; color: #f0c76c !important; }
+#partyBar .pb-akk:not(:empty)::before { content: '·'; margin: 0 .45em; color: #cdbca2; font-weight: 400; }
+/* Beat wählen: heller Knopf rechts, darüber die Auswahl */
 #partyBar .btn.pb-style { flex: 0 0 auto; padding: 5px 13px !important; font-weight: 700; letter-spacing: .02em;
   background: rgba(255, 244, 224, .14) !important; color: #f6eedf !important; border: 1px solid rgba(255, 244, 224, .28) !important; }
 #partyBar .btn.pb-style:hover { background: rgba(255, 244, 224, .24) !important; }
+#partyBar .btn.pb-style { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#partyBar .btn.pb-style b { font-weight: 700; } #partyBar .pb-kurz { display: none; }
+#partyBar .btn.pb-style svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+#partyBar .btn.pb-style[aria-expanded="true"] svg { transform: rotate(180deg); }
+#partyMenu { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 10px; border-radius: 20px;
+  background: rgba(22, 14, 30, .95) !important; box-shadow: 0 14px 40px rgba(6, 3, 12, .55), inset 0 1px 0 rgba(255, 244, 224, .10) !important; }
+#partyMenu[hidden] { display: none; }
+#partyMenu button { appearance: none; min-height: 46px; min-width: 132px; padding: 8px 16px; border-radius: 13px; border: 1px solid rgba(255, 244, 224, .16) !important; background: rgba(255, 244, 224, .08) !important;
+  color: #f6eedf !important; font: 600 16px/1.2 "Lexend", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#partyMenu button:hover { background: rgba(255, 244, 224, .18) !important; }
+#partyMenu button.on { background: #e7b955 !important; color: #2a1a0c !important; border-color: #e7b955 !important; }
+#partyMenu button:focus-visible { outline: 3px solid #f6eedf; outline-offset: 2px; }
 #partyBar .pb-prog { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 3px; border-radius: 2px; background: rgba(255, 244, 224, .12) !important; overflow: hidden; }
 #partyBar .pb-prog i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #e53935, #f58a1f, #f2c21a, #7cc043, #6a5acd, #e8479a) !important; }
 /* Flache Bühne ohne 3D-Licht: abdunkeln, darüber farbige Lichtflecken und wandernde Lichtpunkte */
@@ -565,6 +579,8 @@ body.party #panel > * { pointer-events: none !important; }
   #partyBar .btn span { display: none; }
   #partyBar .btn { padding: 5px 9px; }
   #partyBar .pb-san { font-size: 18px; min-width: 6.5em; }
+  #partyBar .pb-lang { display: none; } #partyBar .pb-kurz { display: inline; }
+  #partyMenu button { min-width: 0; padding: 8px 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -13323,10 +13339,11 @@ var SND = (function () {
   // Reihe 1 und 2 klingen in der kleinen Oktave, 3 bis 6 in der eingestrichenen, 7 und 8 in der zweigestrichenen.
   var NOTE_SEMI = [9, 10, 0, 2, 4, 5, 7, 11];
   function noteFreq(file, rank) { return 261.63 * Math.pow(2, NOTE_SEMI[file] / 12 + (rank <= 1 ? -1 : rank <= 5 ? 0 : 1)); }
-  function note(file, rank, o) {
+  function note(file, rank, o) { tone(noteFreq(file, rank), o); }
+  function tone(f, o) {
     if (!ok()) return;
     o = o || {};
-    var t = o.at != null ? o.at : ctx.currentTime + (o.delay || 0), f = noteFreq(file, rank), dur = o.dur || 0.9, peak = o.peak || 0.26, d = o.dest;
+    var t = o.at != null ? o.at : ctx.currentTime + (o.delay || 0), dur = o.dur || 0.9, peak = o.peak || 0.26, d = o.dest;
     if (o.voice === 'horn') {
       var hd = Math.max(0.3, dur * 0.75);
       horn(f, t, hd, peak * 0.95, d);
@@ -13345,7 +13362,7 @@ var SND = (function () {
   var pbus = null, pgain = null;
   function bus() {
     if (!pbus) {
-      pgain = ctx.createGain(); pgain.gain.value = 0.72; pgain.connect(master);
+      pgain = ctx.createGain(); pgain.gain.value = 0.8; pgain.connect(master);
       pbus = ctx.createDynamicsCompressor();
       pbus.threshold.value = -16; pbus.knee.value = 10; pbus.ratio.value = 4; pbus.attack.value = 0.004; pbus.release.value = 0.16;
       pbus.connect(pgain);
@@ -13382,93 +13399,22 @@ var SND = (function () {
     src.connect(f); f.connect(g); g.connect(bus());
     src.start(t); src.stop(t + dur + 0.1);
   }
-  // Bass in Oktaven (wie im Disco): auf dem Schlag der Grundton, dazwischen die Oktave darüber
-  function bassFreq(file) { return noteFreq(file, 0) / 2; }
+  // eigener Weg der Melodie neben dem Kompressor
+  function oben() { bus(); return pgain; }
 
-  // ---- Club-Stil: Flächen und Bass „pumpen“ mit der Bassdrum (Sidechain), die Zugtöne bekommen ein Echo.
-  // Eigene Wege im Party-Bus: pump (Flächen, Bass) und lead (Zugtöne mit Echo im Abstand einer punktierten Achtel).
-  var cfx = null;
-  function clubFx(spb) {
-    var b = bus();
-    if (cfx && cfx.bus === b) return cfx;
-    var pump = ctx.createGain(); pump.gain.value = 1; pump.connect(b);
-    var lead = ctx.createGain(); lead.gain.value = 1; lead.connect(b);
-    var dl = ctx.createDelay(2); dl.delayTime.value = Math.min(1.9, (spb || 0.5) * 0.75);
-    var fb = ctx.createGain(); fb.gain.value = 0.3;
-    var dlf = ctx.createBiquadFilter(); dlf.type = 'lowpass'; dlf.frequency.value = 2400;
-    var wet = ctx.createGain(); wet.gain.value = 0.34;
-    lead.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(wet); wet.connect(b);
-    cfx = { bus: b, pump: pump, lead: lead };
-    return cfx;
-  }
-  // Sidechain: auf der Bassdrum kurz leiser, dann im Lauf des Schlags wieder voll
-  function duck(t, spb, depth) {
-    var g = clubFx(spb).pump.gain;
-    g.cancelScheduledValues(t);
-    g.setValueAtTime(1, t); g.linearRampToValueAtTime(1 - (depth || 0.7), t + 0.012); g.linearRampToValueAtTime(1, t + spb * 0.62);
-  }
-  // breite Fläche: je Ton drei leicht verstimmte Sägezähne, Tiefpass (auf Wunsch sich öffnend)
-  function pad(freqs, t, dur, peak, o) {
-    o = o || {};
-    var dest = o.dry ? bus() : clubFx(o.spb).pump, a = o.a || 0.03, r = o.r || 0.12;
-    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = o.q || 0.9;
-    f.frequency.setValueAtTime(o.cut || 1800, t);
-    if (o.cut1) f.frequency.exponentialRampToValueAtTime(o.cut1, t + (o.sweep || dur));
-    var g = ctx.createGain();
+  // Streicher: je Ton drei leicht verstimmte Sägezähne hinter einem Tiefpass
+  function streicher(freqs, t, dur, peak) {
+    var f = ctx.createBiquadFilter(), g = ctx.createGain(), a = 0.05, r = 0.12;
+    f.type = 'lowpass'; f.Q.value = 0.9; f.frequency.value = 1500;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a);
     g.gain.setValueAtTime(peak, t + Math.max(a, dur - 0.02)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + r);
-    f.connect(g); g.connect(dest);
+    f.connect(g); g.connect(bus());
     freqs.forEach(function (fr) {
       [-13, 0, 13].forEach(function (dt) {
         var os = ctx.createOscillator(); os.type = 'sawtooth'; os.frequency.value = fr; os.detune.value = dt + (Math.random() - 0.5) * 5;
         os.connect(f); os.start(t); os.stop(t + dur + r + 0.05);
       });
     });
-  }
-  // Zugton als „Pluck“: heller Anschlag, der Filter schließt sich schnell
-  function lead(freq, t, peak, o) {
-    o = o || {};
-    var dur = o.dur || 0.42, f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 5;
-    f.frequency.setValueAtTime(Math.min(9000, freq * 10), t); f.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.5), t + 0.24);
-    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    f.connect(g); g.connect(clubFx(o.spb).lead);
-    [['sawtooth', -6], ['square', 6]].forEach(function (w) {
-      var os = ctx.createOscillator(); os.type = w[0]; os.frequency.value = freq; os.detune.value = w[1]; os.connect(f); os.start(t); os.stop(t + dur + 0.05);
-    });
-  }
-  function snare(t, peak) {
-    noise(t, 0.14, peak, { type: 'bandpass', f: 1900, q: 0.6, dest: bus() });
-    osc('triangle', 200, t, 0.07, peak * 0.55, { to: 150, dest: bus() });
-  }
-  // Aufprall beim Drop: tiefer Schlag, der nach unten rutscht
-  function impact(t, peak) {
-    osc('sine', 74, t, 1.25, peak, { to: 30, slide: 1.0, dest: bus() });
-    noise(t, 0.4, peak * 0.45, { type: 'lowpass', f: 1800, fto: 180, dest: bus() });
-  }
-  // Rauschen, das nach unten wegzieht (nach dem Drop)
-  function downer(t, dur, peak) { noise(t, dur, peak, { type: 'bandpass', f: 4800, fto: 240, q: 1.1, a: 0.02, dest: bus() }); }
-  // Ton, der im Aufbau nach oben steigt und erst am Ende laut wird
-  function rise(t, dur, peak) {
-    var os = ctx.createOscillator(), g = ctx.createGain();
-    os.type = 'sawtooth'; os.frequency.setValueAtTime(110, t); os.frequency.exponentialRampToValueAtTime(1760, t + dur);
-    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(6000, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.96); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.03);
-    os.connect(f); f.connect(g); g.connect(bus()); os.start(t); os.stop(t + dur + 0.06);
-  }
-  // Bass im Drop: zwei verstimmte Sägezähne und ein Sinus darunter
-  function reese(freq, t, dur, peak) {
-    var dest = clubFx().pump, f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 3;
-    f.frequency.setValueAtTime(950, t); f.frequency.exponentialRampToValueAtTime(330, t + dur);
-    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
-    g.gain.setValueAtTime(peak, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    f.connect(g); g.connect(dest);
-    [-12, 12].forEach(function (dt) { var os = ctx.createOscillator(); os.type = 'sawtooth'; os.frequency.value = freq; os.detune.value = dt; os.connect(f); os.start(t); os.stop(t + dur + 0.05); });
-    osc('sine', freq, t, dur, peak * 0.85, { dest: dest });
-  }
-  // Bass zwischen den Schlägen (pumpt mit)
-  function offBass(freq, t, dur, peak) {
-    osc('sawtooth', freq, t, dur, peak, { filter: 'lowpass', ff: Math.min(900, freq * 4), q: 4, dest: clubFx().pump });
-    osc('sine', freq, t, dur, peak * 0.8, { dest: clubFx().pump });
   }
   var party = {
     get ready() { return ok(); },
@@ -13480,40 +13426,22 @@ var SND = (function () {
     hat: function (t, open, p) { if (ok()) hat(t, open, p); },
     crash: function (t, p) { if (ok()) crash(t, p); },
     riser: function (t, d, p) { if (ok()) riser(t, d, p); },
-    bass: function (file, t, dur, oct, p) { if (ok()) bassNote(bassFreq(file) * (oct ? 2 : 1), t, dur, p); },
-    note: function (file, rank, t, o) { if (!ok()) return; o = Object.assign({}, o || {}); o.at = t; o.dest = bus(); note(file, rank, o); },
-    // Schlussakkord: Grundton, Quinte und Oktave
-    chord: function (file, t, dur, p) {
-      if (!ok()) return;
-      var f = noteFreq(file, 2);
-      [1, 1.5, 2].forEach(function (k, i) { osc('triangle', f * k, t, dur, (p || 0.12) * (i ? 0.7 : 1), { filter: 'lowpass', ff: 2600, dest: bus() }); });
-      bassNote(bassFreq(file), t, dur * 0.8, 0.22);
-    },
-    // kurzer Akkord ohne Bass (Grundton, Quinte, Oktave), gespielt zwischen den Schlägen
-    stab: function (file, t, dur, p) {
-      if (!ok()) return;
-      var f = noteFreq(file, 2);
-      [1, 1.5, 2].forEach(function (k, i) { osc('triangle', f * k, t, dur, (p || 0.05) * (i ? 0.6 : 1), { filter: 'lowpass', ff: 2200, dest: bus() }); });
-    },
-    club: {
-      fx: function (spb) { if (ok()) clubFx(spb); },
-      duck: function (t, spb, d) { if (ok()) duck(t, spb, d); },
-      pad: function (freqs, t, dur, p, o) { if (ok()) pad(freqs, t, dur, p, o); },
-      lead: function (freq, t, p, o) { if (ok()) lead(freq, t, p, o); },
-      snare: function (t, p) { if (ok()) snare(t, p); },
-      impact: function (t, p) { if (ok()) impact(t, p); },
-      downer: function (t, d, p) { if (ok()) downer(t, d, p); },
-      rise: function (t, d, p) { if (ok()) rise(t, d, p); },
-      reese: function (freq, t, d, p) { if (ok()) reese(freq, t, d, p); },
-      bass: function (freq, t, d, p) { if (ok()) offBass(freq, t, d, p); }
-    },
+    bassHz: function (f, t, dur, p) { if (ok()) bassNote(f, t, dur, p); },
+    // kurzer oder langer Akkord: der ganze Dreiklang
+    akkord: function (fr, t, dur, p) { if (ok()) fr.forEach(function (f) { osc('triangle', f, t, dur, p || 0.05, { filter: 'lowpass', ff: 2400, dest: bus() }); }); },
+    // Melodieton: top führt ihn am Kompressor vorbei, damit er immer obenauf liegt
+    tone: function (f, t, o) { if (!ok()) return; o = Object.assign({}, o || {}); o.at = t; o.dest = o.top ? oben() : bus(); tone(f, o); },
+    streicher: function (fr, t, dur, p) { if (ok()) streicher(fr, t, dur, p); },
+    // Mischpult für die Beats (src/audio/beats.js)
+    graph: function () { if (!ok()) return null; bus(); return { ctx: ctx, out: pgain }; },
     // sofort leise: bereits geplante Klänge verklingen in 80 ms
     stop: function () {
       if (!pgain) return;
       var g = pgain, b = pbus, t = ctx.currentTime;
       g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.08);
       setTimeout(function () { try { b.disconnect(); g.disconnect(); } catch (e) { /* schon getrennt */ } }, 400);
-      pbus = null; pgain = null; cfx = null;
+      pbus = null; pgain = null;
+      if (typeof BEATS !== 'undefined') BEATS.close();
     }
   };
 
@@ -13646,17 +13574,578 @@ var SND = (function () {
     }
   }
   // Zum Prüfen ohne Lautsprecher: einen Klang stumm ausrechnen und die Abtastwerte liefern
-  function render(fn, seconds) {
+  function render(fn, seconds, stereo) {
     var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OC) return Promise.resolve(null);
-    var keepCtx = ctx, keepMaster = master, keepBus = pbus, keepGain = pgain, keepNoise = noiseBuf, keepFx = cfx, oc = new OC(1, Math.ceil(44100 * (seconds || 1)), 44100);
-    ctx = oc; master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination); offline = true; pbus = null; pgain = null; cfx = null;
+    var keepCtx = ctx, keepMaster = master, keepBus = pbus, keepGain = pgain, keepNoise = noiseBuf, oc = new OC(stereo ? 2 : 1, Math.ceil(44100 * (seconds || 1)), 44100);
+    ctx = oc; master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination); offline = true; pbus = null; pgain = null;
     if (!noiseBuf) { noiseBuf = oc.createBuffer(1, 44100, 44100); var nd = noiseBuf.getChannelData(0); for (var ni = 0; ni < nd.length; ni++) nd[ni] = Math.random() * 2 - 1; }
-    try { fn(); } finally { offline = false; ctx = keepCtx; master = keepMaster; pbus = keepBus; pgain = keepGain; noiseBuf = keepNoise; cfx = keepFx; }
-    return oc.startRendering().then(function (buf) { return buf.getChannelData(0); });
+    try { fn(); } finally { offline = false; ctx = keepCtx; master = keepMaster; pbus = keepBus; pgain = keepGain; noiseBuf = keepNoise; }
+    return oc.startRendering().then(function (buf) { return stereo ? [buf.getChannelData(0), buf.getChannelData(1)] : buf.getChannelData(0); });
   }
   return { unlock: unlock, play: play, note: note, noteFreq: noteFreq, render: render, setEnabled: setEnabled, setVolume: setVolume, get enabled() { return enabled; }, hz: hz, party: party,
     get ctx() { return ctx; } };
+})();
+
+/* ---- src/audio/kadenz.js ---- */
+/* ==========================================================================
+   Schachwelten – Harmonien zur Party: Jeder Zug der Partie ist ein Melodieton. Dieses Modul teilt die Töne in Gruppen,
+   die zusammen in einen Dreiklang passen, und ordnet die Dreiklänge zu einer Kadenz.
+   Regeln:
+   1. Jeder Ton ist Grundton, Terz oder Quinte des Akkords, der gerade klingt. Ausnahmen gibt es nicht.
+   2. Der Akkord bleibt so lange liegen, wie die nächsten Töne noch hineinpassen. Gewechselt wird nur auf Schlag 1 oder 3.
+   3. Unter allen Möglichkeiten gewinnt die, deren Akkordfolge am ehesten wie eine Kadenz klingt
+      (Tonika, Subdominante, Dominante, Tonika, dazu Parallelen). Am Schluss steht immer Dominante und Tonika.
+   Gerechnet wird mit dynamischer Programmierung über die Takte, für vier Tonarten (C-Dur, a-Moll, F-Dur, d-Moll).
+   ========================================================================== */
+var KADENZ = (function () {
+  'use strict';
+  // Linie a bis h als Tonstufe (0 = c). Deutsch: b ist das B, h das H.
+  var SEMI = [9, 10, 0, 2, 4, 5, 7, 11];
+  var ROOT_DUR = ['C', 'Des', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H'], ROOT_MOLL = ['c', 'cis', 'd', 'es', 'e', 'f', 'fis', 'g', 'gis', 'a', 'b', 'h'];
+
+  // Stufen einer Dur- und einer Moll-Tonart: Grundton über der Tonika, Geschlecht, Funktion, Grundkosten
+  var DUR = [
+    { k: 'I', r: 0, m: 0, f: 'T', w: 0 }, { k: 'ii', r: 2, m: 1, f: 'S', w: 0.05 }, { k: 'iii', r: 4, m: 1, f: 't', w: 0.15 }, { k: 'IV', r: 5, m: 0, f: 'S', w: 0 },
+    { k: 'V', r: 7, m: 0, f: 'D', w: 0 }, { k: 'vi', r: 9, m: 1, f: 't', w: 0 }, { k: 'VII', r: 10, m: 0, f: 's', w: 0.25 }, { k: 'v', r: 7, m: 1, f: 's', w: 0.5 }, { k: 'II', r: 2, m: 0, f: 'd', w: 0.4 }
+  ];
+  var MOLL = [
+    { k: 'i', r: 0, m: 1, f: 'T', w: 0 }, { k: 'III', r: 3, m: 0, f: 't', w: 0.05 }, { k: 'iv', r: 5, m: 1, f: 'S', w: 0 }, { k: 'v', r: 7, m: 1, f: 'D', w: 0.15 }, { k: 'V', r: 7, m: 0, f: 'D', w: 0 },
+    { k: 'VI', r: 8, m: 0, f: 't', w: 0 }, { k: 'VII', r: 10, m: 0, f: 'D', w: 0 }, { k: 'bII', r: 1, m: 0, f: 'S', w: 0.3 }, { k: 'IV', r: 5, m: 0, f: 's', w: 0.35 }, { k: 'ii', r: 2, m: 1, f: 's', w: 0.6 }
+  ];
+  // Wohin ein Akkord gern weitergeht (kleine Zahl = klingt selbstverständlich)
+  var GEHT_DUR = {
+    I: { IV: 0, V: 0.1, vi: 0.05, ii: 0.15, iii: 0.35, VII: 0.45, II: 0.5, v: 0.9 },
+    ii: { V: 0, vi: 0.35, IV: 0.45, I: 0.6, iii: 0.8, II: 0.6, VII: 0.6, v: 0.8 },
+    iii: { vi: 0, IV: 0.1, ii: 0.5, I: 0.55, V: 0.6, II: 0.5, VII: 1.4, v: 1.4 },
+    IV: { V: 0, I: 0.1, ii: 0.25, vi: 0.4, iii: 0.6, VII: 0.35, II: 0.3, v: 0.6 },
+    V: { I: 0, vi: 0.1, IV: 0.55, iii: 0.4, ii: 0.8, II: 0.8, VII: 1, v: 1.2 },
+    vi: { IV: 0, ii: 0.05, V: 0.2, iii: 0.3, I: 0.45, II: 0.25, VII: 0.8, v: 0.9 },
+    VII: { IV: 0, I: 0.15, V: 0.5, vi: 0.6, ii: 0.5, v: 0.4, iii: 1.4, II: 1.2 },
+    v: { IV: 0.1, VII: 0.2, I: 0.45, ii: 0.5, vi: 1, V: 1.2, iii: 1.4, II: 1.2 },
+    II: { V: 0, ii: 0.6, IV: 0.6, vi: 0.6, iii: 0.6, I: 0.7, VII: 1.2, v: 1.2 }
+  };
+  var GEHT_MOLL = {
+    i: { VI: 0, iv: 0.05, VII: 0.1, III: 0.2, V: 0.2, v: 0.3, bII: 0.35, IV: 0.4, ii: 0.6 },
+    III: { VII: 0, VI: 0.1, i: 0.15, iv: 0.3, V: 0.3, v: 0.4, bII: 0.8, IV: 0.7, ii: 0.9 },
+    iv: { V: 0, i: 0.1, VII: 0.1, VI: 0.4, III: 0.5, v: 0.3, bII: 0.35, IV: 0.9, ii: 0.7 },
+    v: { i: 0, VI: 0.1, iv: 0.4, III: 0.4, VII: 0.5, IV: 0.6, V: 0.5, bII: 1.2, ii: 0.9 },
+    V: { i: 0, VI: 0.1, iv: 0.8, III: 1, VII: 1.2, v: 0.8, bII: 1.4, IV: 0.9, ii: 1.2 },
+    VI: { VII: 0, III: 0.05, iv: 0.2, V: 0.15, i: 0.3, bII: 0.4, v: 0.6, IV: 0.8, ii: 0.8 },
+    VII: { i: 0, III: 0.05, VI: 0.1, iv: 0.5, v: 0.4, V: 0.4, IV: 0.4, bII: 1, ii: 0.8 },
+    bII: { V: 0, i: 0.2, VI: 0.2, iv: 0.3, VII: 0.5, III: 0.6, v: 0.7, IV: 1.2, ii: 1.4 },
+    IV: { VII: 0.05, i: 0.15, III: 0.5, V: 0.4, v: 0.4, VI: 0.7, iv: 0.8, bII: 1.4, ii: 0.7 },
+    ii: { V: 0.1, v: 0.3, i: 0.5, VII: 0.6, IV: 0.7, iv: 0.8, III: 0.8, VI: 0.9, bII: 1.4 }
+  };
+
+  function chordName(r, m) { return m ? ROOT_MOLL[r] + '-Moll' : ROOT_DUR[r] + '-Dur'; }
+  function mask(r, m) { return (1 << r) | (1 << ((r + (m ? 3 : 4)) % 12)) | (1 << ((r + 7) % 12)); }
+
+  function makeKey(name, tonic, moll) {
+    var T = moll ? MOLL : DUR, G = moll ? GEHT_MOLL : GEHT_DUR;
+    var ch = T.map(function (d) {
+      var r = (tonic + d.r) % 12, th = (r + (d.m ? 3 : 4)) % 12, q = (r + 7) % 12;
+      return { deg: d.k, fn: d.f, root: r, moll: !!d.m, pcs: [r, th, q], mask: mask(r, d.m), name: chordName(r, d.m), w: d.w };
+    });
+    // Akkorde weglassen, die keinen einzigen Melodieton enthalten
+    var all = 0; SEMI.forEach(function (p) { all |= 1 << p; });
+    var trans = ch.map(function (a, i) { return ch.map(function (b, j) { return i === j ? 0.3 : (G[a.deg][b.deg] == null ? 1.4 : G[a.deg][b.deg]); }); });
+    return { name: name, tonic: tonic, moll: moll, ch: ch, trans: trans };
+  }
+  var KEYS = [makeKey('C-Dur', 0, false), makeKey('F-Dur', 5, false), makeKey('a-Moll', 9, true), makeKey('d-Moll', 2, true)];
+
+  // Platz im achttaktigen Bogen: vorn Tonika, am Ende der Hälften Dominante
+  function bogen(fn, p) {
+    if (p === 0) return fn === 'T' ? -0.4 : fn === 't' ? -0.2 : fn === 'D' || fn === 'd' ? 0.15 : 0;
+    if (p === 4) return fn === 'T' ? -0.2 : fn === 't' || fn === 'S' ? -0.1 : 0;
+    if (p === 3) return fn === 'D' ? -0.4 : fn === 'S' || fn === 'd' ? -0.15 : fn === 'T' ? 0.1 : 0;
+    if (p === 7) return fn === 'D' ? -0.5 : fn === 'S' ? -0.1 : fn === 'T' ? 0.15 : 0;
+    return 0;
+  }
+
+  /* notes: Linien (0 bis 7) in Zugfolge
+     o: beta    Kosten je Takt (groß = dichter), k1/k2 Kosten für 1, 2, 3 … Töne im ganzen/halben Takt,
+        half    Zuschlag für zwei Akkorde im Takt, drops: { index: true } Höhepunkte, build: Takte Aufbau davor, strong: { index: true } betonte Züge
+        moll    Vorliebe für Moll (Zahl) */
+  function solve(notes, o, key) {
+    var N = notes.length, C = key.ch, nc = C.length, TR = key.trans, PH = 8, INF = 1e9, i, c, p;
+    var pcs = notes.map(function (f) { return 1 << SEMI[f]; });
+    // Beginn: Kosten für den ersten Akkord
+    var best = new Float64Array((N + 1) * nc * PH).fill(INF), from = new Array((N + 1) * nc * PH), low = new Float64Array(N + 1).fill(INF);
+    function id(i, c, p) { return (i * nc + c) * PH + p; }
+    function put(i2, c2, p2, cost, bar, prev) {
+      var k = id(i2, c2, p2);
+      if (cost < best[k]) { best[k] = cost; from[k] = { bar: bar, prev: prev }; if (cost < low[i2]) low[i2] = cost; }
+    }
+    var kA = o.k1.length - 1, kB = o.k2.length - 1;
+    // alle Takte, die mit Ton i beginnen, ab Zustand (Kosten base, letzter Akkord c oder -1, Platz p)
+    function bars(i, base, c, p, prev, pre) {
+      var a, b, k, m, u, v, c1, c2, cost, dropHere = !!o.drops[i];
+      if (base > low[i] + 7) return;
+      var st = o.strong[i] ? -0.35 : 0;
+      for (c1 = 0; c1 < nc; c1++) {
+        a = C[c1];
+        if (!(pcs[i] & a.mask)) continue;
+        var t1 = (c < 0 ? (a.fn === 'T' ? 0 : a.fn === 't' ? 0.3 : a.fn === 'S' ? 0.5 : 0.9) : TR[c][c1]) + a.w + bogen(a.fn, p) + st + o.beta + base;
+        // ganzer Takt mit einem Akkord
+        for (k = 1; k <= kA && i + k <= N; k++) {
+          if (!(pcs[i + k - 1] & a.mask) || (k > 1 && o.drops[i + k - 1])) break;
+          put(i + k, c1, (p + 1) % PH, t1 + o.k1[k], { cells: [[4, c1, k]], pre: pre }, prev);
+        }
+        if (o.half == null || dropHere) continue;
+        // zwei Akkorde: Wechsel auf Schlag 3
+        for (k = 1; k <= kB && i + k <= N; k++) {
+          if (!(pcs[i + k - 1] & a.mask) || (k > 1 && o.drops[i + k - 1])) break;
+          for (c2 = 0; c2 < nc; c2++) {
+            if (c2 === c1) continue;
+            b = C[c2];
+            cost = t1 + TR[c1][c2] + b.w + o.half + o.k2[k] + (p === 3 || p === 7 ? bogen(b.fn, p) * 0.6 : 0);
+            // zweite Hälfte ohne neuen Ton: Atempause, der Akkord führt weiter
+            put(i + k, c2, (p + 1) % PH, cost + o.k2[0], { cells: [[2, c1, k], [2, c2, 0]], pre: pre }, prev);
+            for (m = 1; m <= kB && i + k + m <= N; m++) {
+              if (!(pcs[i + k + m - 1] & b.mask) || o.drops[i + k + m - 1]) break;
+              put(i + k + m, c2, (p + 1) % PH, cost + o.k2[m] + (o.strong[i + k] ? -0.15 : 0), { cells: [[2, c1, k], [2, c2, m]], pre: pre }, prev);
+            }
+          }
+        }
+      }
+    }
+    // Aufbau vor einem Höhepunkt: zwei Akkorde ohne Melodie, am Ende die Dominante
+    function build(i, base, c, prev) {
+      for (var a = 0; a < nc; a++) for (var b = 0; b < nc; b++) {
+        if (a === b || C[b].fn !== 'D') continue;
+        if (C[a].fn === 'D' || C[a].fn === 'd') continue;
+        var cost = base + (c < 0 ? 0 : TR[c][a]) + TR[a][b] + C[a].w + C[b].w + (C[a].fn === 'S' ? -0.2 : 0);
+        bars(i, cost, b, 0, prev, [a, b]);
+      }
+    }
+    function open(i, base, c, p, prev) { if (o.drops[i]) build(i, base, c, prev); else bars(i, base, c, p, prev, null); }
+    open(0, 0, -1, 0, -1);
+    for (i = 1; i < N; i++) for (c = 0; c < nc; c++) for (p = 0; p < PH; p++) {
+      var k = id(i, c, p);
+      if (best[k] < INF) open(i, best[k], c, p, k);
+    }
+    // Schluss: ein Takt mit Subdominante und Dominante (je zwei Schläge), dann die Tonika
+    var end = null;
+    for (c = 0; c < nc; c++) for (p = 0; p < PH; p++) {
+      var e = best[id(N, c, p)];
+      if (e >= INF) continue;
+      for (var x = 0; x < nc; x++) for (var y = 0; y < nc; y++) {
+        if (C[y].deg !== 'V' && !(C[y].fn === 'S' && C[y].deg === 'IV' && !key.moll)) continue;
+        if (C[x].fn === 'D' && x !== y) continue;
+        if (C[x].fn === 'T' && x !== c) continue;
+        var z = e + (x === c ? 0.12 : TR[c][x] + C[x].w) + (x === y ? 0.2 : TR[x][y] + C[y].w) + (C[y].fn === 'S' ? 0.45 : 0) + (C[x].fn === 'S' ? -0.15 : 0);
+        if (!end || z < end.z) end = { z: z, k: id(N, c, p), coda: [x, y] };
+      }
+    }
+    if (!end) return null;
+    var seq = [], q = end.k;
+    while (q !== -1) { seq.push(from[q].bar); q = from[q].prev; }
+    seq.reverse();
+    return { cost: end.z - (key.moll ? (o.moll || 0) * seq.length : 0), key: key, bars: seq, coda: end.coda };
+  }
+
+  function plan(notes, o) {
+    o = Object.assign({ beta: 1, k1: [0, 0.75, 0.2, 0, 0.05, 0.3, 0.6], k2: [0.55, 0.12, 0, 0.3], half: 0.25, drops: {}, strong: {}, moll: 0 }, o || {});
+    var best = null;
+    KEYS.forEach(function (K) { var r = solve(notes, o, K); if (r && (!best || r.cost < best.cost)) best = r; });
+    return best;
+  }
+
+  // Oktavlage der Melodie: kleine Schritte, im hellen Bereich, hohe Reihen klingen eher höher
+  function lagen(notes, ranks, o) {
+    o = Object.assign({ lo: 66, hi: 84, rank: 0.045 }, o || {});
+    var N = notes.length, cand = notes.map(function (f) { var a = []; for (var m = o.lo; m <= o.hi; m++) if (m % 12 === SEMI[f]) a.push(m); return a; });
+    var cost = [], back = [], i, j, k;
+    function leap(d) { d = Math.abs(d); return d === 0 ? 0.35 : d <= 2 ? 0 : d <= 4 ? 0.12 : d === 5 ? 0.35 : d === 7 ? 0.6 : d <= 9 ? 1.1 : d === 12 ? 1.4 : d < 12 ? 2 : 4; }
+    for (i = 0; i < N; i++) {
+      cost.push([]); back.push([]);
+      var want = o.lo + 4 + (ranks ? ranks[i] : 3.5) / 7 * (o.hi - o.lo - 6);
+      for (j = 0; j < cand[i].length; j++) {
+        var own = o.rank * Math.abs(cand[i][j] - want), b = 0, bi = -1;
+        if (i) { b = 1e9; for (k = 0; k < cand[i - 1].length; k++) { var v = cost[i - 1][k] + leap(cand[i][j] - cand[i - 1][k]); if (v < b) { b = v; bi = k; } } }
+        cost[i].push(b + own); back[i].push(bi);
+      }
+    }
+    var out = new Array(N), e = 0;
+    for (j = 1; j < cost[N - 1].length; j++) if (cost[N - 1][j] < cost[N - 1][e]) e = j;
+    for (i = N - 1; i >= 0; i--) { out[i] = cand[i][e]; e = back[i][e]; }
+    return out;
+  }
+
+  // Begleitung: enge Lage mit kleinster Bewegung zum vorigen Akkord, immer Grundton, Terz und Quinte
+  function voicing(ch, prev, lo, hi) {
+    lo = lo || 50; hi = hi || 67;
+    var best = null, bs = 1e9;
+    for (var b = lo; b <= hi - 7; b++) {
+      if (ch.pcs.indexOf(b % 12) < 0) continue;
+      var v = [b], m = b;
+      while (v.length < 3) { m++; if (ch.pcs.indexOf(m % 12) >= 0) v.push(m); }
+      if (v[2] > hi) continue;
+      var s = Math.abs((v[0] + v[1] + v[2]) / 3 - (lo + hi) / 2) * 0.35;
+      if (prev) s += Math.abs(v[0] - prev[0]) + Math.abs(v[1] - prev[1]) + Math.abs(v[2] - prev[2]);
+      if (s < bs) { bs = s; best = v; }
+    }
+    return best;
+  }
+
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  return { plan: plan, lagen: lagen, voicing: voicing, hz: hz, SEMI: SEMI, KEYS: KEYS };
+})();
+
+/* ---- src/audio/beats.js ---- */
+/* ==========================================================================
+   Schachwelten – Beats zur Party: Techno, Drum ’n’ Bass, Jungle und Dubstep, vollständig mit Web Audio erzeugt.
+   Das Schlagzeug wird einmal beim Start berechnet und danach nur noch abgespielt. Bässe, Akkorde und Melodie
+   entstehen Ton für Ton. Es gibt keine Klangdateien und keine fremden Aufnahmen.
+   Mischpult: Bass und Akkorde laufen über einen gemeinsamen Kompressor und weichen Bassdrum und Snare kurz aus, die Akkorde
+   auch der Melodie. Schlagzeug und Melodie haben eigene Wege, darum knallt das eine und liegt die andere obenauf.
+   ========================================================================== */
+var BEATS = (function () {
+  'use strict';
+  var TAU = Math.PI * 2, G = null;
+
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  // ------------------------------------------------------------------ Schlagzeug berechnen
+  function wuerfel(seed) { var s = seed | 0; return function () { s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 2147483648 - 1; }; }
+  // Trommeln haben eine Tonhöhe. Sie werden auf Grundton oder Quinte der Tonart gestimmt, sonst reiben sie sich an den Akkorden.
+  function makeKit(ctx, tonika) {
+    var sr = ctx.sampleRate, kit = { tonika: tonika }, E = Math.exp;
+    function st(f) { var m0 = 69 + 12 * Math.log(f / 440) / Math.LN2, b = null; for (var m = Math.floor(m0) - 7; m <= m0 + 7; m++) if ((m % 12 === tonika || m % 12 === (tonika + 7) % 12) && (b === null || Math.abs(m - m0) < Math.abs(b - m0))) b = m; return hz(b); }
+    function rausch(n, seed) { var r = wuerfel(seed), d = new Float32Array(n); for (var i = 0; i < n; i++) d[i] = r(); return d; }
+    function filt(d, type, f, q) {
+      var w = TAU * Math.min(f, sr * 0.45) / sr, cs = Math.cos(w), al = Math.sin(w) / (2 * (q || 0.707)), a0 = 1 + al, a1 = -2 * cs / a0, a2 = (1 - al) / a0, b0, b1, b2;
+      if (type === 'lp') { b1 = 1 - cs; b0 = b2 = b1 / 2; } else if (type === 'hp') { b1 = -(1 + cs); b0 = b2 = -b1 / 2; } else { b0 = al; b1 = 0; b2 = -al; }
+      b0 /= a0; b1 /= a0; b2 /= a0;
+      for (var i = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0; i < d.length; i++) { var x = d[i], y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; d[i] = y; }
+      return d;
+    }
+    // sechs verstimmte Rechtecke geben den metallischen Klang der Becken
+    function metall(n, k) {
+      var F = [205.3, 304.4, 369.6, 522.7, 540, 800], d = new Float32Array(n);
+      for (var j = 0; j < 6; j++) for (var i = 0, st = F[j] * k / sr, ph = 0; i < n; i++) { d[i] += ph < 0.5 ? 0.17 : -0.17; ph += st; if (ph >= 1) ph -= 1; }
+      return d;
+    }
+    function make(name, sec, fn) {
+      var n = Math.ceil(sec * sr), d = new Float32Array(n), pk = 0, i, fade = Math.floor(sr * 0.006);
+      fn(d, n);
+      for (i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+      for (i = 0; i < n; i++) d[i] *= 0.98 / (pk || 1) * (i > n - fade ? (n - i) / fade : 1);
+      var b = ctx.createBuffer(1, n, sr); b.getChannelData(0).set(d); kit[name] = b;
+    }
+    // Trommel: Sinus, dessen Tonhöhe schnell fällt
+    function fell(d, n, f0, a1, k1, a2, k2, env, g) { for (var i = 0, ph = 0; i < n; i++) { var t = i / sr; ph += TAU * (f0 + a1 * E(-t * k1) + a2 * E(-t * k2)) / sr; d[i] += Math.sin(ph) * env(t) * g; } }
+    function drive(d, k) { var m = Math.tanh(k); for (var i = 0; i < d.length; i++) d[i] = Math.tanh(d[i] * k) / m; }
+    function add(d, s, env, g) { for (var i = 0; i < d.length; i++) d[i] += s[i] * env(i / sr) * g; }
+    function bassdrum(name, sec, f0, a1, k1, a2, k2, hold, k, dr, cl, cf, seed) {
+      make(name, sec, function (d, n) {
+        fell(d, n, f0, a1, k1, a2, k2, function (t) { return t < hold ? 1 : E(-(t - hold) * k); }, 1);
+        drive(d, dr);
+        add(d, filt(rausch(n, seed), 'bp', cf, 0.8), function (t) { return E(-t * 380); }, cl);
+      });
+    }
+    bassdrum('kT', 0.42, st(48), 150, 32, 420, 160, 0.085, 8.5, 2.6, 1.1, 3400, 11);     // Techno: lang und rund
+    bassdrum('kD', 0.24, st(51), 108, 42, 400, 210, 0.034, 17, 2.1, 1.7, 3200, 12);      // Drum ’n’ Bass: kurz und trocken
+    bassdrum('kB', 0.38, st(45), 122, 36, 440, 190, 0.06, 10.5, 2.8, 1.5, 3000, 13);     // Dubstep: tief und schwer
+    make('kJ', 0.27, function (d, n) {                                               // Jungle: wie auf einer alten Platte
+      fell(d, n, st(60), 62, 36, 220, 180, function (t) { return E(-t * 14.5); }, 1); drive(d, 1.7);
+      add(d, filt(rausch(n, 14), 'lp', 1100), function (t) { return E(-t * 26); }, 0.5);
+      add(d, filt(rausch(n, 15), 'bp', 2600, 0.6), function (t) { return E(-t * 300); }, 0.9);
+    });
+    make('sD', 0.3, function (d, n) {
+      var g = st(190);
+      fell(d, n, g, 74, 70, 0, 1, function (t) { return E(-t * 30); }, 0.62); fell(d, n, g * 2, 20, 60, 0, 1, function (t) { return E(-t * 44); }, 0.22);
+      add(d, filt(rausch(n, 21), 'hp', 850), function (t) { return 0.62 * E(-t * 17) + 0.75 * E(-t * 130); }, 0.8);
+      add(d, filt(rausch(n, 22), 'bp', 5200, 0.9), function (t) { return E(-t * 24); }, 0.9);
+      drive(d, 1.6);
+    });
+    make('sJ', 0.32, function (d, n) {
+      var g = st(214);
+      fell(d, n, g, 46, 80, 0, 1, function (t) { return E(-t * 34); }, 0.6); fell(d, n, g * 2, 16, 50, 0, 1, function (t) { return E(-t * 40); }, 0.3); fell(d, n, g * 3, 0, 1, 0, 1, function (t) { return E(-t * 52); }, 0.16);
+      add(d, filt(filt(rausch(n, 23), 'hp', 1300), 'lp', 8600), function (t) { return 0.8 * E(-t * 21) + 0.6 * E(-t * 170) + 0.07 * E(-t * 8); }, 0.95);
+      drive(d, 1.5);
+      for (var i = 0; i < n; i++) d[i] = 0.6 * d[i] + 0.4 * Math.round(d[i] * 40) / 40;
+    });
+    make('sB', 0.62, function (d, n) {
+      var g = st(178);
+      fell(d, n, g, 96, 60, 0, 1, function (t) { return E(-t * 20); }, 0.95); fell(d, n, g * 2, 30, 60, 0, 1, function (t) { return E(-t * 32); }, 0.3);
+      add(d, filt(rausch(n, 24), 'hp', 520), function (t) { return 0.62 * E(-t * 9.5) + 0.7 * E(-t * 95); }, 0.72);
+      add(d, filt(rausch(n, 25), 'bp', 1500, 0.8), function (t) { var s = 0; [0, 0.011, 0.023].forEach(function (x) { if (t >= x) s += E(-(t - x) * 210); }); return s; }, 0.9);
+      drive(d, 1.9);
+    });
+    make('cl', 0.3, function (d, n) {
+      add(d, filt(filt(rausch(n, 26), 'hp', 900), 'bp', 1650, 0.7), function (t) { var s = 0; [0, 0.01, 0.021].forEach(function (x) { if (t >= x) s += 0.8 * E(-(t - x) * 260); }); return s + (t > 0.028 ? E(-(t - 0.028) * 19) : 0); }, 1);
+      drive(d, 1.5);
+    });
+    function becken(name, sec, k, hp, env, mix, seed, k2) { make(name, sec, function (d, n) { var m = metall(n, k), r = rausch(n, seed), i; for (i = 0; i < n; i++) m[i] = m[i] * mix + r[i] * (1 - mix) * 0.6; filt(filt(m, 'hp', hp), 'hp', hp * 0.9); if (k2) filt(m, 'lp', k2); add(d, m, env, 1); }); }
+    becken('hc', 0.075, 9.1, 7400, function (t) { return E(-t * 92); }, 0.5, 31);
+    becken('hd', 0.12, 7.4, 6200, function (t) { return E(-t * 52); }, 0.45, 32);
+    becken('ho', 0.36, 8.3, 6800, function (t) { return 0.85 * E(-t * 11) + 0.4 * E(-t * 80); }, 0.55, 33);
+    becken('ri', 0.85, 6.1, 4300, function (t) { return 0.5 * E(-t * 5.4) + 0.75 * E(-t * 48); }, 0.78, 34);
+    becken('cr', 2.3, 5.2, 3300, function (t) { return 0.9 * E(-t * 2.3) + 0.4 * E(-t * 22); }, 0.4, 35);
+    make('sh', 0.1, function (d, n) { add(d, filt(rausch(n, 36), 'bp', 7600, 0.8), function (t) { return t < 0.012 ? t / 0.012 : E(-(t - 0.012) * 58); }, 1); });
+    make('pe', 0.1, function (d, n) { fell(d, n, st(830), 240, 200, 0, 1, function (t) { return E(-t * 62); }, 0.9); fell(d, n, st(830) * 1.5, 0, 1, 0, 1, function (t) { return E(-t * 88); }, 0.5); });
+    make('co', 0.26, function (d, n) { fell(d, n, st(285), 95, 60, 0, 1, function (t) { return E(-t * 22); }, 1); add(d, filt(rausch(n, 37), 'bp', 1900, 0.8), function (t) { return E(-t * 220); }, 0.7); });
+    return kit;
+  }
+
+  // ------------------------------------------------------------------ Mischpult
+  function kurve(k) { var n = 1025, c = new Float32Array(n), m = Math.tanh(k); for (var i = 0; i < n; i++) c[i] = Math.tanh((i / (n - 1) * 2 - 1) * k) / m; return c; }
+  function gain(v) { var g = G.ctx.createGain(); g.gain.value = v; return g; }
+  function comp(th, kn, ra, at, re) { var c = G.ctx.createDynamicsCompressor(); c.threshold.value = th; c.knee.value = kn; c.ratio.value = ra; c.attack.value = at; c.release.value = re; return c; }
+  function hall(ctx, sec) {
+    var n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate), ch, i;
+    for (ch = 0; ch < 2; ch++) {
+      var r = wuerfel(71 + ch), d = b.getChannelData(ch), lp = 0, hp = 0;
+      for (i = 0; i < n; i++) { var t = i / ctx.sampleRate, k = 0.55 - 0.4 * Math.min(1, t / sec); lp += (r() - lp) * k; hp += (lp - hp) * 0.045; d[i] = (lp - hp) * Math.exp(-t * 4.4 / sec * 1.35) * (t < 0.004 ? t / 0.004 : 1); }
+    }
+    return b;
+  }
+  // g: { ctx, out } aus SND, tonika: Grundton der Partie (0 = c). Ein Mischpult je Party, nach dem Stopp wird es verworfen.
+  function open(g, tonika) {
+    var c = g.ctx;
+    if (!c.__kit || c.__kit.tonika !== tonika) { c.__kit = makeKit(c, tonika); if (G && G.ctx === c) G.kit = c.__kit; }
+    if (G && G.out === g.out) return G;
+    G = { ctx: c, out: g.out, dips: {} };
+    if (!c.__hall) c.__hall = hall(c, 1.5);
+    G.kit = c.__kit;
+    G.lim = comp(-5, 0, 20, 0.002, 0.1); G.aus = gain(0.81); G.lim.connect(G.aus); G.aus.connect(g.out);
+    G.sum = gain(0.66); G.sum.connect(G.lim);
+    G.glue = comp(-16, 10, 2.4, 0.012, 0.14); G.band = gain(0.6); G.glue.connect(G.band); G.band.connect(G.sum);
+    G.dr = gain(0.58); G.drS = c.createWaveShaper(); G.drS.curve = kurve(1.2); G.dr.connect(G.drS); G.drS.connect(G.sum);   // Schlagzeug am Kompressor vorbei, damit es knallt
+    G.pump = gain(1); G.pump.connect(G.glue);              // weicht der Bassdrum aus
+    G.akk = gain(1); G.akk.connect(G.pump);                // Akkorde: weichen zusätzlich der Melodie aus
+    G.ba = gain(0.72); G.baP = gain(1); G.ba.connect(G.baP); G.baP.connect(G.glue);
+    G.le = gain(1); G.le.connect(G.sum);
+    var vr = c.createConvolver(); vr.buffer = c.__hall; G.vin = gain(1); G.vout = gain(0.42); G.vin.connect(vr); vr.connect(G.vout); G.vout.connect(G.sum);
+    G.din = gain(1); G.dl = c.createDelay(2); G.dl.delayTime.value = 0.3; var fb = G.fb = gain(0.34), lp = c.createBiquadFilter(), hp = c.createBiquadFilter(), dout = gain(0.5);
+    lp.type = 'lowpass'; lp.frequency.value = 3200; hp.type = 'highpass'; hp.frequency.value = 420;
+    G.din.connect(G.dl); G.dl.connect(lp); lp.connect(hp); hp.connect(fb); fb.connect(G.dl); hp.connect(dout); dout.connect(G.sum);
+    return G;
+  }
+  function close() { if (G) { try { G.fb.disconnect(); G.aus.disconnect(); } catch (e) { /* schon getrennt */ } } G = null; }
+  function pan(node, p, dest) {
+    if (p && G.ctx.createStereoPanner) { var s = G.ctx.createStereoPanner(); s.pan.value = p; node.connect(s); s.connect(dest); } else node.connect(dest);
+  }
+  // Weg k (pump, baP, akk) kurz leiser. Kommt der nächste Schlag schon vorher, geht es dort weiter, wo der Regler gerade steht (kein Knacken).
+  function dip(k, t, len, depth, down) {
+    down = down || 0.008;
+    var p = G[k].gain, d = G.dips[k], v = 1, x;
+    if (d && t < d.t + d.len) { x = t - d.t; v = x < d.down ? d.v + (1 - d.depth - d.v) * x / d.down : 1 - d.depth + d.depth * (x - d.down) / (d.len - d.down); }
+    p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(1 - depth, t + down); p.linearRampToValueAtTime(1, t + len);
+    G.dips[k] = { t: t, len: len, depth: depth, down: down, v: v };
+  }
+  // Sidechain: Auf Bassdrum und Snare werden Akkorde und Bass kurz leiser
+  function duck(t, len, a, b) { dip('pump', t, len, a); if (b) dip('baP', t, len, b); }
+
+  function hit(name, t, g, o) {
+    o = o || {};
+    var s = G.ctx.createBufferSource(), v = G.ctx.createGain(); s.buffer = G.kit[name];
+    if (o.rate) s.playbackRate.value = o.rate;
+    v.gain.setValueAtTime(g, t);
+    if (o.dur) { v.gain.setValueAtTime(g, t + o.dur * 0.6); v.gain.linearRampToValueAtTime(0.0001, t + o.dur); }
+    s.connect(v); pan(v, o.pan, o.dest || G.dr);
+    if (o.verb) { var w = gain(o.verb); v.connect(w); w.connect(G.vin); }
+    s.start(t); if (o.dur) s.stop(t + o.dur + 0.02);
+  }
+  function osc(type, f, t, end, det) { var o = G.ctx.createOscillator(); if (typeof type === 'string') o.type = type; else o.setPeriodicWave(type); o.frequency.setValueAtTime(f, t); if (det) o.detune.value = det; o.start(t); o.stop(end); return o; }
+  function filter(type, f, q) { var b = G.ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || 0.7; return b; }
+  function huelle(g, t, a, peak, hold, r) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + Math.max(a, hold)); g.gain.linearRampToValueAtTime(0.0001, t + Math.max(a, hold) + r); }
+  function send(node, d, v) { if (d) { var a = gain(d); node.connect(a); a.connect(G.din); } if (v) { var b = gain(v); node.connect(b); b.connect(G.vin); } }
+
+  // ------------------------------------------------------------------ Akkorde: immer der ganze Dreiklang
+  function pad(fr, t, dur, peak, o) {
+    o = o || {};
+    var end = t + dur + 0.3, f = filter('lowpass', o.cut || 1300, 0.8), g = G.ctx.createGain();
+    f.frequency.setValueAtTime(o.cut || 1300, t); if (o.cut1) f.frequency.exponentialRampToValueAtTime(o.cut1, t + dur);
+    huelle(g, t, o.a || 0.03, peak, dur - 0.03, o.r || 0.14);
+    f.connect(g); g.connect(o.dry ? G.pump : G.akk); send(g, 0, o.verb == null ? 0.25 : o.verb);
+    fr.forEach(function (x, i) { [-9, 8].forEach(function (d, j) { var q = osc('sawtooth', x, t, end, d + (i - 1) * 2), p = gain(1); q.connect(p); if (o.wide === false) p.connect(f); else pan(p, j ? 0.55 : -0.55, f); }); });
+  }
+  // kurzer, harter Akkord (Rave)
+  function stab(fr, t, dur, peak, o) {
+    o = o || {};
+    var end = t + dur + 0.12, f = filter('lowpass', 3400, 2), g = G.ctx.createGain();
+    f.frequency.setValueAtTime(o.cut || 4200, t); f.frequency.exponentialRampToValueAtTime(o.cut1 || 900, t + dur);
+    huelle(g, t, 0.003, peak, dur * 0.75, dur * 0.25 + 0.03);
+    f.connect(g); pan(g, o.pan, G.akk); send(g, o.delay == null ? 0.22 : o.delay, 0.12);
+    fr.forEach(function (x) { osc('sawtooth', x, t, end, -5).connect(f); var s = osc('square', x * 2, t, end, 5), v = gain(0.4); s.connect(v); v.connect(f); });
+  }
+  // gedämpfter Akkord mit viel Echo (Dub-Techno)
+  function dub(fr, t, peak, o) {
+    o = o || {};
+    var end = t + 0.42, f = filter('bandpass', o.f || 900, 1.1), g = G.ctx.createGain();
+    f.frequency.setValueAtTime((o.f || 900) * 1.7, t); f.frequency.exponentialRampToValueAtTime((o.f || 900) * 0.7, t + 0.3);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.36);
+    f.connect(g); g.connect(G.akk); send(g, 0.55, 0.3);
+    fr.forEach(function (x) { osc('sawtooth', x, t, end, -7).connect(f); osc('sawtooth', x, t, end, 7).connect(f); });
+  }
+
+  // ------------------------------------------------------------------ Bässe
+  // tiefer Sinus mit einem leisen Oberton, damit ihn auch kleine Lautsprecher zeigen; from: Tonhöhe, aus der er herüberrutscht
+  function sub(f, t, dur, peak, from) {
+    var end = t + dur + 0.06, g = G.ctx.createGain(), a = osc('sine', from || f, t, end), b = osc('triangle', (from || f) * 2, t, end), v = gain(0.2), w = gain(0.12), c = osc('sawtooth', (from || f) * 2, t, end), lp = filter('lowpass', 620, 0.7);
+    if (from) [[a, 1], [b, 2], [c, 2]].forEach(function (x) { x[0].frequency.exponentialRampToValueAtTime(f * x[1], t + 0.07); });
+    huelle(g, t, 0.006, peak, dur - 0.02, 0.05);
+    a.connect(g); b.connect(v); v.connect(g); c.connect(w); w.connect(lp); lp.connect(g); g.connect(G.ba);
+  }
+  // „Reese“: verstimmte Sägezähne, die langsam gegeneinander schweben
+  function reese(f, t, dur, peak, o) {
+    o = o || {};
+    var end = t + dur + 0.08, lp = filter('lowpass', o.cut || 620, 4), lp2 = filter('lowpass', (o.cut || 620) * 2.4, 0.7), g = G.ctx.createGain(), sh = G.ctx.createWaveShaper(); sh.curve = kurve(2.2);
+    lp.frequency.setValueAtTime(o.cut || 620, t); lp.frequency.linearRampToValueAtTime(o.cut1 || (o.cut || 620) * 1.7, t + dur * 0.5); lp.frequency.linearRampToValueAtTime((o.cut || 620) * 0.8, t + dur);
+    huelle(g, t, 0.008, peak, dur - 0.03, 0.05);
+    [[-16, -0.7], [15, 0.7], [0, 0]].forEach(function (x) { var q = osc('sawtooth', f * 2, t, end, x[0]), p = gain(0.34); q.connect(p); pan(p, x[1], lp); });
+    lp.connect(lp2); lp2.connect(sh); sh.connect(g); g.connect(G.ba);
+    sub(f, t, dur, peak * 0.8);
+  }
+  // Wobble: Ein Taktgeber öffnet und schließt das Filter, rate ist die Zahl der Schwünge je Schlag
+  var minusCos = null;
+  function wob(f, t, dur, rate, spb, peak, o) {
+    o = o || {};
+    if (!minusCos || minusCos.ctx !== G.ctx) minusCos = { ctx: G.ctx, w: G.ctx.createPeriodicWave(new Float32Array([0, -1]), new Float32Array([0, 0])) };
+    var end = t + dur + 0.05, lp = filter('lowpass', o.f || 520, 9), bp = filter('bandpass', 1050, 1.8), g = G.ctx.createGain(), sh = G.ctx.createWaveShaper(), mix = gain(1), bv = gain(0.34); sh.curve = kurve(3.4);
+    var l = osc(minusCos.w, rate / spb, t, end), d1 = gain(o.tief || 2300), d2 = gain(1100); l.connect(d1); d1.connect(lp.detune); l.connect(d2); d2.connect(bp.detune);
+    [['sawtooth', 2, -8, 0.42], ['sawtooth', 2, 9, 0.42], ['square', 1, 0, 0.3], ['sawtooth', 4.01, 0, 0.16]].forEach(function (x) { var q = osc(x[0], f * x[1], t, end, x[2]), v = gain(x[3]); q.connect(v); v.connect(mix); });
+    mix.connect(lp); lp.connect(sh); mix.connect(bp); bp.connect(bv); bv.connect(sh); sh.connect(g);
+    huelle(g, t, 0.006, peak, dur - 0.015, 0.03); g.connect(G.ba); send(g, 0, 0.05);
+    sub(f, t, dur, peak * 0.85);
+  }
+  // Säurebass (Techno): spitzes Filter, jeder Ton ein kleines „Wau“
+  function acid(f, t, dur, peak, o) {
+    o = o || {};
+    var end = t + dur + 0.06, lp = filter('lowpass', 400, 15), g = G.ctx.createGain(), q = osc('sawtooth', o.from || f, t, end), hi = (o.cut || 1500) * (o.acc ? 1.8 : 1);
+    if (o.from) q.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    lp.frequency.setValueAtTime(hi, t); lp.frequency.exponentialRampToValueAtTime(Math.max(180, hi * 0.2), t + Math.max(0.09, dur * 0.9));
+    huelle(g, t, 0.003, peak * (o.acc ? 1.35 : 1), dur * 0.8, dur * 0.2 + 0.02);
+    q.connect(lp); lp.connect(g); g.connect(G.akk); send(g, 0.12, 0);
+  }
+
+  // ------------------------------------------------------------------ Melodie
+  // heller, singender Ton: klingt bis zum nächsten Ton, längere Töne bekommen ein Vibrato
+  function lead(f, t, dur, peak, o) {
+    o = o || {};
+    var end = t + dur + 0.16, lp = filter('lowpass', 4000, 1.4), g = G.ctx.createGain(), cut = Math.min(9500, 2600 + f * 4.4);
+    lp.frequency.setValueAtTime(Math.min(14000, cut * 1.8), t); lp.frequency.exponentialRampToValueAtTime(cut, t + 0.16);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.005); g.gain.exponentialRampToValueAtTime(peak * 0.66, t + 0.13);
+    g.gain.setValueAtTime(peak * 0.66, t + Math.max(0.135, dur - 0.02)); g.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.135, dur - 0.02) + 0.09);
+    var parts = [osc('sawtooth', f, t, end, -7), osc('sawtooth', f, t, end, 7), osc('square', f, t, end, 0), osc('sawtooth', f * 2, t, end, 3)];
+    [0.36, 0.36, 0.2, 0.17].forEach(function (v, i) { var a = gain(v); parts[i].connect(a); a.connect(lp); });
+    if (dur > 0.42) { var vb = osc('sine', 5.7, t, end), vd = G.ctx.createGain(); vd.gain.setValueAtTime(0, t); vd.gain.setValueAtTime(0, t + 0.22); vd.gain.linearRampToValueAtTime(11, t + 0.5); vb.connect(vd); parts.forEach(function (p) { vd.connect(p.detune); }); }
+    lp.connect(g); g.connect(G.le); send(g, o.delay == null ? 0.26 : o.delay, o.verb == null ? 0.2 : o.verb);
+    dip('akk', t, Math.max(0.12, Math.min(0.5, dur * 0.9)), 0.42, 0.012);
+  }
+
+  // ------------------------------------------------------------------ Effekte
+  function rausch(t, dur, f0, f1, peak, o) {
+    o = o || {};
+    if (!G.ctx.__lang) { var n = G.ctx.sampleRate * 2, b = G.ctx.createBuffer(1, n, G.ctx.sampleRate), d = b.getChannelData(0), r = wuerfel(90); for (var i = 0; i < n; i++) d[i] = r(); G.ctx.__lang = b; }
+    var s = G.ctx.createBufferSource(), f = filter(o.type || 'bandpass', f0, o.q || 1.4), g = G.ctx.createGain(); s.buffer = G.ctx.__lang; s.loop = true;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    if (o.fall) { g.gain.linearRampToValueAtTime(peak, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0002, t + dur); } else { g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + dur); }
+    s.connect(f); f.connect(g); g.connect(G.sum); send(g, 0, 0.2); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function steigt(f, t, dur, peak) { var o = osc('sawtooth', f, t, t + dur + 0.05), lp = filter('lowpass', 500, 3), g = G.ctx.createGain(); o.frequency.exponentialRampToValueAtTime(f * 8, t + dur); lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(5200, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.96); g.gain.linearRampToValueAtTime(0.0001, t + dur); o.connect(lp); lp.connect(g); g.connect(G.sum); }
+  function boom(t, peak) { var o = osc('sine', 92, t, t + 1.5), g = G.ctx.createGain(); o.frequency.exponentialRampToValueAtTime(31, t + 1.1); g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 1.45); o.connect(g); g.connect(G.glue); }
+
+  // ------------------------------------------------------------------ Rhythmen, je Takt 16 Schritte
+  // B: { i: Takt im Abschnitt, last: letzter Takt vor einem Wechsel, first: erster Takt, drop: im Drop, cell(x): Akkord auf Schritt x }
+  // Akkord: { v: drei Töne (MIDI), r: Basston (MIDI), moll }
+  function each(str, fn) { for (var i = 0; i < str.length; i++) if (str[i] !== '.' && str[i] !== ' ') fn(i, str[i]); }
+  function cells(B, fn) { B.cells.forEach(function (c) { fn(c, c.v.map(hz)); }); }
+  function wirbel(at, x0, x1, name, a, b, r0, r1) { for (var x = x0, n = (x1 - x0) * 2, j = 0; j < n; j++) (function (j) { at((x0 + j / 2) / 4, function (t) { hit(name, t, a + (b - a) * j / n, { rate: r0 + (r1 - r0) * j / n }); }); })(j); }
+
+  var STIL = {
+    techno: function (B, at) {
+      var i = B.i, ac = ['0.30.20.3.01.23.', '0.03.0230.3.10.2', '0.30.20.3.01.23.', '00.3.2.30.31.321'][i % 4], auf = Math.min(1, i / 8);
+      each(B.last ? 'k...k...k.......' : 'k...k...k...k...', function (x) { at(x / 4, function (t, sp) { hit('kT', t, 0.8); duck(t, sp * 0.72, 0.74, 0.85); }); });
+      each('....c.......c...', function (x) { at(x / 4, function (t) { hit('cl', t, 0.68, { verb: 0.18 }); hit('sD', t, 0.24); }); });
+      each('..o...o...o...o.', function (x) { at(x / 4, function (t, sp) { hit('ho', t, 0.5, { dur: sp * 0.36, pan: 0.12 }); }); });
+      each('1312131213121312', function (x, a) { at(x / 4, function (t) { hit('hc', t, 0.115 * a, { pan: -0.15, rate: x % 4 === 3 ? 1.06 : 1 }); }); });
+      if (i >= 4 || B.drop) each('r.r.r.r.r.r.r.r.', function (x) { at(x / 4, function (t) { hit('ri', t, x % 4 === 2 ? 0.22 : 0.13, { pan: 0.25 }); }); });
+      each('...p..p....p..p.', function (x) { at(x / 4, function (t) { hit(x % 2 ? 'pe' : 'co', t, 0.13, { pan: x % 2 ? 0.4 : -0.4, rate: x % 2 ? 1 : 0.92 }); }); });
+      // rollender Bass zwischen den Bassdrums
+      each('.bbb.bbb.bbb.bbb', function (x) { var c = B.cell(x); at(x / 4, function (t, sp) { sub(hz(c.r), t, sp * 0.2, x % 4 === 2 ? 0.25 : 0.19); }); });
+      each(ac, function (x, z) { var c = B.cell(x), m = [c.r + 12, c.r + (c.moll ? 15 : 16), c.r + 19, c.r + 24][+z]; at(x / 4, function (t, sp) { acid(hz(m), t, sp * 0.22, 0.075, { cut: 700 + 1500 * auf, acc: x % 8 === 3 || x % 8 === 6 }); }); });
+      cells(B, function (c, f) {
+        at(c.b, function (t, sp) { pad(f, t, c.d * sp - 0.02, 0.085, { cut: 1000 + 800 * auf, a: 0.05 }); });
+        for (var x = 0; x < c.d * 4; x += 8) (c.d > 2 ? [3, 6] : [3, 6]).forEach(function (y) { at(c.b + (x + y) / 4, function (t) { dub(f, t, y === 3 ? 0.27 : 0.2, { f: 950 }); }); });
+      });
+      if (B.last) wirbel(at, 12, 16, 'sD', 0.16, 0.5, 1, 1.2);
+    },
+    dnb: function (B, at) {
+      var i = B.i;
+      each(['k.........k.....', 'k.........k.....', 'k..k......k.....', 'k.........k..k..'][i % 4], function (x) { at(x / 4, function (t, sp) { hit('kD', t, 0.88); duck(t, sp * 0.5, 0.45, 0.6); }); });
+      each(B.last ? '....s.......s.ss' : '....s.......s...', function (x) { at(x / 4, function (t, sp) { hit('sD', t, x > 13 ? 0.7 : 1, { verb: 0.09 }); hit('sJ', t, 0.3); duck(t, sp * 0.45, 0.5, 0.5); }); });
+      each(['.......g.g.....g', '..g....g.g....g.', '.......g.g.....g', '.......g..g....g'][i % 4], function (x) { at(x / 4, function (t) { hit('sJ', t, 0.16, { rate: 1.06, dur: 0.09 }); }); });
+      each('4.2.4.2.4.2.4.2.', function (x, a) { at(x / 4, function (t) { hit('hd', t, 0.135 * a, { pan: 0.15 }); }); });
+      each('.1.1.1.1.1.1.1.1', function (x) { at(x / 4, function (t) { hit('sh', t, 0.21, { pan: -0.35 }); }); });
+      if (i % 8 >= 4 || B.drop) each('..r...r...r...r.', function (x) { at(x / 4, function (t) { hit('ri', t, 0.28, { pan: 0.3 }); }); });
+      var P = [[[0, 6, 0], [6, 2, 12], [10, 5, 0]], [[0, 3, 0], [3, 3, 0], [8, 2, 7], [10, 5, 0]], [[0, 6, 0], [6, 3, 0], [10, 2, 12], [12, 4, 0]], [[0, 3, 0], [3, 3, 0], [6, 4, 0], [10, 3, 0], [13, 3, 7]]][i % 4];
+      P.forEach(function (n) { var c = B.cell(n[0]), m = c.r + n[2]; if (n[2] === 7 && c.r + 7 > 45) m = c.r; at(n[0] / 4, function (t, sp) { reese(hz(m), t, n[1] / 4 * sp * 0.94, 0.27, { cut: n[2] ? 900 : 560, cut1: n[2] ? 1700 : 1050 }); }); });
+      cells(B, function (c, f) {
+        at(c.b, function (t, sp) { pad(f, t, c.d * sp - 0.02, 0.115, { cut: 1600, a: 0.02 }); });
+        (c.d > 2 ? [3, 6, 11] : [3]).forEach(function (y) { at(c.b + y / 4, function (t, sp) { stab(f, t, sp * 0.3, 0.07, { cut: 2800, cut1: 800, pan: y === 6 ? 0.3 : -0.3 }); }); });
+      });
+      if (B.last) wirbel(at, 14, 16, 'sD', 0.3, 0.55, 1.05, 1.25);
+    },
+    jungle: function (B, at) {
+      var i = B.i, m = B.last ? 3 : i % 4;
+      // zerlegter Breakbeat: vier Takte, die Snare rutscht am Ende nach hinten
+      var KI = ['k.k.......kk....', 'k.k.......k.....', 'k.k.......kk....', '..kk......k.....'][m], SN = ['....s.......s...', '....s.......s...', '....s.........s.', '....s.........s.'][m], GH = ['.......g.g.....g', '.g.....g.g...g..', '.......g.g..g...', '.g.....g.g..g..g'][m];
+      each(KI, function (x) { at(x / 4, function (t, sp) { hit('kJ', t, x % 4 ? 0.74 : 0.86); hit('kD', t, 0.3); duck(t, sp * 0.45, 0.4, 0.5); }); });
+      each(SN, function (x) { at(x / 4, function (t, sp) { hit('sJ', t, 1, { rate: m === 3 && x === 14 ? 1.12 : 1, verb: 0.12 }); hit('sD', t, 0.38); duck(t, sp * 0.45, 0.45, 0.4); }); });
+      each(GH, function (x) { at(x / 4, function (t) { hit('sJ', t, x === 9 ? 0.3 : 0.2, { rate: 1 + (x % 5) * 0.02, dur: 0.1 }); }); });
+      each('4.3.4.3.4.3.4.3.', function (x, a) { at(x / 4, function (t) { hit('ri', t, 0.11 * a, { pan: 0.2, dur: 0.24, rate: 1.05 }); hit('hd', t, 0.085 * a, { pan: 0.1 }); }); });
+      each('.2.1.2.1.2.1.2.1', function (x, a) { at(x / 4, function (t) { hit('sh', t, 0.14 * a, { pan: -0.3 }); }); });
+      each(['...c..c......c..', '......c..c......', '...c..c......c..', '......c..c...c.c'][i % 4], function (x) { at(x / 4, function (t) { hit('co', t, 0.17, { pan: -0.45, rate: x % 4 === 3 ? 1.18 : 0.96 }); }); });
+      // langer, rutschender Bass
+      var P = [[[0, 5, 0], [6, 3, 12], [10, 6, 0]], [[0, 3, 0], [3, 5, 0], [10, 4, 7], [14, 2, 0]], [[0, 5, 0], [6, 3, 0], [10, 6, 12]], [[0, 3, 0], [3, 3, 12], [8, 7, 0]]][i % 4], alt = null;
+      P.forEach(function (n) { var c = B.cell(n[0]), mm = c.r + n[2]; if (mm > 46) mm = c.r; var from = alt; alt = mm; at(n[0] / 4, function (t, sp) { sub(hz(mm), t, n[1] / 4 * sp * 0.95, 0.44, from && from !== mm ? hz(from) : 0); }); });
+      cells(B, function (c, f) {
+        at(c.b, function (t, sp) { pad(f, t, c.d * sp - 0.02, 0.105, { cut: 1400, a: 0.03, verb: 0.4 }); });
+        (c.d > 2 ? (i % 2 ? [2, 5, 8, 11] : [3, 6, 10]) : [3, 6]).forEach(function (y) { at(c.b + y / 4, function (t, sp) { stab(f.concat([f[0] * 2]), t, sp * 0.34, 0.075, { cut: 3800, cut1: 1300, pan: y % 2 ? -0.25 : 0.25 }); }); });
+      });
+      // Snare-Kaskade am Ende eines Abschnitts
+      if (B.last) wirbel(at, 12, 16, 'sJ', 0.3, 0.6, 1, 1.7);
+    },
+    dubstep: function (B, at) {
+      var i = B.i;
+      each(['k..........k....', 'k.....k.........', 'k..........k.k..', 'k..k..k.........'][i % 4], function (x) { at(x / 4, function (t, sp) { hit('kB', t, 0.88); duck(t, sp * 0.5, 0.6, 0.45); }); });
+      each('........s.......', function (x) { at(x / 4, function (t, sp) { hit('sB', t, 1.05, { verb: 0.22 }); hit('cl', t, 0.45); duck(t, sp * 0.6, 0.6, 0.55); }); });
+      each(['4...2...4..12...', '4...2.1.4...2.11', '4...2...4..12...', '4..12.1.4..12.22'][i % 4], function (x, a) { at(x / 4, function (t) { hit('hd', t, 0.13 * a, { pan: 0.2 }); }); });
+      each('..o.........o...', function (x) { at(x / 4, function (t, sp) { hit('ho', t, 0.26, { dur: sp * 0.3, pan: 0.2 }); }); });
+      if (i % 4 === 3 || B.last) [0, 1, 2, 3, 4, 5].forEach(function (k) { at(3 + k / 6, function (t) { hit(k > 2 ? 'sD' : 'hd', t, 0.13 + k * 0.05, { rate: 1 + k * 0.05 }); }); });
+      // Wobble: [Schritt, Länge, Schwünge je Schlag, Intervall]
+      var P = [[[0, 4, 1, 0], [4, 2, 3, 0], [6, 2, 4, 12], [8, 4, 2, 0], [12, 4, 3, 0]], [[0, 6, 1.5, 0], [6, 2, 4, 0], [8, 4, 1, 0], [12, 2, 4, 7], [14, 2, 6, 0]], [[0, 4, 2, 0], [4, 4, 3, 0], [8, 3, 2, 0], [11, 5, 4, 0]], [[0, 3, 2, 0], [3, 3, 2, 12], [6, 2, 6, 0], [8, 4, 1, 0], [12, 4, 6, 0]]][i % 4];
+      P.forEach(function (n) { var c = B.cell(n[0]), m = c.r + n[3]; if (m > 47) m = c.r; at(n[0] / 4, function (t, sp) { wob(hz(m), t, n[1] / 4 * sp * 0.95, n[2], sp, 0.3); }); });
+      cells(B, function (c, f) { at(c.b, function (t, sp) { pad(f.concat([f[0] * 2]), t, c.d * sp - 0.03, 0.105, { cut: 2300, a: 0.01, verb: 0.3 }); }); });
+      if (B.last) wirbel(at, 12, 16, 'sD', 0.15, 0.4, 0.9, 1.3);
+    },
+    // Atempause: Schlagzeug schweigt fast, Akkorde und Melodie stehen allein
+    pause: function (B, at) {
+      each('..2...2...2...2.', function (x, a) { at(x / 4, function (t) { hit('hd', t, 0.05 * a, { pan: 0.2, verb: 0.1 }); }); });
+      cells(B, function (c, f) { at(c.b, function (t, sp) { pad(f, t, c.d * sp, 0.095, { cut: 2300, a: 0.06, verb: 0.55 }); sub(hz(c.r), t, c.d * sp * 0.96, 0.34); }); });
+      if (B.last) wirbel(at, 8, 16, 'sJ', 0.06, 0.5, 1, 1.35);
+    }
+  };
+  // Aufbau über zwei Takte (B.sek: Dauer in Sekunden, das Tempo kann sich darin ändern): Das Schlagzeug zieht sich zurück, der Wirbel wird dichter, vor dem Drop ist es kurz still
+  function aufbau(B, at) {
+    var b0 = B.half ? 4 : 0, c0 = B.cells[0];
+    if (!B.half) at(0, function (t) { rausch(t, 0.93 * B.sek, 420, 7800, 0.1); steigt(hz(c0.r + 12), t, 0.93 * B.sek, 0.022); });
+    cells(B, function (c, f) { at(c.b, function (t, sp) { pad(f, t, Math.min(c.d, B.half ? c.d - 0.5 : c.d) * sp, 0.12, { cut: B.half ? 1700 : 700, cut1: B.half ? 6200 : 1700, a: 0.04, verb: 0.4 }); }); });
+    if (!B.half) each('k...k...k...k...', function (x) { at(x / 4, function (t, sp) { hit('kT', t, 0.7 - x * 0.02); duck(t, sp * 0.6, 0.5); }); });
+    for (var x = 0; x < 16; x += 0.5) (function (x) {
+      var p = (x / 4 + b0) / 8, every = p < 0.25 ? 4 : p < 0.5 ? 2 : p < 0.8 ? 1 : 0.5;
+      if (x % every || p >= 0.94) return;
+      at(x / 4, function (t) { hit('sJ', t, 0.1 + 0.5 * p * p, { rate: 0.92 + 0.5 * p, dur: 0.13 }); });
+    })(x);
+  }
+
+  return { open: open, close: close, get G() { return G; }, STIL: STIL, aufbau: aufbau, hit: hit, duck: duck, pad: pad, stab: stab, sub: sub, lead: lead, boom: boom, rausch: rausch, hz: hz };
 })();
 
 /* ---- src/audio/speech.js ---- */
@@ -14469,7 +14958,7 @@ var APP = (function () {
     jugend: { cpu: 4, trainer: 2, tips: 'direkt', speak: false },
     profi: { cpu: 8, trainer: 1, tips: 'direkt', speak: false }
   };
-  var DEFAULT_SETTINGS = { walk: true, fightStyle: 'theater', bubbles: true, fightCam: true, idle: true, chances: true, speed: 1, sound: true, volume: 0.7, badges: true, coords: true, discs: true, muehleFly: true, discoStyle: 'disco', rotateDuo: true, view: 'tilt', gfx: 'auto', camFollow: true, klang: true, klangVoice: 'bell', worry: true, praise: true };
+  var DEFAULT_SETTINGS = { walk: true, fightStyle: 'theater', bubbles: true, fightCam: true, idle: true, chances: true, speed: 1, sound: true, volume: 0.7, badges: true, coords: true, discs: true, muehleFly: true, partyStyle: 'mix', rotateDuo: true, view: 'tilt', gfx: 'auto', camFollow: true, klang: true, klangVoice: 'bell', worry: true, praise: true };
   var TRAINER_LABELS = ['Aus', 'Nur grobe Fehler', 'Auch Fehler', 'Auch Ungenauigkeiten'];
   var store = { profiles: [], activeId: null, settings: {}, theme: 'traditional', game: null, school: {}, duo: null };
   var G = null, busy = false, animating = false, previewing = false, modalOpen = false;
@@ -14946,7 +15435,7 @@ var APP = (function () {
     stopMelody(); closeModal(); deselect();
     if (typeof SPEECH !== 'undefined') SPEECH.stop();
     var game = G;
-    DISCO.start({ moves: G.moves.slice(), startFen: G.startFen, over: G.over, voice: store.settings.klangVoice, sound: store.settings.sound !== false, style: store.settings.discoStyle || 'disco',
+    DISCO.start({ moves: G.moves.slice(), startFen: G.startFen, over: G.over, voice: store.settings.klangVoice, sound: store.settings.sound !== false, style: store.settings.partyStyle || 'mix',
       layout: layout,
       restore: function () { if (G !== game) return; rebuildScene(); layout(); } });
   }
@@ -16710,7 +17199,7 @@ var APP = (function () {
       g.appendChild(tile({ icon: ICON.film, title: 'Film', sub: 'So geht’s, in gut einer Minute', onClick: function () { filmScreen(false); } }));
       var ap = activeProfile();
       if (ap.id !== 'gast') g.appendChild(tile({ icon: ICON.map, title: 'Könnenskarte', sub: ap.name, onClick: function () { skillMap(ap); } }));
-      if (G && G.mode !== 'school' && G.over && G.moves.length >= 2) g.appendChild(tile({ icon: ICON.disco, title: 'Disco-Party', sub: 'Die Partie im Takt, mit Licht und Musik', onClick: function () { closeModal(); discoParty(); } }));
+      if (G && G.mode !== 'school' && G.over && G.moves.length >= 2) g.appendChild(tile({ icon: ICON.disco, title: 'Disco-Party', sub: 'Eure Züge werden zur Melodie, dazu Licht und Beats', onClick: function () { closeModal(); discoParty(); } }));
       else if (G && G.mode !== 'school' && G.moves.length >= 2 && klangOn()) g.appendChild(tile({ icon: ICON.note, title: 'Partie als Melodie', sub: 'Alle Züge als Töne', onClick: function () { closeModal(); stopMelody(); playMelody(); } }));
       if (G && G.mode !== 'school' && G.moves.length) g.appendChild(tile({ icon: ICON.copy, title: 'Partie als PGN', sub: 'Zum Kopieren', onClick: pgnScreen }));
       s.appendChild(g);
@@ -16830,7 +17319,7 @@ var APP = (function () {
     setMode: function (m) { mode = m; }, get mode() { return mode; },
     setBusy: function (b) { busy = b; animating = b; }, get busy() { return busy; },
     renderPlayers: renderPlayers, renderMoves: renderMoves, ICON: ICON, skillMap: skillMap, playCpu: playCpu, offerPlacement: offerPlacement,
-    setDiscoStyle: function (st) { store.settings.discoStyle = st === 'club' ? 'club' : 'disco'; save(); },
+    setPartyStyle: function (st) { store.settings.partyStyle = st; save(); },
     __test: { rateGame: rateGame, oddsFen: oddsFen, clockTick: clockTick, playMelody: playMelody, bachPlayed: bachPlayed, discoParty: discoParty },
     __test_play: function (m) { return playMove(m).then(function () { busy = false; if (G) startTurn(); }); }
   };
@@ -16845,24 +17334,37 @@ var APP = (function () {
    Bild und Musik hängen an derselben Uhr (der des Audio-Systems). Ruckelt das Bild, bleibt der Takt trotzdem stimmig.
    Auch für Mühle: Die Steine fliegen zurück in den Vorrat, dann wird jeder Zug gesetzt oder gezogen. Die Spalte a bis g
    gibt den Ton, die Reihe die Lage. Eine Mühle leuchtet in der Farbe ihres Tons.
-   Zwei Stile: „Disco“ (gleichmäßiger Groove) und „Club“: Die Höhepunkte der Partie bekommen einen Aufbau
-   (zwei Takte Wirbel, steigendes Rauschen, alle ducken sich) und landen als Drop auf einem Taktanfang.
+   Die Töne der Züge bilden die Melodie. Darunter liegen Dreiklänge, die jeden dieser Töne enthalten und zusammen eine
+   Kadenz ergeben (src/audio/kadenz.js). Ein Akkord trägt möglichst viele Töne, gewechselt wird auf Schlag 1 oder 3.
+   Beats: Club-Mix (wechselt zwischen den folgenden), Drum ’n’ Bass, Jungle, Techno, Dubstep (src/audio/beats.js) und Disco.
+   Außer bei Disco bekommen die Höhepunkte der Partie einen Aufbau (zwei Takte Wirbel, steigendes Rauschen, alle ducken sich)
+   und landen als Drop auf einem Taktanfang.
    ========================================================================== */
 var DISCO = (function () {
   'use strict';
   var S = null, pending = null;
   var NOTE_NAMES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
   var NOTE_COLORS = ['#6a5acd', '#9b4fc9', '#e53935', '#f58a1f', '#f2c21a', '#7cc043', '#1f8f4e', '#e8479a'];
-  var SEMI = [9, 10, 0, 2, 4, 5, 7, 11];
-  // Begleitakkorde: Grundton als Linie (Index a bis h), Akkordtöne in Halbtönen über c, kleine Vorliebe für die Hauptakkorde
-  var CHORDS = [
-    { f: 2, pcs: [0, 4, 7], prior: 0.6 },    // C-Dur
-    { f: 5, pcs: [5, 9, 0], prior: 0.5 },    // F-Dur
-    { f: 6, pcs: [7, 11, 2], prior: 0.5 },   // G-Dur
-    { f: 0, pcs: [9, 0, 4], prior: 0.3 },    // a-Moll
-    { f: 3, pcs: [2, 5, 9], prior: 0.2 },    // d-Moll
-    { f: 1, pcs: [10, 2, 5], prior: 0.15 }   // B-Dur
-  ];
+  // Beats zur Auswahl. bpm: Schläge je Minute, tanz: Tanzschritte je Schlag (bei schnellen Beats wird im halben Tempo getanzt)
+  var STYLES = {
+    mix: { name: 'Club-Mix', kurz: 'Mix' },
+    dnb: { name: 'Drum ’n’ Bass', kurz: 'DnB', ruf: 'DRUM ’N’ BASS', bpm: 174, tanz: 0.5 },
+    jungle: { name: 'Jungle', kurz: 'Jungle', ruf: 'JUNGLE', bpm: 168, tanz: 0.5 },
+    techno: { name: 'Techno', kurz: 'Techno', ruf: 'TECHNO', bpm: 138, tanz: 1 },
+    dubstep: { name: 'Dubstep', kurz: 'Dubstep', ruf: 'DUBSTEP', bpm: 141, tanz: 0.5 },
+    disco: { name: 'Disco', kurz: 'Disco', bpm: 116, tanz: 1 }
+  };
+  var STYLE_ORDER = ['mix', 'dnb', 'jungle', 'techno', 'dubstep', 'disco'], MIX_ORDER = ['techno', 'jungle', 'dubstep', 'dnb'];
+  // Rhythmus der Melodie: Auf welchen Schlägen landen 1, 2, 3 … Züge, die sich einen Akkord teilen (über 4 oder 2 Schläge)?
+  // Mehrere Fassungen wechseln sich im Viertakter ab, so kehren Motive wieder.
+  var SYNKOPEN = {
+    4: [null, [[0]], [[0, 1.5], [0, 2], [0, 1.5], [0, 2.5]], [[0, 1.5, 3], [0, 1, 2], [0, 1.5, 3], [0, 1.5, 2.5]], [[0, 1, 2, 3], [0, 1, 1.5, 3], [0, 1, 2, 3], [0, 1.5, 2.5, 3]], [[0, 1, 1.5, 2.5, 3]], [[0, 0.5, 1.5, 2, 3, 3.5]]],
+    2: [null, [[0]], [[0, 1]], [[0, 0.5, 1]]]
+  };
+  var GERADE = {
+    4: [null, [[0]], [[0, 2]], [[0, 1, 2]], [[0, 1, 2, 3]], [[0, 1, 2, 2.5, 3]], [[0, 0.5, 1, 2, 2.5, 3]]],
+    2: [null, [[0]], [[0, 1]], [[0, 0.5, 1]]]
+  };
   // Im Zimmer: Diskokugel (Mitte, Radius) und drei Scheinwerfer (links vorn, rechts vorn, hinter dem Automaten)
   var BALL = [4.5, 9.9, -3.1, 1.4], BALL_UP = 21;
   var LAMP_POS = [[-9, 19, 6], [10, 19, 2], [-1, 22, -16]], LAMP_COL0 = [2, 4, 0];
@@ -16950,22 +17452,6 @@ var DISCO = (function () {
   // Ort des Ziels eines Zugs (Schach: Feld, Mühle: Punkt)
   function toPos(s, pl) { return s.mill ? mPos(pl.to) : sqPos(pl.to); }
 
-  // Begleitung: Für jeden Takt den Akkord wählen, zu dem die Töne seiner Züge am besten passen
-  function chooseChord(notes, prev, final) {
-    var best = 0, bs = -1e9;
-    CHORDS.forEach(function (C, ci) {
-      if (final && C.f !== 2 && C.f !== 5) return;
-      var s = C.prior + (prev != null && ci !== prev ? 0.25 : 0);
-      notes.forEach(function (n, j) {
-        var pc = SEMI[n], w = j === 0 ? 1.5 : 1;
-        if (C.pcs.indexOf(pc) >= 0) s += 2 * w;
-        else if (C.pcs.some(function (c) { var d = (pc - c + 12) % 12; return d === 1 || d === 11; })) s -= w;
-      });
-      if (s > bs) { bs = s; best = ci; }
-    });
-    return best;
-  }
-
   // ------------------------------------------------------------------ Bewegungen
   function sqPos(sq) { var xz = SCENE.sqXZ(sq); return [xz[0], xz[1]]; }
   // Höhe des Friedhofs (Tischplatte) gegenüber dem Brett
@@ -16975,7 +17461,7 @@ var DISCO = (function () {
   // Alle Wege vorab festlegen: Zurückspulen, Züge, Flug in den Friedhof. Später wird nur noch nachgeschlagen.
   // Mühle: alle Steine zurück in den Vorrat, dann gesetzt, gezogen oder als gewonnener Stein zum Gegner
   function tracksMuehle(s) {
-    var P = s.P, gy = graveY(), fl = 0.7 * s.step;
+    var P = s.P, gy = graveY();
     P.forEach(function (q) {
       q.home = MGAME.slotXZ(q.color, 8 - q.order);
       var from, y0, sc0;
@@ -16990,7 +17476,7 @@ var DISCO = (function () {
     });
     s.plies.forEach(function (pl) {
       var q = P[pl.mover], b = mPos(pl.to);
-      var b0 = pl.drop ? pl.build : pl.land - fl, ch = !!pl.drop && !s.reduce;
+      var b0 = pl.drop ? pl.build : pl.land - pl.flug, ch = !!pl.drop && !s.reduce;
       if (pl.place) seg(q, { kind: 'move', b0: b0, b1: pl.land, x0: q.home[0], z0: q.home[1], y0: gy, x1: b[0], z1: b[1], y1: 0, h: s.reduce ? 0.3 : 0.95, sc0: 0.86, sc1: 1, ply: pl, charge: ch });
       else {
         var a = mPos(pl.from), d = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -16998,14 +17484,14 @@ var DISCO = (function () {
       }
       if (pl.victim != null) {
         var vq = P[pl.victim], va = mPos(pl.cap);
-        seg(vq, { kind: 'out', b0: pl.land, b1: pl.land + 0.9 * Math.max(s.step, 0.75), x0: va[0], z0: va[1], y0: 0, x1: pl.slot[0], z1: pl.slot[1], y1: gy,
+        seg(vq, { kind: 'out', b0: pl.land, b1: pl.land + pl.weg, x0: va[0], z0: va[1], y0: 0, x1: pl.slot[0], z1: pl.slot[1], y1: gy,
           h: s.reduce ? 0.4 : 1.5, sc0: 1, sc1: 0.6, spin: s.reduce ? 0 : (vq.side === 'w' ? 1 : -1), ply: pl });
       }
     });
   }
   function tracks(s) {
     if (s.mill) return tracksMuehle(s);
-    var P = s.P, gy = graveY(), fl = 0.7 * s.step;
+    var P = s.P, gy = graveY();
     P.forEach(function (q) {
       var st = sqPos(q.start), from, cap = q.endSq == null;
       if (cap) from = q.slot; else from = sqPos(q.endSq);
@@ -17019,16 +17505,16 @@ var DISCO = (function () {
       var a = sqPos(pl.from), b = sqPos(pl.to), q = pl.mover != null ? P[pl.mover] : null, d = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (q) {
         var isN = s.typeAt(pl.mover, pl.i) === 'n';
-        seg(q, { kind: 'move', b0: pl.drop ? pl.build : pl.land - fl, b1: pl.land, sq: pl.to, x0: a[0], z0: a[1], y0: 0, x1: b[0], z1: b[1], y1: 0,
+        seg(q, { kind: 'move', b0: pl.drop ? pl.build : pl.land - pl.flug, b1: pl.land, sq: pl.to, x0: a[0], z0: a[1], y0: 0, x1: b[0], z1: b[1], y1: 0,
           h: s.reduce ? 0.25 : (isN ? 1.25 : 0.55) + 0.1 * d, sc0: 1, sc1: 1, promo: pl.promo, ply: pl, charge: !!pl.drop && !s.reduce });
       }
       if (pl.rook != null) {
         var ra = sqPos(pl.rFrom), rb = sqPos(pl.rTo);
-        seg(P[pl.rook], { kind: 'move', b0: pl.land - fl, b1: pl.land, sq: pl.rTo, x0: ra[0], z0: ra[1], y0: 0, x1: rb[0], z1: rb[1], y1: 0, h: s.reduce ? 0.3 : 1.45, sc0: 1, sc1: 1, ply: pl });
+        seg(P[pl.rook], { kind: 'move', b0: pl.land - pl.flug, b1: pl.land, sq: pl.rTo, x0: ra[0], z0: ra[1], y0: 0, x1: rb[0], z1: rb[1], y1: 0, h: s.reduce ? 0.3 : 1.45, sc0: 1, sc1: 1, ply: pl });
       }
       if (pl.victim != null) {
         var va = sqPos(pl.vsq), vq = P[pl.victim];
-        seg(vq, { kind: 'out', b0: pl.land, b1: pl.land + 0.9 * Math.max(s.step, 0.75), x0: va[0], z0: va[1], y0: 0, x1: pl.slot[0], z1: pl.slot[1], y1: gy,
+        seg(vq, { kind: 'out', b0: pl.land, b1: pl.land + pl.weg, x0: va[0], z0: va[1], y0: 0, x1: pl.slot[0], z1: pl.slot[1], y1: gy,
           h: s.reduce ? 0.4 : 1.7, sc0: 1, sc1: 0.6, spin: s.reduce ? 0 : (vq.side === 'w' ? 1 : -1), ply: pl });
       }
     });
@@ -17082,7 +17568,7 @@ var DISCO = (function () {
     o.x = q.hx; o.z = q.hz; o.captured = q.cap; o.scale = q.restSc != null ? q.restSc : (q.cap ? 0.6 : 1); o.busy = false; o.visible = true; o.alpha = 1;
     var y = 0, rot = 0, sx = 1, sy = 1, pose = 'idle';
     if (D.amp > 0) {
-      var sn = Math.sin(Math.PI * b), ab = Math.abs(sn), touch = Math.pow(1 - ab, 8), amp = D.amp * (q.cap ? 0.7 : 1);
+      var sn = Math.sin(Math.PI * D.vb), ab = Math.abs(sn), touch = Math.pow(1 - ab, 8), amp = D.amp * (q.cap ? 0.7 : 1);
       if (D.hop) { y = amp * 0.13 * ab; sy = 1 - amp * 0.08 * touch; sx = 1 + amp * 0.05 * touch; pose = 'cheer'; }
       rot = amp * 0.065 * sn * (q.side === 'w' ? 1 : -1);
     }
@@ -17102,34 +17588,32 @@ var DISCO = (function () {
 
   // Wie wird gerade getanzt? Strophe: wiegen und klatschen. Refrain: hüpfen, beide Hände hoch.
   function danceAt(b) {
-    var s = S;
-    if (s.reduce) return { amp: 0, hop: false, move: 'bounce', robot: 0 };
-    if (b < 4) return { amp: 0.5 * smooth(b / 2), hop: false, move: 'bounce', robot: smooth(b / 1.5) };
-    if (b >= s.fin) { var k = 1 - smooth((b - s.fin - 1) / 3); return { amp: k, hop: true, move: 'tada', robot: k }; }
-    var bar = Math.floor((b - 4) / 4), chorus = (bar % 8) >= 4 || b > s.lastLand + 0.6;
-    if (s.style === 'club') {
-      var sec = clubSec(s, b);
-      if (sec.kind === 'build') return { amp: 0.4 * (1 - sec.k), hop: false, move: 'bounce', robot: 1 - 0.6 * sec.k, crouch: sec.k };
-      if (sec.kind === 'drop') return { amp: 1, hop: true, move: 'up', robot: 1, jump: b - sec.B.b1 };
-      if (sec.kind === 'break') return { amp: 0.45, hop: false, move: 'clap', robot: 0.6 };
-    }
-    return { amp: chorus ? 1 : 0.6, hop: chorus, move: chorus ? 'up' : 'clap', robot: 1 };
+    var s = S, vb = tanz(s, b), c;
+    if (s.reduce) return { vb: vb, amp: 0, hop: false, move: 'bounce', robot: 0 };
+    if (b < 4) return { vb: vb, amp: 0.5 * smooth(b / 2), hop: false, move: 'bounce', robot: smooth(b / 1.5) };
+    if (b >= s.fin) { var k = 1 - smooth((danach(s, b) - 1) / 3); return { vb: vb, amp: k, hop: true, move: 'tada', robot: k }; }
+    c = sec(s, b);
+    if (c.kind === 'build') return { vb: vb, amp: 0.4 * (1 - c.k), hop: false, move: 'bounce', robot: 1 - 0.6 * c.k, crouch: c.k };
+    if (c.kind === 'drop') return { vb: vb, amp: 1, hop: true, move: 'up', robot: 1, jump: (b - c.B.b1) * 0.5 / spb(s, b) * 0.6 };
+    if (c.kind === 'break') return { vb: vb, amp: 0.45, hop: false, move: 'clap', robot: 0.6 };
+    var chorus = (Math.floor((b - 4) / 4) % 8) >= 4 || b > s.lastLand + 0.6;
+    return { vb: vb, amp: chorus ? 1 : 0.6, hop: chorus, move: chorus ? 'up' : 'clap', robot: 1 };
   }
 
   // ------------------------------------------------------------------ Licht
   function lights(s, b, dt) {
     var k = smooth(b / 2.2);
-    if (b > s.fin) k *= 1 - smooth((b - s.fin - 1.5) / 3);
+    if (b > s.fin) k *= 1 - smooth((danach(s, b) - 1.5) / 3);
     // Herzschlag des Lichts: 12 Prozent heller, weich an- und abschwellend (kein hartes Blitzen)
-    var beat = b - Math.floor(b), pulse = s.reduce || b < 0 || b > s.fin ? 0 : 0.12 * (beat < 0.08 ? smooth(beat / 0.08) : Math.exp(-6 * (beat - 0.08)));
+    var vb = tanz(s, b), beat = vb - Math.floor(vb), pulse = s.reduce || b < 0 || b > s.fin ? 0 : 0.12 * (beat < 0.08 ? smooth(beat / 0.08) : Math.exp(-6 * (beat - 0.08)));
     var ck = 1 - Math.exp(-dt * 9), conv = null, boost = 0;
-    if (s.style === 'club' && b >= 4 && b < s.fin) {
-      var cs = clubSec(s, b);
+    if (b >= 4 && b < s.fin) {
+      var cs = sec(s, b);
       if (cs.kind === 'build') { var dp = s.plies[cs.B.i], tx = toPos(s, dp); conv = { x: tx[0], z: tx[1], w: smooth(cs.k / 0.7), note: dp.file }; boost = 0.45 * cs.k; }
       else if (cs.kind === 'drop' && !s.reduce) boost = 0.35 * (1 - smooth(cs.k * 2.5));
     }
     for (var j = 0; j < 3; j++) {
-      var L = s.lamps[j], ph = b * Math.PI / 4, sw = s.reduce ? 0.12 : 1;
+      var L = s.lamps[j], ph = vb * Math.PI / 4, sw = s.reduce ? 0.12 : 1;
       // langsame Achterschleifen über dem Brett
       var ax = 3.1 * Math.sin(ph * 0.5 * sw + j * 2.1), az = 2.7 * Math.sin(ph * 0.66 * sw + j * 1.3 + 0.7) - 0.3;
       var f = L.follow;
@@ -17149,6 +17633,24 @@ var DISCO = (function () {
     return k;
   }
 
+  // ------------------------------------------------------------------ Tempo: Der Club-Mix wird im Lauf der Partie schneller und langsamer.
+  // s.sp: Sekunden je Schlag, s.cum: Zeitpunkt jedes Schlags, s.vb: Tanzschritte bis zu diesem Schlag
+  function idx(s, b) { return clamp(Math.floor(b), 0, s.sp.length - 1); }
+  function spb(s, b) { return s.sp[idx(s, b)]; }
+  function timeOf(s, b) { var i = idx(s, b); return s.cum[i] + (b - i) * s.sp[i]; }
+  function beatOf(s, t) { var i = s.bi; while (i > 0 && t < s.cum[i]) i--; while (i < s.sp.length - 1 && t >= s.cum[i + 1]) i++; s.bi = i; return i + (t - s.cum[i]) / s.sp[i]; }
+  function tanz(s, b) { var i = idx(s, b); return s.vb[i] + (b - i) * s.vk[i]; }
+  // Zeit nach dem Schlussakkord, gezählt in gemütlichen Schlägen
+  function danach(s, b) { return (timeOf(s, b) - timeOf(s, s.fin)) / 0.517; }
+  // Abschnitt eines Schlags: Aufbau, Drop, Atempause, Groove
+  function barAt(s, b) { return s.bars[clamp(Math.floor((b - 4) / 4), 0, s.bars.length - 1)]; }
+  function sec(s, b) {
+    var B = barAt(s, b);
+    if (B.kind === 'build') return { kind: 'build', k: (b - B.B.b0) / 8, B: B.B };
+    if (B.B && b >= B.B.b1 && b < B.B.b1 + 8) return { kind: 'drop', k: (b - B.B.b1) / 8, B: B.B };
+    return { kind: B.kind === 'pause' ? 'break' : 'groove' };
+  }
+
   // ------------------------------------------------------------------ Bild für Bild
   function now(s) {
     if (debug.clock) return debug.clock();
@@ -17162,10 +17664,10 @@ var DISCO = (function () {
   function frame(dt) {
     var s = S;
     if (!s) return;
-    var t = now(s), b = (t - s.t0) / s.spb;
+    var t = now(s), b = beatOf(s, t - s.t0);
     s.beat = b;
     // Ereignisse fürs Auge: Scheinwerfer schwenken vor der Landung zum Ziel, beim Landen leuchtet das Feld
-    while (s.fi < s.plies.length && b >= s.plies[s.fi].land - 0.7) { var pf = s.plies[s.fi++], L = s.lamps[pf.i % 3], xz = toPos(s, pf); L.follow = { land: pf.land, x: xz[0], z: xz[1] }; }
+    while (s.fi < s.plies.length && b >= s.plies[s.fi].land - s.plies[s.fi].flug) { var pf = s.plies[s.fi++], L = s.lamps[pf.i % 3], xz = toPos(s, pf); L.follow = { land: pf.land, x: xz[0], z: xz[1] }; }
     while (s.vi < s.plies.length && b >= s.plies[s.vi].land) land(s, s.plies[s.vi++], b);
     if (!s.finalDone && b >= s.fin) finale(s);
     // Figuren
@@ -17184,9 +17686,9 @@ var DISCO = (function () {
     }
     // Licht, Kugel, Automat
     var k = lights(s, b, dt), P = s.party;
-    P.time = t - s.t0; P.beat = b; P.bps = 1 / s.spb;
-    P.rot = s.reduce ? b * 0.05 : b * Math.PI * 2 / 32;
-    var down = smooth((b + 0.5) / 3.5) * (b > s.fin ? 1 - smooth((b - s.fin - 1) / 3.5) : 1);
+    P.time = t - s.t0; P.beat = D.vb; P.bps = s.vk[idx(s, b)] / spb(s, b);
+    P.rot = s.reduce ? D.vb * 0.05 : D.vb * Math.PI * 2 / 32;
+    var down = smooth((b + 0.5) / 3.5) * (b > s.fin ? 1 - smooth((danach(s, b) - 1) / 3.5) : 1);
     P.ball[1] = BALL_UP + (BALL[1] - BALL_UP) * down;
     P.dance = D.robot; P.move = D.move;
     if (s.table) TABLE.party(k > 0.002 ? P : null);
@@ -17194,13 +17696,19 @@ var DISCO = (function () {
     SCENE.markDirty();
     // Fortschritt
     if (s.bar) s.barProg.style.width = (clamp((b - 4) / Math.max(1, s.lastLand - 4), 0, 1) * 100).toFixed(1) + '%';
-    if (b >= s.fin + 6) finish(true);
+    if (s.bar) akkordText(s, b);
+    // Club-Mix: Ein Schriftzug nennt den Beat, der gerade beginnt
+    if (s.style === 'mix' && b >= 4 && b < s.fin) {
+      var BB = barAt(s, b);
+      if (BB.first && !BB.genannt) { BB.genannt = true; SCENE.word(STYLES[BB.st].ruf + '!', 0.2, 3.5, -3.2, { w: 3.4, fill: '#ffd166', life: 1.5 }); }
+    }
+    if (danach(s, b) >= 6) finish(true);
   }
 
   // Mühle: Ton-Blase über dem Punkt, Punkt leuchtet, bei einer Mühle leuchten alle drei Punkte
   function landMuehle(s, pl) {
     var xz = mPos(pl.to), f = pl.file, col = NOTE_RGB[f];
-    SCENE.note(NOTE_NAMES[f], NOTE_COLORS[f], xz[0], 1.35, xz[1], { life: Math.max(0.6, 2.1 * s.spb * s.step) });
+    SCENE.note(NOTE_NAMES[f], NOTE_COLORS[f], xz[0], 1.35, xz[1], { life: pl.life });
     glow(s, xz, 'last', col, 0.95, 1.0, pl.land);
     glow(s, xz, 'cap', col, 1, 0.7, pl.land);
     if (!pl.place) glow(s, mPos(pl.from), 'last', col, 0.38, 2.2, pl.land);
@@ -17210,7 +17718,7 @@ var DISCO = (function () {
       if (!s.reduce) {
         var vx = mPos(pl.cap);
         SCENE.burst('confetti', vx[0], 0.5, vx[1], 14, { speed: 2.2, up: 2.6, size: 0.13, life: 1.3, g: -3, spin: 12, colors: [col, [1, 0.9, 0.4], [1, 1, 1]] });
-        SCENE.word('MÜHLE!', xz[0], 1.9, xz[1], { w: 1.6, fill: NOTE_COLORS[f], life: Math.max(0.7, 2 * s.spb) });
+        SCENE.word('MÜHLE!', xz[0], 1.9, xz[1], { w: 1.6, fill: NOTE_COLORS[f], life: 0.95 });
       }
     }
     // Ende: Die Steine der unterlegenen Seite kippen einen Schlag später sanft um
@@ -17219,7 +17727,7 @@ var DISCO = (function () {
     if (s.bar) {
       s.barNote.textContent = NOTE_NAMES[f]; s.barNote.style.setProperty('background', NOTE_COLORS[f], 'important');
       s.barSan.textContent = (pl.color ? 'Schwarz ' : 'Weiß ') + pl.label;
-      s.barCount.textContent = 'Zug ' + (pl.i + 1) + ' von ' + s.plies.length;
+      s.barZug.textContent = 'Zug ' + (pl.i + 1) + ' von ' + s.plies.length;
     }
   }
   // Ein Zug landet: Ton-Blase, Feld leuchtet, Scheinwerfer nimmt die Farbe des Tons an
@@ -17233,10 +17741,10 @@ var DISCO = (function () {
   }
   function land(s, pl, b) {
     if (pl.drop) dropFx(s, pl);
-    else if (s.style === 'club' && pl.victim != null && !s.reduce) SCENE.shake(0.045);
+    else if (s.style !== 'disco' && pl.victim != null && !s.reduce) SCENE.shake(0.045);
     if (s.mill) { landMuehle(s, pl); return; }
     var xz = sqPos(pl.to), f = pl.file, col = NOTE_RGB[f];
-    SCENE.note(NOTE_NAMES[f], NOTE_COLORS[f], xz[0], 1.75, xz[1], { life: Math.max(0.6, 2.1 * s.spb * s.step) });
+    SCENE.note(NOTE_NAMES[f], NOTE_COLORS[f], xz[0], 1.75, xz[1], { life: pl.life });
     glow(s, pl.to, 'last', col, 0.95, 1.0, pl.land);
     glow(s, pl.to, 'cap', col, 1, 0.7, pl.land);
     glow(s, pl.from, 'last', col, 0.38, 2.2, pl.land);
@@ -17258,14 +17766,22 @@ var DISCO = (function () {
       var no = pl.no;
       s.barNote.textContent = NOTE_NAMES[f]; s.barNote.style.setProperty('background', NOTE_COLORS[f], 'important');
       s.barSan.textContent = no + '. ' + (pl.color ? '… ' : '') + pl.san;
-      s.barCount.textContent = 'Zug ' + (pl.i + 1) + ' von ' + s.plies.length;
+      s.barZug.textContent = 'Zug ' + (pl.i + 1) + ' von ' + s.plies.length;
     }
   }
   function finale(s) {
     s.finalDone = true;
     if (!s.reduce) SCENE.burst('confetti', 0, 2.8, 0, 40, { speed: 3, up: 3.2, size: 0.16, life: 2.4, g: -2.4, spin: 14, colors: NOTE_RGB });
-    if (s.bar) s.barCount.textContent = 'Ende der Partie';
+    if (s.bar) s.barZug.textContent = 'Ende der Partie';
   }
+  // Unten steht, welcher Dreiklang gerade klingt
+  function akkordText(s, b) {
+    var c = null;
+    if (b >= s.fin) c = s.schluss; else if (b >= 0) c = cellAt(s, Math.max(4, b));
+    var n = c ? c.ch.name : '';
+    if (n !== s.akkord) { s.akkord = n; s.barAkk.textContent = n; }
+  }
+  function cellAt(s, b) { var B = barAt(s, b), x = b - B.b0, i = 0; while (i < B.cells.length - 1 && x >= B.cells[i + 1].b - 1e-6) i++; return B.cells[i]; }
   // where: Feldnummer (Schach) oder [x, z] (Mühle)
   function glow(s, where, kind, col, peak, decay, b) {
     var tag = 'disco' + (s.gid++);
@@ -17290,137 +17806,102 @@ var DISCO = (function () {
   }
 
   // ------------------------------------------------------------------ Musik
-  // Club: Abschnitt eines Schlags (Aufbau, Drop, Pause vom Schlagzeug, Groove)
-  function clubSec(s, b) {
-    for (var k = 0; k < s.builds.length; k++) {
-      var B = s.builds[k];
-      if (b >= B.b0 && b < B.b1) return { kind: 'build', k: (b - B.b0) / 8, B: B };
-      if (b >= B.b1 && b < B.b1 + 8) return { kind: 'drop', k: (b - B.b1) / 8, B: B };
-    }
-    var bar = Math.floor((b - 4) / 4);
-    if (bar % 16 >= 12 && b < s.lastLand - 8 && !s.builds.some(function (B) { return (B.b0 - b > 0 && B.b0 - b <= 16) || (b - B.b1 >= 0 && b - B.b1 < 16); })) return { kind: 'break', bar: bar };
-    return { kind: 'groove' };
-  }
-  function pcHz(pc, oct) { return 261.63 * Math.pow(2, pc / 12 + oct); }
-  // offene Lage: Grundton in der kleinen Oktave, Terz und Quinte darüber, Grundton eine Oktave höher
-  function voicing(C) {
-    var r = C.pcs[0], up = function (pc) { return pcHz(pc, pc > r ? -1 : 0); };
-    return [pcHz(r, -1), up(C.pcs[2]), up(C.pcs[1]), pcHz(r, 0)];
-  }
-  function musicClub(s) {
-    var ev = [], spb = s.spb, M = SND.party, C = M.club, voice = s.o.voice, b;
-    function at(beat, fn) { ev.push({ b: beat, fn: fn }); }
-    function chordAt(beat) { return CHORDS[s.chords[Math.min(s.chords.length - 1, Math.floor(beat / 4))]]; }
-    at(0, function () { C.fx(spb); });
-    // Vorspiel: gedämpfte Bassdrum, Fläche blendet sich auf, Rauschen steigt
-    for (b = 0; b < 4; b++) (function (b) { at(b, function (t) { M.kick(t, 0.35 + b * 0.1); }); })(b);
-    at(0, function (t) { M.riser(t, 4 * spb, 0.05); C.pad(voicing(chordAt(4)), t, 4 * spb, 0.026, { spb: spb, cut: 300, cut1: 2200, a: 3.4 * spb, dry: true }); });
-    at(3.5, function (t) { C.snare(t, 0.09); }); at(3.75, function (t) { C.snare(t, 0.13); });
-    for (b = 4; b < s.fin; b++) (function (b) {
-      var sec = clubSec(s, b), inBar = (b - 4) % 4, ch = chordAt(b), bassHz = SND.noteFreq(ch.f, 0) / 2;
-      if (sec.kind === 'groove' || sec.kind === 'drop') {
-        var drop = sec.kind === 'drop';
-        at(b, function (t) { M.kick(t, drop ? 0.95 : 0.82); C.duck(t, spb, drop ? 0.78 : 0.62); });
-        if (inBar === 1 || inBar === 3) at(b, function (t) { M.clap(t, drop ? 0.3 : 0.24); if (drop) C.snare(t, 0.07); });
-        at(b + 0.5, function (t) { M.hat(t, true, drop ? 0.068 : 0.052); });
-        [0.25, 0.75].forEach(function (x) { at(b + x, function (t) { M.hat(t, false, drop ? 0.038 : 0.024); }); });
-        if (drop) {
-          at(b, function (t) { C.reese(bassHz, t, spb * 0.9, 0.1); });
-          if (inBar === 1 || inBar === 3) at(b + 0.75, function (t) { C.pad(voicing(ch), t, spb * 0.2, 0.04, { spb: spb, cut: 5200 }); });
-        } else at(b + 0.5, function (t) { C.bass(bassHz, t, spb * 0.38, 0.12); });
-        if (inBar === 0) at(b, function (t) { C.pad(voicing(ch), t, 4 * spb - 0.02, drop ? 0.03 : 0.022, { spb: spb, cut: drop ? 4200 : 1500 }); });
-      } else if (sec.kind === 'break') {
-        if (inBar === 0) at(b, function (t) { C.pad(voicing(ch), t, 4 * spb, 0.034, { spb: spb, cut: 2600, a: 0.15, r: 0.5, dry: true }); });
-        at(b + 0.5, function (t) { M.hat(t, false, 0.028); });
-        if (inBar === 3 && sec.bar % 16 === 15) [0, 0.25, 0.5, 0.75].forEach(function (x, j) { at(b + x, function (t) { C.snare(t, 0.06 + j * 0.03); }); });
-      } else {
-        // Aufbau: Rauschen und ein Ton steigen, die Fläche öffnet sich, der Wirbel wird dichter und lauter, vor dem Drop ein halber Schlag Stille
-        var B = sec.B, kb = sec.k;
-        if (b === B.b0) at(b, function (t) {
-          M.riser(t, 7.5 * spb, 0.08); C.rise(t, 7.5 * spb, 0.03);
-          C.pad(voicing(ch), t, 7.5 * spb, 0.026, { spb: spb, cut: 450, cut1: 7000, sweep: 7.5 * spb, dry: true, a: 0.25 });
-        });
-        if (kb < 0.5) at(b, function (t) { M.kick(t, 0.55 + kb * 0.5); });
-        var div = kb < 0.25 ? 1 : kb < 0.5 ? 2 : kb < 0.875 ? 4 : 8;
-        for (var x = 0; x < 1 - 1e-6; x += 1 / div) (function (x) {
-          if (b + x >= B.b1 - 0.5) return;
-          var pos = (b + x - B.b0) / 8;
-          at(b + x, function (t) { C.snare(t, 0.045 + 0.16 * pos * pos); });
-        })(x);
-      }
-    })(b);
-    // Zugtöne: Pluck mit Echo, dazu leise die gewählte Klangfarbe. Drop: Aufprall, Becken, Ton in der Oktave darüber
-    s.plies.forEach(function (pl) {
-      at(pl.land, function (t) {
-        var f = SND.noteFreq(pl.file, pl.rank);
-        C.lead(f, t, pl.drop ? 0.17 : 0.11, { spb: spb, dur: pl.drop ? 0.8 : 0.4 });
-        M.note(pl.file, pl.rank, t, { voice: voice, peak: pl.drop ? 0.16 : 0.1, dur: Math.max(0.3, spb * 1.4 * s.step), accent: pl.victim != null });
-        if (pl.drop) { C.impact(t, 0.45); M.crash(t, 0.13); C.lead(f * 2, t + 0.002, 0.07, { spb: spb, dur: 0.8 }); }
-        else if (pl.victim != null) { C.impact(t, 0.2); M.crash(t, 0.07); C.lead(f * 2, t + 0.002, 0.05, { spb: spb, dur: 0.5 }); }
-      });
-      // kleiner Drop bei jedem anderen Schlag (und jeder Mühle): ein Takt Anlauf mit Sechzehnteln auf dem Schlag davor
-      if (!pl.drop && pl.victim != null && clubSec(s, pl.land - 1).kind !== 'build') {
-        [0, 0.25, 0.5, 0.75].forEach(function (x, j) { at(pl.land - 1 + x, function (t) { C.snare(t, 0.05 + j * 0.025); }); });
-      }
-      if (pl.drop && pl.land + 8 < s.fin) at(pl.land + 6, function (t) { C.downer(t, 2 * spb, 0.04); });
-    });
-    // Schluss: alles zusammen, dann schließt sich der Filter der Fläche
-    var fc = chordAt(s.fin);
-    at(s.fin, function (t) { M.kick(t, 1); C.impact(t, 0.35); M.crash(t, 0.14); C.pad(voicing(fc), t, 2.6, 0.04, { spb: spb, cut: 4200, cut1: 300, r: 1.2, dry: true }); M.chord(fc.f, t, 2.8, 0.07); });
-    ev.sort(function (x, y) { return x.b - y.b; });
+  // Alle Klänge als Liste: Schlag, Zeitpunkt, Länge eines Schlags an dieser Stelle, und was dann erklingt
+  function music(s) {
+    var ev = [];
+    // mel: gehört zur Melodie (nur zum Prüfen der Mischung)
+    function at(b, fn, mel) { ev.push({ b: b, t: timeOf(s, b), sp: spb(s, b), fn: fn, mel: !!mel }); }
+    if (s.style === 'disco') musicDisco(s, at); else musicClub(s, at);
+    ev.sort(function (x, y) { return x.t - y.t; });
     return ev;
   }
-  function music(s) {
-    if (s.style === 'club') return musicClub(s);
-    var ev = [], spb = s.spb, M = SND.party, voice = s.o.voice, b;
-    function at(beat, fn) { ev.push({ b: beat, fn: fn }); }
+  function sek(s, b0, b1) { return timeOf(s, b1) - timeOf(s, b0); }
+  // Schlussformel: Über Subdominante und Dominante führt die Melodie zum Leitton, in der Tonika löst er sich in den Grundton auf
+  function formel(s) {
+    var C = s.bars[s.bars.length - 1], z = C.cells[C.cells.length - 1], von = s.plies[s.plies.length - 1].midi, T = s.key.tonic, out = [], m;
+    function nah(pcs, m0, lo, hi) { var b = null; for (var x = lo; x <= hi; x++) if (pcs.indexOf(x % 12) >= 0 && (b === null || Math.abs(x - m0) < Math.abs(b - m0))) b = x; return b; }
+    var ziel = nah([T], von, 67, 84), leit = z.ch.pcs.indexOf((T + 11) % 12) >= 0 ? ziel - 1 : nah(z.ch.pcs, ziel, 65, 86);
+    if (C.cells.length > 1) { m = nah(C.cells[0].ch.pcs, (von + leit) / 2, 65, 86); out.push({ b: C.b0, d: 1.9, m: m }); out.push({ b: C.b0 + 2, d: 1.95, m: leit }); }
+    else out.push({ b: C.b0 + 2, d: 1.95, m: leit });
+    out.push({ b: s.fin, d: 5, m: ziel, ende: true });
+    return out;
+  }
+  function musicClub(s, at) {
+    var M = SND.party, X = BEATS, voice = s.o.voice, first = s.bars[0], st0 = first.st;
+    at(0, function (t, sp) { X.open(M.graph(), s.key.tonic); X.G.dl.delayTime.setValueAtTime(sp * 0.75, t); });
+    // Vorspiel: Bassdrum wird lauter, die Fläche des ersten Akkords öffnet sich, Rauschen steigt
+    var b, vor = sek(s, 0, 4);
+    for (b = 0; b < 4; b++) (function (b) { at(b, function (t) { X.hit('kT', t, 0.42 + b * 0.12); }); if (b < 3) at(b + 0.5, function (t) { X.hit('hc', t, 0.1 + b * 0.04); }); })(b);
+    at(0, function (t) { X.rausch(t, vor * 0.97, 380, 7000, 0.09); X.pad(first.cells[0].v.map(X.hz), t, vor, 0.07, { cut: 320, cut1: 2400, a: vor * 0.8, verb: 0.5 }); });
+    [3, 3.25, 3.5, 3.75].forEach(function (x, j) { at(x, function (t) { X.hit(st0 === 'jungle' ? 'sJ' : 'sD', t, 0.24 + j * 0.13, { rate: 0.95 + j * 0.05 }); }); });
+    // Takt für Takt: Schlagzeug, Bass und Akkorde
+    s.bars.forEach(function (B) {
+      function rel(x, fn) { at(B.b0 + x, fn); }
+      B.drop = !!(B.B && B.kind !== 'build');
+      B.cell = function (x) { var i = 0; while (i < B.cells.length - 1 && x / 4 >= B.cells[i + 1].b - 1e-6) i++; return B.cells[i]; };
+      if (B.kind === 'build') { B.sek = sek(s, B.B.b0, B.B.b1); X.aufbau(B, rel); return; }
+      if (B.first) rel(0, function (t, sp) { X.G.dl.delayTime.setValueAtTime(sp * 0.75, t); X.hit('cr', t, B.kind === 'drop' ? 0.42 : 0.26, { verb: 0.1 }); });
+      if (B.kind === 'drop') rel(0, function (t, sp) { X.boom(t, 0.62); X.rausch(t, 3 * sp, 6500, 260, 0.075, { fall: true }); });
+      (B.kind === 'pause' ? X.STIL.pause : X.STIL[B.st])(B, rel);
+    });
+    // Melodie: jeder Zug sein Ton. Der helle Synthesizer führt, die gewählte Klangfarbe (Glocke oder Horn) spielt mit
+    s.plies.forEach(function (p) {
+      at(p.land, function (t) {
+        var d = sek(s, p.land, p.land + p.hold), f = X.hz(p.midi), cap = p.victim != null;
+        X.lead(f, t, d * 0.96, p.drop ? 0.68 : cap ? 0.62 : 0.57);
+        M.tone(f, t, { voice: voice, top: true, peak: 0.16, dur: Math.max(0.35, d * 1.1) });
+      }, true);
+      if (p.victim != null && !p.drop) at(p.land, function (t) { X.hit('cr', t, 0.13, { dur: 0.7 }); });
+    });
+    formel(s).forEach(function (n) {
+      at(n.b, function (t) {
+        var d = n.ende ? 2.7 : sek(s, n.b, n.b + n.d), f = X.hz(n.m);
+        X.lead(f, t, d * 0.96, n.ende ? 0.54 : 0.5); M.tone(f, t, { voice: voice, top: true, peak: 0.12, dur: Math.max(0.4, d) });
+      }, true);
+    });
+    at(s.fin, function (t) {
+      var c = s.schluss, f = c.v.map(X.hz);
+      X.hit('kT', t, 1); X.boom(t, 0.5); X.hit('cr', t, 0.4, { verb: 0.2 });
+      X.pad(f.concat([f[0] * 2]), t, 2.5, 0.1, { cut: 3200, cut1: 500, a: 0.01, r: 1.1, verb: 0.5 }); X.sub(X.hz(c.r + (c.r < 34 ? 12 : 0)), t, 2.2, 0.4);
+    });
+  }
+  // Disco: Bassdrum auf jedem Schlag, Klatschen auf zwei und vier, Becken dazwischen, Oktavbass, dazu Streicher
+  function musicDisco(s, at) {
+    var M = SND.party, voice = s.o.voice, b, hz = KADENZ.hz;
+    function bassHz(c) { return hz(36 + c.ch.root); }
     // Vorspiel: Bassdrum wird lauter, Rauschen steigt an, auf dem vierten Schlag landen alle Figuren
     for (b = 0; b < 4; b++) (function (b) { at(b, function (t) { M.kick(t, 0.45 + b * 0.12); }); })(b);
-    at(0, function (t) { M.riser(t, 4 * spb, 0.055); });
+    at(0, function (t, sp) { M.riser(t, 4 * sp, 0.055); });
     [1.5, 2.5, 3.5].forEach(function (x) { at(x, function (t) { M.hat(t, false, 0.03); }); });
     at(3, function (t) { M.clap(t, 0.24); });
-    // Hauptteil: Bassdrum auf jedem Schlag, Klatschen auf zwei und vier, Becken dazwischen, Oktavbass
     for (b = 4; b < s.fin; b++) (function (b) {
-      var inBar = (b - 4) % 4, chord = CHORDS[s.chords[Math.floor(b / 4)]];
-      at(b, function (t) { M.kick(t, 0.85); M.bass(chord.f, t, spb * 0.42, false, 0.16); });
-      at(b + 0.5, function (t) { M.hat(t, inBar === 3, inBar === 3 ? 0.06 : 0.042); M.bass(chord.f, t, spb * 0.36, true, 0.12); });
-      if (inBar === 1 || inBar === 3) { at(b, function (t) { M.clap(t, 0.26); }); at(b + 0.5, function (t) { M.stab(chord.f, t, spb * 0.32, 0.045); }); }
+      var inBar = (b - 4) % 4, c = cellAt(s, b);
+      at(b, function (t, sp) { M.kick(t, 0.78); M.bassHz(bassHz(c), t, sp * 0.42, 0.16); });
+      at(b + 0.5, function (t, sp) { M.hat(t, inBar === 3, inBar === 3 ? 0.06 : 0.042); M.bassHz(bassHz(c) * 2, t, sp * 0.36, 0.12); });
+      if (inBar === 1 || inBar === 3) { at(b, function (t) { M.clap(t, 0.26); }); at(b + 0.5, function (t, sp) { M.akkord(c.v.map(function (m) { return hz(m + 12); }), t, sp * 0.32, 0.05); }); }
     })(b);
     at(4, function (t) { M.crash(t, 0.11); });
+    // Streicher halten den Dreiklang, solange er gilt
+    s.bars.forEach(function (B) { B.cells.forEach(function (c) { at(B.b0 + c.b, function (t, sp) { M.streicher(c.v.map(hz), t, c.d * sp - 0.03, 0.017); }); }); });
     // Melodie: jeder Zug sein Ton
-    s.plies.forEach(function (pl) {
-      at(pl.land, function (t) {
-        M.note(pl.file, pl.rank, t, { voice: voice, peak: voice === 'horn' ? 0.22 : 0.3, dur: Math.max(0.35, spb * 1.7 * s.step), accent: pl.victim != null });
-        if (pl.victim != null) M.crash(t, 0.045);
-      });
+    s.plies.forEach(function (p) {
+      at(p.land, function (t, sp) {
+        M.tone(hz(p.midi), t, { voice: voice, top: true, peak: voice === 'horn' ? 0.27 : 0.34, dur: Math.max(0.4, Math.min(p.hold, 2) * sp * 1.5), accent: p.victim != null });
+      }, true);
+      if (p.victim != null) at(p.land, function (t) { M.crash(t, 0.045); });
     });
-    // Schluss: alles zusammen auf dem nächsten Taktanfang, dann klingt der Akkord aus
-    var fc = CHORDS[s.chords[s.fin / 4]];
-    at(s.fin, function (t) { M.kick(t, 1); M.crash(t, 0.15); M.chord(fc.f, t, 2.8, 0.12); });
-    ev.sort(function (x, y) { return x.b - y.b; });
-    return ev;
-  }
-  function harmony(s) {
-    var bars = s.fin / 4, ch = [0], prev = 0;
-    for (var k = 1; k <= bars; k++) {
-      var notes = s.plies.filter(function (pl) { return Math.floor(pl.land / 4) === k; }).map(function (pl) { return pl.file; });
-      var c;
-      if (k === bars) {
-        var last = s.plies.filter(function (pl) { return pl.land >= s.lastLand - 3 * s.step; }).map(function (pl) { return pl.file; });
-        c = chooseChord(last, null, true);
-      } else if (!notes.length) c = k === bars - 1 ? 2 : prev;
-      else c = chooseChord(notes, prev, false);
-      ch.push(c); prev = c;
-    }
-    return ch;
+    formel(s).forEach(function (n) { at(n.b, function (t, sp) { M.tone(hz(n.m), t, { voice: voice, top: true, peak: 0.28, dur: n.ende ? 2.6 : n.d * sp }); }, true); });
+    // Schluss: alles zusammen auf dem Taktanfang, dann klingt der Akkord aus
+    at(s.fin, function (t) { M.kick(t, 1); M.crash(t, 0.15); M.akkord(s.schluss.v.map(function (m) { return hz(m + 12); }), t, 2.8, 0.1); M.bassHz(bassHz(s.schluss), t, 2.2, 0.22); });
   }
   function schedule() {
     var s = S;
     if (!s || !s.audio) return;
-    var horizon = SND.party.now() + 0.16;
-    while (s.ai < s.ev.length && s.t0 + s.ev[s.ai].b * s.spb < horizon) {
-      var e = s.ev[s.ai++], t = s.t0 + e.b * s.spb;
-      if (t > SND.party.now() - 0.02) { try { e.fn(Math.max(t, SND.party.now())); } catch (err) { console.error(err); } }
+    // vier Zehntelsekunden Vorrat: Der Beat bleibt auch dann im Takt, wenn das Bild einmal stockt
+    var horizon = SND.party.now() + 0.4;
+    while (s.ai < s.ev.length && s.t0 + s.ev[s.ai].t < horizon) {
+      var e = s.ev[s.ai++], t = s.t0 + e.t;
+      if (t > SND.party.now() - 0.02) { try { e.fn(Math.max(t, SND.party.now()), e.sp); } catch (err) { console.error(err); } }
     }
   }
 
@@ -17428,15 +17909,25 @@ var DISCO = (function () {
   function ui(s) {
     var bar = document.createElement('div');
     bar.id = 'partyBar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Disco-Party');
-    var club = s.style === 'club';
+    var st = STYLES[s.style];
     bar.innerHTML = '<button class="btn small" type="button" id="partyStop" aria-label="Stopp">' + DOM.ICON.stop + '<span>Stopp</span></button>' +
-      '<span class="pb-note" aria-hidden="true">♪</span><span class="pb-txt"><span class="pb-san">' + (club ? 'Club-Remix!' : 'Disco!') + '</span><span class="pb-count">Alle zurück auf Anfang</span></span>' +
-      '<button class="btn small pb-style" type="button" id="partyStyle" aria-label="' + (club ? 'Zur Disco wechseln' : 'Zum Club-Remix wechseln') + '">' + (club ? 'Disco' : 'Club') + '</button>' +
+      '<span class="pb-note" aria-hidden="true">♪</span><span class="pb-txt"><span class="pb-san">' + st.name + '!</span><span class="pb-count"><span class="pb-zug">Alle zurück auf Anfang</span><b class="pb-akk"></b></span></span>' +
+      '<button class="btn small pb-style" type="button" id="partyStyle" aria-haspopup="true" aria-expanded="false" aria-controls="partyMenu" aria-label="Beat wählen, jetzt ' + st.name + '"><b class="pb-lang">' + st.name + '</b><b class="pb-kurz">' + st.kurz + '</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
+      '<div id="partyMenu" role="radiogroup" aria-label="Beat wählen" hidden>' + STYLE_ORDER.map(function (k) {
+        return '<button type="button" role="radio" data-st="' + k + '" aria-checked="' + (k === s.style) + '"' + (k === s.style ? ' class="on"' : '') + '>' + STYLES[k].name + '</button>';
+      }).join('') + '</div>' +
       '<span class="pb-prog" aria-hidden="true"><i></i></span>';
     document.getElementById('stage').appendChild(bar);
-    s.bar = bar; s.barNote = bar.querySelector('.pb-note'); s.barSan = bar.querySelector('.pb-san'); s.barCount = bar.querySelector('.pb-count'); s.barProg = bar.querySelector('.pb-prog i');
+    s.bar = bar; s.barNote = bar.querySelector('.pb-note'); s.barSan = bar.querySelector('.pb-san'); s.barZug = bar.querySelector('.pb-zug'); s.barAkk = bar.querySelector('.pb-akk'); s.barProg = bar.querySelector('.pb-prog i');
+    s.menu = bar.querySelector('#partyMenu'); s.menuBtn = bar.querySelector('#partyStyle');
     bar.querySelector('#partyStop').addEventListener('click', function () { stop(); });
-    bar.querySelector('#partyStyle').addEventListener('click', function () { switchStyle(); });
+    s.menuBtn.addEventListener('click', function () { menu(s, s.menu.hidden); });
+    s.menu.addEventListener('click', function (e) { var k = e.target && e.target.getAttribute('data-st'); if (k) chooseStyle(k); });
+    // Pfeiltasten wandern durch die Auswahl
+    s.menu.addEventListener('keydown', function (e) {
+      var l = [].slice.call(s.menu.children), i = l.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 2, ArrowUp: -2 }[e.key];
+      if (d && i >= 0) { e.preventDefault(); l[(i + d + l.length) % l.length].focus(); }
+    });
     if (!s.table) {
       // drei Ebenen direkt auf der Bühne (ohne gemeinsame Hülle), sonst mischen sie sich nicht mit dem Bild darunter
       s.fx = ['pf-dark', 'pf-light', 'pf-dots'].map(function (c) {
@@ -17450,13 +17941,18 @@ var DISCO = (function () {
     document.body.classList.add('party');
   }
 
-  // Stil wechseln: Die Party beginnt im anderen Stil von vorn. Die Wahl merkt sich die App für das nächste Mal.
-  function switchStyle() {
+  function menu(s, open) {
+    if (!s.menu) return;
+    s.menu.hidden = !open; s.menuBtn.setAttribute('aria-expanded', String(!!open));
+    if (open) { var on = s.menu.querySelector('.on'); if (on) { try { on.focus({ preventScroll: true }); } catch (e) { /* egal */ } } }
+  }
+  // Beat wechseln: Die Party beginnt im neuen Stil von vorn. Die Wahl merkt sich die App für das nächste Mal.
+  function chooseStyle(k) {
     var s = S;
-    if (!s) return;
-    var o = Object.assign({}, s.o);
-    o.style = s.style === 'club' ? 'disco' : 'club';
-    try { if (typeof APP !== 'undefined' && APP.setDiscoStyle) APP.setDiscoStyle(o.style); } catch (e) { /* nur eine Bequemlichkeit */ }
+    if (!s || !STYLES[k]) return;
+    if (k === s.style) { menu(s, false); try { s.menuBtn.focus({ preventScroll: true }); } catch (e) { /* egal */ } return; }
+    var o = Object.assign({}, s.o, { style: k, back: s.focusBack, view: s.view });
+    try { if (typeof APP !== 'undefined' && APP.setPartyStyle) APP.setPartyStyle(k); } catch (e) { /* nur eine Bequemlichkeit */ }
     start(o);
   }
   function start(o) {
@@ -17472,55 +17968,123 @@ var DISCO = (function () {
     })();
     return true;
   }
-  // Tempo und Zeitplan: Kurze Partien laufen gemütlich, lange etwas schneller, sehr lange mit zwei Zügen je Schlag.
-  // Vorspiel ein Takt (Schläge 0 bis 3), der erste Zug landet auf Schlag 4, Schlussakkord auf dem Taktanfang nach dem letzten Zug.
-  // Club: Welche Züge werden Höhepunkte? Wertvolle Schläge, die erste Schlagfigur, Umwandlung, Mühlen, der letzte Zug einer entschiedenen Partie.
-  // Höchstens einer je etwa 24 Schläge, mit Abstand. Jeder Höhepunkt: auf den nächsten Taktanfang warten, zwei Takte Aufbau, dann der Drop.
+  // ------------------------------------------------------------------ Zeitplan
+  // Welche Züge werden Höhepunkte? Wertvolle Schläge, die erste Schlagfigur, Umwandlung, Mühlen, der letzte Zug einer entschiedenen Partie.
+  // Höchstens einer je etwa 24 Töne, mit Abstand. Davor kommen zwei Takte Aufbau, dann landet der Zug als Drop auf Schlag 1.
   var VALUE = { q: 9, r: 5, b: 3, n: 3, p: 1, k: 0 };
-  function clubTiming(s) {
-    var n = s.plies.length, step = s.step, cand = [], firstCap = -1, ov = s.o.over;
+  function peaks(s) {
+    var n = s.plies.length, cand = [], firstCap = -1, ov = s.o.over;
     s.plies.forEach(function (pl, i) {
       var w = 0;
       if (pl.victim != null) { w = s.mill ? 4 : (VALUE[pl.victimType] || 1); if (firstCap < 0) { firstCap = i; w += 2; } }
       if (!s.mill && pl.check) w += 1.5;
       if (pl.promo) w += 4;
       if (i === n - 1 && ov && ov.winner >= 0) w += 30;
-      if (w >= 3) cand.push({ i: i, w: w });
+      if (w >= 3 && (i >= 6 || i === n - 1)) cand.push({ i: i, w: w });
     });
     cand.sort(function (a, b) { return b.w - a.w || a.i - b.i; });
-    var maxN = Math.max(1, Math.min(5, Math.round(n * step / 24))), gap = Math.ceil(20 / step), pick = [];
-    cand.forEach(function (c) { if (pick.length < maxN && pick.every(function (p) { return Math.abs(p - c.i) >= gap; })) pick.push(c.i); });
+    var maxN = Math.max(1, Math.min(6, Math.round(n / 22))), pick = [];
+    cand.forEach(function (c) { if (pick.length < maxN && pick.every(function (p) { return Math.abs(p - c.i) >= 16; })) pick.push(c.i); });
     // ohne Schlag und ohne Sieger: der letzte Zug wird der Höhepunkt
     if (!pick.length && n >= 4) pick.push(n - 1);
-    var beat = 4 - step;
-    s.plies.forEach(function (pl, i) {
-      if (pick.indexOf(i) >= 0) {
-        var b0 = Math.ceil((beat + step) / 4) * 4;
-        pl.drop = true; pl.build = b0; pl.land = b0 + 8;
-        s.builds.push({ b0: b0, b1: b0 + 8, i: i });
-      } else pl.land = beat + step;
-      beat = pl.land;
-    });
+    return pick;
   }
   function timing(o) {
     var pl = plan(o);
     if (!pl.plies.length) return null;
-    var club = o.style === 'club';
-    var n = pl.plies.length, step = n > 128 ? 0.5 : 1, bpm = n > 128 ? 120 : n > 110 ? 132 : n > 70 ? 124 : 116;
-    if (club && n <= 128) bpm = Math.max(bpm, 124);
+    var style = STYLES[o.style] ? o.style : 'mix', disco = style === 'disco', n = pl.plies.length, i;
     var s = {
-      o: o, mill: o.game === 'muehle', style: club ? 'club' : 'disco', builds: [], P: pl.P, plies: pl.plies, alive: pl.alive, reduce: !!SCENE.reduceMotion, step: step, bpm: bpm, spb: 60 / bpm,
+      o: o, mill: o.game === 'muehle', style: style, builds: [], bars: [], P: pl.P, plies: pl.plies, alive: pl.alive, reduce: !!SCENE.reduceMotion,
       glows: [], gid: 0, fi: 0, vi: 0, ai: 0, bi: 0, finalDone: false, off: null, lat: 0
     };
-    s.plies.forEach(function (p, i) { p.land = 4 + i * step; });
-    if (club) clubTiming(s);
+    // Harmonie: Wie teilen sich die Töne in Takte und Akkorde? Lange Partien bekommen öfter zwei Akkorde je Takt, damit sie nicht zu lang werden.
+    var drops = {}, strong = {}, files = s.plies.map(function (p) { return p.file; });
+    if (!disco) peaks(s).forEach(function (k) { drops[k] = true; });
+    s.plies.forEach(function (p, k) { if (p.victim != null) strong[k] = true; });
+    var teilung = { drops: drops, strong: strong, half: n > 130 ? 0.25 : disco ? 0.6 : n > 80 ? 0.7 : 1.3 };
+    // Disco bleibt gerade: ein Zug je Schlag, manche Töne liegen zwei Schläge. Achtel nur in sehr langen Partien
+    if (disco && n <= 128) { teilung.k1 = [0, 0.75, 0.2, 0, 0.05, 2, 3]; teilung.k2 = [0.55, 0.12, 0, 1.6]; }
+    var H = KADENZ.plan(files, teilung);
+    var lagen = KADENZ.lagen(files, s.plies.map(function (p) { return p.rank * (s.mill ? 7 / 6 : 1); }));
+    s.key = H.key;
+    var K = H.key.ch, stimmen = null, beat = 4, at = 0, no = 0, RH = disco ? GERADE : SYNKOPEN;
+    function cell(ch, b, d) { stimmen = KADENZ.voicing(ch, stimmen); return { b: b, d: d, ch: ch, v: stimmen, r: 28 + (ch.root + 8) % 12, moll: ch.moll }; }
+    function takt(kind, cs) { var x = 0, B = { b0: beat, kind: kind, cells: cs.map(function (c) { var e = cell(K[c[1]], x, c[0]); x += c[0]; return e; }) }; s.bars.push(B); beat += 4; return B; }
+    H.bars.forEach(function (T) {
+      var D = null, B;
+      if (T.pre) {
+        D = { b0: beat, b1: beat + 8, i: at }; s.builds.push(D);
+        takt('build', [[4, T.pre[0]]]).B = D; B = takt('build', [[4, T.pre[1]]]); B.B = D; B.half = true;
+        s.plies[at].drop = true; s.plies[at].build = D.b0; no = 0;
+      }
+      B = takt(D ? 'drop' : 'groove', T.cells); B.B = D || (s.bars.length > 1 && s.bars[s.bars.length - 2].kind === 'drop' ? s.bars[s.bars.length - 2].B : null);
+      T.cells.forEach(function (c, ci) {
+        if (!c[2]) return;
+        var var4 = RH[c[0]][c[2]], r = var4[no % var4.length];
+        for (var j = 0; j < c[2]; j++) { var p = s.plies[at + j]; p.land = B.b0 + B.cells[ci].b + r[j]; p.cell = B.cells[ci]; p.midi = lagen[at + j]; }
+        at += c[2];
+      });
+      no++;
+    });
     s.lastLand = s.plies[n - 1].land;
-    s.fin = 4 * Math.ceil((s.lastLand + 2) / 4);
-    if (club && s.plies[n - 1].drop) s.fin = s.lastLand + 8;
-    s.chords = harmony(s);
-    // Im Aufbau: erst Moll-Parallele, dann die Dominante, die sich im Drop auflöst
-    if (club) s.builds.forEach(function (B) { var k = B.b0 / 4; if (k + 1 < s.chords.length) { s.chords[k] = 3; s.chords[k + 1] = 2; } });
+    // Schlusstakt mit Subdominante und Dominante, dann die Tonika
+    var C = takt('coda', H.coda[0] === H.coda[1] ? [[4, H.coda[0]]] : [[2, H.coda[0]], [2, H.coda[1]]]);
+    if (s.bars[s.bars.length - 2].kind === 'drop') C.B = s.bars[s.bars.length - 2].B;
+    s.fin = beat;
+    s.schluss = cell(K[0], 0, 4);
+    // Wie lange klingt ein Ton? Bis zum nächsten, aber nie über seinen Akkord hinaus
+    s.plies.forEach(function (p, k) {
+      var B = barAt(s, p.land), end = B.b0 + p.cell.b + p.cell.d, nx = s.plies[k + 1];
+      p.hold = Math.max(0.25, Math.min(end, nx ? nx.land : end) - p.land);
+    });
+    abschnitte(s);
+    tempo(s, n);
+    // Flug einer Figur: gut vier Zehntelsekunden, aber erst nach ihrer eigenen letzten Landung
+    var zuletzt = {};
+    s.plies.forEach(function (p) {
+      var sp1 = spb(s, p.land - 0.01), f = 0.42 / sp1, id = p.mover;
+      [p.mover, p.rook].forEach(function (q) { if (q != null && zuletzt[q] != null) f = Math.min(f, 0.92 * (p.land - zuletzt[q])); });
+      p.flug = Math.max(0.3, f); p.weg = 0.46 / sp1; p.life = clamp(p.hold * sp1 * 1.15, 0.6, 1.3);
+      if (id != null) zuletzt[id] = p.land;
+      if (p.rook != null) zuletzt[p.rook] = p.land;
+    });
     return s;
+  }
+  // Abschnitte: Im Club-Mix wechselt der Beat mit jedem Drop, bei langen Strecken ohne Höhepunkt auch dazwischen. Sonst gibt es dort eine Atempause.
+  function abschnitte(s) {
+    var mix = s.style === 'mix', bars = s.bars, m = bars.length, k = 0, start = 0, j, len = m >= 26 ? 8 : 4;
+    function rest(j) { var r = 0; while (j < m && bars[j].kind === 'groove') { r++; j++; } return r; }
+    for (j = 0; j < m; j++) {
+      var B = bars[j];
+      if (B.kind === 'drop') { if (j) k++; start = j; }
+      else if (mix && B.kind === 'groove' && j - start >= len && rest(j) >= 2) { k++; start = j; bars[j - 1].last = true; }
+      else if (!mix && s.style !== 'disco' && B.kind === 'groove' && j - start === 12 && rest(j) >= 5) { B.kind = 'pause'; bars[j + 1].kind = 'pause'; bars[j + 1].last = true; bars[j - 1].last = true; start = j + 2; B.i = 0; B.st = s.style; bars[j + 1].i = 1; bars[j + 1].st = s.style; j++; continue; }
+      B.st = mix ? MIX_ORDER[k % MIX_ORDER.length] : s.style;
+      B.i = Math.max(0, j - start); B.first = B.i === 0 && B.kind !== 'build';
+      if (B.kind === 'build' && j && bars[j - 1].kind !== 'build') bars[j - 1].last = true;
+      if (B.kind === 'coda') B.last = true;
+    }
+    // im Aufbau gilt schon der Beat, der danach kommt
+    for (j = m - 2; j >= 0; j--) if (bars[j].kind === 'build') bars[j].st = bars[j + 1].st;
+  }
+  // Tempo je Schlag. Kurze Partien laufen gemütlich, lange etwas schneller. Vor einem Wechsel gleitet das Tempo hinüber.
+  function tempo(s, n) {
+    var len = s.fin + 12, bpm = new Float64Array(len), i, j, mal = n > 110 ? 1.05 : 1;
+    function von(st) { return st === 'disco' ? (n > 110 ? 132 : n > 70 ? 124 : 116) : STYLES[st].bpm * mal; }
+    for (i = 0; i < len; i++) bpm[i] = von(barAt(s, i).st);
+    for (j = 1; j < s.bars.length; j++) {
+      var A = s.bars[j - 1], B = s.bars[j], a = von(A.st), b = von(B.st), x;
+      if (a === b) continue;
+      if (B.kind === 'build') { var w = b > a ? 8 : 3; for (x = 0; x < w; x++) bpm[B.b0 + x] = a + (b - a) * (x + 0.5) / w; }
+      else for (x = 0; x < 4; x++) bpm[A.b0 + x] = a + (b - a) * (x + 0.5) / 4;
+    }
+    s.sp = new Float64Array(len); s.cum = new Float64Array(len); s.vk = new Float64Array(len); s.vb = new Float64Array(len);
+    for (i = 0; i < len; i++) {
+      s.sp[i] = 60 / bpm[i]; s.vk[i] = STYLES[barAt(s, i).st].tanz;
+      if (i) { s.cum[i] = s.cum[i - 1] + s.sp[i - 1]; s.vb[i] = s.vb[i - 1] + s.vk[i - 1]; }
+    }
+    // Tanzschritte sollen auf Schlag 1 beginnen
+    s.bi = 0;
   }
   // Schach: Wer steht am Ende wo? Szene genau so aufbauen, Friedhof in Schlagreihenfolge
   function buildChess(s, pl) {
@@ -17566,7 +18130,7 @@ var DISCO = (function () {
     if (!s) return;
     var pl = { alive: s.alive };
     s.table = !!(SCENE.table && TABLE.ok && TABLE.party);
-    s.view = SCENE.viewName;
+    s.view = o.view || SCENE.viewName;
     // Wer steht am Ende wo? Szene genau so aufbauen, Friedhof in Schlagreihenfolge
     ANIM.stopShow(); ANIM.unCheer();
     SCENE.setFastForward(false);
@@ -17579,9 +18143,11 @@ var DISCO = (function () {
       return { pos: p, aim: [0, 0, 0], cone: 0.2, soft: 0.38, note: c, lin: NOTE_LIN[c].slice(), tintC: NOTE_TINT[c].slice(), col: [0, 0, 0], beam: 0, follow: null };
     });
     s.lamps.forEach(function (L) { L.tint = L.tintC; });
-    s.party = { k: 0, time: 0, rot: 0, ball: [BALL[0], BALL_UP, BALL[2], BALL[3]], lamps: s.lamps, beat: -1, bps: 1 / s.spb, dance: 0, move: 'bounce' };
+    s.party = { k: 0, time: 0, rot: 0, ball: [BALL[0], BALL_UP, BALL[2], BALL[3]], lamps: s.lamps, beat: -1, bps: s.vk[0] / s.sp[0], dance: 0, move: 'bounce' };
     // Uhr und Musik
     s.audio = !!(o.sound && SND.party.ready);
+    // Schlagzeug vorab berechnen, damit der erste Schlag pünktlich kommt
+    if (s.audio && s.style !== 'disco') BEATS.open(SND.party.graph(), s.key.tonic);
     if (s.audio) {
       s.lat = SND.party.latency();
       s.t0 = SND.party.now() + 0.3;
@@ -17590,7 +18156,7 @@ var DISCO = (function () {
     if (debug.clock) s.t0 = debug.clock() + 0.3;
     S = s;
     // Bühne (der Knopf, mit dem die Party gestartet wurde, bekommt den Fokus am Ende zurück)
-    s.focusBack = document.activeElement;
+    s.focusBack = o.back || document.activeElement;
     ui(s);
     if (s.table) {
       SCENE.setView('party');
@@ -17601,7 +18167,14 @@ var DISCO = (function () {
     s.unhook = SCENE.addHook(frame);
     s.timer = setInterval(schedule, 25);
     schedule();
-    s.onKey = function (e) { if (e.key === 'Escape') { e.preventDefault(); stop(); } };
+    s.onKey = function (e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      if (s.menu && !s.menu.hidden) { menu(s, false); try { s.menuBtn.focus({ preventScroll: true }); } catch (err) { /* egal */ } } else stop();
+    };
+    // Tippen neben die Auswahl schließt sie
+    s.onDown = function (e) { if (s.menu && !s.menu.hidden && !s.bar.contains(e.target)) menu(s, false); };
+    document.addEventListener('pointerdown', s.onDown, true);
     s.onVis = function () { if (document.hidden) stop(); };
     document.addEventListener('keydown', s.onKey);
     document.addEventListener('visibilitychange', s.onVis);
@@ -17617,6 +18190,7 @@ var DISCO = (function () {
     clearInterval(s.timer);
     if (s.unhook) s.unhook();
     document.removeEventListener('keydown', s.onKey);
+    document.removeEventListener('pointerdown', s.onDown, true);
     document.removeEventListener('visibilitychange', s.onVis);
     if (!natural && s.audio) SND.party.stop();
     if (s.table) TABLE.party(null);
@@ -17638,7 +18212,7 @@ var DISCO = (function () {
 
   return {
     start: start, stop: stop, get on() { return !!S || !!pending; }, get state() { return S; }, debug: debug,
-    _plan: plan, _chooseChord: chooseChord, CHORDS: CHORDS,
+    STYLES: STYLES, _plan: plan,
     // für Tests: Zeitplan und Musik ohne Bühne (die Klänge lassen sich mit SND.render offline aufnehmen)
     _score: function (o) { var s = timing(o); return s ? { s: s, ev: music(s) } : null; }
   };
@@ -18823,7 +19397,7 @@ var MGAME = (function () {
     var id = S.id, st = store().settings;
     ANIM.unCheer(); clearHint();
     if (typeof SPEECH !== 'undefined' && SPEECH.stop) SPEECH.stop();
-    DISCO.start({ game: 'muehle', moves: S.moves.slice(), over: S.over, fly: S.st.fly !== undefined ? S.st.fly : fly(), voice: st.klangVoice, sound: st.sound !== false, style: st.discoStyle || 'disco',
+    DISCO.start({ game: 'muehle', moves: S.moves.slice(), over: S.over, fly: S.st.fly !== undefined ? S.st.fly : fly(), voice: st.klangVoice, sound: st.sound !== false, style: st.partyStyle || 'mix',
       layout: A().layout,
       restore: function () {
         if (!S || S.id !== id) return;
