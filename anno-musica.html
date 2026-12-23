@@ -556,7 +556,16 @@ input[type=search]{-webkit-appearance:none;appearance:none}
   .hcard .fr.mitklang{padding-bottom:10px;padding-right:58px}
   .hcard .fr.nurhoeren .hoerface{grid-auto-flow:column;justify-content:start;gap:10px;text-align:left}
 }
-
+/* Ziehen mit Maus und Finger */
+.dragghost{will-change:transform}
+#row{transition:transform .22s ease}
+.zieht,.zieht *{cursor:grabbing !important}
+.hcard .hoer{touch-action:none}
+@media (hover:hover) and (pointer:fine){
+  .placing .slot{cursor:pointer}
+  .placing .slot:hover span{background:var(--p2);border-color:transparent;color:#06202A;transform:scale(1.15)}
+  .placing .slot.gap:hover span{background:rgba(34,228,255,.1);border-color:var(--p2);transform:none}
+}
 /* ---------- schmale Bildschirme ---------- */
 @media (max-width:860px){
   .intro-in{grid-template-columns:1fr;align-content:start}
@@ -2030,71 +2039,120 @@ $('#stage').addEventListener('scroll', function(){ this.scrollLeft = 0; this.scr
 $('#track').addEventListener('scroll', function(){ if (G && G.placed != null && (G.phase === 'decide' || G.phase === 'verdict')) spotOn(G.placed); }, {passive:true});
 
 /* ================= Ziehen ================= */
-var D = null;
+/* D beschreibt den laufenden Zug. Bis NACHZUG gehört ein Klick noch zum Loslassen und zählt nicht. */
+var D = null, NACHZUG = 0;
+document.addEventListener('click', function(e){ if (Date.now() < NACHZUG) { e.stopPropagation(); e.preventDefault(); } }, true);
 function bindDrag(el){
   el.addEventListener('pointerdown', function(e){
-    if (G.phase !== 'place' || !el.classList.contains('face')) return;
-    if (e.target.closest('.hoer')) return;
+    if (G.phase !== 'place' || !el.classList.contains('face') || e.isPrimary === false) return;
     if (e.button !== undefined && e.button !== 0) return;
+    if (D) { if (D.ende) return; verwirf(); }
     AU.wake();
-    D = {el:el, sx:e.clientX, sy:e.clientY, x:e.clientX, y:e.clientY, started:false, gap:null, raf:0};
+    var knopf = !!e.target.closest('.hoer');
+    D = {el:el, id:e.pointerId, knopf:knopf, weite:knopf ? 14 : 7, sx:e.clientX, sy:e.clientY, x:e.clientX, y:e.clientY, started:false, gap:null, raf:0};
+    if (knopf) return; /* Tippen spielt den Klang, erst eine Bewegung zieht die Karte */
     try { el.setPointerCapture(e.pointerId); } catch(err){}
     e.preventDefault();
   });
-  el.addEventListener('pointermove', function(e){ if (!D || D.el !== el) return; D.x = e.clientX; D.y = e.clientY; if (!D.started && Math.hypot(D.x - D.sx, D.y - D.sy) > 7) startDrag(); if (D.started) moveDrag(); });
-  el.addEventListener('pointerup', function(){ if (!D || D.el !== el) return; endDrag(); });
-  el.addEventListener('pointercancel', function(){ if (!D || D.el !== el) return; endDrag(true); });
 }
+window.addEventListener('pointermove', function(e){
+  if (!D || D.id !== e.pointerId || D.ende) return;
+  if (e.pointerType === 'mouse' && e.buttons === 0) return endDrag(true); /* Maustaste außerhalb des Fensters losgelassen */
+  D.x = e.clientX; D.y = e.clientY;
+  if (!D.started && Math.hypot(D.x - D.sx, D.y - D.sy) > D.weite) startDrag();
+});
+window.addEventListener('pointerup', function(e){ if (!D || D.id !== e.pointerId || D.ende) return; D.x = e.clientX; D.y = e.clientY; endDrag(); });
+window.addEventListener('pointercancel', function(e){ if (!D || D.id !== e.pointerId || D.ende) return; endDrag(true); });
 function startDrag(){
   var r = D.el.getBoundingClientRect(), fr = $('.fr', D.el);
   var g = document.createElement('div'); g.className = 'dragghost hcard face';
   g.style.cssText = 'left:0;top:0;width:' + r.width + 'px;height:' + r.height + 'px;--kc:' + kc();
   g.innerHTML = '<div class="' + fr.className + '" style="position:absolute;inset:0;transform:none">' + fr.innerHTML + '</div>';
   document.body.appendChild(g);
-  D.g = g; D.ox = D.sx - r.left; D.oy = D.sy - r.top; D.started = true; D.lx = D.x;
+  D.g = g; D.w = r.width; D.h = r.height; D.ox = D.sx - r.left; D.oy = D.sy - r.top; D.t0 = performance.now(); D.started = true; D.lx = D.x; D.dreh = 0; D.m = messeReihe();
+  try { D.el.setPointerCapture(D.id); } catch(err){}
+  document.documentElement.classList.add('zieht');
   D.el.classList.add('lift'); D.el.classList.remove('wiggle'); $('#row').classList.add('placing'); $('#row').classList.remove('joking'); G.jokerMode = false;
   AU.play('flip');
-  var tick = function(){ if (!D || !D.started) return; autoScroll(); D.raf = requestAnimationFrame(tick); };
-  D.raf = requestAnimationFrame(tick);
+  var tick = function(){ if (!D || !D.started || D.ende) return; fuehre(); autoScroll(); D.raf = requestAnimationFrame(tick); };
+  fuehre(); D.raf = requestAnimationFrame(tick);
 }
-function moveDrag(){
-  var vx = D.x - D.lx; D.lx = D.x;
-  D.g.style.transform = 'translate(' + (D.x - D.ox) + 'px,' + (D.y - D.oy) + 'px) rotate(' + Math.max(-14, Math.min(14, vx * .9)) + 'deg) scale(1.06)';
-  var sr = $('#stage').getBoundingClientRect();
-  if (D.y > sr.top - 10 && D.y < sr.bottom + 80 && D.x > sr.left - 20 && D.x < sr.right + 20) showGap(insertionIndex(D.x)); else showGap(null);
+/* Die Karte rückt beim Anheben mit ihrer Mitte unter den Zeiger. So liegt sie dort, wo sich die Lücke öffnet. */
+function fuehre(){
+  var t = Math.min(1, (performance.now() - D.t0) / 170), ox = D.ox + (D.w / 2 - D.ox) * t * (2 - t), vx = D.x - D.lx; D.lx = D.x;
+  D.dreh += (Math.max(-14, Math.min(14, vx * .9)) - D.dreh) * .35;
+  D.gx = D.x - ox; D.gy = D.y - D.oy;
+  D.g.style.transform = 'translate(' + D.gx + 'px,' + D.gy + 'px) rotate(' + D.dreh.toFixed(2) + 'deg) scale(1.06)';
+  showGap(ueberBuehne() ? insertionIndex(D.x) : null);
 }
+/* Erst wenn Zeiger oder Kartenmitte die Bühne erreichen, zählt der Zug. Ein kleiner Ruck auf der Handkarte legt nichts ab. */
+function ueberBuehne(){
+  if (Math.hypot(D.x - D.sx, D.y - D.sy) < 24) return false;
+  var s = $('#stage').getBoundingClientRect();
+  function drin(x, y){ return x > s.left - 24 && x < s.right + 24 && y > s.top - 24 && y < s.bottom + 24; }
+  return drin(D.x, D.y) || drin(D.gx + D.w / 2, D.gy + D.h / 2);
+}
+/* Maße der Reihe, solange keine Lücke offen ist. frei: Platz neben der Reihe, mehr: so viel breiter macht sie eine offene Lücke */
+function messeReihe(){
+  var t = $('#track'), cs = getComputedStyle(t), c = $('#row .tc'), l = $$('#row .slot'), pl = parseFloat(cs.paddingLeft) || 0, sw = l.length ? l[0].offsetWidth : 0;
+  return {n:l.length - 1, pl:pl, sw:sw, schritt:l.length > 1 ? l[1].offsetLeft - l[0].offsetLeft : 0,
+    frei:Math.max(0, t.clientWidth - pl - (parseFloat(cs.paddingRight) || 0) - $('#row').offsetWidth), mehr:(c ? c.offsetWidth : 140) - sw};
+}
+/* Nimmt das nächste Plus. Eine offene Lücke wechselt erst 16 Pixel hinter der Mitte zwischen zwei Plus, damit sie bei ruhiger Hand nicht springt. */
 function insertionIndex(x){
-  var cards = $$('#row .tc'), shift = 0, gs = D.gap != null ? $('#row .slot[data-i="' + D.gap + '"]') : null;
-  if (gs) shift = gs.getBoundingClientRect().width - 36;
-  for (var i = 0; i < cards.length; i++) { var r = cards[i].getBoundingClientRect(), left = r.left - (D.gap != null && i >= D.gap ? shift : 0); if (x < left + r.width / 2) return i; }
-  return cards.length;
+  var m = D.m; if (m.n < 1) return 0;
+  var t = $('#track'), i = (x - t.getBoundingClientRect().left - m.pl - m.frei / 2 + t.scrollLeft - m.sw / 2 - 1) / m.schritt;
+  if (D.gap != null && Math.abs(i - D.gap) * m.schritt < m.schritt / 2 + 16) return D.gap;
+  return Math.max(0, Math.min(m.n, Math.round(i)));
 }
+/* Öffnet die Lücke. Passt die Reihe nicht mehr auf die Bühne, rückt sie um die halbe Lücke nach links. So liegt die Lücke immer unter der Karte. */
 function showGap(i){
   if (D.gap === i) return;
-  $$('#row .slot.gap').forEach(function(s){ s.classList.remove('gap'); });
-  D.gap = i;
-  if (i != null) { var s = $('#row .slot[data-i="' + i + '"]'), c = $('#row .tc'); if (s) { s.style.setProperty('--gw', (c ? c.offsetWidth : 140) + 'px'); s.style.setProperty('--gh', (c ? c.offsetHeight : 190) + 'px'); s.classList.add('gap'); AU.play('tick', i); } }
+  var m = D.m, t = $('#track'), row = $('#row'), c = $('#row .tc'), s = i != null ? $('#row .slot[data-i="' + i + '"]') : null;
+  $$('#row .slot.gap').forEach(function(q){ q.classList.remove('gap'); });
+  D.gap = i; D.rueck = 0;
+  if (s) {
+    s.style.setProperty('--gw', (c ? c.offsetWidth : 140) + 'px'); s.style.setProperty('--gh', (c ? c.offsetHeight : 190) + 'px'); s.classList.add('gap'); AU.play('tick', i);
+    if (m.frei < m.mehr) D.rueck = Math.max(0, Math.min((m.mehr - m.frei) / 2, m.pl + i * m.schritt - t.scrollLeft - 8));
+  }
+  row.style.transform = D.rueck ? 'translateX(' + (-D.rueck) + 'px)' : '';
 }
+/* Am Rand läuft die Reihe weiter, nach kurzem Warten. Wer die Karte von der Seite hereinholt, verschiebt sie damit nicht. */
 function autoScroll(){
-  var t = $('#track'), sr = $('#stage').getBoundingClientRect(), edge = Math.min(90, sr.width * .18);
-  if (D.gap == null && !(D.y > sr.top - 10 && D.y < sr.bottom + 80)) return;
-  if (D.x < sr.left + edge) t.scrollLeft -= Math.ceil((sr.left + edge - D.x) / 5);
-  else if (D.x > sr.right - edge) t.scrollLeft += Math.ceil((D.x - (sr.right - edge)) / 5);
+  if (D.gap == null) { D.rand = 0; return; }
+  var t = $('#track'), sr = $('#stage').getBoundingClientRect(), edge = Math.min(90, sr.width * .18), l = sr.left + edge - D.x, r = D.x - sr.right + edge, jetzt = performance.now();
+  if (l <= 0 && r <= 0) { D.innen = true; D.rand = 0; return; }
+  if (!D.rand) D.rand = jetzt;
+  if (jetzt - D.rand < (D.innen ? 120 : 500)) return;
+  t.scrollLeft += l > 0 ? -Math.ceil(l / 5) : Math.ceil(r / 5);
+}
+/* Gleicht das Rücken der Reihe durch Scrollen aus, damit beim Ablegen nichts springt */
+function rueckeFest(d){
+  var row = $('#row'); if (!d.rueck) { row.style.transform = ''; return; }
+  row.style.transition = 'none'; row.style.transform = ''; $('#track').scrollLeft += d.rueck; void row.offsetWidth; row.style.transition = '';
+}
+function verwirf(){
+  var d = D; D = null; if (!d) return;
+  cancelAnimationFrame(d.raf); if (d.g) d.g.remove(); d.el.classList.remove('lift'); document.documentElement.classList.remove('zieht');
+  $$('#row .slot.gap').forEach(function(s){ s.classList.remove('gap'); }); $('#row').style.transform = '';
 }
 async function endDrag(cancel){
-  var d = D; if (!d) return;
-  if (!d.started) { D = null; if (!cancel && G && G.hands[G.cur] != null) zoomCard(G.hands[G.cur], false); return; }
-  cancelAnimationFrame(d.raf);
-  var target = cancel ? null : d.gap;
-  if (target != null) {
-    var s = $('#row .slot[data-i="' + target + '"]'), r = s.getBoundingClientRect();
-    d.g.style.transition = 'transform .2s ease'; d.g.style.transform = 'translate(' + (r.left + 6) + 'px,' + (r.top + 6) + 'px) scale(.8)';
-    await sleep(180); d.g.remove(); D = null; placeAt(target);
+  var d = D; if (!d || d.ende) return;
+  if (!d.started) { D = null; if (!cancel && !d.knopf && G && G.phase === 'place' && G.hands[G.cur] != null) zoomCard(G.hands[G.cur], false); return; }
+  if (!cancel) fuehre();
+  d.ende = true; cancelAnimationFrame(d.raf); NACHZUG = Date.now() + 120; document.documentElement.classList.remove('zieht');
+  var target = cancel ? null : d.gap, s = target != null ? $('#row .slot[data-i="' + target + '"]') : null;
+  if (s) {
+    stopTimer();
+    var r = s.getBoundingClientRect();
+    d.g.style.transition = 'transform .2s ease'; d.g.style.transform = 'translate(' + (r.left + r.width / 2 - d.w / 2) + 'px,' + (r.top + r.height / 2 - d.h / 2) + 'px) scale(.7)';
+    await sleep(180); d.g.remove(); rueckeFest(d); if (D === d) D = null; if (G && G.phase === 'place') placeAt(target);
   } else {
     var hr = d.el.getBoundingClientRect();
     d.g.style.transition = 'transform .3s cubic-bezier(.2,1.2,.4,1)'; d.g.style.transform = 'translate(' + hr.left + 'px,' + hr.top + 'px)';
-    showGap(null); await sleep(280); d.g.remove(); d.el.classList.remove('lift'); D = null;
-    $('#row').classList.toggle('placing', G && G.phase === 'place');
+    $$('#row .slot.gap').forEach(function(x){ x.classList.remove('gap'); }); $('#row').style.transform = ''; d.gap = null;
+    await sleep(280); d.g.remove(); d.el.classList.remove('lift'); if (D === d) D = null;
+    $('#row').classList.toggle('placing', !!(G && G.phase === 'place'));
   }
 }
 
