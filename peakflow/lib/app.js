@@ -1057,14 +1057,14 @@
     const [step, setStep] = (0, import_react2.useState)(preset ? 2 : 1), [date, setDate] = (0, import_react2.useState)(e0.date || isoOf(t0)), [time, setTime] = (0, import_react2.useState)(edit ? e0.time || "" : timeOf(t0)), [slot, setSlot] = (0, import_react2.useState)(e0.slot || slotFromHour(t0.getHours())), [when, setWhen] = (0, import_react2.useState)(false);
     const [phase, setPhase] = (0, import_react2.useState)(e0.phase || "vor"), [sym, setSym] = (0, import_react2.useState)(e0.symptoms || []), [none, setNone] = (0, import_react2.useState)(!!e0.noSymptoms), [severe, setSevere] = (0, import_react2.useState)(!!e0.severe), [spray, setSpray] = (0, import_react2.useState)(!!e0.spray), [trig, setTrig] = (0, import_react2.useState)(e0.triggers || (pollen && pollen.level >= 2 ? ["Pollen"] : [])), [note, setNote] = (0, import_react2.useState)(e0.note || ""), [more, setMore] = (0, import_react2.useState)(!!(edit && (e0.note || (e0.triggers || []).length))), [sure, setSure] = (0, import_react2.useState)(false), [err, setErr] = (0, import_react2.useState)("");
     const nums = vals.map((v) => parseInt(v, 10)).filter((v) => v >= MIN_V && v <= MAX_V), chk = checkAttempts(nums), high = chk.max ? looksTooHigh(chk.max, edit ? { ...p, entries: p.entries.filter((x) => x.id !== edit.id) } : p) : null;
-    const wrong = vals.some((v) => v && (parseInt(v, 10) < MIN_V || parseInt(v, 10) > MAX_V) && v.length >= 2);
+    const fin = (v, i) => !!v && (v.length >= 3 || i !== cur), live = checkAttempts(vals.filter(fin).map((v) => parseInt(v, 10))), wrong = vals.some((v, i) => fin(v, i) && (parseInt(v, 10) < MIN_V || parseInt(v, 10) > MAX_V));
     (0, import_react2.useEffect)(() => {
-      if (chk.again && vals.length < 5 && vals.every((v) => v)) {
+      if (live.again && vals.length < 5 && vals.every(fin)) {
         const v = [...vals, ""];
         setVals(v);
         setCur(v.length - 1);
       }
-    }, [chk.again, vals]);
+    }, [live.again, vals, cur]);
     const next = () => {
       if (!chk.max) {
         setErr("Trag mindestens einen Versuch zwischen 50 und 900 l/min ein.");
@@ -1093,7 +1093,7 @@
       setVals(v);
       setErr("");
       setSure(false);
-    }, cur, setCur }), wrong && /* @__PURE__ */ import_react2.default.createElement(Note, { k: "am" }, "Peak-Flow-Werte liegen zwischen 50 und 900 l/min. Schau noch einmal auf die Skala."), /* @__PURE__ */ import_react2.default.createElement(AttemptNote, { chk }), err === "hoch" ? /* @__PURE__ */ import_react2.default.createElement(Note, { k: "am" }, /* @__PURE__ */ import_react2.default.createElement("b", null, chk.max, " l/min"), " liegt weit über deinen bisherigen Werten", high && high.ref ? ` (höchstens ${high.ref})` : "", ". Vertippt?", /* @__PURE__ */ import_react2.default.createElement("div", { className: "row", style: { marginTop: 8 } }, /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", className: "btn s", onClick: () => {
+    }, cur, setCur }), wrong && /* @__PURE__ */ import_react2.default.createElement(Note, { k: "am" }, "Peak-Flow-Werte liegen zwischen 50 und 900 l/min. Schau noch einmal auf die Skala."), /* @__PURE__ */ import_react2.default.createElement(AttemptNote, { chk: live }), err === "hoch" ? /* @__PURE__ */ import_react2.default.createElement(Note, { k: "am" }, /* @__PURE__ */ import_react2.default.createElement("b", null, chk.max, " l/min"), " liegt weit über deinen bisherigen Werten", high && high.ref ? ` (höchstens ${high.ref})` : "", ". Vertippt?", /* @__PURE__ */ import_react2.default.createElement("div", { className: "row", style: { marginTop: 8 } }, /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", className: "btn s", onClick: () => {
       setErr("");
       setCur(vals.findIndex((v) => +v === chk.max));
     } }, "Korrigieren"), /* @__PURE__ */ import_react2.default.createElement("button", { type: "button", className: "btn s ghost", onClick: () => {
