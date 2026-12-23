@@ -220,6 +220,17 @@ select.field { appearance: auto; }
 .cta-note .cta-sel { color: #7A2E16 !important; font-weight: 800; }
 @media (max-width: 620px) { .pi-term { gap: 10px; padding: 9px 10px; } }
 @media (max-width: 520px) { .pi-wide { display: none; } .st3-cta .cta-edit { display: none; } .pi-count { flex-basis: 100%; } }
+/* Startfilm (ab Version 4.15) */
+.modal-card.film { width: min(980px, calc((100dvh - 230px) * 1.7778), 100%); min-width: min(100%, 320px); gap: 12px; }
+.film-box { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #2B2E8C !important; flex: none; }
+.film-box video { width: 100%; height: 100%; display: block; background: #2B2E8C !important; }
+.film-box video::cue { background: rgba(35, 38, 79, 0.75); color: #FFFFFF; font-family: 'Nunito', system-ui, sans-serif; }
+.film-go { position: absolute; inset: 0; border: 0; padding: 0; background: transparent !important; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2.5%; }
+.film-go span { height: 33%; aspect-ratio: 1; border-radius: 50%; background: #FFB020 !important; box-shadow: 0 8px 26px rgba(10, 12, 60, 0.5) !important; display: flex; align-items: center; justify-content: center; }
+.film-go svg { width: 50%; height: 50%; margin-left: 7%; fill: #23264F !important; }
+.film-go:focus-visible span { outline: 4px solid #FFFFFF; outline-offset: 3px; }
+.film-foot { color: #5A5F86 !important; font-size: 0.9rem; }
+.help-film { align-self: flex-start; }
 /* Verbotene Wörter (ab Version 4.14) */
 .task.task-tabu { align-items: center; flex-wrap: wrap; background: #F4F6FB !important; border: 2px solid #23264F !important; }
 .task.task-tabu > svg.tabu-ic { width: 34px; height: 34px; fill: none !important; stroke: #A63A3A !important; stroke-width: 2.4; }
@@ -20870,11 +20881,84 @@ function helpHTML() {
   if (tipOn) { const keep = /Vierklang|Vernetzung|Geheim|Blitz|Pasch|Spielende|Stein setzen/; const first = items[0]; const rest = items.slice(1).filter((x) => keep.test(x[0])); items.length = 0; items.push(first, (TIP_TX[L] || TIP_TX.mid).rule); rest.forEach((x) => items.push(x)); }
   const lv = ['easy', 'mid', 'hard'].map((k) => `<button type="button" class="seg-btn${L === k ? ' on' : ''}" data-act="help-lang" data-v="${k}" aria-pressed="${L === k}">${LANG_LABEL[k]}</button>`).join('');
   return `<h2>So geht Vierklang</h2>
+  <button type="button" class="btn help-film" data-act="film-open"><svg viewBox="0 0 24 24" class="ti" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg> Film ansehen</button>
   <div class="help-lang"><span>Sprache</span><div class="seg">${lv}</div></div>
   <ol class="rules-list">${items.map((it) => `<li><b>${esc(it[0])}.</b> ${esc(it[1])}</li>`).join('')}</ol>
   <p class="help-foot">${L === 'easy' ? 'Tipp für die Tafel: Mit der Pfeiltaste nach rechts geht es zum nächsten Schritt.' : 'Bedienung an der Tafel: Mit einem Präsentations-Klicker (Pfeil rechts oder Bild ab) lässt sich der jeweils nächste Schritt auslösen.'}</p>
   <div class="modal-actions"><button type="button" class="btn primary" data-act="modal-close">Verstanden</button></div>`;
 }
+/* ---------- Startfilm (ab Version 4.15) ----------
+   Liegt als eigene Datei neben der App und lädt erst beim Abspielen. Beim ersten Öffnen erscheint er von selbst, danach über „So geht’s“. */
+const FILM = { src: 'vierklang-film/startfilm.mp4', poster: 'vierklang-film/startfilm.jpg', key: 'vk-film-gesehen' };
+const FILM_CUES = [
+  [1.2, 4.75, "Könnt ihr Musikwörter so erklären,\ndass alle sie verstehen?"],
+  [4.79, 6.6, "Darum geht es bei Vierklang."],
+  [7.5, 9.7, "Zuerst sucht ihr ein Paket aus."],
+  [9.74, 14.12, "Jedes Paket hat Wörter zu einem Thema,\nhier zu Puls und Takt."],
+  [15.03, 17.03, "Dann wählt ihr, wie ihr spielt:"],
+  [17.07, 20.7, "an der Tafel, zu zweit,\nallein gegen den Klangbot,"],
+  [20.75, 23.0, "als Rätsel oder auf Papier."],
+  [23.82, 26.0, "Zwei Würfel bestimmen euer Feld."],
+  [26.04, 28.9, "Blau zeigt die Zeile, Gelb die Spalte."],
+  [29.82, 31.59, "Hier steht „Taktstrich“."],
+  [31.63, 34.32, "Das Wort erklärt ihr jetzt, zum Beispiel so:"],
+  [34.67, 37.83, "– Das ist eine senkrechte Linie\ndurch die Notenlinien."],
+  [37.9, 39.61, "– Sie trennt zwei Takte."],
+  [40.3, 41.55, "Die anderen prüfen."],
+  [41.59, 43.72, "Auf der Karte stehen drei Punkte."],
+  [43.76, 47.27, "Zwei davon habt ihr gesagt,\nalso bekommt ihr einen Stein."],
+  [48.06, 50.49, "Ihr kommt nicht weiter?\nHolt euch eine Hilfe."],
+  [50.53, 55.46, "Dafür gibt es meist nur einen Wackelstein,\nund den können euch die anderen wegnehmen."],
+  [56.27, 59.11, "Vier Steine in einer Reihe?\nFast gewonnen!"],
+  [59.15, 62.12, "Verbindet noch zwei der vier Wörter\nin einem Satz:"],
+  [62.49, 66.73, "– Nach dem Taktstrich kommt eine Betonung,\nweil ein neuer Takt anfängt."],
+  [67.32, 69.66, "Stimmt der Satz, habt ihr den Vierklang."],
+  [70.68, 73.24, "Sucht euch ein Paket aus und legt los."],
+  [73.28, 76.93, "Den Film findet ihr jederzeit wieder\nunter „So geht’s“."]
+];
+let filmTrack = '';
+function filmTrackURL() {
+  if (filmTrack) return filmTrack;
+  const z = (s) => '00:' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(3).padStart(6, '0');
+  try { filmTrack = URL.createObjectURL(new Blob(['WEBVTT\n\n' + FILM_CUES.map((c) => `${z(c[0])} --> ${z(c[1])}\n${c[2]}`).join('\n\n') + '\n'], { type: 'text/vtt' })); } catch (e) { /* ohne Untertitel */ }
+  return filmTrack;
+}
+function filmHTML(first) {
+  const t = filmTrackURL();
+  return `<h2>${first ? 'Willkommen bei Vierklang!' : 'Der Film zu Vierklang'}</h2>
+  <div class="film-box"><video id="film" preload="none" playsinline poster="${FILM.poster}" src="${FILM.src}" aria-label="Film: So geht Vierklang">${t ? `<track kind="captions" srclang="de" label="Deutsch" src="${t}" default>` : ''}</video>
+    <button type="button" class="film-go" data-act="film-play" aria-label="Film abspielen"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div>
+  <p class="film-foot" id="film-foot">So geht das Spiel, in gut einer Minute. Mit Ton und Untertiteln. Die Stimmen sind mit KI erzeugt.${first ? ' Du findest den Film später unter „So geht’s“.' : ''}</p>
+  <div class="modal-actions">${first ? '' : '<button type="button" class="btn" data-act="help">Regeln lesen</button>'}<button type="button" class="btn primary" data-act="modal-close">${first ? 'Direkt loslegen' : 'Schließen'}</button></div>`;
+}
+function filmOpen(first) { store.set(FILM.key, 1); openModal(filmHTML(first), 'film'); }
+function filmPlay() {
+  const v = $('#film'), b = $('.film-go'), foot = $('#film-foot'); if (!v) return;
+  if (b) b.remove();
+  v.controls = true;
+  const lost = () => { if (foot) foot.textContent = 'Der Film lässt sich gerade nicht laden. Unter „So geht’s“ stehen alle Regeln zum Nachlesen.'; };
+  /* Manche Server liefern Videos nur am Stück: dann ganz laden, damit Safari abspielt und das Spulen geht */
+  let whole = false;
+  const loadWhole = () => {
+    if (whole) return; whole = true;
+    fetch(FILM.src, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then((bl) => {
+      if (!v.isConnected) return;
+      const t = v.currentTime || 0, go = !v.paused || !!v.error;
+      v.src = URL.createObjectURL(new Blob([bl], { type: 'video/mp4' }));
+      if (t) v.currentTime = t;
+      if (go) { const q = v.play(); if (q && q.catch) q.catch(() => { /* über die Bedienleiste */ }); }
+    }).catch(() => { if (v.error) lost(); });
+  };
+  v.addEventListener('error', () => { if (whole) lost(); else loadWhole(); });
+  v.addEventListener('loadedmetadata', () => { if (whole) return;
+    const ac = new AbortController();
+    fetch(FILM.src, { headers: { Range: 'bytes=0-1' }, cache: 'no-store', signal: ac.signal }).then((r) => { const ok = r.status === 206; ac.abort(); if (!ok) loadWhole(); }).catch(() => { /* bleibt beim direkten Abspielen */ });
+  });
+  const p = v.play(); if (p && p.catch) p.catch(() => { /* dann über die Bedienleiste starten */ });
+  try { v.focus({ preventScroll: true }); } catch (e) { /* ohne */ }
+}
+function filmFirst() { if (!store.get(FILM.key, 0)) filmOpen(true); }
+
 /* Zeiten: Auswahl im Start und im laufenden Spiel */
 const TIME_OPTS = {
   readTime: [[0, 'ohne'], [10, '10 s'], [20, '20 s'], [30, '30 s']],
@@ -30103,6 +30187,8 @@ const ACTIONS = {
   'beta-info': () => openModal(`<h2>Betaphase</h2><p>${esc(BETA_LONG)}</p><p>Lies ein Paket vor dem Einsatz durch. Was im Spiel oft abgerufen wird, prägt sich ein, ein Fehler also auch. In der Werkstatt lässt sich jedes Paket korrigieren.</p><div class="modal-actions"><button type="button" class="btn primary" data-act="modal-close">Verstanden</button></div>`),
   /* Startseite */
   'help': () => openModal(helpHTML(), 'wide'),
+  'film-open': () => filmOpen(false),
+  'film-play': () => filmPlay(),
   'pk-clear': () => { packQuery = ''; const i = $('#pk-q'); if (i) { i.value = ''; i.focus(); } pkRefresh(); },
   'pack': (el) => { settings.packId = el.dataset.id; const sz = sizesFor(findPack(settings.packId)); if (sz.length) settings.size = sz[sz.length - 1]; saveSettings(); Sound.tick(); renderStart(); },
   'filter': (el) => {
@@ -30357,7 +30443,7 @@ function boot(data) {
   else if (d.view === 'game' && game) resumeGame();
   else if (d.view === 'ws') show('ws');
   else if (typeof deepLinkBoot === 'function' && deepLinkBoot()) { /* Direktlink zu einem Paket */ }
-  else show('start');
+  else { show('start'); filmFirst(); }
 }
 /* Testzugang nur bei lokal geöffneter Datei */
 try { if (location.protocol === 'file:' || location.hostname === 'localhost') window.__mitVoice = (e, t, spb, sc) => mitVoice(e, t, spb, sc); } catch (e) { /* ohne */ }
