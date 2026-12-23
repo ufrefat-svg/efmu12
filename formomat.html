@@ -93,6 +93,12 @@ main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
 .punkte i.jetzt{background:#4C4FD8!important;box-shadow:0 0 0 3px #E3E5F8!important}
 .punkte i.ok{background:#1F8A96!important}
 .punkte i.nein{background:#C1502E!important}
+.punkte i.trenn{width:3px;height:18px;border-radius:2px;background:#B9BDD8!important;margin:0 3px}
+.zweite{list-style:none;padding:0;margin:0 0 12px}
+.zweite li{margin:0 0 8px;padding:10px 14px;border-left:5px solid #FFB020!important;background:#FFF8E6!important;border-radius:0 12px 12px 0;color:#23264F!important}
+.karte h2.oben{margin-top:0}
+.gs{color:#C98500!important;margin-left:6px}
+.btn[aria-pressed="true"] .gs{color:#FFB020!important}
 .sterne{font-weight:800;color:#8A5A00!important;background:#FFF3D6!important;border-radius:999px;padding:3px 12px}
 .spieler{display:flex;gap:10px;flex-wrap:wrap}
 .spieler span{background:#ffffff!important;border-radius:12px;padding:4px 12px;box-shadow:0 3px 0 #D3D6EA!important;font-weight:800}
@@ -231,7 +237,7 @@ table.tab th{background:#EEF0FA!important;font-weight:800}
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
   <button type="button" class="marke" id="b-start" aria-label="Form’o’mat, zur Startseite">Form’o’mat</button>
-  <span class="pille">Beta 2</span>
+  <span class="pille">Beta 3</span>
   <span class="luecke"></span>
   <button type="button" class="kk" id="b-wissen" aria-pressed="false">Wissen</button>
   <button type="button" class="kk" id="b-lehrkraft" aria-pressed="false"><span class="lang">Für </span>Lehrkräfte</button>
@@ -9594,7 +9600,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* Form’o’mat · Oberfläche (Beta 1, 09.12.2026; Beta 2 mit der Songform in Klasse 7/8, 10.12.2026). Uli: eine eigene App zum Formenlernen für Klasse 5/6, 7/8, 9/10 und das Fachseminar,
+/* Form’o’mat · Oberfläche (Beta 1, 09.12.2026; Beta 2 mit der Songform in Klasse 7/8, 10.12.2026; Beta 3 mit zweiter Chance und
+   80-Prozent-Marke beim Üben, 23.12.2026, in der gebauten Datei ergänzt). Uli: eine eigene App zum Formenlernen für Klasse 5/6, 7/8, 9/10 und das Fachseminar,
    für das Tablet allein oder zu zweit, für die Tafel mit zwei Teams und als Arbeitsblatt im PDF. Die Aufgaben baut src/formquiz.js, den Klang
    liefert der Player des Satzbaukastens. Ansichten: Start, Üben, Tafel, Bauen, Arbeitsblatt, Wissen, Für Lehrkräfte und die Hörstation, die ein
    QR-Code des Arbeitsblatts öffnet (#hoer=Kennung). Fortschritt und Einstellungen bleiben auf dem Gerät. */
@@ -9602,7 +9609,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   "use strict";
   var SB = window.SB, FQ = SB.FQ;
   var LINK = "https://ufrefat-svg.github.io/efmu12/formomat.html", SBK = "https://ufrefat-svg.github.io/efmu12/satzbaukasten.html";
-  var DATUM = "2026-12-10";
+  var DATUM = "2026-12-23";
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t === undefined || t === null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function alle(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
@@ -9610,9 +9617,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Zustand */
   var KEY = "formomat.v1";
-  var Z = { stufe: 1, klavier: true, einzaehlen: true, sterne: {}, namen: ["Person 1", "Person 2"], teams: ["Team Sonne", "Team Mond"] };
+  var Z = { stufe: 1, klavier: true, einzaehlen: true, sterne: {}, marke: {}, namen: ["Person 1", "Person 2"], teams: ["Team Sonne", "Team Mond"] };
   try { var gespeichert = JSON.parse(window.localStorage.getItem(KEY) || "{}"); Object.keys(Z).forEach(function (k) { if (gespeichert[k] !== undefined) Z[k] = gespeichert[k]; }); } catch (e) { /* ohne Speicher geht es auch */ }
   if (!FQ.STUFEN[Z.stufe]) Z.stufe = 1;
+  if (!Z.sterne || typeof Z.sterne !== "object") Z.sterne = {};
+  if (!Z.marke || typeof Z.marke !== "object") Z.marke = {};        // Beta 3: je Stufe { best, max, am }, die beste Runde allein und der Tag, an dem die Marke erreicht war
   function sichern() { try { window.localStorage.setItem(KEY, JSON.stringify(Z)); } catch (e) { /* privat oder gesperrt */ } }
   var A = { ansicht: "start", stapel: [], imArtefakt: false, downloads: null };
 
@@ -9769,7 +9778,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Start */
   var KACHELN = [
-    ["ueben", "Üben", "Acht Aufgaben mit Tipps. Allein am Tablet oder zu zweit.", [0, 6, 0]],
+    ["ueben", "Üben", "Acht Aufgaben mit Tipps und zweiter Chance. Allein am Tablet oder zu zweit.", [0, 6, 0]],
     ["tafel", "Tafel", "Zwei Teams raten um die Wette, am Beamer oder am Whiteboard.", [2, 3, 2, 3]],
     ["bauen", "Bauen", "Formen aus Bausteinen legen und Akkorde zu Schlüssen ordnen.", [0, 1, 0, 2, 0]],
     ["blatt", "Arbeitsblatt", "Hörblatt als PDF: jede Aufgabe mit QR-Code, dazu ein Lösungsblatt.", [4, 4, 5]],
@@ -9777,7 +9786,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["lehrkraft", "Für Lehrkräfte", "Aufgabenarten, Einsatz, Lehrplanbezug, methodische Ideen und Quellen.", [1, 1, 2, 2]]
   ];
   function startAnsicht() {
-    var stufen = Object.keys(FQ.STUFEN).map(function (k) { return '<button type="button" class="btn" data-stufe="' + k + '" aria-pressed="' + (+k === Z.stufe) + '">' + esc(FQ.STUFEN[k]) + "</button>"; }).join("");
+    var stufen = Object.keys(FQ.STUFEN).map(function (k) {
+      var g = Z.marke[k] && Z.marke[k].am;
+      return '<button type="button" class="btn" data-stufe="' + k + '" aria-pressed="' + (+k === Z.stufe) + '"' + (g ? ' aria-label="' + esc(FQ.STUFEN[k]) + ', geschafft"' : "") + ">" + esc(FQ.STUFEN[k]) +
+        (g ? '<span class="gs" aria-hidden="true">★</span>' : "") + "</button>";
+    }).join("");
     $("v-start").innerHTML = '<div class="held"><h1>Form’o’mat</h1><p class="unter">Formen hören, erkennen und bauen</p>' +
       '<div class="heldleiste" aria-hidden="true"><span class="f0">A</span><span class="f1">B</span><span class="f0">A</span><span class="f2">C</span><span class="f0">A</span></div></div>' +
       '<div class="stufenwahl" role="group" aria-labelledby="st-lbl"><span class="lbl" id="st-lbl">Für wen?</span>' + stufen + "</div>" +
@@ -9809,13 +9822,41 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 
   /* ---------------------------------------------------------------- Üben */
   var U = null;
+  // Beta 3: Eine Runde hat RUNDE Aufgaben. Was ohne Stern bleibt, kommt als Aufgabenart am Ende einmal wieder (höchstens WDH_MAX Aufgaben).
+  // Ab MARKE der Sterne einer Runde gilt die Stufe als geschafft; gezählt wird nur beim Üben allein.
+  var RUNDE = 8, WDH_MAX = 4, MARKE = 0.8;
+  var ZAHLWORT = { 2: "Zwei", 3: "Drei", 4: "Vier" };
+  var TIPP_MITLEGEN = ["Vergleiche jeden Teil mit Teil 1. Beginnt er genauso?", "Ein Teil, der genauso klingt wie ein früherer, bekommt denselben Buchstaben."];
+  function sternWort(n) { return n === 1 ? "1 Stern" : n + " Sterne"; }
+  function datumText(iso) { var p = String(iso || "").split("-"); return p.length === 3 ? p[2] + "." + p[1] + "." + p[0] : ""; }
+  function heute() { var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); }
+  // Wer ist bei Aufgabe n dran? Im ersten Durchgang abwechselnd, in der zweiten Chance die Person, bei der die Aufgabenart offen blieb.
+  function werDran(n) { return !U.zuZweit ? 0 : n < U.haupt ? n % 2 : U.wdh[n - U.haupt].wer; }
+  function markeText(stufe) {
+    var m = Z.marke[stufe];
+    if (!m || !m.max) return "";
+    var fehlt = Math.ceil(MARKE * m.max) - m.best;
+    if (m.am) return " Die Stufe ist seit dem " + datumText(m.am) + " geschafft. Beste Runde: " + m.best + " von " + m.max + " Sternen.";
+    return " Beste Runde allein: " + m.best + " von " + m.max + " Sternen. Bis zum Ziel " + (fehlt === 1 ? "fehlt noch ein Stern." : "fehlen noch " + fehlt + " Sterne.");
+  }
+  function hatStand() { return Object.keys(Z.sterne).some(function (k) { return Z.sterne[k] > 0; }) || Object.keys(Z.marke).length > 0; }
   function typenFuer(stufe, nur) { return Object.keys(FQ.TYPEN).filter(function (t) { return FQ.TYPEN[t].stufen.indexOf(stufe) >= 0 && (!nur || FQ.TYPEN[t][nur]); }); }
   function uebenStart() {
     $("v-ueben").innerHTML = '<h2>Üben: ' + esc(FQ.STUFEN[Z.stufe]) + "</h2><p>Acht Aufgaben aus allen Arten, die zu dieser Stufe passen. Zu jeder Aufgabe gibt es zwei Tipps. Richtig ohne Tipp bringt zwei Sterne, mit Tipp oder im zweiten Versuch einen.</p>" +
+      "<p>Bleibt eine Aufgabe ohne Stern, bekommst du am Ende der Runde eine zweite Chance. Dann kommt so eine Aufgabe noch einmal, mit einem neuen Beispiel. " +
+      "Wer allein übt und " + Math.ceil(MARKE * RUNDE * 2) + " von " + RUNDE * 2 + " Sternen sammelt, hat die Stufe geschafft.</p>" +
       '<div class="kasten"><div class="zeile"><button type="button" class="btn stern" id="u-allein">Allein üben</button><span class="leer">oder</span><button type="button" class="btn stark" id="u-zwei">Zu zweit üben</button></div>' +
       '<div class="formular" id="u-namen" hidden style="margin-top:14px"><label for="u-n1">Name 1</label><input type="text" id="u-n1" maxlength="24" value="' + esc(Z.namen[0]) + '">' +
       '<label for="u-n2">Name 2</label><input type="text" id="u-n2" maxlength="24" value="' + esc(Z.namen[1]) + '"><div><button type="button" class="btn stern" id="u-los">Los geht’s</button></div></div></div>' +
-      einstellungen() + '<p class="klein">Bisher gesammelt in ' + esc(FQ.STUFEN[Z.stufe]) + ": " + (Z.sterne[Z.stufe] || 0) + " Sterne.</p>";
+      einstellungen() + '<p class="klein" id="u-stand">Bisher gesammelt in ' + esc(FQ.STUFEN[Z.stufe]) + ": " + (Z.sterne[Z.stufe] || 0) + " Sterne." + esc(markeText(Z.stufe)) + "</p>" +
+      (hatStand() ? '<div class="zeile" id="u-loesch"><button type="button" class="btn klein" id="u-loeschen">Alle Sterne auf diesem Gerät löschen</button></div>' : "");
+    if ($("u-loeschen")) $("u-loeschen").addEventListener("click", function () {
+      $("u-loesch").innerHTML = '<span class="klein">Wirklich alle Sterne und geschafften Stufen auf diesem Gerät löschen?</span>' +
+        '<button type="button" class="btn klein stark" id="u-loesch-ja">Ja, löschen</button><button type="button" class="btn klein" id="u-loesch-nein">Nein, behalten</button>';
+      $("u-loesch-ja").addEventListener("click", function () { Z.sterne = {}; Z.marke = {}; sichern(); uebenStart(); meldung("Alle Sterne sind gelöscht."); });
+      $("u-loesch-nein").addEventListener("click", function () { uebenStart(); });
+      $("u-loesch-nein").focus();
+    });
     $("u-allein").addEventListener("click", function () { uebenLos(false); });
     $("u-zwei").addEventListener("click", function () { $("u-namen").hidden = false; $("u-n1").focus(); });
     $("u-los").addEventListener("click", function () {
@@ -9824,18 +9865,64 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
   function uebenLos(zuZweit) {
     var seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-    U = { ids: FQ.serie(Z.stufe, typenFuer(Z.stufe), 8, seed), n: 0, erg: [], zuZweit: zuZweit, punkte: [0, 0], stufe: Z.stufe };
+    var ids = FQ.serie(Z.stufe, typenFuer(Z.stufe), RUNDE, seed);
+    // haupt: Zahl der Aufgaben im ersten Durchgang; wdh: Aufgaben der zweiten Chance { id, typ, wer, fuer }; offen: Arten, die nicht mehr drankamen
+    U = { ids: ids, haupt: ids.length, wdh: [], offen: [], geprueft: false, seed: seed, n: 0, erg: [], zuZweit: zuZweit, punkte: [0, 0], stufe: Z.stufe };
     uebenAufgabe();
   }
   function uebenKopf() {
-    var punkte = U.ids.map(function (x, i) { var r = U.erg[i]; return '<i class="' + (i === U.n ? "jetzt" : r === undefined ? "" : r > 0 ? "ok" : "nein") + '"></i>'; }).join("");
-    var sp = U.zuZweit ? '<span class="spieler">' + Z.namen.map(function (nm, k) { return '<span class="' + (k === U.n % 2 ? "dran" : "") + '">' + esc(nm) + ": " + U.punkte[k] + " ★</span>"; }).join("") + "</span>" :
+    var zweite = U.n >= U.haupt, w = werDran(U.n);
+    var punkte = U.ids.map(function (x, i) { var r = U.erg[i]; return (i === U.haupt ? '<i class="trenn"></i>' : "") + '<i class="' + (i === U.n ? "jetzt" : r === undefined ? "" : r > 0 ? "ok" : "nein") + '"></i>'; }).join("");
+    var wo = zweite ? "Zweite Chance " + (U.n - U.haupt + 1) + " von " + U.wdh.length : "Aufgabe " + (U.n + 1) + " von " + U.haupt;
+    var sp = U.zuZweit ? '<span class="spieler">' + Z.namen.map(function (nm, k) { return '<span class="' + (k === w ? "dran" : "") + '">' + esc(nm) + ": " + U.punkte[k] + " ★</span>"; }).join("") + "</span>" :
       '<span class="sterne">' + U.punkte[0] + " ★</span>";
-    return '<div class="kopfzeile"><span class="punkte" aria-label="Aufgabe ' + (U.n + 1) + " von " + U.ids.length + '">' + punkte + '</span><span class="klein">Aufgabe ' + (U.n + 1) + " von " + U.ids.length + "</span>" + sp + "</div>" +
-      (U.zuZweit ? '<p class="ansage">' + esc(Z.namen[U.n % 2]) + " ist dran.</p>" : "");
+    return '<div class="kopfzeile"><span class="punkte" aria-label="' + wo + '">' + punkte + '</span><span class="klein">' + wo + "</span>" + sp + "</div>" +
+      (U.zuZweit ? '<p class="ansage">' + esc(Z.namen[w]) + (zweite ? " ist noch einmal dran." : " ist dran.") + "</p>" : "");
+  }
+  // Zweite Chance: Jede Aufgabenart, die im ersten Durchgang ohne Stern blieb, kommt einmal wieder, zu zweit je Person. Die neue Aufgabe hat eine
+  // andere Kennung und möglichst ein Stück (oder eine Tonart), das in dieser Runde noch nicht vorkam, damit keine frühere Lösung die Antwort verrät.
+  function zweiteWahl() {
+    var r = FQ.zufall((U.seed ^ 0x5bd1e995) >>> 0), benutzt = U.ids.slice(), stuecke = U.ids.map(function (id) { return id.split(".")[1]; }), gesehen = {};
+    U.wdh = []; U.offen = [];
+    U.ids.slice(0, U.haupt).forEach(function (id, i) {
+      if (U.erg[i] !== 0) return;
+      var typ = id.split(".")[0], wer = werDran(i), marke = wer + ":" + typ;
+      if (gesehen[marke]) return;
+      gesehen[marke] = true;
+      if (U.wdh.length >= WDH_MAX) { U.offen.push({ typ: typ, wer: wer }); return; }
+      var pool = FQ.kennungen(typ, U.stufe).filter(function (x) { return benutzt.indexOf(x) < 0; });
+      var frisch = pool.filter(function (x) { return stuecke.indexOf(x.split(".")[1]) < 0; }), anders = pool.filter(function (x) { return x.split(".")[1] !== id.split(".")[1]; });
+      var kandidaten = FQ.mische(frisch, r).concat(FQ.mische(anders, r), FQ.mische(pool, r)), neu = null;
+      for (var q = 0; q < kandidaten.length && !neu; q++) if (FQ.aufgabe(kandidaten[q])) neu = kandidaten[q];
+      if (!neu) { U.offen.push({ typ: typ, wer: wer }); return; }
+      benutzt.push(neu); stuecke.push(neu.split(".")[1]);
+      U.wdh.push({ id: neu, typ: typ, wer: wer, fuer: i });
+    });
+    U.ids = U.ids.slice(0, U.haupt).concat(U.wdh.map(function (x) { return x.id; }));
+  }
+  // Zwischenseite vor der zweiten Chance: was offen blieb, dazu je Aufgabenart der erste Tipp als Hörstrategie
+  function uebenZweite() {
+    var n = U.wdh.length, liste = U.wdh.map(function (x) {
+      var a = FQ.aufgabe(x.id), tipp = x.typ === "mitlegen" ? TIPP_MITLEGEN[0] : (a && a.hilfen && a.hilfen[0]) || "";
+      return "<li>" + (U.zuZweit ? esc(Z.namen[x.wer]) + ": " : "") + "<b>" + esc(FQ.TYPEN[x.typ].name) + "</b>" + (tipp ? "<br>Tipp: " + esc(tipp) : "") + "</li>";
+    }).join("");
+    var satz = U.zuZweit ? (n === 1 ? "Diese Aufgabe kommt jetzt noch einmal mit einem neuen Beispiel." : "Diese Aufgaben kommen jetzt noch einmal, jede mit einem neuen Beispiel.") :
+      n === 1 ? "Eine Aufgabenart hat noch nicht geklappt. Sie kommt jetzt noch einmal mit einem neuen Beispiel." :
+      ZAHLWORT[n] + " Aufgabenarten haben noch nicht geklappt. Sie kommen jetzt noch einmal, jede mit einem neuen Beispiel.";
+    $("v-ueben").innerHTML = '<div class="karte" id="u-zweite"><p class="typ">Nach dem ersten Durchgang</p><h2 class="oben">Zweite Chance</h2><p class="frage">' + satz + "</p>" +
+      '<ul class="zweite">' + liste + "</ul>" +
+      (U.offen.length ? '<p class="klein">In der zweiten Chance kommen höchstens ' + WDH_MAX + " Aufgaben. Den Rest übst du in der nächsten Runde.</p>" : "") +
+      '<p class="klein">Auch hier gibt es Sterne. Sie zählen zu dieser Runde.</p>' +
+      '<div class="aktionen"><button type="button" class="btn stern" id="u-zlos">Los geht’s</button><button type="button" class="btn" id="u-zwissen">Erst im Wissen nachlesen</button></div></div>';
+    $("u-zlos").addEventListener("click", function () { uebenAufgabe(); window.scrollTo(0, 0); });
+    $("u-zwissen").addEventListener("click", function () { oeffne("wissen"); });
+    $("u-zlos").focus();
   }
   function uebenAufgabe() {
-    if (U.n >= U.ids.length) { uebenEnde(); return; }
+    if (U.n >= U.ids.length) {
+      if (!U.geprueft) { U.geprueft = true; zweiteWahl(); if (U.wdh.length) { uebenZweite(); return; } }
+      uebenEnde(); return;
+    }
     var a = FQ.aufgabe(U.ids[U.n]), el = $("v-ueben");
     if (!a) { U.erg[U.n] = 0; U.n++; uebenAufgabe(); return; }
     U.a = a; U.versuch = 0; U.tipps = 0;
@@ -9873,20 +9960,50 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (U.tipps >= a.hilfen.length && $(p + "tipp")) $(p + "tipp").disabled = true;
   }
   function uebenErgebnis(sterne, ok, a, text) {
-    U.erg[U.n] = sterne; U.punkte[U.zuZweit ? U.n % 2 : 0] += sterne;
+    U.erg[U.n] = sterne; U.punkte[werDran(U.n)] += sterne;
     Z.sterne[U.stufe] = (Z.sterne[U.stufe] || 0) + sterne; sichern();
     var titel = ok ? (sterne === 2 ? "Richtig! Zwei Sterne." : "Richtig! Ein Stern.") : "Diesmal nicht.";
     $("u-rueck").innerHTML = '<div class="rueck ' + (ok ? "gut" : "schlecht") + '"><h3>' + titel + "</h3><p>" + esc(text || a.erklaerung) + "</p>" +
       (a.stueck ? '<p class="klein">Stück: ' + esc(stueckName(a.stueck)) + "</p>" : "") + "</div>";
-    $("u-akt").innerHTML = '<button type="button" class="btn stern" id="u-weiter">' + (U.n + 1 < U.ids.length ? "Nächste Aufgabe" : "Zum Ergebnis") + "</button>" + sbkLink(a.stueck);
+    var kommtNoch = !U.geprueft && U.erg.slice(0, U.haupt).some(function (x) { return x === 0; });
+    $("u-akt").innerHTML = '<button type="button" class="btn stern" id="u-weiter">' + (U.n + 1 < U.ids.length ? "Nächste Aufgabe" : kommtNoch ? "Weiter zur zweiten Chance" : "Zum Ergebnis") + "</button>" + sbkLink(a.stueck);
     $("u-weiter").addEventListener("click", function () { halt(); U.n++; uebenAufgabe(); window.scrollTo(0, 0); });
     $("u-weiter").focus();
   }
   function uebenEnde() {
-    var max = U.ids.length * 2, liste = U.ids.map(function (id, i) { var a = FQ.aufgabe(id); return "<li>" + (U.erg[i] > 0 ? "✓ " : "✗ ") + "<b>" + esc(a ? a.titel : id) + "</b>" + (a && a.stueck ? " „" + esc(stueckName(a.stueck)) + "“" : a && a.tonart ? " in " + esc(a.tonart) : "") + ": " + (U.erg[i] || 0) + " ★</li>"; }).join("");
-    var wer = U.zuZweit ? (U.punkte[0] === U.punkte[1] ? "Unentschieden, " + U.punkte[0] + " zu " + U.punkte[1] + "." : esc(Z.namen[U.punkte[0] > U.punkte[1] ? 0 : 1]) + " liegt vorn, " + Math.max(U.punkte[0], U.punkte[1]) + " zu " + Math.min(U.punkte[0], U.punkte[1]) + ".") :
-      U.punkte[0] + " von " + max + " Sternen.";
-    $("v-ueben").innerHTML = '<div class="karte"><h2>Geschafft!</h2><p class="frage">' + wer + '</p><ul class="klein">' + liste + "</ul>" +
+    var max = U.haupt * 2, brauch = Math.ceil(MARKE * max), erst = [0, 0], zweite = U.wdh.length > 0;
+    for (var q = 0; q < U.haupt; q++) erst[werDran(q)] += U.erg[q] || 0;
+    function zeile(id, i, mitName) {
+      var a = FQ.aufgabe(id);
+      return "<li>" + (U.erg[i] > 0 ? "✓ " : "✗ ") + (mitName ? esc(Z.namen[werDran(i)]) + ": " : "") + "<b>" + esc(a ? a.titel : id) + "</b>" +
+        (a && a.stueck ? " „" + esc(stueckName(a.stueck)) + "“" : a && a.tonart ? " in " + esc(a.tonart) : "") + ": " + (U.erg[i] || 0) + " ★</li>";
+    }
+    var liste = U.ids.slice(0, U.haupt).map(function (id, i) { return zeile(id, i, U.zuZweit); }).join("");
+    var liste2 = U.wdh.map(function (x, k) { return zeile(x.id, U.haupt + k, U.zuZweit); }).join("");
+    // Arten, die auch nach der zweiten Chance ohne Stern sind oder nicht mehr drankamen
+    var rest = [];
+    function restDazu(x) { var t = (U.zuZweit ? Z.namen[x.wer] + ": " : "") + FQ.TYPEN[x.typ].name; if (rest.indexOf(t) < 0) rest.push(t); }
+    U.wdh.forEach(function (x, k) { if (!(U.erg[U.haupt + k] > 0)) restDazu(x); });
+    U.offen.forEach(restDazu);
+    var titel = "Runde beendet", kopf;
+    if (U.zuZweit) {
+      kopf = '<p class="frage">' + (U.punkte[0] === U.punkte[1] ? "Unentschieden, " + U.punkte[0] + " zu " + U.punkte[1] + "." :
+        esc(Z.namen[U.punkte[0] > U.punkte[1] ? 0 : 1]) + " liegt vorn, " + Math.max(U.punkte[0], U.punkte[1]) + " zu " + Math.min(U.punkte[0], U.punkte[1]) + ".") + "</p>" +
+        (zweite ? "<p>" + Z.namen.map(function (nm, k) { return esc(nm) + ": " + sternWort(erst[k]) + " im ersten Durchgang, " + U.punkte[k] + " am Ende."; }).join(" ") + "</p>" : "") +
+        '<p class="klein">„Stufe geschafft“ gibt es nur beim Üben allein.</p>';
+    } else {
+      var ende = U.punkte[0], geschafft = ende >= brauch, alt = Z.marke[U.stufe], fehlt = brauch - ende;
+      Z.marke[U.stufe] = { best: Math.max(ende, alt && alt.max === max ? alt.best || 0 : 0), max: max, am: (alt && alt.am) || (geschafft ? heute() : "") };
+      sichern();
+      if (geschafft) titel = "Stufe geschafft!";
+      kopf = '<p class="frage">' + ende + " von " + max + " Sternen.</p>" +
+        (zweite ? "<p>Im ersten Durchgang waren es " + sternWort(erst[0]) + ". Mit der zweiten Chance sind es " + ende + ".</p>" : "") +
+        "<p>" + (geschafft ? "Das Ziel waren " + brauch + " Sterne. Damit ist die Stufe " + esc(FQ.STUFEN[U.stufe]) + " geschafft." :
+          "Das Ziel sind " + brauch + " Sterne. " + (fehlt === 1 ? "Dir fehlt noch ein Stern." : "Dir fehlen noch " + fehlt + " Sterne.")) + "</p>";
+    }
+    $("v-ueben").innerHTML = '<div class="karte" id="u-ende"><h2 class="oben">' + titel + "</h2>" + kopf + '<ul class="klein">' + liste + "</ul>" +
+      (zweite ? '<p class="typ">Zweite Chance</p><ul class="klein">' + liste2 + "</ul>" : "") +
+      (rest.length ? '<p class="typ">Bei diesen Aufgabenarten hilft noch eine Runde.</p><ul class="klein">' + rest.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
       '<div class="aktionen"><button type="button" class="btn stern" id="u-nochmal">Noch eine Runde</button><button type="button" class="btn" id="u-wissen">Wissen ansehen</button><button type="button" class="btn" id="u-start">Zur Startseite</button></div></div>';
     $("u-nochmal").addEventListener("click", function () { uebenLos(U.zuZweit); });
     $("u-wissen").addEventListener("click", function () { oeffne("wissen"); });
@@ -9942,7 +10059,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       uebenErgebnis(sterne, e.ok, a, "Dein Plan: " + gelegt.join(" ") + ". Richtig ist " + a.richtig.join(" ") + "." + (e.ok ? "" : " " + richtig + " von " + n + " Teilen stimmen.") + strich);
     }
     $("u-akt").innerHTML = '<button type="button" class="btn" id="u-tipp">Tipp</button><button type="button" class="btn" id="u-ganz"><span class="sym" aria-hidden="true"></span>Ganzes Stück</button>';
-    a.hilfen = ["Vergleiche jeden Teil mit Teil 1. Beginnt er genauso?", "Ein Teil, der genauso klingt wie ein früherer, bekommt denselben Buchstaben."];
+    a.hilfen = TIPP_MITLEGEN.slice();
     $("u-tipp").addEventListener("click", function () { tippGeben(a, "u-"); });
     $("u-ganz").addEventListener("click", function () { spiele(a.hoeren[0].satz(), null, this); });
     zeichne();
@@ -10386,6 +10503,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["Biegholdt 2019", "Biegholdt, Georg (Hrsg.) (2019): Aktives Musikhören. Praxisbuch zur Rezeptionsdidaktik im Musikunterricht. Innsbruck: Helbling."],
     ["Detterbeck/Schmidt-Oberländer 2013", "Detterbeck, Markus / Schmidt-Oberländer, Gero (2013): MusiX 2. Das Kursbuch Musik 2. Unter Mitarbeit von Joachim Fischer und Markus Böhm. Innsbruck, Esslingen, Bern-Belp: Helbling."],
     ["Evelein 2015", "Evelein, Frits (2015): Kooperative Lernmethoden im Musikunterricht. 188 Partner- und Gruppenaktivitäten für die Klassen 5 bis 12. Innsbruck/Esslingen: Helbling."],
+    ["Guskey 2010", "Guskey, Thomas R. (2010): Lessons of Mastery Learning. In: Educational Leadership 68 (2), S. 52–57."],
     ["Handreichung Sachsen 2018", "Handreichung für Berufseinsteiger Musik an sächsischen Oberschulen. Kompetent Musik unterrichten (2018)."],
     ["Hempel 1998", "Hempel, Christoph (1998): Grundlagen Musiktheorie. Arbeitsheft für den Musikunterricht. Reihe Thema Musik, hrsg. von Karl-Jürgen Kemmelmeyer. Stuttgart: Klett."],
     ["Jasper 2024", "Jasper, Christiane (2024): methodenreich. Skript zum 6. Bundeskongress Musikunterricht, Kassel. Darin die Bach-Gymnastik, entwickelt mit Barbara Stiller, erschienen in: Jasper, Christiane: Rund ums Rondo. Spielideen zum Umgang mit dem Kettenrondo, Klasse 5/6. In: Klasse Musik 4/2002, S. 44–50."],
@@ -10394,6 +10512,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     ["Nöhring 2024", "Nöhring, Nis (2024): Das Arrangement auf einer DIN A4 Seite. Popsongs schnell und effektiv für das Klassenmusizieren vorbereiten. Skript zum 6. Bundeskongress Musikunterricht, Kassel."],
     ["Schmid 2015", "Schmid, Wieland (Neufassung) (2015): Wege zur Musik. Band 2. Lehrbuch für Musikerziehung in der 11. und 12. Schulstufe. Innsbruck: Helbling."],
     ["Schwabe 2019", "Schwabe, Matthias (2019): Musik spielend erfinden. Improvisieren in der Gruppe für Anfänger und Fortgeschrittene. 4. Auflage. Kassel: Bärenreiter."],
+    ["Seifried u. a. 2022", "Seifried, Jürgen / Dresel, Markus / Rausch, Andreas / Wuttke, Eveline (2022): Umgang mit Fehlern im Unterricht. Reihe Wirksamer Unterricht, Band 7. Stuttgart: Institut für Bildungsanalysen Baden-Württemberg."],
     ["Usbeck 2024", "Usbeck, Tobias (2024): Aller Anfang ist schwer – oder doch nicht? Intros finden und Einsätze geben. Skript zum 6. Bundeskongress Musikunterricht, Kassel."],
     ["Weber 2009", "Weber, Bernhard (2009): Populäre Musik analysieren und interpretieren am Beispiel des Soul. Unter Mitarbeit von Norbert Schläbitz. Reihe EinFach Musik, hrsg. von Norbert Schläbitz. Paderborn: Schöningh."]
   ];
@@ -10422,6 +10541,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "</tbody></table><p>Die Stufe Fachseminar enthält alle Aufgaben, auch die schweren: Vordersätze mit unvollkommenem Ganzschluss, Kettenrondo neben Bogenrondo.</p>" +
       '<h2 id="lk-einsatz">So setzen Sie ihn ein</h2><ul>' +
       "<li><b>Üben.</b> Acht Aufgaben, gemischt aus allen Arten der Stufe. Zu jeder gibt es zwei Tipps, danach die Lösung mit Erklärung. Richtig ohne Tipp bringt zwei Sterne, mit Tipp oder im zweiten Versuch einen. Zu zweit wechseln sich zwei Lernende ab und sammeln getrennt.</li>" +
+      "<li><b>Zweite Chance.</b> Jede Aufgabenart, die im ersten Durchgang ohne Stern bleibt, kommt am Ende der Runde einmal wieder, mit einem neuen Beispiel und möglichst einem anderen Stück. Vorher zeigt die App zu jeder dieser Arten den ersten Tipp. Es sind höchstens vier Aufgaben, ihre Sterne zählen zur Runde. Zu zweit gilt das je Person. Das Ergebnis nennt die Sterne des ersten Durchgangs und die Sterne am Ende.</li>" +
+      "<li><b>Stufe geschafft.</b> Wer allein übt und in einer Runde " + Math.ceil(MARKE * RUNDE * 2) + " von " + RUNDE * 2 + " Sternen sammelt, hat die Stufe geschafft. Die Schwelle liegt bei 80 Prozent, aufgerundet auf ganze Sterne, wie im Musik’o’mat. Auf der Startseite steht dann ein Stern an der Stufe. Der Stand bleibt auf dem Gerät. Auf Tablets, die mehrere Lernende nutzen, gilt er deshalb für alle und lässt sich unter „Üben“ löschen. Beim Üben zu zweit wird keine Stufe als geschafft gezählt.</li>" +
       "<li><b>Tafel.</b> Zwei Teams spielen abwechselnd. Richtig bringt zwei Punkte. Ist die Antwort falsch, darf das andere Team antworten und bekommt einen Punkt. Eine Zeit zum Antworten lässt sich einstellen, sie läuft erst, wenn die Musik verklungen ist.</li>" +
       "<li><b>Arbeitsblatt.</b> Ein Hörblatt im PDF mit vier bis zehn Aufgaben. Jeder QR-Code öffnet eine Hörstation, an der die Aufgabe beliebig oft erklingt. Geeignet für Stationen mit Tablets oder als Hausaufgabe mit Kopfhörern. Das Lösungsblatt folgt auf einer eigenen Seite.</li>" +
       "<li><b>Bauen.</b> Formen aus vier Bausteinen legen und Akkorde zu Schlüssen ordnen, ohne Punkte. Gut als Einstieg oder zur Sicherung.</li>" +
@@ -10436,7 +10557,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Schlüsse im Musizieren.</b> Ein Vorspiel endet oft mit einem Ganz- oder Halbschluss, damit die Klasse sicher einsetzt (Usbeck 2024). Wer Vorspiele spielt, übt Schlüsse nebenbei.</li>" +
       "<li><b>Songablauf mitschreiben.</b> Das Schulbuch MusiX 2 stellt die Formteile eines Popsongs vor, Intro, Strophe, Refrain, Bridge und Outro, und lässt den Ablauf eines Songs beim Hören notieren (Detterbeck/Schmidt-Oberländer 2013, S. 122 f.). In Partnerarbeit bringen Lernende die Formteile in die gehörte Reihenfolge, den Refrain erkennen sie an seiner einprägsamen Zeile (Weber 2009, S. 38). Die Aufgaben „Welcher Formteil?“ und „Bauplan mitlegen“ üben das an den beiden Songs des Form’o’mat.</li>" +
       "<li><b>Form über die Besetzung.</b> Im Arrangement auf einer Seite steht zu jedem Formteil, wer spielt, etwa der Refrain erst nur mit Schlagzeug, später mit allen (Nöhring 2024). Wer so arrangiert, hört Formteile als Wechsel der Besetzung. In den Songs des Form’o’mat wird die Begleitung vom Intro bis zum Refrain voller.</li>" +
-      "<li><b>Bauen und prüfen.</b> Nach dem Bauen hören: Führt das Couplet zum Refrain zurück? Matthias Schwabe beschreibt eine Gruppe, deren Rondo als Ganzes nicht trug, weil nichts die Rückkehr des Anfangs begründete (Schwabe 2019, S. 124). Im Form’o’mat enden die Couplets deshalb offen.</li></ol>" +
+      "<li><b>Bauen und prüfen.</b> Nach dem Bauen hören: Führt das Couplet zum Refrain zurück? Matthias Schwabe beschreibt eine Gruppe, deren Rondo als Ganzes nicht trug, weil nichts die Rückkehr des Anfangs begründete (Schwabe 2019, S. 124). Im Form’o’mat enden die Couplets deshalb offen.</li>" +
+      "<li><b>Nach dem Fehler noch einmal, an neuer Musik.</b> Aus einem Fehler lernt, wer ihn erkennt, seine Ursache klärt, eine Strategie entwickelt und sie anschließend anwendet und überprüft (Seifried u. a. 2022, S. 12). Im zielerreichenden Lernen folgt auf Rückmeldung und gezielte Hilfe eine zweite, gleichwertige Überprüfung mit anderen Aufgaben (Guskey 2010). Die zweite Chance benennt die Aufgabenart, gibt einen Tipp und stellt eine neue Aufgabe. Die Ursache des Fehlers bleibt dabei offen und gehört ins Gespräch im Unterricht. Dort entspricht der zweiten Chance eine weitere Hörrunde mit einem neuen Stück.</li></ol>" +
       '<h2 id="lk-stolper">Häufige Stolperstellen</h2><p class="klein">Aus der Erfahrung im Unterricht, keine Ergebnisse einer Studie.</p><ul>' +
       "<li>Buchstaben stehen für musikalische Teile, nicht für Textzeilen. Zwei Strophen mit gleicher Melodie sind derselbe Teil.</li>" +
       "<li>A′ ist kein neuer Teil. Wer A′ als C benennt, überhört die Verwandtschaft.</li>" +
@@ -10451,7 +10573,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li>Wählen Sie eine Aufgabe für eine 6. Klasse. Was muss die Klasse vorher können, und wie sichert sie das Ergebnis?</li>" +
       "<li>Wo stößt die App an Grenzen? Was kann nur der Unterricht leisten, etwa Singen, Bewegen und das Notenbild?</li>" +
       "<li>Entwerfen Sie zu einem Rondo Ihrer Wahl eine Hörpartitur oder eine Bewegungsfolge nach dem Vorbild der Bach-Gymnastik.</li>" +
-      "<li>Für eigene Songs der Klasse: Welche Formteile braucht der Song, und trägt ein längerer Ablauf wirklich besser als ein kurzer (Beilharz 2024)?</li></ol>" +
+      "<li>Für eigene Songs der Klasse: Welche Formteile braucht der Song, und trägt ein längerer Ablauf wirklich besser als ein kurzer (Beilharz 2024)?</li>" +
+      "<li>Lösen Sie in einer Runde zwei Aufgaben mit Absicht falsch. Was unterscheidet die zweite Chance vom Wiederholen derselben Aufgabe, und was erfahren Sie als Lehrkraft dabei nicht?</li></ol>" +
       '<h2 id="lk-werke">Stücke und Werke</h2><p>Diese Stücke nutzt der Form’o’mat. Im Satzbaukasten stehen sie mit Noten und Röhrenverteilung. Die Modellstücke des Form’o’mat (Formbausteine, Rondos, Songs mit Bridge) öffnet der Knopf „Im Satzbaukasten ansehen“ unter der Lösung.</p><table class="tab"><thead><tr><th>Stück</th><th>Form laut App</th><th>Bauplan</th><th>Satzbaukasten</th></tr></thead><tbody>' + werke + "</tbody></table>" +
       "<p>Für das Hören im Original eignen sich unter anderem:</p><ul>" +
       "<li><b>Bach, Violinkonzert E-Dur, BWV 1042, 3. Satz:</b> ein Kettenrondo, A B A C A D A E A (Jasper 2024).</li>" +
@@ -10466,7 +10589,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li>Schlüsse liest die App aus den Akkorden am Ende eines Teils. Fragen nach dem Schluss stellt sie nur zu Teilen, deren Schluss eindeutig ist.</li>" +
       "<li>A B A C A ist zugleich das kürzeste Kettenrondo. Deshalb stehen Rondo und Kettenrondo nie gemeinsam zur Wahl.</li>" +
       "<li>Ein Song mit Bridge hat auch Strophe und Refrain. Deshalb steht beim Song mit Bridge das Strophenlied nicht zur Wahl.</li>" +
-      "<li>Fachbegriffe folgen dem üblichen Schulgebrauch (Hempel 1998, S. 32 und 40 bis 42; Schmid 2015, S. 291 f.). Feinheiten wie der Satz im Sinne der Formenlehre oder die Sonatenform fehlen.</li></ul>" +
+      "<li>Fachbegriffe folgen dem üblichen Schulgebrauch (Hempel 1998, S. 32 und 40 bis 42; Schmid 2015, S. 291 f.). Feinheiten wie der Satz im Sinne der Formenlehre oder die Sonatenform fehlen.</li>" +
+      "<li>Die Schwelle von 80 Prozent ist eine Setzung und an keiner Lerngruppe erprobt. Eine geschaffte Stufe zeigt, was in einer Runde am Gerät gelang, und taugt nicht als Note. Was die Klasse hört und benennt, zeigt erst der Unterricht.</li></ul>" +
       '<h2 id="lk-quellen">Quellen</h2>' + QUELLEN.map(function (q) { return '<p class="quelle">' + esc(q[1]) + "</p>"; }).join("") + fuss() + "</div>";
   }
   $("v-lehrkraft").addEventListener("click", function (e) { var b = e.target.closest ? e.target.closest("[data-ziel-id]") : null; if (b) gotoSection(at(b, "data-ziel-id")); });
