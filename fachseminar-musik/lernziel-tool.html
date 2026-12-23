@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Lernziel-Tool v2.1 · Fachseminar Musik</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Lernziele formulieren und prüfen: Vorprüfung, Satzbaukasten, Ableitungsweg vom Lehrplan zur Stunde, Operatorenliste und Glossar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fachseminar Musik">
+<meta property="og:title" content="Lernziel-Tool Musik">
+<meta property="og:description" content="Lernziele formulieren und prüfen: Vorprüfung, Satzbaukasten, Ableitungsweg vom Lehrplan zur Stunde, Operatorenliste und Glossar.">
+<meta property="og:url" content="https://ufrefat-svg.github.io/efmu12/fachseminar-musik/lernziel-tool.html">
+<meta property="og:image" content="https://ufrefat-svg.github.io/efmu12/fachseminar-musik/bild/lernziel-tool.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C1502E'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='22' cy='46' rx='8' ry='6.2' transform='rotate(-18 22 46)'/%3E%3Cellipse cx='44' cy='41' rx='8' ry='6.2' transform='rotate(-18 44 41)'/%3E%3Cpath d='M26.4 18l25.2-6v7.4l-25.2 6z'/%3E%3Cpath d='M26.4 18h3.4v28h-3.4zM48.2 14h3.4v27h-3.4z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="bild/icon-180.png">
+<style>
+:root{color-scheme:light}
+html{color-scheme:light !important;background:#F4F6F9 !important}
+body{margin:0 !important;background:#F4F6F9 !important;color:#1A1A1A !important;font-family:Calibri,Carlito,"Segoe UI",Arial,Helvetica,sans-serif !important;font-size:16px !important;line-height:1.45 !important}
+h1{color:#1F3A5F !important;font-size:26px !important;margin:0 0 10px !important}
+h2{color:#1F3A5F !important;font-size:21px !important;margin:0 0 10px !important}
+h3{color:#1F3A5F !important;font-size:17px !important;margin:18px 0 6px !important}
+h2:focus,h3:focus,p:focus{outline:none !important}
+p{color:#1A1A1A !important;margin:0 0 10px !important}
+li{color:#1A1A1A !important;margin:0 0 4px !important}
+ul,ol{margin:0 0 10px !important;padding-left:22px !important}
+a{color:#1F3A5F !important}
+b,strong{color:inherit !important}
+i,em{color:inherit !important}
+pre.prompt{white-space:pre-wrap !important;font-family:Consolas,"Courier New",monospace !important;font-size:12.5px !important;color:#1A1A1A !important;background:#F4F6F9 !important;border:1px solid #D5DAE1 !important;border-radius:6px !important;padding:10px !important;margin:6px 0 !important}
+label{color:#1A1A1A !important;display:block !important;font-size:14px !important;font-weight:bold !important;margin:0 0 8px !important}
+input,select,textarea{font:inherit !important;font-size:16px !important;color:#1A1A1A !important;background:#FFFFFF !important;border:1px solid #9AA5B1 !important;border-radius:6px !important;padding:8px 10px !important;width:100% !important;box-sizing:border-box !important}
+textarea{min-height:90px !important;line-height:1.45 !important}
+button{font:inherit !important;font-size:15px !important;color:#1F3A5F !important;background:#EEF2F8 !important;border:1px solid #9AA5B1 !important;border-radius:7px !important;padding:8px 14px !important;cursor:pointer !important;min-height:40px !important}
+button:disabled{opacity:.45 !important;cursor:not-allowed !important}
+button.primary{background:#1F3A5F !important;color:#FFFFFF !important;border-color:#1F3A5F !important;font-weight:bold !important}
+button.ki{background:#6D28D9 !important;color:#FFFFFF !important;border-color:#6D28D9 !important;font-weight:bold !important;font-size:16px !important;padding:10px 18px !important}
+button.ki:hover{background:#5B21B6 !important}
+button.link{background:transparent !important;border:none !important;padding:0 2px !important;min-height:0 !important;text-decoration:underline !important;color:#1F3A5F !important;font-size:inherit !important;display:inline !important}
+button.mp{background:#FFFFFF !important;border:1px solid #C9D6E8 !important;border-radius:14px !important;padding:4px 10px !important;margin:0 4px 6px 0 !important;font-size:14px !important;min-height:0 !important;text-align:left !important}
+button.mp:hover{background:#EEF2F8 !important}
+*:focus-visible{outline:3px solid #B45309 !important;outline-offset:2px !important}
+table{border-collapse:collapse !important;width:100% !important;background:#FFFFFF !important;margin:0 0 10px !important}
+th{color:#1F3A5F !important;background:#FFFFFF !important;text-align:left !important;vertical-align:top !important;padding:6px 8px !important;border-bottom:2px solid #1F3A5F !important;font-size:14px !important}
+td{color:#1A1A1A !important;background:#FFFFFF !important;vertical-align:top !important;padding:6px 8px !important;border-bottom:1px solid #D5DAE1 !important;font-size:14.5px !important}
+table.ops td button{padding:3px 8px !important;min-height:0 !important;font-size:13px !important;white-space:nowrap !important}
+table.check td.c,table.check th.c{text-align:center !important;white-space:nowrap !important;width:52px !important;vertical-align:middle !important}
+table.check input[type=radio]{width:20px !important;height:20px !important;margin:0 !important;padding:0 !important;cursor:pointer !important}
+table.check td.vp,table.check th.vp{text-align:center !important;width:90px !important;vertical-align:middle !important;font-size:16px !important}
+table.check .ic.ok{color:#2E6B4F !important}table.check .ic.pruef{color:#B45309 !important}table.check .ic.fehl{color:#B42318 !important}table.check .ic.man{color:#5B6472 !important}
+header.top{background:#1F3A5F !important;color:#FFFFFF !important;padding:14px 20px !important;display:flex !important;flex-wrap:wrap !important;gap:10px 24px !important;align-items:center !important;justify-content:space-between !important}
+header.top .t1{color:#FFFFFF !important;font-weight:bold !important;font-size:20px !important}
+header.top .t2{color:#D6E0EE !important;font-size:13px !important}
+header.top nav{display:flex !important;gap:6px !important;flex-wrap:wrap !important}
+header.top nav button{background:#2B4C74 !important;color:#FFFFFF !important;border-color:#3E6390 !important;padding:6px 11px !important;font-size:14px !important;min-height:36px !important}
+.tabbar{position:sticky !important;top:0 !important;z-index:20 !important;background:#F4F6F9 !important;border-bottom:2px solid #1F3A5F !important;box-shadow:0 2px 4px rgba(31,58,95,.08) !important}
+.tabbar .tabs{max-width:1040px !important;margin:0 auto !important;display:flex !important;flex-wrap:wrap !important;gap:4px !important;padding:8px 16px 0 !important;align-items:flex-end !important}
+.tab{background:#E3E9F2 !important;color:#1F3A5F !important;border:1px solid #C9D6E8 !important;border-bottom:none !important;border-radius:8px 8px 0 0 !important;padding:8px 14px !important;font-size:15px !important;min-height:40px !important;margin-bottom:-2px !important}
+.tab:hover{background:#D3DDEA !important}
+.tab.on,.tab.on:hover{background:#1F3A5F !important;color:#FFFFFF !important;border-color:#1F3A5F !important;font-weight:bold !important}
+.subtabs{display:flex !important;flex-wrap:wrap !important;gap:6px !important;margin:0 0 14px !important;padding:0 0 10px !important;border-bottom:1px solid #D5DAE1 !important}
+.stab{background:#FFFFFF !important;border:1px solid #9AA5B1 !important;border-radius:16px !important;padding:5px 12px !important;font-size:14px !important;min-height:34px !important}
+.stab.on{background:#2E6B4F !important;color:#FFFFFF !important;border-color:#2E6B4F !important;font-weight:bold !important}
+main{max-width:1040px !important;margin:0 auto !important;padding:18px 16px 80px !important}
+section.card,section.hero{background:#FFFFFF !important;border:1px solid #D5DAE1 !important;border-radius:10px !important;padding:18px 20px !important;margin:0 0 16px !important}
+section.hero{border-left:6px solid #2E6B4F !important}
+#panel{scroll-margin-top:60px !important}
+#panel:focus{outline:none !important}
+.note{background:#EDF5F0 !important;border-left:5px solid #2E6B4F !important;color:#1A1A1A !important;padding:8px 12px !important;border-radius:6px !important;margin:0 0 12px !important;font-size:14.5px !important}
+.small{color:#5B6472 !important;font-size:13px !important}
+.foot{margin-top:20px !important}
+.err{color:#B45309 !important;font-size:14px !important}
+.warn{color:#B45309 !important;font-size:14px !important;background:#FFF7ED !important;padding:6px 10px !important;border-radius:6px !important}
+.beratung{color:#6D28D9 !important;font-weight:bold !important;font-size:14px !important}
+.chip{display:inline-block !important;background:#EEF2F8 !important;color:#1F3A5F !important;border-radius:5px !important;padding:1px 7px !important;font-size:12px !important;vertical-align:middle !important;white-space:nowrap !important}
+.chip.ok{background:#EDF5F0 !important;color:#2E6B4F !important}
+.chip.pruef{background:#FFF7ED !important;color:#B45309 !important}
+.chip.fehl{background:#FDECEC !important;color:#B42318 !important}
+.chip.warn{background:#FFF7ED !important;color:#B45309 !important}
+.chk{display:flex !important;gap:10px !important;align-items:flex-start !important;margin:0 0 10px !important;font-size:14px !important;font-weight:normal !important}
+.chk input{width:auto !important;margin-top:4px !important;min-width:18px !important;min-height:18px !important}
+.chk span{color:#1A1A1A !important}
+.row{display:flex !important;gap:10px !important;align-items:center !important;flex-wrap:wrap !important;margin:12px 0 !important}
+.row .infobox,.row .tipbox,.row .err{flex-basis:100% !important}
+.fld{margin:0 0 12px !important}
+.fld label{display:inline !important;margin:0 !important;font-size:14px !important;font-weight:bold !important;color:#1F3A5F !important}
+.fld input,.fld select,.fld textarea{display:block !important;margin-top:4px !important}
+.fld .hint{display:block !important;color:#5B6472 !important;font-size:13px !important;margin:2px 0 2px !important}
+.fld.inl{display:inline-block !important;min-width:260px !important;vertical-align:top !important}
+.wegform textarea{min-height:52px !important}
+.refl textarea{min-height:48px !important}
+.info,.tipb{display:inline-flex !important;align-items:center !important;justify-content:center !important;width:22px !important;height:22px !important;min-height:0 !important;padding:0 !important;border-radius:50% !important;font-size:13px !important;font-weight:bold !important;line-height:1 !important;vertical-align:middle !important;margin:0 3px !important;cursor:pointer !important;font-family:inherit !important}
+.info{background:#FFFFFF !important;color:#1F3A5F !important;border:2px solid #1F3A5F !important}
+.info[aria-expanded="true"]{background:#1F3A5F !important;color:#FFFFFF !important}
+.tipb{background:#FFFFFF !important;color:#B45309 !important;border:2px solid #B45309 !important}
+.tipb[aria-expanded="true"]{background:#B45309 !important;color:#FFFFFF !important}
+.infobox,.tipbox{font-size:14px !important;font-weight:normal !important;font-style:normal !important;line-height:1.45 !important;color:#1A1A1A !important;border-radius:6px !important;padding:8px 12px !important;margin:6px 0 8px !important;text-align:left !important}
+.infobox:not([hidden]),.tipbox:not([hidden]){display:block !important}
+.infobox[hidden],.tipbox[hidden]{display:none !important}
+.infobox{background:#EEF2F8 !important;border-left:4px solid #1F3A5F !important}
+.tipbox{background:#FFF7ED !important;border-left:4px solid #B45309 !important}
+ul.hints{font-size:14px !important;padding-left:20px !important}
+.lbl{font-weight:bold !important;font-size:14px !important;color:#1F3A5F !important;margin:0 0 6px !important}
+.form2{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px !important}
+.form4{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr)) !important;gap:12px !important}
+.mgrid{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr)) !important;gap:12px !important;margin:0 0 8px !important}
+@media (max-width:720px){.form2{grid-template-columns:1fr !important}.fld.inl{display:block !important}}
+.satz{font-size:18px !important;color:#1A1A1A !important;background:#EDF5F0 !important;border-left:5px solid #2E6B4F !important;padding:10px 14px !important;border-radius:6px !important;margin:10px 0 !important}
+.opinfo{margin:0 0 8px !important}
+article.res{border:1px solid #D5DAE1 !important;border-left:6px solid #9AA5B1 !important;border-radius:8px !important;padding:12px 14px !important;margin:0 0 12px !important;background:#FFFFFF !important}
+article.res.ok{border-left-color:#2E6B4F !important}
+article.res.pruef{border-left-color:#B45309 !important}
+article.res.fehl{border-left-color:#B42318 !important}
+.rhead{display:flex !important;gap:10px !important;align-items:flex-start !important;flex-wrap:wrap !important;margin:0 0 8px !important}
+.rnum{display:inline-flex !important;align-items:center !important;justify-content:center !important;min-width:28px !important;height:28px !important;border-radius:50% !important;background:#1F3A5F !important;color:#FFFFFF !important;font-weight:bold !important;font-size:14px !important}
+.rtxt{flex:1 !important;font-size:16px !important;color:#1A1A1A !important;font-style:italic !important;min-width:200px !important}
+ul.bef{list-style:none !important;padding:0 !important;margin:0 0 6px !important}
+ul.bef li{display:flex !important;gap:8px !important;align-items:flex-start !important;font-size:14.5px !important;margin:0 0 5px !important;color:#1A1A1A !important}
+ul.bef li .ic{flex:0 0 18px !important;font-weight:bold !important}
+ul.bef li.ok .ic{color:#2E6B4F !important}
+ul.bef li.pruef .ic{color:#B45309 !important}
+ul.bef li.fehl .ic{color:#B42318 !important}
+ul.bef li.man .ic{color:#5B6472 !important}
+.sr{position:absolute !important;width:1px !important;height:1px !important;overflow:hidden !important;clip:rect(0 0 0 0) !important;white-space:nowrap !important}
+details.sub{margin:6px 0 10px !important;border:1px solid #D5DAE1 !important;border-radius:8px !important;padding:6px 12px !important;background:#FFFFFF !important}
+details.sub summary{cursor:pointer !important;color:#1F3A5F !important;font-size:15px !important;font-weight:bold !important;padding:4px 0 !important}
+details.sub[open] summary{border-bottom:1px solid #EEF2F8 !important;margin-bottom:8px !important}
+.kibox{background:#F8F5FF !important;border:1px solid #DDD3F5 !important;border-radius:8px !important;padding:12px 14px !important;margin:10px 0 !important}
+.kibox p,.kibox li,.kibox td{color:#1A1A1A !important}
+.kibox h3{margin-top:6px !important;color:#6D28D9 !important}
+.kifb{background:#FFF7ED !important;border-left:5px solid #B45309 !important;border-radius:6px !important;padding:10px 14px !important;margin:6px 0 12px !important}
+.kifb p{color:#1A1A1A !important}
+.kiprompt{font-family:Consolas,"Courier New",monospace !important;font-size:12.5px !important;min-height:160px !important;margin:6px 0 !important}
+.kiprompt[hidden]{display:none !important}
+.kimode{flex-basis:100% !important;color:#5B6472 !important;font-size:13px !important}
+.kimode:empty{display:none !important}
+details.kifbd{margin:8px 0 4px !important;border:1px dashed #9AA5B1 !important;border-radius:6px !important;padding:4px 10px !important;background:#FFFFFF !important}
+details.kifbd summary{cursor:pointer !important;color:#1F3A5F !important;font-size:14px !important;font-weight:bold !important;padding:4px 0 !important}
+details.kifbd label{display:block !important;margin:6px 0 !important;font-size:14px !important;font-weight:bold !important;color:#1F3A5F !important}
+details.kifbd label input{display:block !important;margin-top:4px !important;font-weight:normal !important}
+.vorschlag{background:#EDF5F0 !important;padding:8px 10px !important;border-radius:6px !important}
+.frage{background:#FFF7ED !important;padding:8px 10px !important;border-radius:6px !important}
+dl.glo{margin:0 !important}
+dl.glo dt{font-weight:bold !important;color:#1F3A5F !important;margin:14px 0 2px !important;font-size:16px !important}
+dl.glo dd{margin:0 0 3px !important;color:#1A1A1A !important;font-size:15px !important}
+dl.glo dd.a{color:#5B6472 !important;font-size:13.5px !important}
+@media print{header.top nav,.tabbar,button,.row,.note,.info,.tipb,.kifb{display:none !important}header.top{background:#FFFFFF !important;color:#1F3A5F !important;padding:0 0 8px !important;border-bottom:2px solid #1F3A5F !important}header.top .t1,header.top .t2{color:#1F3A5F !important}main{padding:0 !important;max-width:none !important}section.card,section.hero{border:none !important;padding:0 !important;margin:0 0 14px !important}details.sub{border:none !important;padding:0 !important}body{font-size:13px !important}.infobox:not([hidden]),.tipbox:not([hidden]){display:block !important}textarea,input[type=text]{border:1px solid #9AA5B1 !important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Lernziel-Tool v2 – Datenbasis. Wortlaut der Fachseminar-Skripte „Lernziele und Kompetenzen im Musikunterricht“ (LZ),
+// „Der schriftliche Unterrichtsentwurf“ (Kap. 2.1) und „Lehrersprache im Musikunterricht“ (Kap. 6.1 = Thüringer Operatorenliste
+// Musik Gymnasium, Lehrplan 2026 Kap. 4.1, Stand August 2026).
+const SEMINAR='STAATLICHES STUDIENSEMINAR FÜR LEHRERAUSBILDUNG – Regionalstelle Mittelthüringen (Erfurt) – Lehramt an Gymnasien – Musik / Doppelfach Musik';
+const STAND='23. Dezember 2026';
+
+// Thüringer Operatorenliste Musik Gymnasium (Lehrplan 2026, Kap. 4.1; Stand August 2026) – vollständig, 31 Einträge
+const OPS=[
+ {op:"(be)nennen / sammeln",afb:"I",def:"Informationen zusammentragen / musikalische Sachverhalte bezeichnen",bsp:"Benennen Sie die Instrumente, die gespielt werden.",such:["benennen","nennen","sammeln"]},
+ {op:"beschreiben",afb:"I–II",def:"Sachverhalte strukturiert und fachsprachlich darlegen",bsp:"Beschreiben Sie die Handlung.",such:["beschreiben"]},
+ {op:"darstellen / äußern / wiedergeben",afb:"I",def:"Inhalte mit eigenen Worten darlegen, einen Überblick geben",bsp:"Geben Sie die Merkmale des Concerto grosso wieder.",such:["darstellen","äußern","wiedergeben"]},
+ {op:"zuordnen",afb:"I–II",def:"Begriffe mit gelernten Sachverhalten in Verbindung bringen",bsp:"Ordnen Sie den Musikbeispielen die entsprechenden Musikepochen zu.",such:["zuordnen"]},
+ {op:"zusammenfassen",afb:"I",def:"Texte / musikalische Sachverhalte auf Wesentliches komprimiert und fachsprachlich richtig wiedergeben",bsp:"Fassen Sie den Textinhalt des Liedes zusammen.",such:["zusammenfassen"]},
+ {op:"analysieren / nachweisen / untersuchen",afb:"II–III",def:"Strukturen / Merkmale nach vorgegebenen / selbstgewählten Kriterien untersuchen / belegen",bsp:"Analysieren Sie die Exposition der Fuge.",such:["analysieren","nachweisen","untersuchen"]},
+ {op:"begleiten",afb:"II–III",def:"zu einer Stimme / einem Werk begleitend musizieren",bsp:"Begleiten Sie den Tanz mit Rhythmusinstrumenten.",such:["begleiten"]},
+ {op:"begründen",afb:"II–III",def:"eine Aussage durch Argumente stützen",bsp:"Begründen Sie Ihre Ansicht unter Einbeziehung Ihnen bekannter Kompositionen.",such:["begründen"]},
+ {op:"bestimmen",afb:"II",def:"musiktheoretische Muster übertragen",bsp:"Bestimmen Sie die vorliegenden Akkorde.",such:["bestimmen"]},
+ {op:"erklären",afb:"II",def:"Sachverhalte in einen Begründungszusammenhang stellen",bsp:"Erklären Sie die Kadenzfunktion innerhalb der Popsongbegleitung.",such:["erklären"]},
+ {op:"erläutern",afb:"II",def:"Thesen / Zusammenhänge durch Beispiele / Details veranschaulichen",bsp:"Erläutern Sie die mittelalterliche Gesellschaftsordnung und die daraus resultierende Rolle der Musik.",such:["erläutern"]},
+ {op:"einordnen",afb:"II",def:"Sachverhalte begründet in einen größeren Kontext stellen",bsp:"Ordnen Sie die Werke in die entsprechende Epoche ein.",such:["einordnen"]},
+ {op:"erarbeiten / herausarbeiten",afb:"II",def:"nicht explizit genannte Sachverhalte erschließen",bsp:"Arbeiten Sie Beispiele für das Wort-Ton-Verhältnis heraus.",such:["erarbeiten","herausarbeiten"]},
+ {op:"gliedern",afb:"II",def:"Musik nach Sinnabschnitten oder Formmodellen einteilen",bsp:"Gliedern Sie das Madrigal in sinnvolle Abschnitte.",such:["gliedern"]},
+ {op:"hörend erfassen",afb:"II",def:"musikalische Sachverhalte / Strukturen (z. B. Rondo) hörend erkennen / in Worte fassen",bsp:"Hören Sie den Ausschnitt und erfassen die Lautstärkeentwicklung.",such:["hörend erfassen","erfassen"]},
+ {op:"musizieren / üben",afb:"II–III",def:"Musik wiederholend wiedergeben / selbstständig einstudieren",bsp:"Üben Sie den erarbeiteten Rhythmus in Bodypercussion ein.",such:["musizieren","üben","einüben"]},
+ {op:"notieren",afb:"II",def:"Noten und musikalische Zeichen graphisch oder traditionell festhalten",bsp:"Notieren Sie den musikalischen Verlauf der Melodie mithilfe graphischer Notation.",such:["notieren"]},
+ {op:"vergleichen",afb:"II–III",def:"Gemeinsamkeiten / Unterschiede darlegen",bsp:"Vergleichen Sie das Lied mit der Schubert-Fassung.",such:["vergleichen"]},
+ {op:"verfolgen",afb:"II–III",def:"eine oder mehrere Stimmen einer Notation während des Hörens mitlesen",bsp:"Verfolgen Sie den musikalischen Verlauf der Melodiestimme im Notenbild.",such:["verfolgen"]},
+ {op:"verklanglichen / vertonen",afb:"II–III",def:"Aufgabenstellung produktorientiert bearbeiten, eigene Gestaltungsideen entwickeln und umsetzen",bsp:"Vertonen Sie den Text mithilfe geeigneter Instrumente.",such:["verklanglichen","vertonen"]},
+ {op:"arrangieren",afb:"III",def:"Notentext nach Vorgaben / mit Hilfsmitteln für Solisten / Ensembles einrichten",bsp:"Arrangieren Sie das vorliegende Leadsheet für eine Bandbesetzung.",such:["arrangieren"]},
+ {op:"beurteilen / bewerten / Stellung nehmen",afb:"III",def:"eine begründete Einschätzung auf Basis von Kriterien abgeben",bsp:"Nehmen Sie Stellung zur Aussage des Zitates.",such:["beurteilen","bewerten","stellung nehmen"]},
+ {op:"diskutieren / erörtern",afb:"III",def:"eine Argumentation entwickeln und zu einer Bewertung kommen",bsp:"Diskutieren Sie die Wirkung von Dissonanzen in der Musik des 20. Jh.",such:["diskutieren","erörtern"]},
+ {op:"experimentieren",afb:"III",def:"nach Vorgaben oder selbstgewählten Kriterien ergebnisoffen erproben",bsp:"Experimentieren Sie mit verschiedenen Klangfarben.",such:["experimentieren"]},
+ {op:"komponieren / erfinden",afb:"III",def:"ein Musikstück verfassen, ggf. unter Berücksichtigung vorgegebener Kriterien",bsp:"Komponieren Sie eine passende Melodie zur vorliegenden Akkordfolge.",such:["komponieren","erfinden"]},
+ {op:"gestalten",afb:"III",def:"Musik vokal / instrumental / szenisch / graphisch entwerfen",bsp:"Gestalten Sie eine szenische Umsetzung des Liedes.",such:["gestalten"]},
+ {op:"improvisieren",afb:"III",def:"im Musizierprozess nach Vorgaben oder selbstgewählten Kriterien Musik entwickeln",bsp:"Improvisieren Sie eine Begleitung, die die Stimmung des Textes unterstreicht.",such:["improvisieren"]},
+ {op:"präsentieren",afb:"III",def:"kriteriengeleitet vorstellen, durch Praxis oder Medieneinsatz",bsp:"Präsentieren Sie Ihre Ergebnisse.",such:["präsentieren"]},
+ {op:"produzieren",afb:"III",def:"ein Musikstück medial aufnehmen und technisch bearbeiten",bsp:"Produzieren Sie ein Crossover zur vorliegenden Stimme unter Verwendung von geeigneter Software (z. B. GarageBand).",such:["produzieren"]},
+ {op:"singen",afb:"III",def:"solistisches / chorisches mehrstimmiges Singen",bsp:"Singen Sie solistisch das vorliegende Lied.",such:["singen"]},
+ {op:"überprüfen",afb:"III",def:"eine Aussage oder These kritisch hinterfragen und bewerten",bsp:"Überprüfen Sie die stilistische Einordnung der Komposition.",such:["überprüfen"]},
+];
+const AFB_INFO={"I":"Reproduktion – Wiedergabe von Wissen","II":"Reorganisation – vertiefende Bearbeitung","III":"Reflexion – Interpretieren, Entwickeln, Bewerten"};
+// Ergänzende fachdidaktische Operatoren (LZ 4.3): nicht in der Lehrplanliste, für Unterrichtsentwürfe fachlich sinnvoll
+const OPS_ERG=[
+ {op:"erkennen",such:["erkennen","wiedererkennen"]},
+ {op:"variieren",such:["variieren"]},
+ {op:"interpretieren",such:["interpretieren"]},
+];
+const ERG_HINWEIS="Ergänzender fachdidaktischer Operator (Skript, Abschnitt „Welche Operatoren besonders tragfähig sind“): nicht in der Lehrplanliste, für Unterrichtsentwürfe fachlich sinnvoll – präzise erst durch Gegenstand, Material und Maßstab.";
+const TRAGFAEHIG={lehrplan:["benennen","beschreiben","gliedern","einordnen","erläutern","vergleichen","untersuchen","hörend erfassen","gestalten","beurteilen"],erg:["erkennen","variieren","interpretieren"]};
+// Weitere Verben musikalischen Handelns, die in der Operatorenmatrix (LZ 4.2) vorkommen, aber weder Lehrplan- noch Ergänzungsoperator sind
+const VERB_WEITERE=["klatschen","spielen","nachspielen","nachsingen","nachklatschen","ausführen","halten","übernehmen","phrasieren","artikulieren","koordinieren","stabilisieren","kombinieren","entwickeln","entwerfen","fortsetzen","umsetzen","anwenden","markieren","ergänzen","aufschreiben","mitlesen","dirigieren","bewegen","tanzen","zeigen","formulieren","abwägen","belegen","reproduzieren","auswählen","anpassen","verändern","nachzeichnen","aufzeigen","herstellen","identifizieren","unterscheiden","wahrnehmen","deuten","mitteilen","bezeichnen","realisieren","abstimmen","verwenden","ausarbeiten","weiterentwickeln","prüfen","absichern","zurückführen","aufmerksam hören","intonieren","reagieren","ausformen","mitklatschen","mitsingen","mitspielen","lesen","erstellen","bauen","finden","erfinden","hören","sprechen","schreiben","zeichnen","erläutern"];
+// Verben und Wendungen, die auf Fehlformen hinweisen (LZ 3.1)
+const FEHLVERBEN={
+ erlebnis:["kennenlernen","kennen lernen","kennen","erleben","nachempfinden","erfahren","spüren","genießen","fühlen","verstehen","wissen","begreifen","sensibilisiert","bewusst werden","sich bewusst","vertraut","interesse","freude","spaß"],
+ methode:["arbeitsblatt","ausfüllen","stationen","gruppenarbeit","partnerarbeit","ein referat","einen vortrag halten","ein video","ein quiz","lückentext","mindmap","plakat erstellen","kahoot","ein spiel"],
+ lehrer:["die lehrkraft","der lehrer","die lehrerin","die lehrperson","ich führe","ich erkläre","ich zeige","wird vermittelt","werden vermittelt","vermittelt","wird eingeführt","wird erarbeitet","einführung in","wird erklärt","wird gezeigt","wird thematisiert","behandelt"]
+};
+
+// Operatorenmatrix für den Musikunterricht (LZ 4.2) – strukturierte Auswahl, kein starres Schema
+const MATRIX=[
+ {k:"A",t:"Wahrnehmen und hörend erfassen",I:["Klangfarben erkennen","Instrumente identifizieren","Taktarten erkennen","Tempi unterscheiden","Dynamikverläufe wahrnehmen","Formteile wiedererkennen","motivische Elemente wiedererkennen","melodische Bewegungen erkennen","rhythmische Muster erkennen","Einsätze wahrnehmen"],II:["Hörverläufe gliedern","Formabschnitte unterscheiden","klangliche Veränderungen beschreiben","charakteristische Merkmale identifizieren","musikalische Entwicklungen im Hörverlauf nachzeichnen","Zusammenhänge zwischen Parametern aufzeigen","hörend Strukturen herausarbeiten"],III:["Wirkungen musikalischer Mittel deuten","musikalische Entwicklungen im Hörverlauf interpretieren","Wahrnehmungen auf Gestaltungsentscheidungen zurückführen","Hörbefunde unter einer Leitfrage beurteilen"]},
+ {k:"B",t:"Beschreiben, analysieren, erschließen",I:["musikalische Parameter benennen","Notationselemente bestimmen","Formteile bezeichnen","Fachbegriffe anwenden","Taktarten zuordnen","Tonarten bestimmen","Kadenzmodelle erkennen"],II:["musikalische Strukturen beschreiben","Formverläufe gliedern","motivische Arbeit untersuchen","Parameter vergleichen","harmonische Funktionen erklären","Satztechniken erläutern","musikalische Merkmale einordnen","stilistische Kennzeichen herausarbeiten","Materialien untersuchen","musikalische Entwicklungen darstellen","Bezüge zwischen Notentext und Höreindruck herstellen"],III:["musikalische Strukturen interpretieren","Analysen unter einer Fragestellung deuten","funktionale Zusammenhänge beurteilen","musikalische Mittel hinsichtlich ihrer Wirkung bewerten","musikhistorische oder stilistische Einordnungen begründet prüfen"]},
+ {k:"C",t:"Musikalisch handeln: singen, spielen, bewegen",I:["eine Melodie singen","ein Pattern klatschen","einen Rhythmus nachspielen","einen Puls halten","einen Walzerschritt ausführen","eine Stimme übernehmen","ein Ostinato spielen","Einsätze realisieren","ein Dirigiermuster ausführen"],II:["eine Phrase artikuliert gestalten","Dynamik differenziert umsetzen","ein Pattern variieren","Stimmen koordinieren","Tempo stabilisieren","rhythmische Bausteine kombinieren","Körperbewegung auf Musik abstimmen","ein Arrangement funktional umsetzen","eine melodische Linie phrasieren"],III:["interpretatorische Entscheidungen praktisch umsetzen","Ausdrucksmöglichkeiten differenziert gestalten","musikalische Gestaltungen auf eine Wirkung hin ausformen","in Ensemblehandlungen musikalisch reagieren","praktische Lösungen für Gestaltungsprobleme entwickeln"]},
+ {k:"D",t:"Gestalten, improvisieren, komponieren",I:["vorgegebene Bausteine verwenden","rhythmische Muster reproduzieren","melodische Fragmente fortsetzen","Klangmaterial passend auswählen","eine Begleitfigur passend anpassen","eine Vorlage verändern"],II:["rhythmische Varianten entwickeln","melodische Fortsetzungen gestalten","Klangflächen entwerfen","musikalische Bausteine kombinieren","ein klangliches Ergebnis begründet gestalten","eine Formidee ausarbeiten"],III:["musikalische Improvisationen entwickeln","eine kurze Komposition entwerfen","ein Gestaltungskonzept ausarbeiten","musikalische Ideen unter Kriterien weiterentwickeln"]},
+ {k:"E",t:"Reflektieren, deuten, beurteilen",I:["Höreindrücke benennen","musikalische Wirkungen beschreiben","subjektive Wahrnehmungen mitteilen"],II:["Wirkungen musikalischer Mittel erläutern","Interpretationen vergleichen","ästhetische Entscheidungen erklären","musikalische Eindrücke an Merkmalen belegen"],III:["Interpretationen beurteilen","ästhetische Kriterien formulieren","musikalische Wirkungen begründet bewerten","Gestaltungslösungen prüfen","Deutungen gegeneinander abwägen","Urteile an musikalischen Befunden absichern"]},
+];
+
+const BEREICHE=[
+ {key:"kognitiv",label:"Kognitiv",stich:"Wissen, Verstehen, Analysieren, Beurteilen",bsp:"Taktarten benennen, Formverläufe gliedern, Stilmerkmale einordnen"},
+ {key:"psychomotorisch",label:"Psychomotorisch",stich:"Musikalisches Handeln, Koordination, Ausführung",bsp:"ein Pattern im 3/4-Takt klatschen, eine Melodie singen, ein Instrument spielen"},
+ {key:"affektiv",label:"Affektiv",stich:"Wahrnehmung, Haltung, Wertung, Reflexion",bsp:"Wirkungen beschreiben, ästhetische Kriterien formulieren, subjektive Wahrnehmungen mitteilen"},
+];
+const LERNBEREICHE=["Musik gestalten und erleben","Musik wahrnehmen und verstehen","Musik kontextualisieren und reflektieren"];
+const KLASSEN=["Klassenstufe 5/6","Klassenstufe 7/8","Klassenstufe 9/10","Oberstufe (Sek II)"];
+const BEDINGUNGEN=["in einem Hörbeispiel","in einem unbekannten Hörbeispiel","in zwei Hörbeispielen","in einem Notenbeispiel","in einem viertaktigen Rhythmusbeispiel","in einer vorgegebenen Melodie","in einer Gruppe von vier","zu einer Playback-Aufnahme","anhand eines Leadsheets","nach dem Anhören eines Ausschnitts","mit vorgegebenen Bausteinen","auf einer vorgegebenen Zeitleiste"];
+const MASSSTAEBE=["durch Benennung eines metrischen Merkmals","an der Akzentstruktur","mit mindestens zwei Hörhinweisen","mit einem musikalischen Fachbegriff","fachsprachlich angemessen","stabil im Puls","in korrekter Schlagfolge","mit korrekter Taktordnung","durch Setzen korrekter Taktstriche","zu einer viertaktigen Folge","an einem benannten metrischen Merkmal","anhand vorgegebener Kriterien","in einem Satz begründet","fehlerfrei"];
+
+const WISSEN={
+ leitgedanke:"Die Frage „Was können die Schüler:innen nach dieser Stunde?“ schützt Musikunterricht vor Beliebigkeit und stärkt seine fachliche Qualität.",
+ merksatz:"Thema = Worum geht es? – Lernziel = Was können sie am Ende konkret? – Kompetenz = Wozu befähigt das längerfristig?",
+ ebenen:[["Thema","Worum geht es inhaltlich?","Dreivierteltakt, Sonatenhauptsatzform, Blues-Schema, Filmmusik und Leitmotivtechnik"],["Lernziel","Was können SuS am Ende konkret tun?","Die SuS können in einem Hörbeispiel den 3/4-Takt erkennen."],["Kompetenz","Wozu befähigt das längerfristig?","Verfügbare Fähigkeiten zur Problemlösung in variablen Situationen (Weinert 2001)"]],
+ weinert:"Der weithin verwendete Kompetenzbegriff nach Weinert versteht Kompetenzen als verfügbare oder erlernbare Fähigkeiten und Fertigkeiten zur Problemlösung einschließlich motivationaler, volitionaler und sozialer Bereitschaften, sodass Problemlösungen in variablen Situationen erfolgreich und verantwortungsvoll genutzt werden können (vgl. Weinert 2001). Für Unterrichtsplanung bedeutet das: Nicht nur fragen „Was sollen die Schüler:innen wissen?“ – sondern vor allem: „Was sollen die Schüler:innen können?“",
+ orgass:"Nach den EPA geht es im Fach um ästhetische Kompetenz, um Wahrnehmungs-, Urteils- und Gestaltungsmöglichkeiten, also um einen rezeptiven, reflektierten und produktiven Umgang mit Musik. Stefan Orgass hat musikdidaktisch genau an dieser Stelle wichtige Akzente gesetzt: Musikalisches Lernen darf nicht auf reine Wissensabfrage verengt werden. Sein Ansatz schützt Lernziele im Musikunterricht davor, bloß technokratisch zu werden. Für das Referendariat folgt daraus: Lernziele im Fach Musik müssen präzise sein, dürfen Musikunterricht aber nicht auf enge Checklisten reduzieren.",
+ funktionen:[["Orientierungsfunktion","Sie können den roten Faden der Stunde bilden."],["Reduktionsfunktion","Sie können helfen, Stoff zu begrenzen. Gerade im Musikunterricht ist das zentral, weil fast jedes Thema in Hören, Praxis, Theorie, Geschichte und Gestaltung ausufern könnte."],["Begründungsfunktion","Sie können zeigen, warum genau dieses Musikbeispiel, diese Aufgabe oder diese Methode sinnvoll ist."],["Diagnosefunktion","Sie können sichtbar machen, worauf die Lehrkraft während der Stunde achtet."],["Reflexionsfunktion","Sie können nach der Stunde helfen zu klären, was gelungen ist und wo Lernbarrieren lagen."]],
+ mager:{intro:"Damit Lernziele überprüfbar werden, müssen sie operationalisiert werden. Eine klassische und weiterhin hilfreiche Struktur geht auf Robert F. Mager zurück (vgl. Mager 1965).",teile:[["Performanz","Was können die Schüler:innen konkret tun? – Operator und Gegenstand"],["Bedingung","Unter welchen Bedingungen können sie das tun?"],["Maßstab","Woran erkennt man, dass das Ziel erreicht ist? – im Entwurf der Beobachtungsindikator"]],formel:"Die Schüler:innen können … Operator + Gegenstand + Bedingung + Maßstab",bsp:"Die Schüler:innen können in einem unbekannten Hörbeispiel den 3/4-Takt erkennen durch Benennung eines metrischen Merkmals.",hinweis:"Ein Lernziel braucht nicht immer einen hochkomplexen Maßstab. Es braucht aber genügend Präzision, damit die Zielerreichung nicht beliebig wird."},
+ smart:[["S","spezifisch"],["M","messbar bzw. beobachtbar"],["A","angemessen für Lerngruppe und Zeit"],["R","relevant im Blick auf Kompetenzaufbau"],["T","terminiert – auf die Stunde oder Sequenz bezogen"]],
+ smartBsp:[["Die SuS können den Walzer erleben.","kein klares Können, kein Maßstab"],["Besser: Die SuS können in einem Hörbeispiel typische Akzentuierungen eines Walzers erkennen.",""],["Noch stärker: Die SuS können in einem Hörbeispiel typische Akzentuierungen eines Walzers erkennen durch Benennung eines metrischen Merkmals.",""]],
+ doppel:{problem:"Die SuS können den 3/4-Takt erkennen und begründen. – Hier stecken mindestens zwei Leistungen. Nicht klar: Reicht das Erkennen? Muss die Begründung vollständig sein?",besser:["(a) Die SuS können in einem Hörbeispiel den 3/4-Takt erkennen.","(b) Die SuS können ein metrisches Merkmal des 3/4-Takts benennen.","Oder, wenn auf Begründung gezielt wird: (c) Die SuS können ihre Zuordnung eines Hörbeispiels zum 3/4-Takt durch Benennung eines metrischen Merkmals begründen."],merksatz:"Sobald zwei unterschiedliche Verben durch „und“ verbunden werden, sollte man sehr genau prüfen, ob nicht zwei Ziele vermischt wurden."},
+ fehlformen:[["Themenziele","„Die Fuge“","Kein Lernziel – nur ein Inhaltsfeld."],["Tätigkeitsziele ohne Gegenstand","„analysieren“","Es bleibt offen: Was genau?"],["Erlebnisziele","„kennenlernen“, „erleben“, „nachempfinden“","Pädagogisch gemeint, aber meist nicht überprüfbar genug."],["Methodenziele","„ein Arbeitsblatt ausfüllen“","Beschreibt eine Tätigkeit, nicht musikalisches Lernen."],["Überladene Ziele","„… erkennen und begründen und aufschreiben und klatschen.“","Kein präzises Ziel – ein ganzer Stundenkomplex in einem Satz."]],
+ lehrerperspektive:"Ein Lernziel beschreibt, was die Schüler:innen am Ende konkret tun oder zeigen können – nicht, was Sie als Lehrkraft unterrichten. (Skript „Einstieg in die Unterrichtsplanung“, Abschnitt „Vom Thema zum Lernziel – der wichtigste Schritt“)",
+ mehrdimensional:"Lernziele im Fach Musik sind häufig mehrdimensional. Ein Ziel wie „Die SuS können ein Pattern im 3/4-Takt stabil klatschen“ enthält gleichzeitig metrisches Verstehen (kognitiv), koordinierte Ausführung (psychomotorisch) und auditive Kontrolle. Das ist kein Problem – es zeigt die Reichhaltigkeit des Fachs. Es darf aber nicht dazu führen, dass das Ziel unscharf wird.",
+ bereicheHinweis:"Traditionell werden Lernziele in drei Bereiche gegliedert. Für Musik ist diese Unterscheidung weiterhin nützlich, solange sie nicht schematisch verwendet wird. Die EPA zum Fach Musik machen zugleich deutlich, dass kognitive und affektive Momente nicht strikt zu trennen sind; auch produktive und gestalterische Zugänge gehören wesentlich dazu.",
+ lehrplan:"Der Lehrplan Musik Gymnasium 2026 formuliert alle Kompetenzen als „Die Schülerinnen und Schüler können …“ mit einem Operator und gliedert sie in drei Lernbereiche: Musik gestalten und erleben, Musik wahrnehmen und verstehen, Musik kontextualisieren und reflektieren. Beispiel aus Klassenstufe 5/6 (Lernbereich Musik wahrnehmen und verstehen): „Die Schülerinnen und Schüler können Taktarten/Zählweise erklären und beim Musizieren anwenden.“ Kompetenzdimensionen: Sachkompetenz, Methodenkompetenz, Selbst- und Sozialkompetenz. Die Leistungseinschätzung (Kapitel 3 des Lehrplans) bewertet Produktion, Rezeption und Reflexion.",
+ lehrplanFolgen:["Unterricht soll nicht nur Inhalte behandeln","musikalisches Können soll fachlich aufgebaut werden","methodische Zugänge sollen erlernbar sein","musikalisches Arbeiten im sozialen Raum soll mitgedacht werden"],
+ ableitung:{intro:"Ein häufiger Denkfehler im Referendariat ist, vom Thema direkt zur Methode zu springen. Sinnvoller ist dieser Ableitungsweg – Methoden folgen aus Zielen, nicht umgekehrt.",rows:[["Lehrplan-Kompetenz","Lernbereich Musik wahrnehmen und verstehen, Lernfeld Elementare Musiklehre und musikalische Parameter: Die SuS können Taktarten/Zählweise erklären und beim Musizieren anwenden."],["Teilkompetenz","Die SuS können metrische Strukturen hörend erfassen."],["Stundenziel","Die SuS können in einem Hörbeispiel den 3/4-Takt hörend erfassen und benennen."],["Aufgabe","Hörvergleich zweier kurzer Beispiele."],["Beobachtungsindikator","SuS markieren bzw. benennen die Taktart zutreffend."]]},
+ entwurf:{intro:"Im Kapitel „Auswahl und Formulierung der Lernziele“ des schriftlichen Unterrichtsentwurfs werden erwartet:",punkte:["Auswahl eines Hauptlernziels nach fachspezifischen Vorgaben","Teilziele, die mit dem Hauptlernziel verknüpft sind und eine Progression aufweisen","Wo sinnvoll: Zieldifferenzierung für Teilgruppen oder einzelne Lernende","Indikatoren zur grundsätzlichen Überprüfbarkeit der Ziele","Formulierungen, die operationalisiert und kompetenzorientiert sind"],uebung:["Formulieren Sie zur geplanten Stunde drei Lernziel-Entwürfe. Variieren Sie bewusst die Operatoren (z. B. erkennen / vergleichen / gestalten).","Prüfen Sie jeden Entwurf einzeln: Enthält er einen Operator, einen klaren Gegenstand und einen erkennbaren Indikator?","Stellen Sie sich die Frage: Woran würde ich in der Stunde sehen, dass dieses Ziel erreicht wurde?","Wählen Sie das tragfähigste der drei Ziele als Hauptlernziel. Begründen Sie die Wahl in zwei Sätzen."]},
+ beispiele:[["Hören / Wahrnehmen","in einem Hörbeispiel den 3/4-Takt erkennen an der Akzentstruktur."],["Hören / Wahrnehmen","in einem Hörbeispiel den Wechsel zwischen 2/4- und 3/4-Takt markieren an einer vorgegebenen Zeitleiste."],["Beschreiben / Analysieren","in einem Notenbeispiel die Taktgruppen des 3/4-Takts gliedern durch Setzen korrekter Taktstriche."],["Beschreiben / Analysieren","in einem Hörbeispiel ein metrisches Merkmal des 3/4-Takts benennen."],["Musikalisch handeln","ein vorgegebenes Pattern im 3/4-Takt stabil im Puls klatschen."],["Musikalisch handeln","ein Dirigiermuster für den 3/4-Takt in korrekter Schlagfolge ausführen."],["Gestalten","einen viertaktigen Rhythmus im 3/4-Takt mit korrekter Taktordnung notieren."],["Gestalten","ein gegebenes Rhythmusmotiv im 3/4-Takt zu einer viertaktigen Folge variieren."],["Reflektieren","die Wirkung eines Walzers mit einem musikalischen Fachbegriff beschreiben."],["Reflektieren","eine Deutung der Walzerwirkung an einem benannten metrischen Merkmal prüfen."]],
+ kompetenzen:{intro:"Kompetenzen sollen nicht als Themenliste formuliert werden.",bsp:[["Die SuS können etwas über den Walzer.","zu unbestimmt"],["Besser: Die SuS können metrische Strukturen in Hörbeispielen erkennen.",""],["Noch fachnäher: Die SuS können metrische Strukturen in Hörbeispielen erfassen und für ihre musikalische Orientierung nutzen.",""]],liste:["Die Schüler:innen können musikalische Parameter in Hör- und Notenbeispielen erkennen.","Die Schüler:innen können musikalische Strukturen mit Fachbegriffen beschreiben.","Die Schüler:innen können Musik praktisch gestalten.","Die Schüler:innen können musikalische Wirkungen reflektieren.","Die Schüler:innen können ästhetische Entscheidungen begründen."],hinweis:"Auch bei Kompetenzen gilt: möglichst handlungsnah, fachlich sinnvoll, aber nicht unnötig überfrachtet."},
+ diff:{intro:"Ein gutes Zielsystem hilft auch bei der Differenzierung: Der fachliche Gegenstand bleibt verwandt, aber das Anspruchsniveau verändert sich deutlich.",rows:[["niedrig","Die SuS können ein Pattern im 3/4-Takt nachklatschen."],["mittel","Die SuS können ein Pattern im 3/4-Takt variieren."],["hoch","Die SuS können ein eigenes Rhythmusmotiv im 3/4-Takt entwickeln."]]},
+ grenze:{intro:"Nicht alles, was im Musikunterricht bedeutsam ist, lässt sich eng zählen oder in Mini-Indikatoren pressen. Die EPA selbst machen deutlich, dass Musikunterricht über das hinausgeht, was in Prüfungen vollständig erfassbar ist, und dass kognitive, affektive und produktive Momente zusammenwirken.",punkte:["Lernziele müssen präzise sein","Präzision darf aber nicht zu didaktischer Verarmung führen","Es wäre fachlich falsch, Musikunterricht nur noch auf atomisierte Mikroziele zu reduzieren","Es wäre aber ebenso falsch, auf präzise Ziele ganz zu verzichten"],merksatz:"Die professionelle Balance lautet: so präzise wie nötig, so offen wie fachlich sinnvoll.",verweis:"Vertiefend: Strömungen der Musikdidaktik (Fachseminar-Skript) – die Kompetenzorientierung im Verhältnis zur ästhetischen Erfahrung."},
+ operatorenGrundsatz:"Operatoren sind handlungsleitende Verben, die anzeigen, welche Art von Leistung erwartet wird. Sie werden aber erst durch Gegenstand, Material, Kontext und Erwartungshorizont wirklich präzise. Das gilt gerade in Musik.",
+ operatorenHinweise:["Derselbe Operator kann je nach Kontext unterschiedlich anspruchsvoll sein.","Nicht jeder gute Musik-Operator stammt aus zentralen Abiturlisten.","Für den Unterrichtsentwurf braucht man oft fachspezifischere Verben als im reinen Klausurkontext."],
+ reflexion:[["Vor der Planung",["Was sollen die Schüler:innen am Ende können?","Welches musikalische Können ist heute wirklich zentral?","Was wäre nur „nett“, aber nicht tragend?"]],["Während der Planung",["Ist mein Ziel ein Thema, eine Methode oder wirklich ein Können?","Enthält mein Ziel nur eine Leistung oder mehrere auf einmal?","Woran könnte ich im Unterricht erkennen, dass das Ziel erreicht wird?"]],["Nach der Stunde",["Konnten die Schüler:innen das angestrebte Können zeigen?","Welche Beobachtungen stützen diese Einschätzung?","War das Ziel zu hoch, zu niedrig oder passend?","Welche methodischen Entscheidungen haben das Ziel unterstützt – und welche eher nicht?"]],["Für die eigene Professionalisierung",["Wie verändert sich meine Aufgabenkultur, wenn ich zuerst vom Ziel ausgehe?","Welche Ziele formuliere ich zu eng, welche zu diffus?","In welchen Bereichen meines Musikunterrichts denke ich schon kompetenzorientiert – in welchen noch kaum?"]]],
+ checkliste:["Steht das Können der Schüler:innen im Mittelpunkt?","Enthält die Formulierung „können“?","Ist ein klarer Operator enthalten?","Ist der Gegenstand klar benannt?","Ist die Formulierung frei von Doppelzielen?","Ist die Zielerreichung grundsätzlich beobachtbar?","Lässt sich das Ziel sinnvoll mit einer Aufgabe verbinden?","Zahlt das Ziel auf eine übergreifende Kompetenz ein?"],
+ literatur:["Jank, Werner (Hrsg.) (2021): Musikdidaktik. Praxishandbuch für die Sekundarstufe I und II. 9., überarbeitete Auflage. Berlin: Cornelsen.","Kultusministerkonferenz (2005): Einheitliche Prüfungsanforderungen in der Abiturprüfung Musik. Beschluss der KMK vom 01.12.1989 in der Fassung vom 17.11.2005.","Mager, Robert F. (1965): Lernziele und Unterricht. Weinheim: Beltz.","Orgass, Stefan (1996): Kommunikative Musikdidaktik. Augsburg: Wissner.","Thüringer Ministerium für Bildung, Wissenschaft und Kultur (2026): Lehrplan für das Gymnasium – Musik. Erfurt. Operatorenliste als Kapitel 4.1.","Weinert, Franz E. (Hrsg.) (2001): Leistungsmessungen in Schulen. Weinheim/Basel: Beltz."],
+ schluss:"Lernziele und Kompetenzen sind im Musikunterricht nicht bloß Prüfungsdeutsch. Richtig verstanden machen sie Unterricht fachlicher, klarer und reflektierter. Sie helfen Musiklehrer:innen, die Fülle des Fachs nicht zu verengen, sondern sinnvoll zu ordnen."
+};
+
+const HINWEISE=[
+ {key:"ki",title:"KI kann irren",desc:"Vorschläge und Prüfungen einer KI können sachlich oder fachdidaktisch falsch sein. Maßgeblich sind das Fachseminar-Skript, der Lehrplan 2026 und die eigene Entscheidung."},
+ {key:"eigen",title:"Das Ziel bleibt Ihres",desc:"Das Tool kann Formulierungen prüfen und Alternativen zeigen. Die Entscheidung, was Ihre Schüler:innen mitnehmen sollen – und warum –, kann es nicht treffen. Nutzen Sie es als Denkanstoß, nicht als Checkliste."},
+ {key:"daten",title:"Keine Namen, kein fremdes Material",desc:"Keine Namen von Schüler:innen, Lehrkräften oder Schulen eingeben. Keine urheberrechtlich geschützten Texte oder Noten einfügen – eigene Zielentwürfe und Verlaufsskizzen genügen."},
+ {key:"konto",title:"Keine KI eingebaut",desc:"Diese Web-Fassung enthält keine KI und sendet nichts. Vorprüfung, Satzbaukasten, Selbstkontrolle, Nachschlagen und Glossar arbeiten vollständig auf diesem Gerät. Die KI-Knöpfe stellen einen Prompt zusammen, den Sie in eine KI Ihrer Wahl kopieren."},
+];
+
+// ── Ergänzungen v2.1: Entwurf, Glossar, Erklärungen („?“) und Tipps („!“) – in einfacher Sprache, im Sinn der Skripte
+const ENTWURF={
+ was:"Wer im Vorbereitungsdienst unterrichtet, schreibt zu Unterrichtsbesuchen und Lehrproben einen schriftlichen Unterrichtsentwurf: ein Dokument, das die Planung einer Stunde sichtbar und begründbar macht – „primär ein Denkwerkzeug“, kein Formular. Beim Schreiben merkt man, wo der Plan nicht trägt.",
+ aufbau:[["Kapitel 1 – Bedingungsanalyse für die Lerngruppe und Schlussfolgerungen für den Unterricht","Wer lernt, unter welchen Bedingungen (Raum, Zeit, Medien), und was die Schüler:innen fachlich, methodisch und sozial schon können – und was noch nicht. Am Ende steht der Lernbedarf dieser Stunde, aus dem sich das Lernziel speist."],["Kapitel 2 – Didaktisch-methodische Überlegungen und Begründungen","Das Herzstück, in vier Abschnitten: Auswahl und Formulierung der Lernziele (2.1) · Auswahl und Begründung der Inhalte (2.2) · Begründung der didaktischen Stufung und des gewählten Methodenkonzepts (2.3) · Verlaufsplanung als Tabelle (2.4). Die Verlaufsplanung beschreibt, sie begründet nicht – Begründungen gehören in den Abschnitt davor."],["Kapitel 3 bis 5","Literaturverzeichnis (bei KI-Einsatz mit den verwendeten Prompts), Anhang (Lernfeldplanung, Materialien, Erwartungshorizonte, kodierter Sitzplan), Eigenständigkeitserklärung."]],
+ aufbauHinweis:"So gliedert das Studienseminar Mittelthüringen (Erfurt) nach den Vorgaben des Allgemeinen Seminars. Andere Seminare und Länder gliedern ähnlich, aber nicht identisch – die Logik „Lerngruppe → Ziel → Inhalt → Methode → Verlauf“ ist überall dieselbe.",
+ kernfragen:[["Wozu?","Was sollen die Schüler:innen am Ende konkret tun oder zeigen können?"],["Was?","Welcher Gegenstand, welches Klangmaterial, welche Aufgabe?"],["Wie?","Welche Sozialform, welche Aktivität, welches Medium, welche Lehrhandlung?"]],
+ kernfragenSatz:"Die Reihenfolge ist verbindlich. Das Wie kommt zuletzt. Wer zuerst die Methode wählt, plant nicht didaktisch, sondern aktionsorientiert.",
+ kapitelLeitfrage:"Leitfrage des Kapitels „Auswahl und Formulierung der Lernziele“: Was sollen sie am Ende können – und warum gerade dieses Ziel?",
+ erwartet:["Auswahl eines Hauptlernziels nach fachspezifischen Vorgaben","Teilziele, die mit dem Hauptlernziel verknüpft sind und eine Progression aufweisen","Wo sinnvoll: Zieldifferenzierung für Teilgruppen oder einzelne Lernende","Indikatoren zur grundsätzlichen Überprüfbarkeit der Ziele","Formulierungen, die operationalisiert und kompetenzorientiert sind"],
+ hauptTeil:"Hauptlernziel heißt: das eine Können, auf das die Stunde zuläuft – ein Satz nach der Mager-Struktur, ein Verb. Teilziele (im Entwurf oft auch Teilkompetenzen genannt) sind die Schritte dorthin; sie hängen am Hauptlernziel und bauen aufeinander auf (Progression). Wie viele es sind, legt das Skript nicht fest – entscheidend sind Verknüpfung, Progression und Erreichbarkeit in dieser einen Stunde.",
+ wegWas:"Der Ableitungsweg ist die Kette vom Lehrplan zur Stunde. Er verhindert den häufigsten Planungsfehler: vom Thema direkt zur Methode zu springen.",
+ wegStufen:[["Lehrplan-Kompetenz","Was der Lehrplan für die Klassenstufe vorsieht – die langfristige Kompetenz."],["Teilkompetenz","Der Teil davon, der in dieser Sequenz (Unterrichtsreihe) dran ist."],["Stundenziel","Was am Ende dieser einen Stunde konkret gekonnt wird – das Lernziel nach Mager."],["Aufgabe","Womit die Schüler:innen das Können erarbeiten und zeigen – die konkrete Aufgabe oder Methode, die zum Stundenziel führt."],["Beobachtungsindikator","Woran die Lehrkraft in der Stunde sieht oder hört, dass das Ziel erreicht ist."]],
+ wegFragen:["Welche Kompetenz gibt der Lehrplan bzw. das schulinterne Curriculum vor?","Welcher Teilbereich davon ist für die Sequenz relevant?","Was sollen die Schüler:innen am Ende dieser Stunde konkret tun oder zeigen können?","Welche konkrete Aufgabe oder Lehrhandlung führt zum Stundenziel?","Woran erkennen Sie in der Stunde, dass das Ziel erreicht wurde?"],
+ wegMerksatz:"So wird sichtbar: Methoden folgen aus Zielen, nicht umgekehrt.",
+ dreiHinweis:"Das Werkzeug lässt drei Teilziele vorschlagen, weil drei Schritte eine Progression sichtbar machen. Die Zahl ist eine Arbeitsvorgabe des Werkzeugs, keine Regel des Skripts."
+};
+const INFO={
+ vorpruefung:"Die Vorprüfung sucht in jedem Satz nach Wörtern: dem Anfang „Die Schüler:innen können“, einem Verb aus der Operatorenliste, einem Gegenstand, einer Bedingung (z. B. „in einem Hörbeispiel“), einem Maßstab (z. B. „durch Benennung …“), nach zwei Verben mit „und“ (mögliches Doppelziel) und nach Wörtern, die auf Fehlformen hinweisen („kennenlernen“, „Arbeitsblatt“, „die Lehrkraft“). Sie erkennt Wörter, keine Absichten – deshalb zeigt sie Fragen, kein Urteil. Nichts wird gesendet.",
+ kipruefung:"Die KI-Prüfung liest die Ziele mit denselben Regeln (Mager-Struktur, keine Doppelziele, Fehlformen, Operatorenliste des Lehrplans), benennt die Teile des Satzes, ordnet Lernbereich und Anforderungsbereich zu und schlägt eine Überarbeitung vor. Hier ist keine KI eingebaut: Sie kopieren den fertigen Prompt in eine KI Ihrer Wahl. Die KI kann irren – prüfen Sie den Vorschlag mit der Vorprüfung und Ihrer fachlichen Begründung.",
+ operator:"Der Operator ist das Verb, das sagt, was die Schüler:innen sichtbar tun: erkennen, gliedern, gestalten … Im Thüringer Lehrplan Musik Gymnasium 2026 ist eine Operatorenliste festgelegt (unter „Nachschlagen“). Sie ist verbindlich für Aufgaben und Leistungsanforderungen; für Lernziele im Entwurf empfiehlt das Skript, sie zu nutzen – ergänzt um „erkennen“, „variieren“, „interpretieren“. Andere Verben musikalischen Handelns (klatschen, spielen) sind möglich, wenn Gegenstand, Material und Maßstab sie präzisieren.",
+ gegenstand:"Der Gegenstand sagt, womit: den 3/4-Takt, die Taktgruppen, ein vorgegebenes Pattern, die Wirkung eines Walzers. Ohne Gegenstand bleibt ein Verb ein Tätigkeitsziel („analysieren“ – was genau?). Je konkreter, desto besser: „die Takte 1–16“ statt „das Werk“.",
+ bedingung:"Die Bedingung sagt, unter welchen Umständen die Schüler:innen das können sollen: in einem unbekannten Hörbeispiel, in einem Notenbeispiel, in einer Gruppe von vier, mit vorgegebenen Bausteinen. Sie macht das Ziel ehrlich: Erkennen im bekannten Beispiel ist etwas anderes als im unbekannten. Nicht jedes Ziel braucht eine Bedingung, aber die meisten werden dadurch klarer.",
+ massstab:"Der Maßstab sagt, woran man erkennt, dass das Ziel erreicht ist: durch Benennung eines metrischen Merkmals, mit korrekter Taktordnung, stabil im Puls, mit einem Fachbegriff. Im Entwurf ist das der Beobachtungsindikator. Das Skript: „Ein Lernziel braucht nicht immer einen hochkomplexen Maßstab. Es braucht aber genügend Präzision, damit die Zielerreichung nicht beliebig wird.“",
+ afb:"Anforderungsbereiche (AFB) beschreiben, wie anspruchsvoll eine Leistung ist: I Reproduktion (Wiedergabe von Wissen), II Reorganisation (vertiefende Bearbeitung), III Reflexion (Interpretieren, Entwickeln, Bewerten). Die Operatorenliste des Lehrplans ordnet jedem Operator einen Bereich zu; derselbe Operator kann je nach Aufgabe unterschiedlich anspruchsvoll sein.",
+ doppelziel:"Ein Doppelziel steckt zwei Leistungen in einen Satz: „den 3/4-Takt erkennen und begründen“. Dann ist unklar, was am Ende reicht. Faustregel des Skripts: Sobald zwei verschiedene Verben durch „und“ verbunden sind, sehr genau prüfen, ob nicht zwei Ziele vermischt wurden – und im Zweifel trennen.",
+ fehlformen:"Fehlformen sind Sätze, die wie Lernziele aussehen, aber keine sind: Themenziel („Die Fuge“ – nur ein Inhalt), Tätigkeitsziel ohne Gegenstand („analysieren“ – was?), Erlebnisziel („kennenlernen“, „erleben“ – nicht überprüfbar), Methodenziel („ein Arbeitsblatt ausfüllen“ – eine Tätigkeit, kein Lernen), überladenes Ziel (ein ganzer Stundenkomplex in einem Satz) und Lehrerperspektive („Die Lehrkraft führt ein“ – beschreibt das Unterrichten, nicht das Können).",
+ lernbereich:"Der Thüringer Lehrplan Musik Gymnasium 2026 ordnet alle Kompetenzen drei Lernbereichen zu: Musik gestalten und erleben · Musik wahrnehmen und verstehen · Musik kontextualisieren und reflektieren. Ein Lernziel im Entwurf sollte sich einem Lernbereich zuordnen lassen. In anderen Ländern heißen die Bereiche anders, die Logik ist ähnlich.",
+ bereiche:"Drei Arten von Können: kognitiv (Wissen, Verstehen, Analysieren, Beurteilen), psychomotorisch (Tun, Ausführen, Koordinieren – singen, spielen, bewegen) und affektiv (Wahrnehmen, Werten, Reflektieren). Lernziele in Musik sind oft mehrdimensional: „ein Pattern stabil klatschen“ ist zugleich Verstehen, Ausführen und Hören. Das ist kein Fehler – nur unscharf darf das Ziel nicht werden.",
+ differenzierung:"Differenzierung heißt hier: Nicht alle erreichen dasselbe Niveau in derselben Zeit. Statt drei verschiedene Ziele zu setzen, formuliert man dasselbe Können auf drei Stufen – niedrig, mittel, hoch. Der Gegenstand bleibt gleich (das Pattern im 3/4-Takt), die Anforderung steigt: nachklatschen → variieren → ein eigenes Motiv entwickeln.",
+ matrix:"Die Operatorenmatrix ist eine Sammlung typischer Formulierungen „Gegenstand + Verb“ aus dem Skript, geordnet nach fünf Handlungsebenen des Musikunterrichts (A Wahrnehmen und hörend erfassen · B Beschreiben, analysieren, erschließen · C Musikalisch handeln · D Gestalten, improvisieren, komponieren · E Reflektieren, deuten, beurteilen) und nach den drei Anforderungsbereichen. Sie ist ein Arbeitsrahmen, keine Norm.",
+ mager:"Die Mager-Struktur (nach Robert F. Mager, 1965) macht ein Lernziel überprüfbar. Sie fragt: Was tun die Schüler:innen konkret (Performanz = Operator + Gegenstand)? Unter welchen Bedingungen? Woran erkennt man, dass es erreicht ist (Maßstab)? Formel: „Die Schüler:innen können … Operator + Gegenstand + Bedingung + Maßstab.“",
+ smart:"SMART ist eine Merkhilfe: spezifisch – messbar bzw. beobachtbar – angemessen für Lerngruppe und Zeit – relevant im Blick auf den Kompetenzaufbau – terminiert, also auf die Stunde oder Sequenz bezogen. Das Skript: hilfreich, aber nicht mechanisch anwenden.",
+ kompetenz:"Kompetenz meint das längerfristige Können, zu dem viele Stunden beitragen – nach Weinert (2001) verfügbare oder erlernbare Fähigkeiten zur Problemlösung in wechselnden Situationen, einschließlich der Bereitschaft, sie zu nutzen. Ein Lernziel ist der Schritt einer Stunde; die Kompetenz ist das Ziel der Sequenz oder des Schuljahrs.",
+ indikator:"Der Beobachtungsindikator sagt, woran die Lehrkraft in der Stunde sieht oder hört, dass das Ziel erreicht ist: „SuS markieren bzw. benennen die Taktart zutreffend.“ Er ist der Maßstab aus der Mager-Struktur, gedacht aus der Beobachtung. Ohne Indikator bleibt das Ziel eine Absichtserklärung.",
+ aufgabe:"Die Aufgabe ist das, was die Schüler:innen tatsächlich tun, um das Können zu erarbeiten und zu zeigen – etwa „Hörvergleich zweier kurzer Beispiele“. Sie folgt aus dem Ziel, nicht umgekehrt. Prüffrage aus der Checkliste: Lässt sich das Ziel sinnvoll mit einer Aufgabe verbinden?",
+ sequenz:"Eine Sequenz ist die Unterrichtsreihe, in der die Stunde steht (im Fachseminar Erfurt: Lernfeldplanung). Die Teilkompetenz ist der Teil der Lehrplan-Kompetenz, der in dieser Reihe erarbeitet wird.",
+ lehrplanExtern:"Alle Lehrplanbezüge in diesem Werkzeug gelten für Thüringen (Lehrplan Musik Gymnasium 2026, Operatorenliste Stand August 2026). In anderen Ländern gelten eigene Lehrpläne und Operatorenlisten; die Mager-Struktur, die Fehlformen und der Ableitungsweg gelten überall.",
+ checkliste:"Die acht Fragen stammen aus dem Skript („Kurz-Checkliste für Unterrichtsentwurfs-Dokumente“). Ein Lernziel ist meist tragfähig, wenn auf fast alles mit Ja geantwortet werden kann – „fast“: Nicht jedes Ziel braucht jeden Punkt in voller Schärfe. Die Spalte „Vorprüfung“ zeigt, was die automatische Wortprüfung zu diesem Ziel gefunden hat; antworten Sie trotzdem selbst.",
+ reflexion:"Die Reflexionsfragen stammen aus dem Skript („Reflexionsimpulse“). Sie sind in vier Momente geordnet: vor der Planung, während der Planung, nach der Stunde, für die eigene Entwicklung als Lehrkraft. Notizen bleiben auf diesem Gerät und kommen mit in den Textexport.",
+ eingabe:"Ein Lernziel pro Zeile, so wie es im Entwurf stehen soll – auch unfertige Fassungen. Nummerierungen und Aufzählungszeichen am Zeilenanfang werden ignoriert. Keine Namen von Schüler:innen oder Schulen.",
+ klasse:"Die Klassenstufe hilft der KI, das Anspruchsniveau einzuschätzen: Dasselbe Verb kann in Klasse 5 und in der Oberstufe Unterschiedliches bedeuten. Für die Vorprüfung ohne KI spielt sie keine Rolle.",
+ hauptlernziel:"Das Hauptlernziel ist das eine Können, auf das die Stunde zuläuft: ein Satz nach der Mager-Struktur mit einem Verb. Teilziele (im Entwurf oft „Teilkompetenzen“ genannt) sind die Schritte dorthin; sie hängen am Hauptlernziel und bauen aufeinander auf. Der Entwurf erwartet außerdem Indikatoren, mit denen sich die Zielerreichung grundsätzlich überprüfen lässt.",
+ wegEigen:"Fünf Felder, eine Kette: Tragen Sie ein, was Sie schon wissen – meist beginnt man beim Stundenziel und ergänzt dann nach oben (Lehrplan) und nach unten (Aufgabe, Indikator). Das Stundenziel können Sie direkt in die Prüfung geben; Aufgabe und Indikator kann die KI vorschlagen. Alles bleibt auf diesem Gerät.",
+ stundenziel:"Das Stundenziel ist das Lernziel dieser einen Stunde – im Entwurf meist das Hauptlernziel. Formuliert nach der Mager-Struktur: „Die Schüler:innen können … Operator + Gegenstand + Bedingung + Maßstab.“",
+ teilkompetenz:"Das Wort wird auf zwei Ebenen verwendet. Im Ableitungsweg meint Teilkompetenz den Teil der Lehrplan-Kompetenz, der in dieser Sequenz erarbeitet wird (oberhalb des Stundenziels). Im Entwurf heißen außerdem die Teilziele einer Stunde oft Teilkompetenzen (unterhalb des Hauptlernziels). Fragen Sie im Zweifel: Reihe oder Stunde?",
+ lehrplanKompetenz:"Der Wortlaut aus dem Lehrplan (oder dem schulinternen Curriculum) für diese Klassenstufe, mit Lernbereich. Beispiel aus dem Skript: „Lernbereich Musik wahrnehmen und verstehen: Die Schüler:innen können Taktarten/Zählweise erklären und beim Musizieren anwenden.“ Diesen Satz kann keine KI verlässlich liefern – bitte im Lehrplan nachschlagen.",
+ kiset:"Aus einem Thema, Rohzielen oder einer Verlaufsskizze schlägt die KI ein Hauptlernziel nach Mager-Struktur, drei Teilziele mit Progression, drei Niveaus zur Differenzierung, die übergreifende Kompetenz und einen Beobachtungsindikator vor – dazu zwei Alternativen für das Hauptlernziel mit anderem Operator, wie es die Übung im Skript vorsieht. Alles Vorschläge: Übernehmen Sie sie in die Prüfung und in den Ableitungsweg, und entscheiden Sie selbst.",
+ kiauf:"Zu einem Lernziel schlägt die KI eine Aufgabe vor, die das Können sichtbar macht, einen Beobachtungsindikator, den Moment in der Stunde, an dem das Ziel sichtbar wird, zwei alternative Aufgaben und einen Stolperstein. So wird der Ableitungsweg zu Ende gegangen: Stundenziel → Aufgabe → Beobachtungsindikator.",
+ selbst:"Zwei Werkzeuge aus dem Skript, die sonst am Ende eines Textes stehen und leicht übersehen werden: die Kurz-Checkliste für ein einzelnes Lernziel und die Reflexionsfragen für die Planung. Beides beantworten Sie selbst – das Werkzeug urteilt nicht.",
+ operationalisierung:"Operationalisieren heißt: ein Ziel so formulieren, dass man sehen oder hören kann, ob es erreicht ist – durch Operator, Gegenstand, Bedingung und Maßstab. Das Skript setzt dem eine Grenze: Nicht alles Bedeutsame im Musikunterricht lässt sich eng zählen; so präzise wie nötig, so offen wie fachlich sinnvoll.",
+ epa:"EPA = Einheitliche Prüfungsanforderungen in der Abiturprüfung Musik, ein Beschluss der Kultusministerkonferenz (KMK, Fassung 2005). Sie beschreiben Musikunterricht als rezeptiven, reflektorischen und produktiven Umgang mit Musik, fachpraktisch und fachtheoretisch gleichrangig – und sind die gemeinsame Grundlage der Operatorenlisten der Länder.",
+ glossar:"Begriffe aus dem Werkzeug und aus den Skripten, in einfacher Sprache. „Anderswo“ nennt Bezeichnungen, die in anderen Ländern, Seminaren oder Büchern für dasselbe gebräuchlich sind – die Sache ist meist dieselbe, das Wort nicht."
+};
+const TIPPS={
+ methodeVorZiel:"Der häufigste Planungsfehler: Die Methode steht fest, das Lernziel wird nachträglich dazu formuliert. Prüffrage: Folgt die Methode dem Ziel – oder das Ziel der Methode?",
+ moment:"Welcher konkrete Moment in der Stunde ist der Moment, an dem dieses Ziel sichtbar wird? Wenn dieser Moment nicht benennbar ist, fehlt meist der Maßstab – nicht nur technisch, sondern als Planungsentscheidung.",
+ sollen:"„Die SuS sollen …“ beschreibt eine Absicht der Lehrkraft. „Die Schüler:innen können …“ beschreibt ein Können – so formuliert der Lehrplan alle Kompetenzen, und so fragt die Checkliste.",
+ einfach:"Lieber ein kleineres Ziel wirklich erreichen als ein großes verfehlen. Das Skript: so präzise wie nötig, so offen wie fachlich sinnvoll.",
+ dreiZiele:"Übung aus dem Skript: Formulieren Sie zur geplanten Stunde drei Lernziel-Entwürfe mit bewusst verschiedenen Operatoren (z. B. erkennen / vergleichen / gestalten), prüfen Sie jeden einzeln und wählen Sie den tragfähigsten als Hauptlernziel – begründet in zwei Sätzen.",
+ wozuWasWie:"Drei Kernfragen jeder Stundenplanung, in dieser Reihenfolge: Wozu? (Was sollen die Schüler:innen am Ende können?) – Was? (Gegenstand, Klangmaterial, Aufgabe) – Wie? (Sozialform, Aktivität, Medium). Das Wie kommt zuletzt.",
+ vorpruefungGrenze:"Die Vorprüfung erkennt Wörter, keine Absichten. Ein Satz kann alle Prüfpunkte erfüllen und trotzdem für diese Lerngruppe zu hoch, zu niedrig oder unwichtig sein – das entscheiden Sie mit Blick auf Ihre Klasse.",
+ kiUmgang:"Nehmen Sie den KI-Vorschlag als Gegenüber, nicht als Lösung: Was hat sie anders gesehen als ich – und wer hat recht? Übernehmen Sie nur, was Sie fachlich begründen können; genau diese Begründung gehört in den Entwurf.",
+ lernbereichPruefen:"Prüfen Sie den Lernbereich, den die KI zuordnet, am Lehrplan: Dieselbe Formulierung kann je nach Schwerpunkt der Stunde zu „Musik wahrnehmen und verstehen“ oder zu „Musik gestalten und erleben“ gehören."
+};
+const GLOSSAR=[
+ {b:"Ableitungsweg",d:"Die Kette vom Lehrplan zur Stunde: Lehrplan-Kompetenz → Teilkompetenz → Stundenziel → Aufgabe → Beobachtungsindikator. Schützt davor, vom Thema direkt zur Methode zu springen.",a:"Anderswo: Kompetenzraster, didaktische Analyse, Planungskette."},
+ {b:"Anforderungsbereich (AFB I–III)",d:"Wie anspruchsvoll eine Leistung ist: I Reproduktion (Wiedergabe von Wissen), II Reorganisation (vertiefende Bearbeitung), III Reflexion (Interpretieren, Entwickeln, Bewerten). Die Operatorenliste des Lehrplans ordnet jedem Operator einen Bereich zu.",a:"Bundesweit gleich benannt (EPA/KMK); die Zuordnung einzelner Operatoren unterscheidet sich je nach Landesliste."},
+ {b:"Aufgabe",d:"Was die Schüler:innen tatsächlich tun, um ein Können zu erarbeiten und zu zeigen. Folgt aus dem Ziel, nicht umgekehrt.",a:"Anderswo: Arbeitsauftrag, Lernaufgabe."},
+ {b:"Bedingung",d:"Teil der Mager-Struktur: unter welchen Umständen die Schüler:innen etwas können sollen (in einem unbekannten Hörbeispiel, in einer Gruppe, mit Bausteinen).",a:"Anderswo: Situation, Kontext, Material."},
+ {b:"Bedingungsanalyse",d:"Kapitel 1 des Unterrichtsentwurfs: Lerngruppe, Voraussetzungen, Rahmen – und am Ende der Lernbedarf dieser Stunde, aus dem sich das Lernziel speist.",a:"Anderswo: Lerngruppenanalyse, Lernausgangslage."},
+ {b:"Beobachtungsindikator",d:"Woran die Lehrkraft in der Stunde sieht oder hört, dass das Ziel erreicht ist – der Maßstab, gedacht aus der Beobachtung.",a:"Anderswo: Indikator, Erfolgskriterium, Nachweis."},
+ {b:"Differenzierung (Niveaustufen)",d:"Dasselbe Können auf drei Stufen – niedrig, mittel, hoch – bei gleichem Gegenstand: nachklatschen → variieren → ein eigenes Motiv entwickeln.",a:"Anderswo: Mindest-/Regel-/Expertenziel, Basis- und Erweiterungsziel, Zieldifferenzierung."},
+ {b:"Doppelziel",d:"Zwei Leistungen in einem Satz („erkennen und begründen“). Sobald zwei verschiedene Verben mit „und“ verbunden sind, prüfen und im Zweifel trennen.",a:"Anderswo: Mehrfachziel, überladenes Ziel."},
+ {b:"EPA Musik",d:"Einheitliche Prüfungsanforderungen in der Abiturprüfung Musik (KMK 2005): beschreiben Musikunterricht als rezeptiven, reflektorischen und produktiven Umgang mit Musik – fachpraktisch und fachtheoretisch gleichrangig.",a:"Bundesweit; Grundlage vieler Landesoperatorenlisten."},
+ {b:"Erlebnisziel",d:"Fehlform: „kennenlernen“, „erleben“, „nachempfinden“ – pädagogisch gemeint, aber meist nicht überprüfbar genug.",a:""},
+ {b:"Fachseminar / Fachleitung",d:"Das Fachseminar ist die fachbezogene Ausbildungsgruppe im Vorbereitungsdienst; die Fachleitung leitet es, berät und bildet aus. Dieses Werkzeug stammt aus dem Fachseminar Musik am Studienseminar Mittelthüringen (Erfurt).",a:"Anderswo: Fachseminar, Fachdidaktik-Seminar; Fachleiter:in, Seminarlehrkraft, Ausbilder:in."},
+ {b:"Gegenstand",d:"Teil der Mager-Struktur: womit die Schüler:innen etwas tun (den 3/4-Takt, die Taktgruppen, ein Pattern). Ohne Gegenstand bleibt ein Verb ein Tätigkeitsziel.",a:"Anderswo: Inhalt, Objekt, Material."},
+ {b:"Hauptlernziel",d:"Das eine Können, auf das die Stunde zuläuft – ein Satz nach der Mager-Struktur, ein Verb. Der Entwurf erwartet dazu Teilziele mit Progression und Indikatoren zur Überprüfbarkeit.",a:"Anderswo: Stundenziel, Kernziel, Schwerpunktziel."},
+ {b:"Handlungsebenen (A–E)",d:"Die fünf Gliederungen der Operatorenmatrix: Wahrnehmen und hörend erfassen · Beschreiben, analysieren, erschließen · Musikalisch handeln · Gestalten, improvisieren, komponieren · Reflektieren, deuten, beurteilen.",a:"Anderswo: Kompetenzbereiche, Umgangsweisen mit Musik."},
+ {b:"Kompetenz",d:"Längerfristiges Können, zu dem viele Stunden beitragen; nach Weinert (2001) Fähigkeiten zur Problemlösung in wechselnden Situationen einschließlich der Bereitschaft, sie zu nutzen.",a:"Bundesweit gleich; im Lehrplan als „Die Schülerinnen und Schüler können …“."},
+ {b:"Kompetenzdimensionen",d:"In Thüringer Lehrplänen: Sachkompetenz, Methodenkompetenz, Selbst- und Sozialkompetenz. Die Bedingungsanalyse des Entwurfs beschreibt, was die Lerngruppe fachlich, methodisch und sozial schon kann.",a:"Anderswo: Sach-, Methoden-, Sozial-, Personalkompetenz; fachliche und überfachliche Kompetenzen."},
+ {b:"Lehrerperspektive",d:"Fehlform: Der Satz beschreibt, was die Lehrkraft tut („führt ein“, „vermittelt“), nicht, was die Schüler:innen am Ende können.",a:""},
+ {b:"Lehrplan Musik Gymnasium 2026",d:"Der Thüringer Lehrplan, auf den dieses Werkzeug abgestimmt ist: alle Kompetenzen als „Die Schülerinnen und Schüler können …“ mit Operator, drei Lernbereiche, Operatorenliste als Kapitel 4.1 (Stand August 2026).",a:"Andere Länder: eigene Lehrpläne und Operatorenlisten; Mager-Struktur, Fehlformen und Ableitungsweg gelten überall."},
+ {b:"Lernbereiche",d:"Die drei Bereiche des Thüringer Lehrplans: Musik gestalten und erleben · Musik wahrnehmen und verstehen · Musik kontextualisieren und reflektieren.",a:"Anderswo: Kompetenzbereiche, Inhaltsfelder, Umgangsweisen."},
+ {b:"Lernziel",d:"Was die Schüler:innen am Ende einer Stunde konkret tun oder zeigen können – nicht, was die Lehrkraft unterrichtet. Merksatz: Thema = Worum geht es? Lernziel = Was können sie am Ende konkret? Kompetenz = Wozu befähigt das längerfristig?",a:"Anderswo: Stundenziel, Lernabsicht, Learning Outcome."},
+ {b:"Lernzielbereiche",d:"Drei Arten von Können: kognitiv (Wissen, Verstehen, Analysieren, Beurteilen), psychomotorisch (Tun, Ausführen), affektiv (Wahrnehmen, Werten, Reflektieren). In Musik oft mehrdimensional.",a:"Anderswo: Lernzieldimensionen, Taxonomiebereiche."},
+ {b:"Mager-Struktur",d:"Lernziel nach Robert F. Mager (1965): Performanz (Operator + Gegenstand), Bedingung, Maßstab. Formel: „Die Schüler:innen können … Operator + Gegenstand + Bedingung + Maßstab.“ Kein Doppelziel.",a:"Anderswo: operationalisiertes Lernziel, Feinziel."},
+ {b:"Maßstab",d:"Teil der Mager-Struktur: woran man erkennt, dass das Ziel erreicht ist (durch Benennung eines metrischen Merkmals, stabil im Puls, mit korrekter Taktordnung).",a:"Anderswo: Kriterium, Gütemaßstab, Indikator."},
+ {b:"Methodenziel",d:"Fehlform: „ein Arbeitsblatt ausfüllen“ – beschreibt eine Tätigkeit, nicht musikalisches Lernen.",a:""},
+ {b:"Operator",d:"Das handlungsleitende Verb im Lernziel oder in der Aufgabe: benennen, gliedern, hörend erfassen, gestalten, beurteilen … Präzise wird es erst durch Gegenstand, Material, Kontext und Erwartungshorizont.",a:"Anderswo: Landesoperatorenlisten, EPA-Operatoren; Begriff bundesweit gleich."},
+ {b:"Operatorenliste (Thüringen)",d:"Die verbindliche Liste des Lehrplans Musik Gymnasium 2026 (Kapitel 4.1): 31 Operatoren mit Definition, Beispiel und Anforderungsbereich – unter „Nachschlagen“ vollständig.",a:"Andere Länder haben eigene Listen mit teils anderen Zuordnungen."},
+ {b:"Operatorenmatrix",d:"Sammlung typischer Formulierungen „Gegenstand + Verb“ aus dem Skript, nach Handlungsebenen A–E und Anforderungsbereichen geordnet – ein Arbeitsrahmen, keine Norm.",a:""},
+ {b:"Performanz",d:"Bei Mager das sichtbare Tun: Operator und Gegenstand zusammen („den 3/4-Takt erkennen“).",a:""},
+ {b:"Progression",d:"Teilziele bauen aufeinander auf und führen zum Hauptlernziel – nicht drei Ziele nebeneinander, sondern drei Schritte.",a:"Anderswo: Stufung, Aufbau, Lernweg."},
+ {b:"Rezeption – Produktion – Reflexion",d:"Die drei Umgangsweisen mit Musik nach den EPA: Musik hören und verstehen, Musik machen und gestalten, über Musik nachdenken und urteilen. Die Leistungseinschätzung des Thüringer Lehrplans folgt dieser Dreiteilung.",a:"Anderswo: Umgangsweisen, Handlungsfelder des Musikunterrichts."},
+ {b:"Sequenz",d:"Die Unterrichtsreihe, in der die Stunde steht; die Teilkompetenz ist der Teil der Lehrplan-Kompetenz, der in ihr erarbeitet wird.",a:"Anderswo: Unterrichtsreihe, Einheit, Lernfeld (Thüringen: Lernfeldplanung)."},
+ {b:"Seminarteilnehmende (STN)",d:"Die Lehrkräfte im Vorbereitungsdienst, die das Fachseminar besuchen – so werden sie am Studienseminar Mittelthüringen genannt; die Skripte sprechen auch von Lehramtsanwärter:innen.",a:"Anderswo: Lehramtsanwärter:in (LAA), Lehrkraft im Vorbereitungsdienst (LiV), Referendar:in."},
+ {b:"SuS",d:"Abkürzung für Schülerinnen und Schüler – in Skripten und Entwürfen üblich. In diesem Werkzeug steht meist „Schüler:innen“.",a:"Anderswo: SchülerInnen, Schüler*innen, Lernende."},
+ {b:"Sozialform",d:"Wer mit wem arbeitet: Plenum (alle gemeinsam), Einzel-, Partner- oder Gruppenarbeit. Gehört zur Aufgabe, nicht ins Lernziel.",a:"Anderswo: Arbeitsform, Interaktionsform."},
+ {b:"SMART",d:"Merkhilfe: spezifisch – messbar bzw. beobachtbar – angemessen – relevant – terminiert. Hilfreich, aber nicht mechanisch.",a:"Bundesweit verbreitet; Buchstaben werden unterschiedlich aufgelöst."},
+ {b:"Stundenziel",d:"Das Lernziel dieser einen Stunde – im Ableitungsweg zwischen Teilkompetenz und Aufgabe.",a:"Anderswo: Hauptlernziel, Zielsetzung der Stunde."},
+ {b:"Tätigkeitsziel ohne Gegenstand",d:"Fehlform: ein Verb ohne Womit („analysieren“) – es bleibt offen, was genau.",a:""},
+ {b:"Teilkompetenz / Teilziel",d:"Zwei Ebenen, ein Wort: Im Ableitungsweg ist die Teilkompetenz der Teil der Lehrplan-Kompetenz, der in dieser Sequenz erarbeitet wird. Im Entwurf heißen außerdem die Schritte zum Hauptlernziel einer Stunde Teilziele oder Teilkompetenzen – mit dem Hauptlernziel verknüpft und in Progression.",a:"Anderswo: Feinziel, Zwischenziel, Teillernziel."},
+ {b:"Thema",d:"Worum es inhaltlich geht (Dreivierteltakt, Blues-Schema, Filmmusik). Ein Thema ist kein Lernziel – „Die Fuge“ ist nur ein Inhaltsfeld.",a:""},
+ {b:"Themenziel",d:"Fehlform: Ein Inhalt wird als Ziel ausgegeben („Die Fuge“). Kein Lernziel.",a:""},
+ {b:"Überladenes Ziel",d:"Fehlform: mehrere Verben in einem Satz („erkennen und begründen und aufschreiben und klatschen“) – ein ganzer Stundenkomplex.",a:""},
+ {b:"Unterrichtsbesuch / Lehrprobe",d:"Unterrichtsbesuch: Die Fachleitung hospitiert eine Stunde und bespricht sie nach – zur Beratung. Lehrprobe: Unterricht mit schriftlichem Entwurf, als Beratungslehrprobe (BLP) in der Ausbildung und als Prüfungslehrprobe (praktische Prüfung) in der Staatsprüfung. Für alle wird ein schriftlicher Unterrichtsentwurf erwartet.",a:"Anderswo: Beratungsbesuch, UB; unterrichtspraktische Prüfung."},
+ {b:"Unterrichtsentwurf (schriftlich)",d:"Das Dokument zur Stunde: Bedingungsanalyse, didaktisch-methodische Überlegungen und Begründungen (mit Auswahl und Formulierung der Lernziele), Verlaufsplanung, Literatur, Anhang. Ein Denkwerkzeug, kein Formular.",a:"Anderswo: Unterrichtsvorbereitung, Lehrprobenentwurf, Planungsdokument."},
+ {b:"Verlaufsplanung / Verlaufsplan",d:"Die Tabelle zur Stunde: Phase, Zeit, Inhalt, Lehrer- und Schülerhandlung, Sozialform, Medien. Sie beschreibt den Ablauf – begründet wird im Kapitel davor.",a:"Anderswo: Stundenverlauf, Verlaufsskizze, Ablaufplan."},
+ {b:"Vorbereitungsdienst",d:"Die zweite Phase der Lehrerausbildung nach dem Studium, an Schule und Studienseminar.",a:"Anderswo: Referendariat."},
+ {b:"Allgemeines Seminar (AS)",d:"Der fachübergreifende Teil der Seminarausbildung am Studienseminar; von dort stammen die verbindlichen Vorgaben zu Form und Umfang des Unterrichtsentwurfs.",a:"Anderswo: Hauptseminar, Kernseminar, Pädagogisches Seminar."},
+ {b:"Didaktische Stufung",d:"Die Abfolge der Stunde in Phasen (z. B. Einstieg – Erarbeitung – Sicherung), didaktisch begründet: Welche Abschnitte hat die Stunde, und warum in dieser Reihenfolge? Im Entwurf im Kapitel „Begründung der didaktischen Stufung und des gewählten Methodenkonzepts“.",a:"Anderswo: Artikulation, Phasierung, Unterrichtsphasen."},
+ {b:"Erwartungshorizont",d:"Was als gelungene Lösung einer Aufgabe gilt – vorab notiert. Für Operatoren gilt: Präzise werden sie erst durch Gegenstand, Material, Kontext und Erwartungshorizont.",a:"Anderswo: Lösungserwartung, Musterlösung, Bewertungsraster."},
+ {b:"KMK",d:"Kultusministerkonferenz – die Konferenz der Bildungsminister:innen der Länder. Von ihr stammen die Einheitlichen Prüfungsanforderungen (EPA) für das Abitur, auch für Musik.",a:""},
+ {b:"Kompetenzorientierung",d:"Unterricht wird vom Können her geplant, nicht vom Stoff: Nicht „Was behandle ich?“, sondern „Was können die Schüler:innen danach?“. Der Lehrplan formuliert deshalb alle Ziele als „Die Schülerinnen und Schüler können …“.",a:"Bundesweit; Grundlage aller aktuellen Lehrpläne."},
+ {b:"Lernfeld / Lernfeldplanung",d:"Im Thüringer Lehrplan sind die Lernbereiche in Lernfelder unterteilt (z. B. „Elementare Musiklehre und musikalische Parameter“). Die Lernfeldplanung ist die Planung einer Unterrichtsreihe zu einem Lernfeld; sie gehört in den Anhang des Entwurfs.",a:"Anderswo: Inhaltsfeld, Themenfeld; Reihenplanung, Sequenzplanung."},
+ {b:"Operationalisierung",d:"Ein Ziel so formulieren, dass man sehen oder hören kann, ob es erreicht ist – durch Operator, Gegenstand, Bedingung und Maßstab. Das Skript nennt auch die Grenze: so präzise wie nötig, so offen wie fachlich sinnvoll.",a:"Anderswo: operationalisiertes Lernziel, beobachtbares Ziel."}
+];
+
+// Lernziel-Tool v2.1 – App (ohne Fremdbibliotheken). Sechs Reiter statt einer langen Seite; KI-Prüfung vorn; Selbstkontrolle; Glossar; „?“ und „!“.
+'use strict';
+const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const TABS=[['pruefen','Prüfen'],['bau','Satzbaukasten'],['entwurf','Vom Lehrplan zur Stunde'],['selbst','Selbstkontrolle'],['nach','Nachschlagen'],['glossar','Glossar']];
+const SUBS=[['ops','Operatorenliste'],['matrix','Operatorenmatrix'],['bsp','Beispiele und Niveaus'],['grund','Grundlagen'],['lit','Quellen']];
+const TABNAME=k=>(TABS.find(t=>t[0]===k)||['',''])[1];
+const S={screen:'start',ok:false,show:{hints:false},tab:'pruefen',sub:'ops',note:'',
+ input:'',bau:{bed:'',geg:'',op:'',mass:''},pruef:null,klasse:'Klassenstufe 7/8',
+ weg:{lp:'',tk:'',sz:'',auf:'',ind:''},set:{thema:'',lb:'',art:'roh',text:''},aufZiel:'',
+ check:{ziel:'',ans:[],note:''},refl:{},opFilter:'',gloFilter:'',opKi:'',
+ ki:{check:null,set:null,auf:null,opbsp:null,busy:'',err:'',errK:''}};
+const WORK_KEYS=['input','bau','klasse','weg','set','aufZiel','check','refl','tab','sub'];
+function save(){const o={};WORK_KEYS.forEach(k=>o[k]=S[k]);store.set('lz2_work',o);}
+function load(){const o=store.get('lz2_work');if(!o||typeof o!=='object')return;
+ WORK_KEYS.forEach(k=>{if(o[k]===undefined||o[k]===null)return;if(S[k]&&typeof S[k]==='object'&&!Array.isArray(S[k]))Object.assign(S[k],o[k]);else S[k]=o[k];});
+ if(!Array.isArray(S.check.ans))S.check.ans=[];if(!S.refl||typeof S.refl!=='object')S.refl={};
+ if(!TABS.some(t=>t[0]===S.tab))S.tab='pruefen';if(!SUBS.some(t=>t[0]===S.sub))S.sub='ops';}
+
+// ── Fähigkeiten des veröffentlichten Artefakts (sample, downloads) mit Rückfall auf Datei-Betrieb
+async function useCap(name){try{if(typeof window!=='undefined'&&window.claude&&typeof window.claude.use==='function')return await window.claude.use(name);}catch(e){}return null;}
+// ── KI: nicht eingebaut. Die Knöpfe stellen einen Prompt zum Kopieren zusammen, die Seite sendet nichts.
+const KI={mode:'none',lastPrompt:'',lastKind:''};
+async function kiDetect(){}
+function rKiMode(){return 'Hier ist keine KI eingebaut. Der Knopf zeigt den fertigen Prompt zum Kopieren.';}
+const KI_TEXTE={no_runtime:'Der Prompt ist fertig. Kopieren Sie ihn unten und fügen Sie ihn in eine KI Ihrer Wahl ein.'};
+function kiMeld(e){return e===KI_TEXTE.no_runtime?'':'<span class="err" role="alert">'+H(e)+'</span>';}
+function kiErr(e){const code=(e&&e.code)||'upstream_error';const msg=KI_TEXTE[code]||('KI-Fehler ('+code+')'+(e&&e.message?': '+e.message:'.'));const err=new Error(msg);err.code=code;return err;}
+async function callAI(prompt){KI.lastPrompt=prompt;throw kiErr({code:'no_runtime'});}
+function promptAsText(p){return String(p||'').split('\n').filter(l=>!/^\s*JSON:\s*[\{\[]/.test(l)).join('\n').replace(/Antworte ausschließlich mit (einem )?JSON[^\n]*/g,'Antworte in gut lesbarem Deutsch mit Zwischenüberschriften – nicht als JSON.').trim();}
+function rKiFallback(){
+ if(!KI.lastPrompt)return '';
+ const p=promptAsText(KI.lastPrompt);
+ return `<div class="kifb"><p><b>So geht es weiter:</b> „Prompt kopieren“ und den Text in eine KI Ihrer Wahl einfügen. Die Antwort kommt als lesbarer Text. Sie kann Fehler enthalten, prüfen Sie sie.</p>
+ <div class="row"><button type="button" data-act="kicopy">Prompt kopieren</button><button type="button" data-act="kishow" aria-expanded="false">Prompt anzeigen</button><span class="small" data-kicopied aria-live="polite"></span></div>
+ <textarea class="kiprompt" data-kiprompt hidden readonly rows="8" aria-label="Prompt zum Kopieren">${H(p)}</textarea>
+ </div>`;
+}
+function kiShow(force){document.querySelectorAll('[data-kiprompt]').forEach(t=>{t.hidden=force?false:!t.hidden;if(!t.hidden){t.focus();t.select();}});document.querySelectorAll('[data-act="kishow"]').forEach(b=>{const t=document.querySelector('[data-kiprompt]');b.setAttribute('aria-expanded',t&&!t.hidden?'true':'false');b.textContent=t&&!t.hidden?'Prompt ausblenden':'Prompt anzeigen';});}
+function kiAct(name,retry){
+ if(name==='kicopy'){const t=promptAsText(KI.lastPrompt);const done=()=>document.querySelectorAll('[data-kicopied]').forEach(s=>s.textContent='Kopiert. Jetzt in eine KI einfügen.');const manual=()=>{kiShow(true);document.querySelectorAll('[data-kicopied]').forEach(s=>s.textContent='Bitte den markierten Text mit Strg+C bzw. Cmd+C kopieren.');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(manual);else manual();return true;}
+ if(name==='kishow'){kiShow();return true;}
+ return false;
+}
+
+async function download(text,name){
+ const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+ const dl=await useCap('downloads');
+ if(dl){try{await dl.save({filename:name,data:blob});}catch(e){if(!(e&&e.code==='declined'))alert('Speichern nicht möglich'+(e&&e.message?': '+e.message:'.'));}return;}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+function gotoSection(id){const el=document.getElementById(id);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}}
+
+// ── Vorprüfung ohne KI (Skript: Mager-Struktur, SMART, Doppelziele, Fehlformen, Operatoren, Checkliste)
+const L='a-zäöüß';
+const wb=w=>new RegExp('(^|[^'+L+'])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?=$|[^'+L+'])','i');
+function splitZiele(t){return t.split(/\n/).map(l=>l.replace(/^\s*(\d+[.)]|[-•*–]|\(\d+\)|[a-z][.)])\s*/i,'').replace(/^["„“]|["“”]$/g,'').trim()).filter(Boolean);}
+function findOps(text){
+ const low=text.toLowerCase(),hits=[];
+ const add=(verb,kind,entry)=>{const m=low.match(wb(verb));if(!m)return;const idx=m.index+m[1].length;if(hits.some(h=>idx>=h.idx&&idx<h.idx+h.verb.length||h.idx>=idx&&h.idx<idx+verb.length))return;hits.push({verb,kind,entry,idx});};
+ OPS.forEach(o=>o.such.slice().sort((a,b)=>b.length-a.length).forEach(v=>add(v,'lp',o)));
+ OPS_ERG.forEach(o=>o.such.forEach(v=>add(v,'erg',o)));
+ VERB_WEITERE.slice().sort((a,b)=>b.length-a.length).forEach(v=>add(v,'weit',null));
+ return hits.sort((a,b)=>a.idx-b.idx);
+}
+const RX_SUBJ=/^(die|alle|sämtliche)\s+(schüler:innen|schüler\*innen|schülerinnen und schüler|schülerinnen|schüler|sus|s\.|lernenden|kinder|jugendlichen|teilnehmenden|klasse)\b/i;
+const RX_LEHRER=/^(die lehrkraft|der lehrer|die lehrerin|die lehrperson|ich|lehrkraft|wir)\b|\b(wird|werden)\s+(vermittelt|eingeführt|erarbeitet|thematisiert|behandelt|erklärt|gezeigt|besprochen|vorgestellt)\b|\beinführung in\b/i;
+const RX_BED=/\b(in|im|bei|beim|anhand|mithilfe|mit hilfe|nach|während|aus|zu|zum|zur|auf|an|innerhalb|mit|über)\s+(einem|einer|zwei|drei|vier|dem|der|des|eines|einen|vorgegebenen|unbekannten|bekannten|kurzen|gegebenen|dem gehörten|dem vorliegenden)?\s*[^,.;]{0,40}?(hörbeispiel|notenbeispiel|beispiel|ausschnitt|stück|lied|song|aufnahme|video|text|partitur|leadsheet|notentext|notenbild|melodie|rhythmus|tonfolge|playback|gruppe|zeitleiste|vorlage|vorgabe|material|tabelle|akkordfolge|pattern|motiv|thema|szene|film|bausteine|arrangement|instrument|takt|taktart|tempo|tonart|stimme|stimmen|klasse|ensemble|band|chor|kreis|schritt|puls|notation|quelle|bild|hörauftrag|aufgabe|situation)/i;
+const RX_MASS=/\b(durch\s+\w|mit mindestens|mindestens|mit (zwei|drei|einem|einer)\s+\w|korrekt|fehlerfrei|stabil|im puls|zutreffend|richtig|vollständig|fachsprachlich|an der \w+struktur|an einem (benannten|metrischen)|anhand (vorgegebener|fachlicher|von) kriterien|in korrekter|begründet|kriteriengeleitet|treffend|selbstständig|ohne hilfe|im (vorgegebenen )?tempo|über \w+ takte|nach (vorgegebenen )?kriterien|in (einem|zwei|drei) (satz|sätzen)|mit (einem|zwei|drei) fachbegriff|passend zum|sinnvoll|nachvollziehbar|erkennbar|hörbar|sauber|rhythmisch genau|zu einer viertaktigen)/i;
+const STOP=new Set(['die','der','das','den','dem','des','ein','eine','einen','einem','einer','eines','und','oder','sowie','in','im','an','am','auf','zu','zum','zur','mit','von','vom','bei','nach','aus','für','über','unter','durch','können','sollen','sich','ihre','ihren','ihrer','seine','es','sie','er','wir','ich','nicht','auch','dass','als','wie','so','dann']);
+function pruefeZiel(text){
+ const t=text.replace(/\s+/g,' ').trim(), low=t.toLowerCase(), b=[]; // b: {s:'ok'|'pruef'|'fehl', t:'…'}
+ const words=t.split(' ').length;
+ const subj=RX_SUBJ.test(t), lehrer=RX_LEHRER.test(t);
+ const rest=subj?t.replace(RX_SUBJ,'').trim():t; const restLow=rest.toLowerCase();
+ const modal=restLow.match(/^(können|sollen|sollten|werden|lernen|kennen|wissen|verstehen|erleben|erfahren|müssen|haben|sind)\b/);
+ const ops=findOps(t); const lp=ops.filter(o=>o.kind==='lp'), erg=ops.filter(o=>o.kind==='erg'), weit=ops.filter(o=>o.kind==='weit');
+ const erleb=FEHLVERBEN.erlebnis.filter(w=>wb(w).test(low)); const meth=FEHLVERBEN.methode.filter(w=>low.includes(w));
+ let typ='ok';
+ if(lehrer){b.push({s:'fehl',t:'Lehrerperspektive – '+WISSEN.lehrerperspektive});typ='fehl';}
+ else if(subj){
+  if(modal&&modal[1]==='können')b.push({s:'ok',t:'Beginnt mit „Die Schüler:innen können“ – das Können der Schüler:innen steht im Mittelpunkt.'});
+  else if(modal&&/^soll/.test(modal[1]))b.push({s:'pruef',t:'„sollen“ statt „können“: Der Lehrplan 2026 und die Checkliste des Skripts formulieren mit „können“ – das Ziel beschreibt ein Können, keine Absicht.'});
+  else if(modal&&/^(lernen|kennen|wissen|verstehen|erleben|erfahren)/.test(modal[1]))b.push({s:'fehl',t:'Erlebnis- oder Wissensziel („'+modal[1]+'“) – pädagogisch gemeint, aber meist nicht überprüfbar genug. Welches beobachtbare Können steckt dahinter?'});
+  else b.push({s:'pruef',t:'Die Formulierung „können“ fehlt – im Skript: „Die Schüler:innen können … Operator + Gegenstand + Bedingung + Maßstab“.'});
+ } else {
+  if(!ops.length){b.push({s:'fehl',t:'Themenziel: kein Lernziel, nur ein Inhaltsfeld (wie „Die Fuge“). Was können die Schüler:innen am Ende konkret tun?'});typ='fehl';}
+  else b.push({s:'fehl',t:'Kein Subjekt: Wer kann was? Ein Lernziel beginnt mit „Die Schüler:innen können …“ – sonst bleibt es ein Tätigkeitsziel ohne Träger.'});
+ }
+ if(lp.length){b.push({s:'ok',t:'Operator der Lehrplanliste: '+lp.map(o=>'„'+o.verb+'“ (Anforderungsbereich '+o.entry.afb+')').join(', ')+'.'});}
+ if(erg.length){b.push({s:'ok',t:'„'+erg.map(o=>o.verb).join('“, „')+'“ – '+ERG_HINWEIS});}
+ if(!lp.length&&!erg.length&&weit.length){b.push({s:'pruef',t:'„'+weit.map(o=>o.verb).join('“, „')+'“ ist kein Operator der Lehrplanliste. Im Entwurf zulässig, wenn Gegenstand, Material und Maßstab das Verb präzisieren – das Skript: „Nicht jeder gute Musik-Operator stammt aus zentralen Abiturlisten.“'+matrixTipp(weit[0].verb)});}
+ if(!ops.length&&subj&&!erleb.length&&!meth.length){b.push({s:'fehl',t:'Kein Operator erkannt – welches Verb sagt, was die Schüler:innen sichtbar tun? (Operatorenliste unter „Nachschlagen“)'});if(typ==='ok')typ='fehl';}
+ const gegWords=rest.replace(/^(können|sollen|sollten|werden|lernen|müssen)\s+/i,'').split(' ').filter(w=>{const wl=w.toLowerCase().replace(/[.,;:!?]/g,'');return wl&&!STOP.has(wl)&&!ops.some(o=>o.verb===wl)&&!/^(hörend)$/.test(wl)});
+ if(ops.length&&gegWords.length===0){b.push({s:'fehl',t:'Tätigkeitsziel ohne Gegenstand (wie „analysieren“) – es bleibt offen: Was genau?'});if(typ==='ok')typ='fehl';}
+ else if(ops.length&&gegWords.length<=1&&!RX_BED.test(t)){b.push({s:'pruef',t:'Gegenstand knapp („'+gegWords.join(' ')+'“) – in welchem Material, in welchem Kontext? Beispiel aus dem Skript: „in einem Hörbeispiel typische Akzentuierungen eines Walzers erkennen“.'});}
+ else if(ops.length){b.push({s:'ok',t:'Gegenstand benannt.'});}
+ if(RX_BED.test(t))b.push({s:'ok',t:'Bedingung erkennbar (unter welchen Bedingungen: „'+t.match(RX_BED)[0].trim()+'“).'});
+ else b.push({s:'pruef',t:'Keine Bedingung erkennbar – unter welchen Bedingungen (Hörbeispiel, Notenbild, Gruppe, Vorgabe) können sie das tun? Nicht immer nötig, aber meist hilfreich.'});
+ if(RX_MASS.test(t))b.push({s:'ok',t:'Maßstab erkennbar („'+snip(t,RX_MASS)+'“) – die Zielerreichung ist grundsätzlich beobachtbar.'});
+ else b.push({s:'pruef',t:'Kein Maßstab erkennbar – woran erkennt man, dass das Ziel erreicht ist? Kein hochkomplexer Maßstab nötig, aber genügend Präzision, damit die Zielerreichung nicht beliebig wird.'});
+ const distinct=[...new Set(ops.map(o=>o.verb))];
+ if(distinct.length>=3){b.push({s:'fehl',t:'Überladenes Ziel: '+distinct.length+' Verben („'+distinct.join('“, „')+'“) – ein ganzer Stundenkomplex in einem Satz. Trennen: Hauptlernziel und Teilziele.'});typ='fehl';}
+ else if(distinct.length===2&&/\b(und|sowie|oder)\b/i.test(t)){b.push({s:'pruef',t:'Zwei Verben, durch „und“ verbunden („'+distinct.join('“ und „')+'“) – ein Ziel oder zwei? Das Skript rät, sehr genau zu prüfen, ob nicht zwei Ziele vermischt wurden; im Zweifel trennen.'});if(typ==='ok')typ='pruef';}
+ else if(distinct.length<=1&&ops.length)b.push({s:'ok',t:'Ein Verb – frei von Doppelzielen.'});
+ if(erleb.length&&!(modal&&/^(lernen|kennen|wissen|verstehen|erleben|erfahren)/.test(modal[1]))){b.push({s:'fehl',t:'Erlebnisziel-Wort „'+erleb[0]+'“ – pädagogisch gemeint, aber meist nicht überprüfbar genug. Welches Können zeigt sich, wenn es erreicht ist?'});typ='fehl';}
+ if(meth.length){b.push({s:'fehl',t:'Methodenziel („'+meth[0]+'“) – beschreibt eine Tätigkeit, nicht musikalisches Lernen. Was können die Schüler:innen danach?'});typ='fehl';}
+ if(words>32)b.push({s:'pruef',t:'Sehr lang ('+words+' Wörter) – überladen? So präzise wie nötig, so offen wie fachlich sinnvoll.'});
+ if(typ==='ok'&&b.some(x=>x.s==='pruef'))typ='pruef';
+ const eb=new Set(); ops.forEach(o=>MATRIX.forEach(m=>['I','II','III'].forEach(a=>m[a].forEach(p=>{if(p.toLowerCase().endsWith(' '+o.verb)||p.toLowerCase()===o.verb)eb.add(m.k)}))));
+ const bereich=[...eb].map(k=>({A:'kognitiv',B:'kognitiv',C:'psychomotorisch',D:'psychomotorisch / kognitiv',E:'affektiv'}[k]));
+ const check=[ // Kurz-Checkliste des Skripts: 'ok'|'pruef'|'fehl'|'man'
+  lehrer?'fehl':(subj?'ok':'fehl'), (modal&&modal[1]==='können')?'ok':'pruef', (lp.length||erg.length)?'ok':(weit.length?'pruef':'fehl'), ops.length?(gegWords.length>0?'ok':'fehl'):(gegWords.length>0?'pruef':'fehl'),
+  distinct.length>=3?'fehl':(distinct.length===2?'pruef':'ok'), (RX_MASS.test(t)&&!erleb.length)?'ok':'pruef', 'man','man'];
+ return {text:t,typ,b,ops,ebenen:[...eb],bereich:[...new Set(bereich)],check};
+}
+function snip(t,rx){const m=t.match(rx);if(!m)return '';const rest=t.slice(m.index).replace(/[.;]$/,'');return rest.split(' ').slice(0,5).join(' ');}
+function matrixTipp(verb){const hits=[];MATRIX.forEach(m=>['I','II','III'].forEach(a=>m[a].forEach(p=>{if(p.toLowerCase().endsWith(' '+verb)&&hits.length<3)hits.push(p+' (Ebene '+m.k+', Anforderungsbereich '+a+')')})));return hits.length?' Formulierungen der Operatorenmatrix damit: '+hits.join('; ')+'.':'';}
+function opInfo(verb){const v=(verb||'').toLowerCase().trim();if(!v)return null;const lp=OPS.find(o=>o.such.includes(v)||o.op.toLowerCase()===v);if(lp)return{kind:'lp',o:lp};const e=OPS_ERG.find(o=>o.such.includes(v)||o.op===v);if(e)return{kind:'erg',o:e};return{kind:'weit'};}
+
+// ── Bausteine der Oberfläche
+let UID=0;
+function inf(key,label){const id='ib'+(++UID);return `<button type="button" class="info" data-info aria-expanded="false" aria-controls="${id}" aria-label="Erklärung: ${H(label||key)}" title="Erklärung anzeigen">?</button><span class="infobox" id="${id}" role="note" hidden>${H(INFO[key]||key)}</span>`;}
+function tip(key,label){const id='tb'+(++UID);return `<button type="button" class="tipb" data-info aria-expanded="false" aria-controls="${id}" aria-label="Tipp${label?': '+H(label):''}" title="Tipp anzeigen">!</button><span class="tipbox" id="${id}" role="note" hidden>${H(TIPPS[key]||key)}</span>`;}
+const beratung=()=>`<p class="beratung">Zur Formulierung und Beratung – kein Bewertungsraster, kein Prüfungsinstrument.</p>`;
+const ICON={ok:'✔',pruef:'▲',fehl:'✖',man:'☐'};
+const ICONLBL={ok:'in Ordnung',pruef:'prüfen',fehl:'Fehlform',man:'selbst prüfen'};
+function topbar(){return `<header class="top"><div><div class="t1">Lernziel-Tool</div><div class="t2">Lernziele formulieren und prüfen · Musikunterricht · Fachseminar Musik</div></div>
+ ${S.screen==='tool'?`<nav aria-label="Allgemein"><button data-act="print">Drucken</button><button data-act="save">Als Text speichern</button><button data-act="reset">Eingaben löschen</button><button data-act="start">Start und Hinweise</button></nav>`:''}</header>`;}
+function rTabs(){return TABS.map(([k,n])=>`<button type="button" role="tab" id="tab-${k}" class="tab ${S.tab===k?'on':''}" aria-selected="${S.tab===k?'true':'false'}" aria-controls="panel" tabindex="${S.tab===k?'0':'-1'}" data-tab="${k}">${n}</button>`).join('');}
+function rNote(){return S.note?`<p class="note" role="status">${H(S.note)}</p>`:'';}
+function rPanel(){const R={pruefen:rPruefen,bau:rBau,entwurf:rEntwurf,selbst:rSelbst,nach:rNach,glossar:rGlossar};return rNote()+R[S.tab]();}
+
+function rStart(){
+ return topbar()+`<main>
+ <section class="hero"><h1>Lernziele formulieren und prüfen</h1>
+ <p><b>${H(WISSEN.leitgedanke)}</b></p>
+ <p>${H(WISSEN.merksatz)}</p>
+ <p>Dieses Werkzeug hilft beim Formulieren und Prüfen von Lernzielen für den Musikunterricht – für den schriftlichen Unterrichtsentwurf und für die eigene Planung. Es ist in sechs Bereiche geteilt, die oben als Reiter stehen; jeder Reiter ist für sich verständlich, und man kommt jederzeit zurück:</p>
+ <ul>
+  <li><b>Prüfen</b> – ein oder mehrere Lernziele eingeben und gleich hier oder mit einer KI prüfen.</li>
+  <li><b>Satzbaukasten</b> – ein Lernziel aus vier Teilen zusammensetzen (Bedingung, Gegenstand, Operator, Maßstab).</li>
+  <li><b>Vom Lehrplan zur Stunde</b> – der Ableitungsweg vom Lehrplan bis zur Aufgabe, der eigene Ableitungsweg zum Ausfüllen, und was der schriftliche Unterrichtsentwurf zu Lernzielen erwartet.</li>
+  <li><b>Selbstkontrolle</b> – die Checkliste und die Reflexionsfragen des Skripts, zum Selbst-Beantworten.</li>
+  <li><b>Nachschlagen</b> – Operatorenliste des Lehrplans, Operatorenmatrix, Beispiele und Niveaus, Grundlagen, Quellen.</li>
+  <li><b>Glossar</b> – die Fachwörter in einfacher Sprache, mit den Bezeichnungen, die anderswo üblich sind.</li>
+ </ul>
+ <p>Kleine Zeichen im Text: <span class="info demo" aria-hidden="true">?</span> erklärt einen Begriff oder eine Funktion, <span class="tipb demo" aria-hidden="true">!</span> gibt einen Tipp aus der Seminarpraxis. Anklicken öffnet, noch einmal Anklicken schließt. In den Beispielen steht „SuS“ für Schülerinnen und Schüler.</p>
+ ${beratung()}
+ <label class="chk"><input type="checkbox" data-chk="ok" ${S.ok?'checked':''}><span><b>Ich habe die vier Hinweise gelesen</b> – KI kann irren, das Ziel bleibt meins, keine Namen, keine KI eingebaut. <button type="button" class="link" data-tog="hints" aria-expanded="${S.show.hints?'true':'false'}">${S.show.hints?'ausblenden':'anzeigen'}</button></span></label>
+ ${S.show.hints?`<ul class="hints">${HINWEISE.map(h=>`<li><b>${H(h.title)}.</b> ${H(h.desc)}</li>`).join('')}</ul>`:''}
+ <div class="row"><button type="button" class="primary" data-act="tool" ${S.ok?'':'disabled'}>Zum Werkzeug</button></div>
+ <p class="small">${H(SEMINAR)} · Ulrich Frefat, Fachleiter Musik / Doppelfach Musik · Grundlagen: Fachseminar-Skript „Lernziele und Kompetenzen im Musikunterricht“, Lehrplan Musik Gymnasium 2026 (Thüringen) mit Operatorenliste (Stand August 2026), Skript „Der schriftliche Unterrichtsentwurf“ · Alle Eingaben bleiben auf diesem Gerät · Stand ${H(STAND)}</p></section>
+ <section class="card"><h2>Thema – Lernziel – Kompetenz</h2><table class="tbl"><tr><th>Ebene</th><th>Frage</th><th>Beispiel</th></tr>${WISSEN.ebenen.map(r=>`<tr><td><b>${H(r[0])}</b></td><td>${H(r[1])}</td><td>${H(r[2])}</td></tr>`).join('')}</table>
+ <p class="small">${H(INFO.lehrplanExtern)}</p></section>
+ </main>`;
+}
+function rTool(){
+ return topbar()+`<div class="tabbar" id="tabbar"><div class="tabs" role="tablist" aria-label="Bereiche des Werkzeugs">${rTabs()}</div></div>
+ <main><div id="panel" role="tabpanel" aria-labelledby="tab-${S.tab}" tabindex="-1">${rPanel()}</div>
+ <p class="small foot">${H(SEMINAR)} · Lernziel-Tool v2.1 · Stand ${H(STAND)} · Inhalte im Wortlaut der Fachseminar-Skripte und der Operatorenliste des Lehrplans Musik Gymnasium 2026 – Nachweise unter „Nachschlagen → Quellen“.</p></main>`;
+}
+
+// ── Reiter 1: Prüfen
+function rActRow(){const busy=S.ki.busy==='check';
+ return `<button type="button" class="primary" data-act="pruef">Ohne KI prüfen</button>${inf('vorpruefung','Vorprüfung ohne KI')}<button type="button" class="ki" data-act="kicheck" ${busy?'disabled':''}>${busy?'… KI prüft':'Prompt für die KI-Prüfung'}</button>${inf('kipruefung','Prüfung mit KI')}<button type="button" data-act="bspein">Beispiele einfügen</button><button type="button" data-act="leer">Leeren</button>
+ ${S.ki.err&&S.ki.errK==='check'?`${kiMeld(S.ki.err)}`:''}<span class="small kimode" data-kimode>${rKiMode()}</span>`;}
+function rPruefen(){
+ return `<section class="card"><h2>Lernziel prüfen</h2>
+ <p>Ein Lernziel pro Zeile. Zwei Prüfwege: <b>Ohne KI</b> prüft sofort auf diesem Gerät, ob Operator, Gegenstand, Bedingung und Maßstab da sind und ob Fehlformen anklingen. <b>Mit KI</b> liest genauer, benennt die Satzteile, ordnet Lernbereich und Anforderungsbereich zu und schlägt eine Überarbeitung vor. Dafür gibt es einen fertigen Prompt zum Kopieren. Beide zeigen Befunde und Fragen, kein Urteil. ${tip('kiUmgang','Umgang mit KI-Vorschlägen')}</p>
+ <div class="fld"><label for="lzInput">Lernziel(e)</label>${inf('eingabe','Eingabe')}<textarea id="lzInput" rows="4" placeholder="Die Schüler:innen können in einem unbekannten Hörbeispiel den 3/4-Takt erkennen durch Benennung eines metrischen Merkmals.">${H(S.input)}</textarea></div>
+ <div class="fld inl"><label for="klasse">Klassenstufe (für die KI)</label>${inf('klasse','Klassenstufe')}<select id="klasse" data-klasse>${KLASSEN.map(k=>`<option ${S.klasse===k?'selected':''}>${H(k)}</option>`).join('')}</select></div>
+ <div class="row act" id="actRow">${rActRow()}</div>
+ <div id="kiFb-check">${S.ki.err&&S.ki.errK==='check'?rKiFallback():''}</div>
+ <div id="kiCheckOut" aria-live="polite">${rKiCheckOut()}</div>
+ <div id="pruefOut" aria-live="polite">${rPruefOut()}</div>
+ ${beratung()}</section>`;
+}
+function rPruefOut(){
+ if(!S.pruef)return `<p class="small">Noch nichts ohne KI geprüft. ${H(TIPPS.vorpruefungGrenze)}</p>`;
+ if(!S.pruef.length)return `<p class="warn">Kein Lernziel gefunden – bitte eine Zeile eingeben.</p>`;
+ return `<h3>Vorprüfung ohne KI</h3>`+S.pruef.map((r,i)=>`<article class="res ${r.typ}" aria-label="Befund zu Ziel ${i+1}">
+  <div class="rhead"><span class="rnum">${i+1}</span><span class="rtxt">${H(r.text)}</span><span class="chip ${r.typ}">${ICON[r.typ]} ${ICONLBL[r.typ]}</span></div>
+  <ul class="bef">${r.b.map(x=>`<li class="${x.s}"><span class="ic" aria-hidden="true">${ICON[x.s]}</span><span class="sr">${ICONLBL[x.s]}:</span> ${H(x.t)}</li>`).join('')}</ul>
+  ${r.ebenen.length?`<p class="small">Handlungsebene der Operatorenmatrix (vermutlich): ${r.ebenen.map(k=>k+' – '+MATRIX.find(m=>m.k===k).t).join(' · ')}${r.bereich.length?' · Lernzielbereich (vermutlich): '+r.bereich.join(', '):''}. Lernziele im Fach Musik sind häufig mehrdimensional.</p>`:''}
+  <div class="row"><button type="button" data-bauload="${i}">In den Satzbaukasten laden</button><button type="button" data-selbst="${i}">Zur Selbstkontrolle</button><button type="button" data-sz="${i}">Als Stundenziel übernehmen</button></div>
+ </article>`).join('')+`<p class="small">Legende: ✔ in Ordnung · ▲ prüfen · ✖ Fehlform nach dem Skript. Die Vorprüfung erkennt Wörter, keine Absichten – sie kann irren. Entscheidend ist Ihre fachliche Begründung.</p>`;
+}
+function rKiCheckOut(){
+ const r=S.ki.check;if(!r)return '';
+ return `<div class="kibox"><h3>Prüfung mit KI</h3>${(r.ziele||[]).map((z,i)=>`<article class="res ${z.fehlform&&z.fehlform!=='keine'?'fehl':(z.doppelziel?'pruef':'ok')}"><div class="rhead"><span class="rnum">${i+1}</span><span class="rtxt">${H(z.original)}</span>${z.afb?`<span class="chip">Anforderungsbereich ${H(z.afb)}</span>`:''}${z.lernbereich?`<span class="chip">${H(z.lernbereich)}</span>`:''}</div>
+  ${z.fehlform&&z.fehlform!=='keine'?`<p><b>Fehlform:</b> ${H(z.fehlform)}</p>`:''}${z.doppelziel?`<p><b>Doppelziel:</b> zwei Leistungen in einem Satz – trennen.</p>`:''}
+  ${z.mager?`<table class="tbl"><tr><th>Operator</th><th>Gegenstand</th><th>Bedingung</th><th>Maßstab</th></tr><tr><td>${H(z.mager.operator||'–')}</td><td>${H(z.mager.gegenstand||'–')}</td><td>${H(z.mager.bedingung||'–')}</td><td>${H(z.mager.massstab||'–')}</td></tr></table>`:''}
+  ${(z.befund||[]).length?`<ul class="bef">${z.befund.map(x=>`<li class="pruef"><span class="ic" aria-hidden="true">▲</span> ${H(x)}</li>`).join('')}</ul>`:''}
+  ${z.ueberarbeitung?`<p class="vorschlag"><b>Überarbeitung (Vorschlag):</b> ${H(z.ueberarbeitung)}</p><div class="row"><button type="button" data-bsp2="${H(String(z.ueberarbeitung).replace(/^Die Schüler:innen können\s*/i,''))}">Überarbeitung in die Prüfung übernehmen</button><button type="button" data-bauz="${H(z.ueberarbeitung)}">In den Satzbaukasten laden</button></div>`:''}
+  ${z.begruendung?`<p class="small">${H(z.begruendung)}</p>`:''}</article>`).join('')}
+  ${r.gesamt?`<h3>Gesamtbefund</h3><p>${H(r.gesamt.abdeckung||'')}</p><p>${H(r.gesamt.empfehlung||'')}</p>`:''}
+  ${r.reflexionsfrage?`<p class="frage"><b>Eine Frage zum Nachdenken:</b> ${H(r.reflexionsfrage)}</p>`:''}
+  <p class="small">KI-Vorschlag – kann irren. Maßgeblich sind Skript, Lehrplan und Ihre Entscheidung. ${tip('lernbereichPruefen','Lernbereich prüfen')}</p></div>`;
+}
+
+// ── Reiter 2: Satzbaukasten
+function bauSatz(){const p=['Die Schüler:innen können',S.bau.bed,S.bau.geg,S.bau.op,S.bau.mass].map(x=>(x||'').trim()).filter(Boolean);return p.join(' ').replace(/\.*$/,'')+'.';}
+function fld(key,name,frage,ph,dl,list,infoKey){const id='bau_'+key;return `<div class="fld"><label for="${id}">${H(name)} – ${H(frage)}</label>${inf(infoKey,name)}<input type="text" id="${id}" data-bau="${key}" ${dl?`list="${dl}"`:''} value="${H(S.bau[key])}" placeholder="${H(ph)}">${dl?`<datalist id="${dl}">${list.map(x=>`<option value="${H(x)}">`).join('')}</datalist>`:''}</div>`;}
+function rBau(){
+ const allOps=[...OPS.flatMap(o=>o.op.split(' / ').map(x=>x.replace(/^\(be\)/,'be'))),...OPS_ERG.map(o=>o.op)];
+ return `<section class="card"><h2>Satzbaukasten – ein Lernziel nach der Mager-Struktur ${inf('mager','Mager-Struktur')}</h2>
+ <p>${H(WISSEN.mager.formel)}. Beispiel: <i>${H(WISSEN.mager.bsp)}</i></p>
+ <div class="form4">
+  ${fld('bed','Bedingung','unter welchen Bedingungen?','in einem unbekannten Hörbeispiel','dlBed',BEDINGUNGEN,'bedingung')}
+  ${fld('geg','Gegenstand','was genau?','den 3/4-Takt',null,null,'gegenstand')}
+  ${fld('op','Operator','was tun sie sichtbar?','erkennen','dlOp',allOps,'operator')}
+  ${fld('mass','Maßstab','woran erkennt man es?','durch Benennung eines metrischen Merkmals','dlMass',MASSSTAEBE,'massstab')}
+ </div>
+ <div id="bauOut" aria-live="polite">${rBauOut()}</div>
+ <div class="row"><button type="button" class="primary" data-act="bau2pruef">In die Prüfung übernehmen</button><button type="button" data-act="bau2weg">Als Stundenziel übernehmen</button><button type="button" data-act="baucopy">Satz kopieren</button><button type="button" data-act="baubsp">Beispiel laden</button><button type="button" data-act="bauleer">Felder leeren</button></div>
+ <p class="small">${H(WISSEN.mager.hinweis)} ${tip('moment','Maßstab')}</p>
+ <p class="small">Fertige Bausteine „Gegenstand + Verb“ zum Anklicken stehen in der <button type="button" class="link" data-go="nach/matrix">Operatorenmatrix</button>; alle Verben des Lehrplans mit Definition in der <button type="button" class="link" data-go="nach/ops">Operatorenliste</button> (beides unter „Nachschlagen“).</p>
+ </section>`;
+}
+function rBauOut(){
+ const oi=opInfo(S.bau.op); let info='';
+ if(oi&&oi.kind==='lp')info=`<span class="chip">Anforderungsbereich ${H(oi.o.afb)}</span> ${H(oi.o.def)} – Beispiel im Lehrplan: <i>${H(oi.o.bsp)}</i>`;
+ else if(oi&&oi.kind==='erg')info=`<span class="chip">ergänzend</span> ${H(ERG_HINWEIS)}`;
+ else if(oi)info=`<span class="chip warn">kein Lehrplanoperator</span> Zulässig, wenn Gegenstand, Material und Maßstab das Verb präzisieren.${H(matrixTipp(S.bau.op.toLowerCase().trim()))}`;
+ return `<p class="satz" id="satz">${H(bauSatz())}</p>${info?`<p class="small opinfo">${info}</p>`:''}`;
+}
+
+// ── Reiter 3: Vom Lehrplan zur Stunde
+const WEG_FIELDS=[['lp','Lehrplan-Kompetenz','lehrplanKompetenz'],['tk','Teilkompetenz','teilkompetenz'],['sz','Stundenziel','stundenziel'],['auf','Aufgabe','aufgabe'],['ind','Beobachtungsindikator','indikator']];
+function rEntwurf(){
+ const rows=ENTWURF.wegStufen.map((s,i)=>[s[0],s[1],WISSEN.ableitung.rows[i][1]]);
+ return `<section class="card"><h2>Vom Lehrplan zur Stunde – der Ableitungsweg</h2>
+ <p>${H(ENTWURF.wegWas)} ${tip('methodeVorZiel','Methode vor Ziel')} ${tip('wozuWasWie','Wozu – Was – Wie')}</p>
+ <table class="tbl"><tr><th>Stufe</th><th>Was hier steht</th><th>Beispiel aus dem Skript (Klassenstufe 5/6, Thema: metrische Strukturen)</th></tr>${rows.map(r=>`<tr><td><b>${H(r[0])}</b></td><td>${H(r[1])}</td><td>${H(r[2])}</td></tr>`).join('')}</table>
+ <p><b>${H(ENTWURF.wegMerksatz)}</b></p>
+ <h3 id="wegform">Ihr eigener Ableitungsweg ${inf('wegEigen','eigener Ableitungsweg')}</h3>
+ <div class="wegform">${WEG_FIELDS.map(([k,n,ik],i)=>`<div class="fld"><label for="weg_${k}">${i+1} · ${H(n)}</label>${inf(ik,n)}<span class="hint">${H(ENTWURF.wegFragen[i])}</span><textarea id="weg_${k}" data-weg="${k}" rows="2" placeholder="${k==='lp'?'Wortlaut aus dem Lehrplan, mit Lernbereich – bitte nachschlagen':(k==='sz'?'Die Schüler:innen können …':'')}">${H(S.weg[k])}</textarea></div>`).join('')}</div>
+ <div class="row"><button type="button" class="primary" data-act="sz2pruef">Stundenziel prüfen</button><button type="button" class="ki" data-act="wegki" ${S.ki.busy==='auf'?'disabled':''}>${S.ki.busy==='auf'?'… KI formuliert':'Prompt für Aufgabe und Indikator'}</button><button type="button" data-act="wegleer">Felder leeren</button></div>
+ <p class="small">„Stundenziel prüfen“ öffnet den Reiter „Prüfen“ mit diesem Satz. Der Prompt zu Aufgabe und Indikator erscheint weiter unten. Was Sie vom Vorschlag der KI übernehmen, tragen Sie in die Felder 4 und 5 ein.</p>
+ </section>
+ <section class="card"><h2>Hauptlernziel und Teilziele mit KI ${inf('kiset','Hauptlernziel und Teilziele mit KI')}</h2>
+ <p>Für das Kapitel „Auswahl und Formulierung der Lernziele“ des Entwurfs: Aus Thema, Rohzielen oder einer Verlaufsskizze schlägt die KI ein Hauptlernziel ${inf('hauptlernziel','Hauptlernziel')} nach Mager-Struktur ohne Doppelziel vor, dazu drei Teilziele mit Progression, drei Niveaus zur Differenzierung ${inf('differenzierung','Differenzierung')}, die übergreifende Kompetenz, einen Beobachtungsindikator – und zwei Alternativen mit anderem Operator. Keine Namen eingeben.</p>
+ <div class="form2"><div class="fld"><label for="set_thema">Thema</label><input type="text" id="set_thema" data-set="thema" value="${H(S.set.thema)}" placeholder="z. B. Dreiertakt / Walzer"></div>
+ <div class="fld"><label for="set_klasse">Klassenstufe</label><select id="set_klasse" data-klasse>${KLASSEN.map(k=>`<option ${S.klasse===k?'selected':''}>${H(k)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="set_lb">Lernbereich des Lehrplans</label>${inf('lernbereich','Lernbereich')}<select id="set_lb" data-set="lb"><option value="">– offen –</option>${LERNBEREICHE.map(k=>`<option ${S.set.lb===k?'selected':''}>${H(k)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="set_art">Art der Vorgabe</label><select id="set_art" data-set="art"><option value="roh" ${S.set.art==='roh'?'selected':''}>Rohziele oder Stichworte</option><option value="skizze" ${S.set.art==='skizze'?'selected':''}>Verlaufsskizze der Stunde</option></select></div></div>
+ <div class="fld"><label for="set_text">Rohziele, Stichworte oder Verlaufsskizze</label><textarea id="set_text" data-set="text" rows="5" placeholder="- SuS sollen Walzer kennenlernen&#10;- Dreiertakt rhythmisch erleben&#10;- 3/4-Takt vom 2/4-Takt unterscheiden&#10;- Bodypercussion im Walzertakt&#10;oder: 10 min Einstieg: Hören … 15 min Erarbeitung: … 15 min Präsentation …">${H(S.set.text)}</textarea></div>
+ <div class="row" id="kiSetBtn">${rKiSetBtn()}</div>
+ <div id="kiFb-set">${S.ki.err&&S.ki.errK==='set'?rKiFallback():''}</div>
+ <div id="kiSetOut" aria-live="polite">${rKiSetOut()}</div>
+ <p class="small">${H(ENTWURF.dreiHinweis)}</p>
+ </section>
+ <section class="card"><h2>Aufgabe und Beobachtungsindikator mit KI ${inf('kiauf','Aufgabe und Indikator mit KI')}</h2>
+ <p>Der Ableitungsweg endet nicht beim Ziel: Stundenziel → Aufgabe → Beobachtungsindikator ${inf('indikator','Beobachtungsindikator')}. Die KI schlägt zu einem Ziel eine Aufgabe vor, die das Können sichtbar macht, und benennt, woran Sie in der Stunde erkennen, dass das Ziel erreicht ist.</p>
+ <div class="fld"><label for="aufZiel">Lernziel</label><input type="text" id="aufZiel" data-auf="ziel" placeholder="Die Schüler:innen können …" value="${H(S.aufZiel||S.weg.sz||'')}"></div>
+ <div class="row" id="kiAufBtn">${rKiAufBtn()}</div>
+ <div id="kiFb-auf">${S.ki.err&&S.ki.errK==='auf'?rKiFallback():''}</div>
+ <div id="kiAufOut" aria-live="polite">${rKiAufOut()}</div>
+ </section>
+ <section class="card"><h2>Der schriftliche Unterrichtsentwurf – wo die Lernziele stehen</h2>
+ <p>${H(ENTWURF.was)}</p>
+ <table class="tbl"><tr><th>Teil des Entwurfs</th><th>Inhalt</th></tr>${ENTWURF.aufbau.map(r=>`<tr><td><b>${H(r[0])}</b></td><td>${H(r[1])}</td></tr>`).join('')}</table>
+ <p class="small">${H(ENTWURF.aufbauHinweis)}</p>
+ <h3>Drei Kernfragen jeder Stundenplanung</h3>
+ <table class="tbl">${ENTWURF.kernfragen.map(r=>`<tr><td><b>${H(r[0])}</b></td><td>${H(r[1])}</td></tr>`).join('')}</table><p>${H(ENTWURF.kernfragenSatz)}</p>
+ <h3>Das Kapitel „Auswahl und Formulierung der Lernziele“</h3>
+ <p>${H(ENTWURF.kapitelLeitfrage)} Erwartet werden:</p><ul>${ENTWURF.erwartet.map(x=>`<li>${H(x)}</li>`).join('')}</ul>
+ <p>${H(ENTWURF.hauptTeil)}</p>
+ <h3>Übung aus dem Skript: Drei Lernziele formulieren und prüfen ${tip('dreiZiele','Übung')}</h3>
+ <ol>${WISSEN.entwurf.uebung.map(x=>`<li>${H(x)}</li>`).join('')}</ol>
+ <p class="small">Dafür sind die Reiter „Prüfen“ und „Satzbaukasten“ gedacht: drei Entwürfe eingeben, prüfen, das tragfähigste als Hauptlernziel wählen – und die Wahl in der „Selbstkontrolle“ mit der Checkliste absichern.</p>
+ </section>`;
+}
+function rKiSetBtn(){const busy=S.ki.busy==='set';return `<button type="button" class="ki" data-act="kiset" ${busy?'disabled':''}>${busy?'… KI formuliert':'Prompt erstellen'}</button>${S.ki.err&&S.ki.errK==='set'?`${kiMeld(S.ki.err)}`:''}`;}
+function rKiAufBtn(){const busy=S.ki.busy==='auf';return `<button type="button" class="ki" data-act="kiauf" ${busy?'disabled':''}>${busy?'… KI formuliert':'Prompt erstellen'}</button>${S.ki.err&&S.ki.errK==='auf'?`${kiMeld(S.ki.err)}`:''}`;}
+function rKiSetOut(){
+ const r=S.ki.set;if(!r)return '';const h=r.hauptlernziel||{};
+ return `<div class="kibox">${r.befund?`<p>${H(r.befund)}</p>`:''}
+ <h3>Hauptlernziel (Vorschlag)</h3><p class="satz">${H(h.text||'')}</p>
+ <table class="tbl"><tr><th>Operator</th><th>Gegenstand</th><th>Bedingung</th><th>Maßstab</th><th>Anforderungsbereich</th><th>Lernbereich</th></tr><tr><td>${H(h.operator||'–')}</td><td>${H(h.gegenstand||'–')}</td><td>${H(h.bedingung||'–')}</td><td>${H(h.massstab||'–')}</td><td>${H(h.afb||'–')}</td><td>${H(h.lernbereich||'–')}</td></tr></table>
+ ${h.indikator?`<p><b>Beobachtungsindikator:</b> ${H(h.indikator)}</p>`:''}
+ ${(r.alternativen||[]).length?`<h3>Alternativen mit anderem Operator</h3><ul>${r.alternativen.map(a=>`<li>${H(a.text||'')}${a.operator?` <span class="chip">${H(a.operator)}</span>`:''}${a.hinweis?` <span class="small">– ${H(a.hinweis)}</span>`:''}</li>`).join('')}</ul>`:''}
+ <h3>Teilziele (Progression)</h3><ol>${(r.teilkompetenzen||[]).map(t=>`<li>${H(t.text)}${t.afb?` <span class="chip">Anforderungsbereich ${H(t.afb)}</span>`:''}${t.bezug?` <span class="small">– ${H(t.bezug)}</span>`:''}</li>`).join('')}</ol>
+ ${r.differenzierung?`<h3>Differenzierung – dasselbe Können auf drei Niveaus</h3><table class="tbl"><tr><th>niedrig</th><th>mittel</th><th>hoch</th></tr><tr><td>${H(r.differenzierung.niedrig||'')}</td><td>${H(r.differenzierung.mittel||'')}</td><td>${H(r.differenzierung.hoch||'')}</td></tr></table>`:''}
+ ${r.kompetenz?`<p><b>Übergreifende Kompetenz:</b> ${H(r.kompetenz)}</p>`:''}${r.hinweis?`<p class="small">${H(r.hinweis)}</p>`:''}
+ <div class="row"><button type="button" data-act="set2pruef">Hauptlernziel und Teilziele in die Prüfung übernehmen</button><button type="button" data-act="set2weg">In den Ableitungsweg übernehmen</button></div>
+ <p class="small">KI-Vorschlag – kann irren. Prüfen Sie jedes Ziel im Reiter „Prüfen“ und entscheiden Sie selbst.</p></div>`;
+}
+function rKiAufOut(){const r=S.ki.auf;if(!r)return '';return `<div class="kibox"><p class="small">Zu: <i>${H(S.aufZiel||'')}</i></p><p><b>Aufgabe:</b> ${H(r.aufgabe||'')}</p><p><b>Beobachtungsindikator:</b> ${H(r.indikator||'')}</p>${r.moment?`<p><b>Der Moment in der Stunde, an dem das Ziel sichtbar wird:</b> ${H(r.moment)}</p>`:''}${(r.alternativen||[]).length?`<p><b>Alternative Aufgaben:</b></p><ul>${r.alternativen.map(a=>`<li>${H(a)}</li>`).join('')}</ul>`:''}${r.stolperstein?`<p class="small"><b>Stolperstein:</b> ${H(r.stolperstein)}</p>`:''}<div class="row"><button type="button" data-act="auf2weg">In den Ableitungsweg übernehmen (Felder 4 und 5)</button></div><p class="small">KI-Vorschlag – kann irren.</p></div>`;}
+
+// ── Reiter 4: Selbstkontrolle
+const CHECK_HINT=[
+ ['Beginnen Sie mit „Die Schüler:innen können …“ – nicht mit dem, was Sie als Lehrkraft tun.','bau','Satzbaukasten'],
+ ['„sollen“ beschreibt eine Absicht, „können“ ein Können – so formuliert der Lehrplan.','bau','Satzbaukasten'],
+ ['Welches Verb sagt, was sichtbar getan wird? Die Operatorenliste des Lehrplans hilft.','nach/ops','Operatorenliste'],
+ ['Womit genau? „die Takte 1–16“ statt „das Werk“.','bau','Satzbaukasten'],
+ ['Zwei Verben mit „und“? Trennen: Hauptlernziel und Teilziel.','nach/grund','Grundlagen: Doppelziele'],
+ ['Woran sehen oder hören Sie es in der Stunde? Das ist der Maßstab – im Entwurf der Beobachtungsindikator.','bau','Satzbaukasten'],
+ ['Welche Aufgabe macht das Können sichtbar? Ableitungsweg: Stundenziel → Aufgabe.','entwurf','Vom Lehrplan zur Stunde'],
+ ['Zu welcher Lehrplan-Kompetenz gehört die Stunde? Ableitungsweg: Lehrplan-Kompetenz → Teilkompetenz → Stundenziel.','entwurf','Vom Lehrplan zur Stunde']
+];
+function autoCheck(){const z=(S.check.ziel||'').trim();return z?pruefeZiel(z).check:null;}
+function rCheckSum(){
+ const a=S.check.ans,n={ja:0,nein:0,offen:0};WISSEN.checkliste.forEach((c,i)=>{if(a[i])n[a[i]]++;});const beantwortet=n.ja+n.nein+n.offen;
+ if(!beantwortet)return `<p class="small">Noch keine Antwort. Beantworten Sie die acht Fragen für das eingetragene Ziel.</p>`;
+ const neins=WISSEN.checkliste.map((c,i)=>a[i]==='nein'?i:-1).filter(i=>i>=0);
+ return `<p><b>${n.ja} × Ja · ${n.nein} × Nein · ${n.offen} × Offen</b> (${beantwortet} von 8 beantwortet). ${n.nein===0&&beantwortet===8?'Nach dem Skript ist ein Lernziel meist tragfähig, wenn auf fast alles mit Ja geantwortet werden kann – das ist hier der Fall.':'Nach dem Skript ist ein Lernziel meist tragfähig, wenn auf fast alles mit Ja geantwortet werden kann.'}</p>
+ ${neins.length?`<p><b>Zu den Nein-Antworten:</b></p><ul>${neins.map(i=>`<li>${H(WISSEN.checkliste[i])} – ${H(CHECK_HINT[i][0])} <button type="button" class="link" data-go="${CHECK_HINT[i][1]}">→ ${H(CHECK_HINT[i][2])}</button></li>`).join('')}</ul>`:''}`;
+}
+function rSelbst(){
+ const auto=autoCheck();
+ return `<section class="card"><h2>Selbstkontrolle ${inf('selbst','Selbstkontrolle')}</h2>
+ <p>Zwei Werkzeuge aus dem Skript: die <b>Kurz-Checkliste</b> für ein einzelnes Lernziel und die <b>Reflexionsfragen</b> für die Planung. Sie antworten selbst; das Werkzeug zählt nur mit. Antworten und Notizen bleiben auf diesem Gerät und kommen in den Textexport („Als Text speichern“). ${tip('einfach','kleiner statt größer')}</p>
+ <h3>Kurz-Checkliste für ein Lernziel ${inf('checkliste','Checkliste')}</h3>
+ <div class="fld"><label for="checkZiel">Geprüftes Lernziel</label><input type="text" id="checkZiel" data-check="ziel" value="${H(S.check.ziel)}" placeholder="Die Schüler:innen können … (oder aus „Prüfen“ übernehmen: „Zur Selbstkontrolle“)"></div>
+ <table class="check"><tr><th>Frage</th><th class="c">Ja</th><th class="c">Nein</th><th class="c">Offen</th><th class="vp">Vorprüfung</th></tr>
+ ${WISSEN.checkliste.map((c,i)=>`<tr><td>${i+1}. ${H(c)}</td>${['ja','nein','offen'].map(v=>`<td class="c"><input type="radio" name="ans${i}" value="${v}" data-ans="${i}" aria-label="Frage ${i+1}: ${v}" ${S.check.ans[i]===v?'checked':''}></td>`).join('')}<td class="vp" data-vp="${i}" title="${auto?H(ICONLBL[auto[i]]):''}">${auto?`<span class="ic ${auto[i]}" aria-hidden="true">${ICON[auto[i]]}</span><span class="sr">${H(ICONLBL[auto[i]])}</span>`:'–'}</td></tr>`).join('')}</table>
+ <div id="checkSum" aria-live="polite">${rCheckSum()}</div>
+ <div class="fld"><label for="checkNote">Was ich am Ziel ändern will</label><textarea id="checkNote" data-check="note" rows="2">${H(S.check.note)}</textarea></div>
+ <div class="row"><button type="button" data-act="checkleer">Antworten löschen</button></div>
+ <p class="small">Legende der Spalte „Vorprüfung“: ✔ in Ordnung · ▲ prüfen · ✖ Fehlform · ☐ nur Sie können das beantworten. ${tip('sollen','sollen oder können')}</p>
+ </section>
+ <section class="card"><h3>Reflexionsfragen ${inf('reflexion','Reflexionsfragen')}</h3>
+ ${WISSEN.reflexion.map(([t,qs],g)=>`<details class="sub" ${g===0?'open':''}><summary>${H(t)}</summary>${qs.map((q,i)=>`<div class="fld refl"><label for="refl_${g}_${i}">${H(q)}</label><textarea id="refl_${g}_${i}" data-refl="${g}.${i}" rows="2">${H(S.refl[g+'.'+i]||'')}</textarea></div>`).join('')}</details>`).join('')}
+ <div class="row"><button type="button" data-act="reflleer">Notizen löschen</button></div>
+ <p class="small">Nach einem Unterrichtsbesuch ergänzt der Reflexionsbogen des Fachseminars diese Fragen um den Blick von außen.</p>
+ </section>`;
+}
+
+// ── Reiter 5: Nachschlagen
+function rNach(){
+ const R={ops:rOps,matrix:rMatrix,bsp:rBsp,grund:rGrund,lit:rLit};
+ return `<section class="card"><h2>Nachschlagen</h2>
+ <div class="subtabs" role="tablist" aria-label="Nachschlagen">${SUBS.map(([k,n])=>`<button type="button" role="tab" id="stab-${k}" class="stab ${S.sub===k?'on':''}" aria-selected="${S.sub===k?'true':'false'}" aria-controls="subpanel" tabindex="${S.sub===k?'0':'-1'}" data-sub="${k}">${n}</button>`).join('')}</div>
+ <div id="subpanel" role="tabpanel" aria-labelledby="stab-${S.sub}">${R[S.sub]()}</div></section>`;
+}
+function rOpsTable(){const f=S.opFilter.toLowerCase().trim();const rows=OPS.filter(o=>!f||o.op.toLowerCase().includes(f)||o.def.toLowerCase().includes(f)||o.bsp.toLowerCase().includes(f)||o.such.some(s=>s.includes(f)));
+ return rows.length?`<table class="tbl ops"><tr><th>Operator(en)</th><th>Definition</th><th>Beispiel</th><th>Anforderungs-bereich</th><th></th></tr>${rows.map(o=>`<tr><td><b>${H(o.op)}</b></td><td>${H(o.def)}</td><td><i>${H(o.bsp)}</i></td><td>${H(o.afb)}</td><td><button type="button" data-opuse="${H(o.such[0])}" aria-label="${H(o.such[0])} in den Satzbaukasten">→ Baukasten</button></td></tr>`).join('')}</table>`:`<p class="small">Kein Operator passt zu „${H(S.opFilter)}“.</p>`;}
+function rOps(){
+ return `<h3>Operatorenliste des Thüringer Lehrplans Musik Gymnasium 2026 ${inf('operator','Operator')}</h3>
+ <p>Die Liste ist Teil des Lehrplans (Kapitel 4.1, Stand August 2026) und gilt verbindlich für Aufgabenstellungen und Leistungsanforderungen. ${H(WISSEN.operatorenGrundsatz)} ${inf('afb','Anforderungsbereiche')}</p>
+ <ul>${WISSEN.operatorenHinweise.map(x=>`<li>${H(x)}</li>`).join('')}</ul>
+ <p><b>Anforderungsbereiche:</b> ${Object.entries(AFB_INFO).map(([k,v])=>k+' '+v).join(' · ')}</p>
+ <p><b>Für Entwürfe besonders tragfähig (laut Skript):</b> ${TRAGFAEHIG.lehrplan.join(' – ')} · <b>ergänzend, nicht in der Lehrplanliste:</b> ${TRAGFAEHIG.erg.join(' – ')}</p>
+ <div class="fld"><label for="opFilter">Suchen</label><input type="text" id="opFilter" data-opfilter value="${H(S.opFilter)}" placeholder="z. B. gliedern, hörend, Kriterien"></div>
+ <div id="opsTable">${rOpsTable()}</div>
+ <h3>Beispielziele zu einem Operator mit KI</h3>
+ <div class="row"><div class="fld inl"><label for="opKi">Operator</label><input type="text" id="opKi" data-opki value="${H(S.opKi)}" placeholder="z. B. gliedern"></div><span id="kiOpBtn">${rKiOpBtn()}</span></div>
+ <div id="kiFb-op">${S.ki.err&&S.ki.errK==='op'?rKiFallback():''}</div>
+ <div id="kiOpOut" aria-live="polite">${rKiOpOut()}</div>
+ <p class="small">${H(INFO.lehrplanExtern)}</p>`;
+}
+function rKiOpBtn(){const busy=S.ki.busy==='op';return `<button type="button" class="ki" data-act="kiop" ${busy?'disabled':''}>${busy?'… KI formuliert':'Prompt für drei Beispielziele (Anforderungsbereiche I–III)'}</button>${S.ki.err&&S.ki.errK==='op'?`${kiMeld(S.ki.err)}`:''}`;}
+function rKiOpOut(){const r=S.ki.opbsp;if(!r)return '';return `<div class="kibox"><h3>${H(r.operator||'')}</h3>${(r.beispiele||[]).map(b=>`<p><span class="chip">Anforderungsbereich ${H(b.afb)}</span> ${H(b.ziel)} <button type="button" class="link" data-bsp="${H(String(b.ziel||'').replace(/^Die Schüler:innen können\s*/i,''))}">→ Prüfung</button></p>`).join('')}${r.hinweis?`<p class="small">${H(r.hinweis)}</p>`:''}<p class="small">KI-Vorschlag – kann irren.</p></div>`;}
+function rMatrix(){
+ return `<h3>Operatorenmatrix für den Musikunterricht ${inf('matrix','Operatorenmatrix')}</h3>
+ <p>Eine strukturierte, fachdidaktisch orientierte Auswahl aus dem Skript – nicht als starre Norm, sondern als professioneller Arbeitsrahmen. Fünf Handlungsebenen (A bis E), Spalten nach den Anforderungsbereichen des Lehrplans ${inf('afb','Anforderungsbereiche')}. <b>Ein Klick trägt Gegenstand und Verb in den Satzbaukasten ein.</b></p>
+ ${MATRIX.map(m=>`<h3>${m.k} – ${H(m.t)}</h3><div class="mgrid">${['I','II','III'].map(a=>`<div><div class="lbl">Anforderungsbereich ${a} – ${H(AFB_INFO[a].split(' – ')[0])}</div>${m[a].map(p=>`<button type="button" class="mp" data-mp="${H(p)}">${H(p)}</button>`).join('')}</div>`).join('')}</div>`).join('')}`;
+}
+function rBsp(){return `<h3>Zehn Beispielziele aus dem Skript</h3><p>Bewusst einheitlich gehalten (alle zum 3/4-Takt), kritisch geprüft und ohne Doppelziele. Ein Klick übernimmt das Ziel in die Prüfung.</p><table class="tbl"><tr><th>Bereich</th><th>Beispielziel</th><th></th></tr>${WISSEN.beispiele.map(b=>`<tr><td>${H(b[0])}</td><td>Die Schüler:innen können ${H(b[1])}</td><td><button type="button" data-bsp="${H(b[1])}">→ Prüfung</button></td></tr>`).join('')}</table>
+ <h3>Differenzierung – dasselbe Können auf drei Niveaus ${inf('differenzierung','Differenzierung')}</h3><p>${H(WISSEN.diff.intro)}</p><table class="tbl"><tr>${WISSEN.diff.rows.map(r=>`<th>${H(r[0])}</th>`).join('')}</tr><tr>${WISSEN.diff.rows.map(r=>`<td>${H(r[1])}</td>`).join('')}</tr></table>
+ <h3>Drei Arten von Können – die Lernzielbereiche ${inf('bereiche','Lernzielbereiche')}</h3><p>${H(WISSEN.bereicheHinweis)} ${inf('epa','EPA')}</p><table class="tbl"><tr><th>Bereich</th><th>Stichworte</th><th>Musikbezogene Beispiele</th></tr>${BEREICHE.map(b=>`<tr><td><b>${H(b.label)}</b></td><td>${H(b.stich)}</td><td>${H(b.bsp)}</td></tr>`).join('')}</table><p>${H(WISSEN.mehrdimensional)}</p>
+ <h3>Kompetenzen formulieren – worauf es ankommt ${inf('kompetenz','Kompetenz')}</h3><p>${H(WISSEN.kompetenzen.intro)}</p><ul>${WISSEN.kompetenzen.bsp.map(x=>`<li>${H(x[0])}${x[1]?' – <i>'+H(x[1])+'</i>':''}</li>`).join('')}</ul><p>Mögliche Kompetenzformulierungen für Musik:</p><ul>${WISSEN.kompetenzen.liste.map(x=>`<li>${H(x)}</li>`).join('')}</ul><p class="small">${H(WISSEN.kompetenzen.hinweis)}</p>`;}
+function rGrund(){
+ const w=WISSEN;
+ return `<h3>Worum es im Fach geht</h3><p>${H(w.orgass)} ${inf('epa','EPA')}</p><p>${H(w.weinert)}</p>
+ <h3>Wozu Lernziele in der Planung dienen</h3><table class="tbl"><tr><th>Funktion</th><th>Leistung</th></tr>${w.funktionen.map(f=>`<tr><td><b>${H(f[0])}</b></td><td>${H(f[1])}</td></tr>`).join('')}</table>
+ <h3>Die Grundformel guter Lernziele: Mager-Struktur ${inf('mager','Mager-Struktur')}</h3><p>${H(w.mager.intro)}</p><ul>${w.mager.teile.map(t=>`<li><b>${H(t[0])}:</b> ${H(t[1])}</li>`).join('')}</ul><p><b>${H(w.mager.formel)}</b></p><p><i>${H(w.mager.bsp)}</i></p><p class="small">${H(w.mager.hinweis)}</p>
+ <h3>SMART – hilfreich, aber nicht mechanisch ${inf('smart','SMART')}</h3><table class="tbl">${w.smart.map(s=>`<tr><td><b>${s[0]}</b></td><td>${H(s[1])}</td></tr>`).join('')}</table><ul>${w.smartBsp.map(x=>`<li>${H(x[0])}${x[1]?' – <i>'+H(x[1])+'</i>':''}</li>`).join('')}</ul>
+ <h3>Keine Doppelziele ${inf('doppelziel','Doppelziel')}</h3><p><b>Problematisch:</b> ${H(w.doppel.problem)}</p><p><b>Besser, getrennt:</b></p><ul>${w.doppel.besser.map(x=>`<li>${H(x)}</li>`).join('')}</ul><p><b>${H(w.doppel.merksatz)}</b></p>
+ <h3>Typische Fehlformen von Lernzielen ${inf('fehlformen','Fehlformen')}</h3><table class="tbl"><tr><th>Fehlform</th><th>Beispiel</th><th>Problem</th></tr>${w.fehlformen.map(f=>`<tr><td><b>${H(f[0])}</b></td><td>${H(f[1])}</td><td>${H(f[2])}</td></tr>`).join('')}</table><p class="small">${H(w.lehrerperspektive)}</p>
+ <h3>Kompetenzorientierung im Thüringer Lehrplan ${inf('lernbereich','Lernbereiche')}</h3><p>${H(w.lehrplan)}</p><p>Für die Unterrichtsplanung heißt das:</p><ul>${w.lehrplanFolgen.map(x=>`<li>${H(x)}</li>`).join('')}</ul><p class="small">${H(INFO.lehrplanExtern)}</p>
+ <h3>Die Grenze der Operationalisierung ${inf('operationalisierung','Operationalisierung')}</h3><p>${H(w.grenze.intro)} ${inf('epa','EPA')}</p><ul>${w.grenze.punkte.map(x=>`<li>${H(x)}</li>`).join('')}</ul><p><b>${H(w.grenze.merksatz)}</b></p><p class="small">${H(w.grenze.verweis)}</p>
+ <h3>Schlussgedanke</h3><p>${H(w.schluss)}</p>`;
+}
+function rLit(){
+ const abschnitte=[
+  ['Fachseminar-Skript „Lernziele und Kompetenzen im Musikunterricht“ (Studienseminar Mittelthüringen, Fachseminar Musik; abgestimmt auf den Lehrplan Musik Gymnasium 2026)',['Thema, Lernziel, Kompetenz – drei Ebenen, die sauber getrennt werden müssen (1.3)','Kompetenzorientierung im Thüringer Kontext (1.4)','Warum Musikunterricht besondere Anforderungen an Lernziele stellt (1.5)','Wozu Lernziele in der Planung dienen (2.1)','Die Grundformel guter Lernziele: Mager-Struktur (2.2)','SMART – hilfreich, aber nicht mechanisch (2.3)','Ein kritischer Punkt: Keine Doppelziele (2.4)','Typische Fehlformen von Lernzielen (3.1)','Lernzielbereiche im Musikunterricht (3.2)','Vom Lehrplan zur Stunde: ein praktikabler Ableitungsweg (3.3)','Operatoren – fachdidaktisch präziser Rahmen (4.1)','Operatorenmatrix für den Musikunterricht (4.2)','Welche Operatoren besonders tragfähig sind (4.3)','Beispielziele – kritisch geprüft und ohne Doppelzielprobleme (5.1)','Kompetenzen formulieren – worauf es ankommt (5.2)','Differenzierung: dieselbe Kompetenz, verschiedene Niveaus (5.3)','Die Grenze der Operationalisierung (6)','Reflexionsimpulse für Seminarteilnehmende (7.1)','Kurz-Checkliste für Unterrichtsentwurfs-Dokumente (7.2)','Schlussgedanke (7.3)']],
+  ['Fachseminar-Skript „Der schriftliche Unterrichtsentwurf“',['Teil A – Warum einen Entwurf schreiben? (Entwurf als Denkwerkzeug; drei Kernfragen Wozu – Was – Wie)','Teil C – Der Lehrprobenentwurf: Kapitel 1 Bedingungsanalyse und Schlussfolgerungen; Kapitel 2 Didaktisch-methodische Überlegungen und Begründungen mit 2.1 Auswahl und Formulierung der Lernziele (Erwartungen, Ableitungsweg mit fünf Leitfragen, Fehlformen, Übung „Drei Lernziele formulieren und prüfen“), 2.2 Auswahl und Begründung der Inhalte, 2.3 Begründung der didaktischen Stufung und des gewählten Methodenkonzepts, 2.4 Verlaufsplanung; Kapitel 3 Literaturverzeichnis, 4 Anhang, 5 Eigenständigkeitserklärung']],
+  ['Fachseminar-Skript „Einstieg in die Unterrichtsplanung – Musik“',['Vom Thema zum Lernziel – der wichtigste Schritt (Lehrerperspektive: Ein Lernziel beschreibt, was die Schüler:innen am Ende können – nicht, was Sie unterrichten)']],
+  ['Fachseminar-Skript „Lehrersprache im Musikunterricht“',['Operatorenliste (6.1) = Thüringer Operatorenliste Musik Gymnasium, Lehrplan 2026 Kapitel 4.1, Stand August 2026 – hier vollständig unter „Operatorenliste“']]
+ ];
+ return `<h3>Woher die Inhalte stammen</h3><p>Alle fachlichen Inhalte dieses Werkzeugs sind aus den folgenden Materialien übernommen – im Wortlaut oder eng angelehnt. Die Erklärungen hinter den „?“-Zeichen und das Glossar formulieren sie in einfacher Sprache neu. Die Vorprüfung ohne KI setzt die Regeln der Skripte als Wortsuche um; die KI erhält dieselben Regeln als Anweisung (siehe unten).</p>
+ ${abschnitte.map(([t,l])=>`<p><b>${H(t)}</b></p><ul>${l.map(x=>`<li>${H(x)}</li>`).join('')}</ul>`).join('')}
+ <h3>Literatur und amtliche Grundlagen (aus dem Skript)</h3><ul>${WISSEN.literatur.map(x=>`<li>${H(x)}</li>`).join('')}</ul>
+ <details class="sub"><summary>Die Regeln, die die KI bei jeder Anfrage erhält</summary><pre class="prompt">${H(regeln())}</pre></details>
+ <p class="small">Fachseminar Musik – ${H(SEMINAR)} · Uli Frefat · ulifrefat.de · CC BY-NC-SA 4.0</p>`;
+}
+
+// ── Reiter 6: Glossar
+function rGloList(){const f=S.gloFilter.toLowerCase().trim();const rows=GLOSSAR.slice().sort((a,b)=>a.b.localeCompare(b.b,'de')).filter(g=>!f||g.b.toLowerCase().includes(f)||g.d.toLowerCase().includes(f)||(g.a||'').toLowerCase().includes(f));
+ return rows.length?`<p class="small">${rows.length} ${rows.length===1?'Begriff':'Begriffe'}</p><dl class="glo">${rows.map(g=>`<dt>${H(g.b)}</dt><dd>${H(g.d)}</dd>${g.a?`<dd class="a">${H(g.a)}</dd>`:''}`).join('')}</dl>`:`<p class="small">Kein Begriff passt zu „${H(S.gloFilter)}“.</p>`;}
+function rGlossar(){return `<section class="card"><h2>Glossar ${inf('glossar','Glossar')}</h2>
+ <p>Fachwörter aus dem Werkzeug und aus den Skripten, in einfacher Sprache. „Anderswo“ nennt, wie dieselbe Sache in anderen Ländern, Seminaren oder Büchern heißt.</p>
+ <div class="fld"><label for="gloFilter">Suchen</label><input type="text" id="gloFilter" data-glofilter value="${H(S.gloFilter)}" placeholder="z. B. Indikator, Teilkompetenz, SuS"></div>
+ <div id="gloList">${rGloList()}</div></section>`;}
+
+// ── KI-Prompts (Regeln im Wortlaut des Skripts; keine Erfindung von Quellen)
+function regeln(){
+ return `Du unterstützt Lehrkräfte im Vorbereitungsdienst (Referendar:innen) im Fach Musik, Lehramt an Gymnasien, Thüringen, beim Formulieren von Lernzielen. Grundlage: Fachseminar-Skript „Lernziele und Kompetenzen im Musikunterricht“ (Studienseminar Mittelthüringen, Fachseminar Musik) und Lehrplan Musik Gymnasium 2026 (Thüringen).
+REGELN:
+1. Jedes Lernziel beginnt mit „Die Schüler:innen können“.
+2. Mager-Struktur: Operator + Gegenstand + Bedingung + Maßstab. Beispiel: „Die Schüler:innen können in einem unbekannten Hörbeispiel den 3/4-Takt erkennen durch Benennung eines metrischen Merkmals.“ Ein Lernziel braucht nicht immer einen hochkomplexen Maßstab, aber genügend Präzision, damit die Zielerreichung nicht beliebig wird.
+3. Kein Doppelziel: Sobald zwei unterschiedliche Verben durch „und“ verbunden sind, prüfen, ob zwei Ziele vermischt wurden – dann trennen. Kein überladenes Ziel.
+4. Fehlformen vermeiden: Themenziel („Die Fuge“), Tätigkeitsziel ohne Gegenstand („analysieren“), Erlebnisziel („kennenlernen“, „erleben“, „nachempfinden“), Methodenziel („ein Arbeitsblatt ausfüllen“), Lehrerperspektive (der Satz beschreibt, was die Lehrkraft tut).
+5. Operatoren möglichst aus der Thüringer Operatorenliste Musik Gymnasium (Lehrplan 2026): ${OPS.map(o=>o.op+' (AFB '+o.afb+')').join('; ')}. Ergänzend zulässig: erkennen, variieren, interpretieren. Andere Verben musikalischen Handelns (klatschen, spielen, ausführen …) sind möglich, wenn Gegenstand und Maßstab sie präzisieren. Anforderungsbereiche (AFB): I Reproduktion, II Reorganisation, III Reflexion.
+6. Lernbereiche des Lehrplans: Musik gestalten und erleben; Musik wahrnehmen und verstehen; Musik kontextualisieren und reflektieren. Lernzielbereiche: kognitiv, psychomotorisch, affektiv – Lernziele im Fach Musik sind häufig mehrdimensional.
+7. Differenzierung: dasselbe Können auf niedrigem, mittlerem und hohem Niveau; der Gegenstand bleibt verwandt.
+8. Keine Quellen, Zitate, Seitenzahlen, Kapitelnummern oder Lehrplanstellen erfinden. Keine Namen. Deutsch, Sie-Form, sachlich und knapp. Allgemein verständlich: Fachbegriffe nur, wenn nötig, und dann in einem Halbsatz erklärt; keine Abkürzungen außer AFB. Der Ton ist beratend, nicht bewertend.
+Antworte ausschließlich mit einem JSON-Objekt.`;
+}
+function refresh(id,html){const el=document.getElementById(id);if(!el)return;el.innerHTML=html;bind(el);}
+async function kiCheck(){
+ const ziele=splitZiele(S.input); if(!ziele.length){S.ki.err='Bitte zuerst oben ein Lernziel eingeben.';S.ki.errK='check';refresh('actRow',rActRow());return;}
+ S.ki.busy='check';S.ki.err='';KI.lastKind='check';refresh('actRow',rActRow());refresh('kiFb-check','');
+ try{
+  const j=await callAI(regeln()+`\n\nAUFGABE: Prüfe jedes der folgenden Lernziele (${S.klasse}). Für jedes: Fehlform (eine von: keine, Themenziel, Tätigkeitsziel ohne Gegenstand, Erlebnisziel, Methodenziel, überladenes Ziel, Lehrerperspektive), Doppelziel (true/false), die Mager-Teile (leer lassen, was fehlt), AFB (I, II, III oder unklar), Lernbereich des Lehrplans, zwei bis vier kurze Befunde (Fragen, die sich die Lehrkraft stellen sollte), eine Überarbeitung als vollständiges Lernziel, eine knappe Begründung. Dazu ein Gesamtbefund (Abdeckung von Anforderungsbereichen und Lernzielbereichen, Empfehlung) und eine einladende, konkrete Reflexionsfrage aus diesen Zielen.
+JSON: {"ziele":[{"original":"…","fehlform":"…","doppelziel":false,"mager":{"operator":"…","gegenstand":"…","bedingung":"…","massstab":"…"},"afb":"…","lernbereich":"…","befund":["…"],"ueberarbeitung":"Die Schüler:innen können …","begruendung":"…"}],"gesamt":{"abdeckung":"…","empfehlung":"…"},"reflexionsfrage":"…"}
+LERNZIELE:\n${ziele.map((z,i)=>(i+1)+'. '+z).join('\n')}`);
+  S.ki.check=j;
+ }catch(e){S.ki.err=e.message||String(e);S.ki.errK='check';}
+ S.ki.busy='';refresh('actRow',rActRow());refresh('kiCheckOut',rKiCheckOut());refresh('kiFb-check',S.ki.err&&S.ki.errK==='check'?rKiFallback():'');
+ const h=document.querySelector('#kiCheckOut h3');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
+}
+async function kiSet(){
+ const {text,thema,lb,art}=S.set;
+ if(!text.trim()&&!thema.trim()){S.ki.err='Bitte Thema oder Rohziele bzw. Verlaufsskizze eingeben.';S.ki.errK='set';refresh('kiSetBtn',rKiSetBtn());return;}
+ S.ki.busy='set';S.ki.err='';KI.lastKind='set';refresh('kiSetBtn',rKiSetBtn());refresh('kiFb-set','');
+ try{
+  const j=await callAI(regeln()+`\n\nAUFGABE: Formuliere für das Kapitel „Auswahl und Formulierung der Lernziele“ eines Unterrichtsentwurfs (${S.klasse}${lb?', Lernbereich '+lb:''}) aus der Vorgabe: (1) ein Hauptlernziel nach Mager-Struktur, ein Verb, kein Doppelziel, mit Beobachtungsindikator (woran die Lehrkraft in der Stunde sieht oder hört, dass das Ziel erreicht ist); (2) zwei Alternativen für das Hauptlernziel mit jeweils anderem Operator und einem Halbsatz, was sich dadurch verschiebt; (3) genau drei Teilziele, die mit dem Hauptlernziel verknüpft sind und eine Progression aufweisen (jedes mit AFB und einem Wort zum Bezug); (4) dasselbe Können auf drei Niveaus (niedrig, mittel, hoch); (5) die übergreifende Kompetenz, auf die das Ziel einzahlt; (6) einen kurzen Befund: was steckt in der Vorgabe als Lernziel, was ist nur Aktivität; (7) einen Hinweis, was die Lehrkraft selbst entscheiden muss.
+JSON: {"befund":"…","hauptlernziel":{"text":"Die Schüler:innen können …","operator":"…","gegenstand":"…","bedingung":"…","massstab":"…","afb":"…","lernbereich":"…","indikator":"…"},"alternativen":[{"text":"Die Schüler:innen können …","operator":"…","hinweis":"…"},{"text":"…","operator":"…","hinweis":"…"}],"teilkompetenzen":[{"text":"Die Schüler:innen können …","afb":"…","bezug":"…"}],"differenzierung":{"niedrig":"…","mittel":"…","hoch":"…"},"kompetenz":"Die Schüler:innen können …","hinweis":"…"}
+THEMA: ${thema||'–'}\nART DER VORGABE: ${art==='skizze'?'Verlaufsskizze der Stunde':'Rohziele / Stichworte'}\nVORGABE:\n${text}`);
+  S.ki.set=j;
+ }catch(e){S.ki.err=e.message||String(e);S.ki.errK='set';}
+ S.ki.busy='';refresh('kiSetBtn',rKiSetBtn());refresh('kiSetOut',rKiSetOut());refresh('kiFb-set',S.ki.err&&S.ki.errK==='set'?rKiFallback():'');
+ const h=document.querySelector('#kiSetOut h3');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
+}
+async function kiAuf(){
+ const ziel=(S.aufZiel||'').trim();
+ if(!ziel){S.ki.err='Bitte ein Lernziel eingeben.';S.ki.errK='auf';refresh('kiAufBtn',rKiAufBtn());return;}
+ S.ki.busy='auf';S.ki.err='';KI.lastKind='auf';refresh('kiAufBtn',rKiAufBtn());refresh('kiFb-auf','');
+ try{
+  const j=await callAI(regeln()+`\n\nAUFGABE: Gehe den Ableitungsweg zu Ende (Stundenziel → Aufgabe → Beobachtungsindikator) für dieses Lernziel (${S.klasse}): Formuliere eine konkrete Aufgabe, die das Können sichtbar macht (mit Material und Sozialform – wer arbeitet mit wem – in einem Satz), einen Beobachtungsindikator (woran erkennt die Lehrkraft in der Stunde, dass das Ziel erreicht ist), den konkreten Moment in der Stunde, an dem das Ziel sichtbar wird, zwei alternative Aufgaben und einen Stolperstein (z. B. die Aufgabe prüft nicht das Ziel, sondern etwas anderes).
+JSON: {"aufgabe":"…","indikator":"…","moment":"…","alternativen":["…","…"],"stolperstein":"…"}
+LERNZIEL: ${ziel}`);
+  S.ki.auf=j;
+ }catch(e){S.ki.err=e.message||String(e);S.ki.errK='auf';}
+ S.ki.busy='';refresh('kiAufBtn',rKiAufBtn());refresh('kiAufOut',rKiAufOut());refresh('kiFb-auf',S.ki.err&&S.ki.errK==='auf'?rKiFallback():'');
+ const b=document.querySelector('[data-act="wegki"]');if(b){b.disabled=false;b.textContent='Prompt für Aufgabe und Indikator';}
+ const o=document.getElementById('kiAufOut');if(o&&S.ki.auf){const p=o.querySelector('p');if(p){p.setAttribute('tabindex','-1');p.focus({preventScroll:true});}}
+}
+async function kiOp(){
+ const op=(S.opKi||'').trim();if(!op)return;
+ S.ki.busy='op';S.ki.err='';KI.lastKind='op';refresh('kiOpBtn',rKiOpBtn());refresh('kiFb-op','');
+ try{
+  const info=opInfo(op);
+  const j=await callAI(regeln()+`\n\nAUFGABE: Formuliere für den Operator „${op}“${info&&info.kind==='lp'?' (Lehrplan: '+info.o.def+', AFB '+info.o.afb+')':(info&&info.kind==='erg'?' (ergänzender fachdidaktischer Operator, nicht in der Lehrplanliste)':' (kein Operator der Lehrplanliste)')} drei vollständige Lernziele für den Musikunterricht auf den Anforderungsbereichen I, II und III – derselbe Operator kann je nach Kontext unterschiedlich anspruchsvoll sein; wenn ein AFB für diesen Operator nicht sinnvoll ist, sage das im Hinweis und nutze einen benachbarten. Dazu ein Hinweis, wodurch dieser Operator im Musikunterricht präzise wird (Gegenstand, Material, Maßstab).
+JSON: {"operator":"${op}","beispiele":[{"afb":"I","ziel":"Die Schüler:innen können …"},{"afb":"II","ziel":"…"},{"afb":"III","ziel":"…"}],"hinweis":"…"}`);
+  S.ki.opbsp=j;
+ }catch(e){S.ki.err=e.message||String(e);S.ki.errK='op';}
+ S.ki.busy='';refresh('kiOpBtn',rKiOpBtn());refresh('kiOpOut',rKiOpOut());refresh('kiFb-op',S.ki.err&&S.ki.errK==='op'?rKiFallback():'');
+}
+
+// ── Export
+function exportText(){
+ const L=[];L.push('LERNZIEL-TOOL – EXPORT · '+new Date().toLocaleDateString('de-DE'));L.push(SEMINAR);L.push('');
+ if(S.input.trim()){L.push('EINGEGEBENE LERNZIELE');splitZiele(S.input).forEach((z,i)=>L.push((i+1)+'. '+z));L.push('');}
+ if(S.pruef&&S.pruef.length){L.push('VORPRÜFUNG OHNE KI');S.pruef.forEach((r,i)=>{L.push('');L.push((i+1)+'. '+r.text+'  ['+ICONLBL[r.typ]+']');r.b.forEach(x=>L.push('   '+ICON[x.s]+' '+x.t));});L.push('');}
+ if(S.ki.check){L.push('PRÜFUNG MIT KI (Vorschlag, kann irren)');(S.ki.check.ziele||[]).forEach((z,i)=>{L.push('');L.push((i+1)+'. '+z.original);if(z.fehlform&&z.fehlform!=='keine')L.push('   Fehlform: '+z.fehlform);if(z.doppelziel)L.push('   Doppelziel');(z.befund||[]).forEach(b=>L.push('   ▲ '+b));if(z.ueberarbeitung)L.push('   Überarbeitung: '+z.ueberarbeitung);});if(S.ki.check.gesamt){L.push('');L.push('Gesamtbefund: '+(S.ki.check.gesamt.abdeckung||'')+' '+(S.ki.check.gesamt.empfehlung||''));}if(S.ki.check.reflexionsfrage)L.push('Reflexionsfrage: '+S.ki.check.reflexionsfrage);L.push('');}
+ if(S.bau.geg||S.bau.op){L.push('SATZBAUKASTEN');L.push(bauSatz());L.push('');}
+ if(Object.values(S.weg).some(v=>v&&v.trim())){L.push('ABLEITUNGSWEG (eigene Eintragungen)');WEG_FIELDS.forEach(([k,n])=>{if(S.weg[k]&&S.weg[k].trim())L.push(n+': '+S.weg[k].trim());});L.push('');}
+ if(S.ki.set){const r=S.ki.set,h=r.hauptlernziel||{};L.push('HAUPTLERNZIEL UND TEILZIELE (KI-Vorschlag, kann irren)');if(r.befund)L.push(r.befund);L.push('Hauptlernziel: '+(h.text||''));if(h.indikator)L.push('Beobachtungsindikator: '+h.indikator);(r.alternativen||[]).forEach((a,i)=>L.push('Alternative '+(i+1)+': '+(a.text||'')+(a.hinweis?' – '+a.hinweis:'')));(r.teilkompetenzen||[]).forEach((t,i)=>L.push('Teilziel '+(i+1)+': '+t.text+(t.afb?' (AFB '+t.afb+')':'')));if(r.differenzierung)L.push('Differenzierung: niedrig – '+(r.differenzierung.niedrig||'')+' | mittel – '+(r.differenzierung.mittel||'')+' | hoch – '+(r.differenzierung.hoch||''));if(r.kompetenz)L.push('Übergreifende Kompetenz: '+r.kompetenz);L.push('');}
+ if(S.ki.auf){L.push('AUFGABE UND INDIKATOR (KI-Vorschlag, kann irren)');L.push('Lernziel: '+(S.aufZiel||''));L.push('Aufgabe: '+(S.ki.auf.aufgabe||''));L.push('Indikator: '+(S.ki.auf.indikator||''));if(S.ki.auf.moment)L.push('Moment: '+S.ki.auf.moment);L.push('');}
+ if(S.check.ziel.trim()||S.check.ans.some(Boolean)||S.check.note.trim()){L.push('SELBSTKONTROLLE – KURZ-CHECKLISTE');if(S.check.ziel.trim())L.push('Geprüftes Lernziel: '+S.check.ziel.trim());WISSEN.checkliste.forEach((c,i)=>L.push('['+({ja:'Ja',nein:'Nein',offen:'Offen'}[S.check.ans[i]]||' ')+'] '+c));if(S.check.note.trim())L.push('Was ich ändern will: '+S.check.note.trim());L.push('');}
+ const rk=Object.keys(S.refl).filter(k=>S.refl[k]&&S.refl[k].trim());
+ if(rk.length){L.push('REFLEXIONSNOTIZEN');WISSEN.reflexion.forEach(([t,qs],g)=>{const hit=qs.map((q,i)=>[q,S.refl[g+'.'+i]]).filter(x=>x[1]&&x[1].trim());if(!hit.length)return;L.push('');L.push(t.toUpperCase());hit.forEach(([q,n])=>{L.push('- '+q);L.push('  '+n.trim());});});L.push('');}
+ L.push('Zur Formulierung und Beratung – kein Bewertungsraster, kein Prüfungsinstrument.');
+ return L.join('\n');
+}
+
+// ── Rendern, Reiterwechsel und Ereignisse
+function render(){const a=document.getElementById('app');a.innerHTML=S.screen==='start'?rStart():rTool();bind(a);}
+function renderPanel(){const p=document.getElementById('panel');if(!p)return;p.setAttribute('aria-labelledby','tab-'+S.tab);p.innerHTML=rPanel();bind(p);}
+function renderTabs(){const t=document.querySelector('#tabbar .tabs');if(!t)return;t.innerHTML=rTabs();bind(t);}
+function switchTab(tab,sub,o){
+ o=o||{};const prev=S.tab;S.tab=tab;if(sub)S.sub=sub;S.note=o.note||'';save();
+ renderTabs();renderPanel();
+ const p=document.getElementById('panel'),tb=document.getElementById('tabbar');
+ if(p&&tb){p.style.scrollMarginTop=(tb.offsetHeight+8)+'px';if(p.getBoundingClientRect().top<tb.getBoundingClientRect().bottom)gotoSection('panel');}
+ if(o.focusPanel&&p){const h=p.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+ return prev;
+}
+function zurueck(prev){return 'Zurück zu „'+TABNAME(prev)+'“ jederzeit über den Reiter oben.';}
+function bind(a){
+ a.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{switchTab(b.dataset.tab);const nb=document.getElementById('tab-'+b.dataset.tab);if(nb)nb.focus({preventScroll:true});});
+ const tl=a.matches&&a.matches('.tabs')?a:a.querySelector('.tabs');
+ if(tl)tl.onkeydown=e=>{const keys=TABS.map(t=>t[0]);let i=keys.indexOf(S.tab);if(e.key==='ArrowRight')i=(i+1)%keys.length;else if(e.key==='ArrowLeft')i=(i+keys.length-1)%keys.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=keys.length-1;else return;e.preventDefault();switchTab(keys[i]);const nb=document.getElementById('tab-'+keys[i]);if(nb)nb.focus({preventScroll:true});};
+ a.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;S.note='';save();renderPanel();const nb=document.getElementById('stab-'+S.sub);if(nb)nb.focus({preventScroll:true});});
+ const sl=a.querySelector('.subtabs');
+ if(sl)sl.onkeydown=e=>{const keys=SUBS.map(t=>t[0]);let i=keys.indexOf(S.sub);if(e.key==='ArrowRight')i=(i+1)%keys.length;else if(e.key==='ArrowLeft')i=(i+keys.length-1)%keys.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=keys.length-1;else return;e.preventDefault();S.sub=keys[i];S.note='';save();renderPanel();const nb=document.getElementById('stab-'+S.sub);if(nb)nb.focus({preventScroll:true});};
+ a.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const [t,s]=b.dataset.go.split('/');const prev=S.tab;switchTab(t,s,{note:zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-info]').forEach(b=>b.onclick=()=>{const box=document.getElementById(b.getAttribute('aria-controls'));if(!box)return;const open=box.hidden;box.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');});
+ a.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+ a.querySelectorAll('[data-chk]').forEach(i=>i.onchange=()=>{S.ok=i.checked;store.set('lz2_ok',S.ok);render()});
+ a.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{S.show[b.dataset.tog]=!S.show[b.dataset.tog];render()});
+ const ta=a.querySelector('#lzInput');if(ta)ta.oninput=()=>{S.input=ta.value;save();};
+ a.querySelectorAll('[data-klasse]').forEach(s=>s.onchange=()=>{S.klasse=s.value;save();});
+ a.querySelectorAll('[data-bau]').forEach(i=>i.oninput=()=>{S.bau[i.dataset.bau]=i.value;save();const o=document.getElementById('bauOut');if(o)o.innerHTML=rBauOut()});
+ a.querySelectorAll('[data-weg]').forEach(i=>i.oninput=()=>{S.weg[i.dataset.weg]=i.value;save();if(i.dataset.weg==='sz'){const z=document.getElementById('aufZiel');if(z&&!S.aufZiel)z.value=i.value;}});
+ a.querySelectorAll('[data-set]').forEach(i=>{const f=()=>{S.set[i.dataset.set]=i.value;save();};i.oninput=f;i.onchange=f;});
+ const az=a.querySelector('[data-auf]');if(az)az.oninput=()=>{S.aufZiel=az.value;save();};
+ a.querySelectorAll('[data-check]').forEach(i=>i.oninput=()=>{S.check[i.dataset.check]=i.value;save();if(i.dataset.check==='ziel'){const auto=autoCheck();document.querySelectorAll('[data-vp]').forEach(td=>{const k=+td.dataset.vp;td.innerHTML=auto?`<span class="ic ${auto[k]}" aria-hidden="true">${ICON[auto[k]]}</span><span class="sr">${H(ICONLBL[auto[k]])}</span>`:'–';td.title=auto?ICONLBL[auto[k]]:'';});}});
+ a.querySelectorAll('[data-ans]').forEach(r=>r.onchange=()=>{S.check.ans[+r.dataset.ans]=r.value;save();refresh('checkSum',rCheckSum());});
+ a.querySelectorAll('[data-refl]').forEach(i=>i.oninput=()=>{S.refl[i.dataset.refl]=i.value;save();});
+ a.querySelectorAll('[data-bauload]').forEach(b=>b.onclick=()=>{const r=S.pruef[+b.dataset.bauload];loadBau(r.text);const prev=S.tab;switchTab('bau',null,{note:'Ziel '+(+b.dataset.bauload+1)+' in die vier Felder zerlegt – bitte prüfen, ob die Teile richtig sitzen. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-bauz]').forEach(b=>b.onclick=()=>{loadBau(b.dataset.bauz);const prev=S.tab;switchTab('bau',null,{note:'KI-Überarbeitung in die vier Felder zerlegt – bitte prüfen, ob die Teile richtig sitzen. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-selbst]').forEach(b=>b.onclick=()=>{const r=S.pruef[+b.dataset.selbst];S.check.ziel=r.text;S.check.ans=[];save();const prev=S.tab;switchTab('selbst',null,{note:'Ziel '+(+b.dataset.selbst+1)+' in die Checkliste übernommen. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const r=S.pruef[+b.dataset.sz];S.weg.sz=r.text;S.aufZiel=r.text;save();const prev=S.tab;switchTab('entwurf',null,{note:'Ziel '+(+b.dataset.sz+1)+' als Stundenziel in Ihren Ableitungsweg eingetragen (Feld 3). '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-mp]').forEach(b=>b.onclick=()=>{const p=b.dataset.mp,ws=p.split(' ');S.bau.op=ws.pop();S.bau.geg=ws.join(' ');save();const prev=S.tab;switchTab('bau',null,{note:'„'+p+'“ aus der Operatorenmatrix in Gegenstand und Operator eingetragen. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-opuse]').forEach(b=>b.onclick=()=>{S.bau.op=b.dataset.opuse;save();const prev=S.tab;switchTab('bau',null,{note:'Operator „'+b.dataset.opuse+'“ in den Satzbaukasten eingetragen. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-bsp]').forEach(b=>b.onclick=()=>{addZiel('Die Schüler:innen können '+b.dataset.bsp);const prev=S.tab;switchTab('pruefen',null,{note:'Beispiel in die Prüfung übernommen und ohne KI vorgeprüft. '+zurueck(prev),focusPanel:true});});
+ a.querySelectorAll('[data-bsp2]').forEach(b=>b.onclick=()=>{addZiel('Die Schüler:innen können '+b.dataset.bsp2);refresh('pruefOut',rPruefOut());b.disabled=true;b.textContent='✔ in die Prüfung übernommen';});
+ const of=a.querySelector('[data-opfilter]');if(of)of.oninput=()=>{S.opFilter=of.value;refresh('opsTable',rOpsTable());};
+ const gf=a.querySelector('[data-glofilter]');if(gf)gf.oninput=()=>{S.gloFilter=gf.value;refresh('gloList',rGloList());};
+ const ok=a.querySelector('[data-opki]');if(ok)ok.oninput=()=>{S.opKi=ok.value;};
+}
+function addZiel(z){S.input=(S.input.trim()?S.input.trim()+'\n':'')+z;save();const t=document.getElementById('lzInput');if(t)t.value=S.input;S.pruef=splitZiele(S.input).map(pruefeZiel);}
+function syncBau(){document.querySelectorAll('[data-bau]').forEach(i=>{i.value=S.bau[i.dataset.bau]||''});const o=document.getElementById('bauOut');if(o)o.innerHTML=rBauOut();}
+function loadBau(text){
+ const t=text.replace(RX_SUBJ,'').replace(/^\s*(können|sollen)\s*/i,'').replace(/\.$/,'').trim();
+ const ops=findOps(t);const op=ops.length?ops[ops.length-1]:null;
+ let bed='',geg=t,mass='';
+ const mb=t.match(RX_BED);if(mb){bed=mb[0].trim();geg=geg.replace(mb[0],'').trim();}
+ if(op){const i=geg.toLowerCase().indexOf(op.verb);if(i>=0){mass=geg.slice(i+op.verb.length).trim();geg=geg.slice(0,i).trim();}}
+ if(!mass){const mm=geg.match(RX_MASS);if(mm&&mm.index>0){mass=geg.slice(mm.index).trim();geg=geg.slice(0,mm.index).trim();}}
+ geg=geg.replace(/\s+(und|sowie|oder)$/i,'').replace(/\s{2,}/g,' ').trim();
+ S.bau={bed,geg,op:op?op.verb:'',mass};save();syncBau();
+}
+function runPruef(){S.pruef=splitZiele(S.input).map(pruefeZiel);refresh('pruefOut',rPruefOut());const h=document.querySelector('#pruefOut h3');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+function kiRetry(){({check:kiCheck,set:kiSet,auf:kiAuf,op:kiOp}[KI.lastKind]||function(){})();}
+function act(name){
+ if(kiAct(name,kiRetry))return;
+ if(name==='tool'){S.screen='tool';render();}
+ else if(name==='start'){S.screen='start';render();gotoSection('app');}
+ else if(name==='pruef'){runPruef();}
+ else if(name==='bspein'){S.input=WISSEN.beispiele.slice(0,3).map(b=>'Die Schüler:innen können '+b[1]).join('\n')+'\nDie SuS sollen den Walzer kennenlernen.\nDie SuS können den 3/4-Takt erkennen und begründen.';save();const t=document.getElementById('lzInput');if(t)t.value=S.input;runPruef();}
+ else if(name==='leer'){S.input='';S.pruef=null;S.ki.check=null;S.ki.err='';save();const t=document.getElementById('lzInput');if(t)t.value='';refresh('pruefOut',rPruefOut());refresh('kiCheckOut',rKiCheckOut());refresh('actRow',rActRow());}
+ else if(name==='bau2pruef'){const z=bauSatz();if(z.length<28)return;addZiel(z);const prev=S.tab;switchTab('pruefen',null,{note:'Satz aus dem Satzbaukasten in die Prüfung übernommen und ohne KI vorgeprüft. '+zurueck(prev),focusPanel:true});}
+ else if(name==='bau2weg'){const z=bauSatz();if(z.length<28)return;S.weg.sz=z;S.aufZiel=z;save();const prev=S.tab;switchTab('entwurf',null,{note:'Satz aus dem Satzbaukasten als Stundenziel eingetragen (Feld 3). '+zurueck(prev),focusPanel:true});}
+ else if(name==='baucopy'){const z=bauSatz();if(navigator.clipboard)navigator.clipboard.writeText(z).catch(()=>{});}
+ else if(name==='baubsp'){loadBau(WISSEN.mager.bsp);}
+ else if(name==='bauleer'){S.bau={bed:'',geg:'',op:'',mass:''};save();syncBau();}
+ else if(name==='sz2pruef'){const z=(S.weg.sz||'').trim();if(!z){S.note='Bitte zuerst das Stundenziel (Feld 3) eintragen.';renderPanel();return;}if(!splitZiele(S.input).includes(z))addZiel(z);else S.pruef=splitZiele(S.input).map(pruefeZiel);const prev=S.tab;switchTab('pruefen',null,{note:'Stundenziel aus dem Ableitungsweg in die Prüfung übernommen und ohne KI vorgeprüft. '+zurueck(prev),focusPanel:true});}
+ else if(name==='wegki'){const z=(S.weg.sz||'').trim();if(!z){S.note='Bitte zuerst das Stundenziel (Feld 3) eintragen.';renderPanel();return;}S.aufZiel=z;save();const az=document.getElementById('aufZiel');if(az)az.value=z;const b=document.querySelector('[data-act="wegki"]');if(b){b.disabled=true;b.textContent='… KI formuliert';}kiAuf();}
+ else if(name==='wegleer'){S.weg={lp:'',tk:'',sz:'',auf:'',ind:''};save();document.querySelectorAll('[data-weg]').forEach(i=>i.value='');}
+ else if(name==='auf2weg'){const r=S.ki.auf;if(!r)return;S.weg.auf=r.aufgabe||'';S.weg.ind=r.indikator||'';if(!S.weg.sz.trim()&&S.aufZiel)S.weg.sz=S.aufZiel;save();S.note='Aufgabe und Beobachtungsindikator aus dem KI-Vorschlag in die Felder 4 und 5 eingetragen – bitte prüfen und in eigene Worte bringen.';renderPanel();const p=document.getElementById('panel'),tb=document.getElementById('tabbar');if(p&&tb){p.style.scrollMarginTop=(tb.offsetHeight+8)+'px';if(p.getBoundingClientRect().top<tb.getBoundingClientRect().bottom)gotoSection('panel');}}
+ else if(name==='set2pruef'){const r=S.ki.set;if(!r)return;const zs=[(r.hauptlernziel||{}).text,...(r.teilkompetenzen||[]).map(t=>t.text)].filter(Boolean);S.input=zs.join('\n');save();S.pruef=splitZiele(S.input).map(pruefeZiel);const prev=S.tab;switchTab('pruefen',null,{note:'Hauptlernziel und Teilziele (KI-Vorschlag) in die Prüfung übernommen und ohne KI vorgeprüft. '+zurueck(prev),focusPanel:true});}
+ else if(name==='set2weg'){const r=S.ki.set;if(!r)return;const h=r.hauptlernziel||{};if(h.text)S.weg.sz=h.text;if(h.indikator)S.weg.ind=h.indikator;if(r.kompetenz&&!S.weg.tk.trim())S.weg.tk=r.kompetenz;S.aufZiel=h.text||S.aufZiel;save();S.note='Hauptlernziel als Stundenziel (Feld 3), Indikator (Feld 5) und übergreifende Kompetenz als Teilkompetenz (Feld 2) eingetragen – die Lehrplan-Kompetenz (Feld 1) bitte im Lehrplan nachschlagen.';renderPanel();const p=document.getElementById('panel'),tb=document.getElementById('tabbar');if(p&&tb){p.style.scrollMarginTop=(tb.offsetHeight+8)+'px';if(p.getBoundingClientRect().top<tb.getBoundingClientRect().bottom)gotoSection('panel');}}
+ else if(name==='checkleer'){S.check.ans=[];S.check.note='';save();renderPanel();}
+ else if(name==='reflleer'){S.refl={};save();renderPanel();}
+ else if(name==='print'){window.print();}
+ else if(name==='save'){download(exportText(),'Lernziele_'+new Date().toISOString().slice(0,10)+'.txt');}
+ else if(name==='reset'){if(!confirm('Alle Eingaben, Antworten und KI-Ergebnisse auf diesem Gerät löschen?'))return;S.input='';S.bau={bed:'',geg:'',op:'',mass:''};S.pruef=null;S.weg={lp:'',tk:'',sz:'',auf:'',ind:''};S.set={thema:'',lb:'',art:'roh',text:''};S.aufZiel='';S.check={ziel:'',ans:[],note:''};S.refl={};S.opFilter='';S.gloFilter='';S.opKi='';S.ki={check:null,set:null,auf:null,opbsp:null,busy:'',err:'',errK:''};store.del('lz2_work');S.note='Alle Eingaben gelöscht.';render();}
+ else if(name==='kicheck'){kiCheck();}
+ else if(name==='kiset'){kiSet();}
+ else if(name==='kiauf'){kiAuf();}
+ else if(name==='kiop'){kiOp();}
+}
+if(typeof document!=='undefined'){
+ load();
+ if(store.get('lz2_ok')){S.ok=true;S.screen='tool';}
+ if(S.input.trim())S.pruef=splitZiele(S.input).map(pruefeZiel);
+ document.addEventListener('DOMContentLoaded',render);if(document.readyState!=='loading')render();
+ kiDetect();
+}
+
+</script>
+</body>
+</html>

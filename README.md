@@ -28,6 +28,21 @@ Staatliches Studienseminar für Lehrerausbildung, Regionalstelle Mittelthüringe
 - `lib/`: JSZip (MIT) und pdf.js (Apache-2.0) zum Lesen von DOCX, ODT und PDF, jsPDF 2.5.1 (MIT) für die Druckversion von Vierklang, lokal eingebunden, mit Lizenztexten
 - `fonts/`: lokale Schriften, keine Verbindung zu Google (Lizenztexte der OFL-Schriften liegen bei)
 
+## Fachseminar Musik: Skript, Karten und Werkzeuge
+
+Öffentliche Fassungen der Seiten aus dem Grundlagen-Raum des Fachseminars (Schulcloud), abgestimmt auf die 14 Kernkarten und die 12 Kompetenzkärtchen Musik. Stand 23.12.2026. Jede Seite ist eine einzelne HTML-Datei mit eingebetteten Schriften und läuft auch auf der Homepage, in der Schulcloud oder als Datei auf dem Rechner. Eine Content Security Policy sperrt jeden Netzverkehr. Eingaben bleiben im Browser.
+
+- `fachseminar-musik/index.html`: Übersicht über alle sechs Seiten
+- `fachseminar-musik/unterrichtsplanung.html`: Skript „Einstieg in die Unterrichtsplanung“ als Webfassung, 17 Kapitel, Wortlaut der vierten Fassung vom 23.12.2026, mit Links zu den Werkzeugen. Lizenz CC BY-NC-SA 4.0
+- `fachseminar-musik/themenfinder.html`: Themenfinder Musikunterricht. Stellt aus Material, Klassenstufe und Lernbereich einen Prompt zusammen, der in eine KI kopiert wird, und wertet die eingefügte Antwort aus. Lizenz CC BY-NC-SA 4.0
+- `fachseminar-musik/lernziel-tool.html`: Lernziel-Tool 2.1 mit Vorprüfung, Satzbaukasten, Ableitungsweg vom Lehrplan zur Stunde, Selbstkontrolle, Operatorenliste des Lehrplans 2026 und Glossar. Lizenz CC BY-NC-SA 4.0
+- `fachseminar-musik/kernkarten-musikkarten.html`: Leseversion der 26 Karten mit Suche
+- `fachseminar-musik/hospitationsbogen-generator.html`: Hospitationsbogen-Generator 7.1. Eine bis drei Karten wählen, Bogen in drei Umfängen erstellen, ausfüllen, drucken, als HTML oder Word speichern. Mit 15 Beobachtungsfehlern zum Nachlesen
+- `fachseminar-musik/reflexionsbogen.html`: Reflexionsbogen nach dem Unterrichtsbesuch zum Ausfüllen, mit fünf Modulen, Fachfeld Musik und Vorschlag für die Niederschrift. Druck und Word-Datei
+- `fachseminar-musik/bild/`: Vorschaubilder für Links und das Symbol für den Home-Bildschirm
+
+In diesen Fassungen ist keine KI eingebaut, die KI-Knöpfe zeigen einen fertigen Prompt zum Kopieren. Die Schriften Poppins, Playfair Display und DM Sans stehen unter der SIL Open Font License 1.1 (Lizenztexte in `fonts/`).
+
 ## Gesamtseminar: Kernkarten
 
 Werkzeuge zum Vorschlag „Beraten und beurteilen in einer Sprache“ (14 fachneutrale Kernkarten für alle Lehrämter), Staatliches Studienseminar für Lehrerausbildung Thüringen. Entwurf zur Diskussion.
