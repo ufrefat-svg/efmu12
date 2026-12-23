@@ -275,10 +275,10 @@ mark.m-fehl{background:#FBE7E0 !important;box-shadow:inset 0 -2px 0 #A8421F}
 <script>
 /* Lernzielchecker Gesamtseminar · Datenbasis
    Grundlagen: Skript „Lernziele und Kompetenzen“ (Fachseminar Musik, Stand 4.9.2026), Skript „Der schriftliche
-   Unterrichtsentwurf“ (Stand 22.10.2026, Kap. 2.1), Kernkarten Gesamtseminar (Entwurf, Stand 14.11.2026, v4),
+   Unterrichtsentwurf“ (Stand 22.10.2026, Kap. 2.1), Kernkarten Gesamtseminar (Stand 14.11.2026, v4),
    Entwurfsspiegel Gesamtseminar (Wortlisten 2.1). Musikbezogene Beispiele sind für alle Fächer gefasst. */
 var LZ = {};
-LZ.STAND = '2. Dezember 2026';
+LZ.STAND = '23. Dezember 2026';
 LZ.SEMINAR = 'Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt)';
 
 /* Operatoren und fachpraktische Handlungsverben aus allen Fächern (Grundstock wie im Entwurfsspiegel Gesamtseminar). */
@@ -479,7 +479,7 @@ LZ.BEREICHE = [
   ['Affektiv', 'Wahrnehmung, Haltung, Wertung, Reflexion', 'Wirkungen beschreiben, Kriterien für ein Urteil formulieren, eine eigene Haltung begründen']
 ];
 
-/* Kernkarten (Entwurf zur Diskussion, Stand 12. November 2026, Datei v4), Auszug für die Arbeit am Ziel */
+/* Kernkarten (Stand 12. November 2026, Datei v4), Auszug für die Arbeit am Ziel */
 LZ.KARTEN = [];  /* wird beim Bauen aus der Kartendatei gefüllt */
 LZ.KARTEN_STAND = '';
 LZ.URL = {
@@ -1197,7 +1197,7 @@ var LZE = (function () {
       '<li>Leuders, Timo: Aufgaben im Fachunterricht. Wirksamer Unterricht, Band 6. Stuttgart: IBBW 2022</li>' +
       '<li>Vorgaben des Allgemeinen Seminars zum schriftlichen Unterrichtsentwurf (Juni 2025)</li>' +
       '<li>Seminarskripte „Lernziele und Kompetenzen“ (Stand September 2026) und „Der schriftliche Unterrichtsentwurf“ (Stand Oktober 2026), Kapitel 2.1</li>' +
-      '<li>Kernkarten Gesamtseminar, Entwurf zur Diskussion (' + H(LZ.KARTEN_STAND) + '), Karten I.2, I.3, I.4 und III.1</li></ul></div>' +
+      '<li>Kernkarten Gesamtseminar (' + H(LZ.KARTEN_STAND) + '), Karten I.2, I.3, I.4 und III.1</li></ul></div>' +
       '<div class="zeile-knoepfe nicht-drucken"><button type="button" data-goto="h-nach">Nach oben</button></div>';
   }
 
@@ -1233,7 +1233,7 @@ var LZE = (function () {
       '</div><div class="zeile-knoepfe"><button type="button" class="haupt" data-act="infoZurueck">Zurück zum Checker</button><button type="button" class="leise" data-act="allesLoeschen">Alle Eingaben auf diesem Gerät löschen</button><span class="notiz" id="loesch-stand" role="status"></span></div>';
   }
   function rFuss() {
-    $('fuss').innerHTML = '<p>Lernzielchecker · Allgemeines Seminar · Stand ' + H(LZ.STAND) + '. Grundlagen: Seminarskripte „Lernziele und Kompetenzen“ und „Der schriftliche Unterrichtsentwurf“ (Kapitel 2.1), Vorgaben des Allgemeinen Seminars zum Unterrichtsentwurf (Juni 2025), Kernkarten Gesamtseminar (Entwurf zur Diskussion). Ohne KI und ohne Netzverkehr, Schrift eingebettet.</p>' +
+    $('fuss').innerHTML = '<p>Lernzielchecker · Allgemeines Seminar · Stand ' + H(LZ.STAND) + '. Grundlagen: Seminarskripte „Lernziele und Kompetenzen“ und „Der schriftliche Unterrichtsentwurf“ (Kapitel 2.1), Vorgaben des Allgemeinen Seminars zum Unterrichtsentwurf (Juni 2025), Kernkarten Gesamtseminar. Ohne KI und ohne Netzverkehr, Schrift eingebettet.</p>' +
       '<p>Ulrich Frefat · ' + H(LZ.SEMINAR) + ' · Allgemeines Seminar</p><p>Gebaut mit Claude (Anthropic).</p>';
   }
 
