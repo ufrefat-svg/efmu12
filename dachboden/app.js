@@ -1,5 +1,5 @@
 /* Der Dachboden der Paukistin · Prototyp eines 3D-Raums für den Klangtresor
-   Notentext: Haydn, Sinfonie Nr. 94, 2. Satz, T. 1–24, 1. Violine (geprüft an der Partitur IMSLP 933685).
+   Notentext: Haydn, Sinfonie Nr. 94, 2. Satz, T. 1–24, 1. Violine, dazu 2. Violine T. 21–22 (geprüft an der Partitur IMSLP 933685).
    Aufnahme: Boston Symphony Orchestra, Serge Koussevitzky, 1929 (archive.org, Haydn_Symphony_No_94_Surprise), Ausschnitt ab 6:11.
    In der EU gemeinfrei, in den USA bis Ende 2029 geschützt. Ersatz ohne fremde Rechte: die nachgebaute Fassung (haydnSyn), wählbar im Lehrkraftfenster oder mit #nachbau.
    Drei Fassungen aus derselben Quelle: src (Entwicklung), art (Artefakt, three.js vom CDN), dist (eine Datei, offline). Siehe build.py. */
@@ -72,6 +72,11 @@ const PHR = [
   ]
 ];
 const ALL = PHR.flat();
+/* Der Schnipsel aus dem Koffer ist von Frau Donner neu abgeschrieben, und zwar aus der zweiten Violine, T. 21 und 22 (c′ c′ e′ e′ g′ g′ c″).
+   Er endet auf dem hohen C statt auf E, bis die Gruppe den letzten Punkt mit Feder und Tinte verbessert (S.fix). */
+const TWIN = PHR[2].map((x, j) => (j === 6 ? ['C5', 2] : x));
+const LEITER = ['G3', 'B3', 'C4', 'D4', 'E4', 'F4', 'F#4', 'G4', 'C5'];
+const punkteVon = (i, alt) => (i === 2 && (alt || !S.fix) ? TWIN : PHR[i]);
 /* Zeitmarken in Sekunden. auf: Ausschnitt der Aufnahme von 1929, am Klang gemessen. syn: nachgebaute Fassung, aus dem Tempo gerechnet. */
 const NB_E = 0.66; // nachgebaute Fassung: Dauer einer Achtel in Sekunden
 const NB_T0 = 0.4; // Beginn von Takt 1
@@ -178,6 +183,14 @@ const fresh = () => ({
   ord: [3, 0, 1, 2],
   flip: [0, 0, 0, 0],
   merged: 0,
+  fix: 0, // Schnipsel aus dem Koffer verbessert
+  feder: 0, // Feder und Tinte dabei
+  twin: 0, // wie oft die Gruppe am falschen Schluss gescheitert ist
+  zug: 0, // Zugabe: Stelle in der Partitur gefunden
+  ohr: 1, // Hören mit Übergabe (Einstellung)
+  hoer: 0, // welcher Teil beim Hören mit Übergabe dran ist (0 bis 4, 5 = frei)
+  hin: 0, // Karte zum Hören mit Übergabe gesehen
+  hb: 0, // wer in der ersten Hörrunde dran ist
   phr: 0,
   note: 0,
   played: 0,
@@ -196,6 +209,8 @@ try {
   const o = JSON.parse(localStorage.getItem(KEY));
   if (o && o.on) S = Object.assign(fresh(), o);
 } catch (e) {}
+/* Spielstände aus der Fassung ohne den neu abgeschriebenen Schnipsel: dort war das Blatt schon ganz */
+if (S.merged) S.fix = 1;
 /* Klang über den Link wählen: …#nachbau oder …#aufnahme (gilt dann auf diesem Gerät) */
 if (/^#nachbau$/i.test(location.hash)) S.klang = 'syn';
 if (/^#aufnahme$/i.test(location.hash)) S.klang = 'auf';
@@ -231,6 +246,7 @@ function audio() {
     REV.gain.value = 0.22;
     REV.connect(cv);
     cv.connect(OUT);
+    toeneLaden();
     if (!FREI)
       (window.HAYDN ? Promise.resolve(Uint8Array.from(atob(window.HAYDN), c => c.charCodeAt(0)).buffer) : fetch('haydn.mp3').then(r => r.arrayBuffer()))
       .then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no)))
@@ -265,6 +281,87 @@ try {
     true
   )
 );
+/* Aufgenommene Klänge: Schritte auf Dielen, knarrende Bretter, Gebälk, Wind am Dach. Mehrere Fassungen liegen hintereinander in einer Datei. */
+const PUF = {},
+  FACH = { gang: 0.55, diele: 0.9 };
+let tonGeladen = 0;
+function toeneLaden() {
+  if (tonGeladen) return;
+  tonGeladen = 1;
+  ['gang', 'diele', 'balken', 'wind'].forEach(n =>
+    datei('t_' + n + '.mp3')
+      .then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no)))
+      .then(b => {
+        PUF[n] = b;
+        if (n === 'wind') raumton();
+      })
+      .catch(() => {})
+  );
+}
+/* o: teil, laut, pan (-1 links bis 1 rechts), hoehe, hall, wann, dumpf (Grenzfrequenz), schleife */
+function klang(n, o = {}) {
+  if (!AC || !PUF[n]) return null;
+  const s = AC.createBufferSource(),
+    g = AC.createGain(),
+    t = AC.currentTime + (o.wann || 0);
+  s.buffer = PUF[n];
+  if (o.hoehe) s.playbackRate.value = o.hoehe;
+  g.gain.value = o.laut == null ? 1 : o.laut;
+  let z = g;
+  s.connect(g);
+  if (o.dumpf) {
+    const f = AC.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = o.dumpf;
+    z.connect(f);
+    z = f;
+  }
+  if (o.pan != null && AC.createStereoPanner) {
+    const q = AC.createStereoPanner();
+    q.pan.value = o.pan;
+    z.connect(q);
+    z = q;
+  }
+  z.connect(OUT);
+  if (o.hall) {
+    const h = AC.createGain();
+    h.gain.value = o.hall;
+    z.connect(h);
+    h.connect(REV);
+  }
+  if (o.schleife) {
+    s.loop = true;
+    s.loopStart = 0.2;
+    s.loopEnd = 0.2 + o.schleife;
+  }
+  if (o.teil != null) s.start(t, o.teil * FACH[n], FACH[n] - 0.01);
+  else s.start(t);
+  return { s, g };
+}
+/* Raumton: leiser Wind am Dach, ab und zu arbeitet das Gebälk */
+let RAUM = null,
+  raumLaut = 1;
+function raumton() {
+  if (RAUM || !PUF.wind) return;
+  RAUM = klang('wind', { laut: 0.0001, schleife: 20, dumpf: 1400 });
+  if (!RAUM) return;
+  RAUM.g.gain.setTargetAtTime(0.05 * raumLaut, AC.currentTime, 2);
+  const knack = () => {
+    setTimeout(
+      () => {
+        if (document.visibilityState === 'visible' && raumLaut > 0) klang('balken', { laut: 0.05 + Math.random() * 0.05, pan: Math.random() * 1.6 - 0.8, hall: 0.5, hoehe: 0.85 + Math.random() * 0.3 });
+        knack();
+      },
+      (28 + Math.random() * 50) * 1000
+    );
+  };
+  knack();
+}
+/* Wenn Musik läuft, tritt der Raumton zurück */
+function raumLeise(v) {
+  raumLaut = v;
+  if (RAUM) RAUM.g.gain.setTargetAtTime(0.05 * v, AC.currentTime, 0.6);
+}
 const env = (g, t, a, peak, d) => {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(peak, t + a);
@@ -805,7 +902,6 @@ R.toneMappingExposure = 1.12;
 let DPR = Math.min(devicePixelRatio || 1, 2);
 const SC = new THREE.Scene();
 SC.background = new THREE.Color('#1a100a');
-SC.fog = new THREE.Fog('#2a190e', 5, 13);
 const CAM = new THREE.PerspectiveCamera(62, 1, 0.05, 40);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const shade = () => {
@@ -830,103 +926,140 @@ function tex(c, rx, ry, data) {
   }
   return t;
 }
-/* Holz: Bretter mit Maserung, Astlöchern und Fugen; Farb- und Höhenbild */
-function woodMat(base, planks, o) {
-  o = o || {};
-  const W = 1024,
-    H = 1024,
-    col = new THREE.Color(base),
-    hgt = document.createElement('canvas');
-  hgt.width = W;
-  hgt.height = H;
-  const h = hgt.getContext('2d');
-  h.fillStyle = '#888';
-  h.fillRect(0, 0, W, H);
-  const c = canvas(W, H, g => {
-    const pw = W / planks;
-    for (let p = 0; p < planks; p++) {
-      const k = 0.78 + rnd() * 0.42,
-        x0 = p * pw;
-      g.fillStyle = `rgb(${[col.r, col.g, col.b].map(v => Math.round(Math.min(1, Math.pow(v, 1 / 2.2) * k) * 255)).join()})`;
-      g.fillRect(x0, 0, pw, H);
-      g.save();
-      g.beginPath();
-      g.rect(x0, 0, pw, H);
-      g.clip();
-      h.save();
-      h.beginPath();
-      h.rect(x0, 0, pw, H);
-      h.clip();
-      const kx = x0 + pw * (0.25 + rnd() * 0.5),
-        ky = rnd() * H,
-        kr = pw * 0.09;
-      for (let i = 0; i < pw / 2.6; i++) {
-        const bx = x0 + rnd() * pw,
-          a = 0.05 + rnd() * 0.17,
-          dk = rnd() > 0.3;
-        g.strokeStyle = dk ? `rgba(38,17,6,${a})` : `rgba(255,214,160,${a * 0.55})`;
-        g.lineWidth = 0.6 + rnd() * 2;
-        h.strokeStyle = dk ? 'rgba(40,40,40,.25)' : 'rgba(210,210,210,.16)';
-        h.lineWidth = g.lineWidth;
-        g.beginPath();
-        h.beginPath();
-        for (let y = -20; y <= H + 20; y += 24) {
-          const d = (y - ky) / 70,
-            px = bx + (bx > kx ? 1 : -1) * kr * 1.5 * Math.exp(-d * d) * Math.exp((-Math.abs(bx - kx) / pw) * 3) + Math.sin(y * 0.006 + p * 3) * 5;
-          g.lineTo(px, y);
-          h.lineTo(px, y);
-        }
-        g.stroke();
-        h.stroke();
-      }
-      if (rnd() > 0.35) {
-        const q = g.createRadialGradient(kx, ky, 1, kx, ky, kr);
-        q.addColorStop(0, 'rgba(28,10,3,.85)');
-        q.addColorStop(0.6, 'rgba(60,28,10,.55)');
-        q.addColorStop(1, 'rgba(60,28,10,0)');
-        g.fillStyle = q;
-        g.beginPath();
-        g.ellipse(kx, ky, kr * 0.8, kr * 1.3, 0, 0, 7);
-        g.fill();
-      }
-      g.restore();
-      h.restore();
-      if (planks > 1) {
-        g.fillStyle = 'rgba(12,5,2,.8)';
-        g.fillRect(x0 - 1.5, 0, 4, H);
-        h.fillStyle = '#000';
-        h.fillRect(x0 - 2, 0, 5, H);
-        if (o.cut) {
-          const y = rnd() * H;
-          g.fillRect(x0, y, pw, 4);
-          h.fillRect(x0, y, pw, 5);
-          g.fillStyle = 'rgba(20,12,8,.8)';
-          [-14, 18].forEach(d =>
-            [0.2, 0.8].forEach(f => {
-              g.beginPath();
-              g.arc(x0 + pw * f, y + d, 3.2, 0, 7);
-              g.fill();
-            })
-          );
-        }
-      }
-    }
-  });
-  return new THREE.MeshStandardMaterial({
-    map: tex(c, o.rx || 1, o.ry || 1),
-    bumpMap: tex(hgt, o.rx || 1, o.ry || 1, 1),
-    bumpScale: o.bump || 2.2,
-    roughness: o.rough || 0.74,
-    metalness: 0
-  });
+/*HUELLE-A<*/
+/* ---------- Dateien: Hülle aus Blender, Lichtkarten, Holzbilder ----------
+   Die Raumhülle, ihr Licht und die Holzbilder sind vorab gerechnet und liegen als Dateien neben dem Spiel (in der Einzeldatei eingebettet). */
+const DATEN = window.DATEN || null;
+const datei = n =>
+  DATEN
+    ? Promise.resolve(Uint8Array.from(atob(DATEN[n]), c => c.charCodeAt(0)).buffer)
+    : fetch(n).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(n + ' ' + r.status))));
+/* Handy: kleinere Bilder, damit der Speicher reicht */
+const KLEIN = Math.min(innerWidth, innerHeight) < 600 || R.capabilities.maxTextureSize < 8192;
+async function ladeBild(n) {
+  const b = new Blob([await datei(n)], { type: n.endsWith('.jpg') ? 'image/jpeg' : n.endsWith('.png') ? 'image/png' : 'image/webp' });
+  try {
+    return await createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  } catch (e) {
+    return await new Promise((ok, no) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => no(new Error(n));
+      i.src = URL.createObjectURL(b);
+    });
+  }
 }
+/* o: wdh = kacheln, aniso, mip = 0 ohne Verkleinerungsstufen, farbe = Farbbild für die üblichen Stoffe (sonst Messwerte) */
+function bildTex(bild, o = {}) {
+  const t = new THREE.Texture(bild);
+  t.flipY = false;
+  t.colorSpace = o.farbe ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.generateMipmaps = o.mip !== 0;
+  t.minFilter = o.mip === 0 ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
+  t.anisotropy = o.aniso ? Math.min(o.aniso, R.capabilities.getMaxAnisotropy()) : 1;
+  t.wrapS = t.wrapT = o.wdh ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
+  t.needsUpdate = true;
+  return t;
+}
+const G = {}; // alles Geladene, nach Dateiname ohne Endung
+try {
+  const k = KLEIN ? '_k' : '',
+    T = (n, o) => ladeBild(n).then(b => (G[n.replace(/(_k)?\.\w+$/, '')] = bildTex(b, o))),
+    J = n => datei(n).then(a => (G[n.replace(/\.\w+$/, '')] = JSON.parse(new TextDecoder().decode(a)))),
+    holz = { wdh: 1, aniso: 8 },
+    karte = { aniso: 4 };
+  await Promise.all([
+    J('d_huelle.json'),
+    J('d_licht.json'),
+    ...['dielen', 'bretter', 'balken'].flatMap(n => [T('d_' + n + k + '.webp', holz), T('d_' + n + '_n.webp', { wdh: 1, aniso: 4 })]),
+    T('d_putz' + k + '.webp', { aniso: 4 }),
+    T('d_ziegel.webp', { wdh: 1, aniso: 4 }),
+    T('d_l_boden_d' + k + '.jpg', karte),
+    T('d_l_boden_i.jpg', karte),
+    T('d_l_huelle_d' + k + '.jpg', karte),
+    T('d_l_huelle_i.jpg', karte),
+    T('d_fenster.webp', { mip: 0 }),
+    T('d_rundum.webp', { mip: 0 }),
+    ...['eiche', 'dunkel', 'kiste', 'rahmen'].flatMap(n => [T('m_' + n + '.webp', { wdh: 1, aniso: 8, farbe: 1 }), T('m_' + n + '_h.webp', { wdh: 1, aniso: 4 })])
+  ]);
+} catch (e) {
+  const l = $('load');
+  if (l) l.innerHTML = '<div class="ohne3d"><p><b>Der Dachboden ließ sich nicht vollständig laden.</b></p><p>Bitte die Seite neu laden. Liegt das Spiel als Ordner vor, müssen alle Dateien beisammen bleiben.</p></div>';
+  throw e;
+}
+/* Streulicht für Möbel und alles Bewegliche: Lichtproben im Raster, in Blender gerechnet.
+   Je Probe sechs Richtungen (Würfel), als 3D-Bild nebeneinander. Jeder übliche Stoff liest dort, statt ein pauschales Himmelslicht zu bekommen. */
+const VOL = (() => {
+  const v = G.d_licht.vol,
+    [nx, ny, nz] = v.n,
+    roh = Uint8Array.from(atob(v.d), c => c.charCodeAt(0)),
+    t = new THREE.Data3DTexture(roh, 6 * nx, ny, nz);
+  t.format = THREE.RGBAFormat;
+  t.type = THREE.UnsignedByteType;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return {
+    tex: { value: t },
+    a: { value: new THREE.Vector3(...v.a) },
+    b: { value: new THREE.Vector3(1 / (v.b[0] - v.a[0]), 1 / (v.b[1] - v.a[1]), 1 / (v.b[2] - v.a[2])) },
+    h: { value: new THREE.Vector3(0.5 / nx, 0.5 / ny, 0.5 / nz) },
+    k: { value: v.k }, // Maß der Proben
+    s: { value: 1 }, // Stärke, wird beim Eichen gesetzt
+    glanz: { value: 1 }
+  };
+})();
+THREE.MeshStandardMaterial.prototype.onBeforeCompile = function (sh) {
+  sh.uniforms.uVol = VOL.tex;
+  sh.uniforms.uVolA = VOL.a;
+  sh.uniforms.uVolB = VOL.b;
+  sh.uniforms.uVolH = VOL.h;
+  sh.uniforms.uVolK = VOL.k;
+  sh.uniforms.uVolS = VOL.s;
+  sh.uniforms.uVolG = VOL.glanz;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace(
+      '#include <common>',
+      `#include <common>
+uniform highp sampler3D uVol; uniform vec3 uVolA, uVolB, uVolH; uniform float uVolK, uVolS, uVolG; varying vec3 vWP;
+vec3 volLicht(vec3 n){
+  vec3 p = clamp((vWP + n*.10 - uVolA)*uVolB, uVolH, 1. - uVolH), q = n*n;
+  vec3 a = texture(uVol, vec3((p.x + (n.x > 0. ? 0. : 1.))/6., p.y, p.z)).rgb, b = texture(uVol, vec3((p.x + (n.y > 0. ? 2. : 3.))/6., p.y, p.z)).rgb, c = texture(uVol, vec3((p.x + (n.z > 0. ? 4. : 5.))/6., p.y, p.z)).rgb;
+  vec3 l = q.x*a*a + q.y*b*b + q.z*c*c;
+  return l*uVolK;
+}`
+    )
+    .replace(
+      '#include <lights_fragment_maps>',
+      THREE.ShaderChunk.lights_fragment_maps
+        .replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '')
+        .replace(
+          '#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )',
+          `vec3 volL = volLicht(inverseTransformDirection(geometryNormal, viewMatrix));
+	irradiance += volL*uVolS*PI;
+#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )`
+        ) + '\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n\tradiance *= clamp(dot(volL, vec3(.3, .6, .1))*uVolG, .1, 1.);\n#endif\n'
+    );
+};
+/* Möbelholz: verleimte Lamellen mit Jahresringen, Poren und Gebrauchsspuren */
+function woodMat(name, o) {
+  o = o || {};
+  const f = G['m_' + name].clone(),
+    h = G['m_' + name + '_h'].clone();
+  [f, h].forEach(t => {
+    t.repeat.set(o.rx || 1, o.ry || 1);
+    t.needsUpdate = true;
+  });
+  return new THREE.MeshStandardMaterial({ map: f, bumpMap: h, bumpScale: o.bump || 1.5, roughness: o.rough || 0.6, metalness: 0 });
+}
+/*>HUELLE-A*/
 const M = {
-  floor: woodMat('#7d4c2a', 8, { rx: 1.6, ry: 1.6, cut: 1, rough: 0.55 }),
-  wall: woodMat('#8c5f3a', 7, { rx: 2, ry: 1 }),
-  beam: woodMat('#5a3519', 1, { bump: 4 }),
-  oak: woodMat('#a86c36', 1, { rough: 0.48 }),
-  dark: woodMat('#5b2d16', 1, { rough: 0.42 }),
-  chest: woodMat('#7a4320', 4, { rough: 0.5 }),
+  beam: woodMat('rahmen', { rough: 0.66, bump: 2.2 }),
+  oak: woodMat('eiche', { rough: 0.56, bump: 0.7 }),
+  dark: woodMat('dunkel', { rough: 0.42 }),
+  chest: woodMat('kiste', { rough: 0.55, bump: 2 }),
   brass: new THREE.MeshStandardMaterial({ color: '#d2a044', metalness: 1, roughness: 0.27 }),
   copper: new THREE.MeshStandardMaterial({ color: '#c9683a', metalness: 1, roughness: 0.24 }),
   steel: new THREE.MeshStandardMaterial({ color: '#b9bcc0', metalness: 1, roughness: 0.32 }),
@@ -934,7 +1067,7 @@ const M = {
   black: new THREE.MeshStandardMaterial({ color: '#17161a', roughness: 0.46 }),
   cloth: new THREE.MeshStandardMaterial({ color: '#6d1f2b', roughness: 1 }),
   skin: new THREE.MeshStandardMaterial({ color: '#f0e3c8', roughness: 0.62 }),
-  glow: new THREE.MeshBasicMaterial({ color: '#ffd79a' })
+  glow: new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 2.9, 1.5) })
 };
 const mat = (c, r, m) => new THREE.MeshStandardMaterial({ color: c, roughness: r == null ? 0.7 : r, metalness: m || 0 });
 /* Quader mit gerundeten Kanten */
@@ -1036,102 +1169,218 @@ function hit(par, id, w, h, d, x, y, z) {
   SC.environmentIntensity = 0.42;
 }
 
-/* Raum: Giebeldach, First läuft nach hinten */
+/* Raum: Giebeldach, First läuft nach hinten. Die Hülle (Dielen, Wände, Dach, Balken, Fenster) kommt gerechnet aus Blender, siehe „Hülle“ weiter unten. */
 const HW = 3.5,
   KN = 1.15,
   TOP = 3.55,
   ZB = -3,
   ZF = 3;
-{
-  const f = add(SC, new THREE.PlaneGeometry(2 * HW, 6), M.floor, 0, 0, 0, { r: [-PI / 2, 0, 0], ns: 1 });
-  const gable = z => {
-    const s = new THREE.Shape();
-    s.moveTo(-HW, 0);
-    s.lineTo(HW, 0);
-    s.lineTo(HW, KN);
-    s.lineTo(0, TOP);
-    s.lineTo(-HW, KN);
-    s.closePath();
-    if (z < 0) {
-      const h = new THREE.Path();
-      h.absarc(0, 2.28, 0.5, 0, PI * 2, true);
-      s.holes.push(h);
-    }
-    const g = new THREE.ShapeGeometry(s, 40),
-      uv = g.attributes.uv,
-      p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) * 0.32, p.getY(i) * 0.3);
-    const m = add(SC, g, M.wall, 0, 0, z, { ns: 1 });
-    if (z > 0) m.rotation.y = PI;
+/*HUELLE-C<*/
+/* ---------- Hülle: Dielen, Kniestock, Dach, Giebel, Schornstein, Fenster. Gebaut und beleuchtet in Blender ----------
+   Jedes Brett ist ein eigener Körper. Das Licht liegt in Lichtkarten: direktes Licht fein, Streulicht gröber,
+   je drei Schichten (Rot = Sonne, Grün = Himmel im Fenster, Blau = Lampe mit Lichterkette). So lässt sich die Stimmung hier einstellen. */
+const LICHT = G.d_licht,
+  SONNE = V(...LICHT.sonne).normalize(), // Richtung zur Sonne
+  FENSTER = V(0, 2.28, -3.12),
+  FARBE = Object.assign(
+    {
+      sonne: [1.0, 0.82, 0.6],
+      sonneStreu: [1.0, 0.7, 0.44],
+      himmel: [0.74, 0.86, 1.0],
+      himmelStreu: [0.95, 0.88, 0.78],
+      lampe: [1.0, 0.68, 0.38],
+      lampeStreu: [1.0, 0.6, 0.31]
+    },
+    LICHT.farbe || {}
+  ),
+  STUFE = Object.assign({ sonne: 1, sonneStreu: 1, himmel: 1, himmelStreu: 1, lampe: 1, lampeStreu: 1 }, LICHT.stufe || {}),
+  HU = {
+    C: { value: Array.from({ length: 6 }, () => V(0, 0, 0)) },
+    sonne: { value: SONNE },
+    lampe: { value: V(0, 2.12, -0.35) },
+    fenster: { value: new THREE.Vector4(FENSTER.x, FENSTER.y, FENSTER.z, 0.5) },
+    himmelL: { value: V(0, 0, 0) },
+    belicht: { value: 1 }
   };
-  gable(ZB);
-  gable(ZF);
-  [-1, 1].forEach(s => {
-    add(SC, new THREE.PlaneGeometry(6, KN), M.wall, s * HW, KN / 2, 0, { r: [0, (-s * PI) / 2, 0], ns: 1 });
-    const L = Math.hypot(HW, TOP - KN),
-      a = Math.atan2(TOP - KN, HW),
-      g = new THREE.PlaneGeometry(6, L),
-      m = add(SC, g, M.wall, (s * HW) / 2, (KN + TOP) / 2, 0, { ns: 1 });
-    m.rotation.set(0, (-s * PI) / 2, 0);
-    m.rotateX(PI / 2 - a);
-    for (let i = 0; i < 6; i++) {
-      const b = add(SC, rbox(0.13, L + 0.1, 0.17), M.beam, s * (HW / 2 - 0.04), (KN + TOP) / 2 - 0.06, -2.75 + i * 1.1);
-      b.rotation.z = s * (PI / 2 - a);
-    }
-    box(SC, 0.16, 0.14, 6, M.beam, s * (HW - 0.09), KN, 0);
-    box(SC, 0.05, 0.14, 6, M.dark, s * (HW - 0.02), 0.07, 0);
+let lampeAn = 1; // flackert beim Paukenschlag
+function lichtSetzen() {
+  ['sonne', 'himmel', 'lampe', 'sonneStreu', 'himmelStreu', 'lampeStreu'].forEach((n, i) => {
+    const k = STUFE[n] * (n.startsWith('lampe') ? lampeAn : 1);
+    HU.C.value[i].set(FARBE[n][0] * k, FARBE[n][1] * k, FARBE[n][2] * k);
   });
-  box(SC, 0.2, 0.24, 6, M.beam, 0, TOP - 0.14, 0);
-  [-1.65, 0.55, 2.75].forEach(z => box(SC, 3.5, 0.16, 0.15, M.beam, 0, 2.62, z));
-  f.receiveShadow = true;
-  // Rundfenster mit Dämmerungshimmel
-  const sky = tex(
-    canvas(512, 512, g => {
-      const q = g.createLinearGradient(0, 0, 0, 512);
-      q.addColorStop(0, '#25406f');
-      q.addColorStop(0.5, '#7c86b0');
-      q.addColorStop(0.72, '#efa777');
-      q.addColorStop(1, '#f7cf93');
-      g.fillStyle = q;
-      g.fillRect(0, 0, 512, 512);
-      g.fillStyle = 'rgba(255,255,255,.9)';
-      for (let i = 0; i < 26; i++) g.fillRect(rnd() * 512, rnd() * 190, 2, 2);
-      g.fillStyle = '#2b2438';
-      [
-        [60, 60, 380],
-        [120, 80, 410],
-        [205, 50, 330],
-        [262, 90, 400],
-        [350, 60, 420],
-        [410, 80, 385]
-      ].forEach(([x, w, y]) => {
-        g.fillRect(x, y, w, 200);
-        g.beginPath();
-        g.moveTo(x - 6, y);
-        g.lineTo(x + w / 2, y - 46);
-        g.lineTo(x + w + 6, y);
-        g.fill();
-      });
-      g.fillRect(0, 440, 512, 80);
-      g.beginPath();
-      g.moveTo(216, 330);
-      g.lineTo(230, 205);
-      g.lineTo(244, 330);
-      g.fill();
-      g.fillStyle = '#ffd98a';
-      for (let i = 0; i < 16; i++) g.fillRect(70 + rnd() * 400, 405 + rnd() * 60, 6, 9);
-    })
-  );
-  const w = add(SC, new THREE.CircleGeometry(0.75, 40), new THREE.MeshBasicMaterial({ map: sky, fog: false }), 0, 2.28, ZB - 0.35, { ns: 1 });
-  w.receiveShadow = false;
-  add(SC, new THREE.TorusGeometry(0.5, 0.055, 12, 48), M.dark, 0, 2.28, ZB + 0.02);
-  box(SC, 1, 0.035, 0.05, M.dark, 0, 2.28, ZB + 0.01);
-  box(SC, 0.035, 1, 0.05, M.dark, 0, 2.28, ZB + 0.01);
+  HU.himmelL.value.set(...FARBE.himmel).multiplyScalar(STUFE.himmel * (LICHT.fensterGlanz || 1));
 }
-/* Licht */
-const HEMI = new THREE.HemisphereLight('#a9b6df', '#5c3318', 0.55);
-SC.add(HEMI);
-const LAMP = new THREE.PointLight('#ffb765', 17, 9, 1.7);
+lichtSetzen();
+const H_VERT = `
+attribute vec2 uvH; attribute vec2 uvL; attribute vec3 ton;
+varying vec3 vW, vN, vT; varying vec2 vU, vL;
+void main(){ vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); vU = uvH; vL = uvL; vT = ton*ton*1.4; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const H_FRAG = `
+uniform sampler2D tD, tI, tA, tN; uniform vec3 mD, mI; uniform vec3 C[6]; uniform vec4 art; uniform vec3 sonne, lampe, himmelL; uniform vec4 fenster; uniform float belicht;
+varying vec3 vW, vN, vT; varying vec2 vU, vL;
+float ggx(float nh, float a){ float a2 = a*a, d = nh*nh*(a2 - 1.) + 1.; return a2/(3.14159*d*d); }
+void main(){
+  vec3 N = normalize(vN), Vv = normalize(cameraPosition - vW); if(!gl_FrontFacing) N = -N;
+  vec3 alb = vT; float rau = art.x;
+#ifdef HOLZ
+  vec2 uh = vec2(vU.x, vU.y*8.); alb *= pow(texture2D(tA, uh).rgb, vec3(2.2)); vec3 nr = texture2D(tN, uh).rgb; rau = clamp(nr.b*art.x*1.5, .2, 1.);
+  { vec3 dx = dFdx(vW), dy = dFdy(vW); vec2 ux = dFdx(uh), uy = dFdy(uh); float det = ux.x*uy.y - ux.y*uy.x; vec3 T = (dx*uy.y - dy*ux.y)*sign(det), Bt = (dy*ux.x - dx*uy.x)*sign(det); float s = inversesqrt(max(max(dot(T, T), dot(Bt, Bt)), 1e-12)); N = normalize(N + (T*s*(nr.r*2. - 1.) + Bt*s*(nr.g*2. - 1.))*art.z); }
+#endif
+#ifdef PUTZ
+  alb *= pow(texture2D(tA, vec2(vU.x, 1. - vU.y)).rgb, vec3(2.2));
+#endif
+#ifdef ZIEGEL
+  alb *= pow(texture2D(tA, vec2(vU.x*8., -vU.y*8./.972)).rgb, vec3(2.2));
+#endif
+#ifdef LACK
+  alb *= vec3(.30, .20, .13); /* Fensterrahmen und Kreuz dunkel gebeizt: so zeichnen sie sich im Gegenlicht ab, hell gestrichen gingen sie im Licht unter */
+#endif
+  vec3 d = pow(texture2D(tD, vL).rgb, vec3(2.2))*mD, s = pow(texture2D(tI, vL).rgb, vec3(2.2))*mI;
+  vec3 col = alb*(d.r*C[0] + d.g*C[1] + d.b*C[2] + s.r*C[3] + s.g*C[4] + s.b*C[5]);
+  /* Glanz: Sonne, Lampe und das helle Fenster spiegeln sich matt im Holz */
+  float nv = max(dot(N, Vv), .06), a = max(rau*rau, .04), F0 = .04*art.y;
+  { vec3 Hh = normalize(sonne + Vv); col += d.r*C[0]*F0*min(ggx(max(dot(N, Hh), 0.), a), 40.)*.785/(nv*max(dot(N, sonne), .1)); }
+  { vec3 L = normalize(lampe - vW), Hh = normalize(L + Vv); col += d.b*C[2]*F0*min(ggx(max(dot(N, Hh), 0.), a), 40.)*.785/(nv*max(dot(N, L), .1)); }
+  { vec3 r = reflect(-Vv, N); float t = (fenster.z - vW.z)/min(r.z, -1e-4);
+    vec3 p = vW + r*t; float dd = length(p.xy - fenster.xy), br = rau*t*.55, g = 1. - smoothstep(fenster.w - br*.5, fenster.w + br + .02, dd), f = F0 + (1. - F0)*pow(1. - nv, 5.)*art.y;
+    col += himmelL*f*g*step(0., -r.z)*smoothstep(0., .01, d.g + s.g*.5)*pow(fenster.w/(fenster.w + br), 2.); }
+  gl_FragColor = vec4(col*belicht, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  gl_FragColor.rgb += (fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5)/255.;
+}`;
+const HUELLE = new THREE.Group();
+SC.add(HUELLE);
+{
+  const J = G.d_huelle,
+    buf = Uint8Array.from(atob(J.puffer), c => c.charCodeAt(0)).buffer,
+    STOFF = {
+      dielen: { def: 'HOLZ', a: 'd_dielen', n: 'd_dielen_n', art: [0.5, 1.6, 0.5, 0] },
+      bretter: { def: 'HOLZ', a: 'd_bretter', n: 'd_bretter_n', art: [0.62, 0.9, 0.55, 0] },
+      balken: { def: 'HOLZ', a: 'd_balken', n: 'd_balken_n', art: [0.64, 0.9, 0.6, 0] },
+      putz: { def: 'PUTZ', a: 'd_putz', art: [0.9, 0.3, 0, 0] },
+      ziegel: { def: 'ZIEGEL', a: 'd_ziegel', art: [0.9, 0.3, 0, 0] },
+      lack: { def: 'LACK', art: [0.45, 1.2, 0, 0] }
+    };
+  J.netze.forEach(d => {
+    const g = new THREE.BufferGeometry(),
+      q = new Int16Array(buf, d.p, d.v * 4),
+      P = new Float32Array(d.v * 3);
+    for (let i = 0; i < d.v; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = (q[i * 4 + k] / 32767) * d.s + d.o[k];
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(buf, d.q, d.v * 4), 4), 3, 0, true));
+    g.setAttribute('uvH', new THREE.BufferAttribute(new Uint16Array(buf, d.u, d.v * 2), 2, true));
+    g.setAttribute('uvL', new THREE.BufferAttribute(new Uint16Array(buf, d.l, d.v * 2), 2, true));
+    g.setAttribute('ton', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Uint8Array(buf, d.c, d.v * 4), 4), 3, 0, true));
+    g.setIndex(new THREE.BufferAttribute(d.w ? new Uint32Array(buf, d.i, d.ni) : new Uint16Array(buf, d.i, d.ni), 1));
+    const st = STOFF[d.m],
+      k = d.k === 'Boden' ? 'boden' : 'huelle',
+      m = new THREE.ShaderMaterial({
+        uniforms: Object.assign({}, HU, {
+          tD: { value: G['d_l_' + k + '_d'] },
+          tI: { value: G['d_l_' + k + '_i'] },
+          mD: { value: V(...LICHT.mass[k + '_d']) },
+          mI: { value: V(...LICHT.mass[k + '_i']) },
+          tA: { value: st.a ? G[st.a] : null },
+          tN: { value: st.n ? G[st.n] : null },
+          art: { value: new THREE.Vector4(...st.art) }
+        }),
+        defines: { [st.def]: 1 },
+        vertexShader: H_VERT,
+        fragmentShader: H_FRAG
+      }),
+      e = new THREE.Mesh(g, m);
+    e.name = d.n;
+    e.frustumCulled = false;
+    HUELLE.add(e);
+  });
+}
+/* Blick aus dem Fenster: verschneite Dächer im Gegenlicht. Das Bild liegt unendlich weit weg (nach Blickrichtung gelesen), die Sonne steht darin dort, woher ihr Licht kommt. Staub auf der Scheibe. */
+const SCHEIBE = new THREE.Mesh(
+  new THREE.CircleGeometry(0.5, 56),
+  new THREE.ShaderMaterial({
+    uniforms: { t: { value: G.d_fenster }, sonne: { value: SONNE }, k: { value: new THREE.Vector4(...(LICHT.fenster || [1.5, 30, 0.9, 0])) } },
+    vertexShader: 'varying vec3 vW; varying vec2 vP; void main(){ vP = position.xy; vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `uniform sampler2D t; uniform vec3 sonne; uniform vec4 k; varying vec3 vW; varying vec2 vP;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+void main(){
+  vec3 d = normalize(vW - cameraPosition);
+  float az = atan(d.x, -d.z), el = asin(clamp(d.y, -1., 1.));
+  vec2 u = vec2(.5 + az/.977, 1. - (el - .035)/.55);
+  vec3 c = pow(texture2D(t, clamp(u, .002, .998)).rgb, vec3(2.2))*k.x;
+  float w = max(dot(d, sonne), 0.);
+  c += vec3(1., .86, .62)*(k.y*smoothstep(.99990, .99997, w) + k.y*.03*pow(w, 900.) + .56*pow(w, 60.) + .175*pow(w, 8.)); /* Hof um die Sonne schwächer: Dächer und Kirchturm bleiben im Gegenlicht erkennbar */
+  /* Scheibe: Staub, Schlieren, zum Rand hin blinder */
+  float r = length(vP)/.5, st = .55*n(vP*9.) + .3*n(vP*31.) + .15*n(vP*90.), schl = n(vec2(vP.x*6. + vP.y*2., vP.y*.7));
+  float blind = clamp(.10 + .16*st + .10*schl + .22*smoothstep(.55, 1., r), 0., .8)*k.z;
+  c = mix(c, vec3(.80, .72, .58)*(.35 + .9*pow(w, 6.))*k.x*.5, blind);
+  gl_FragColor = vec4(c, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+  })
+);
+SCHEIBE.position.set(0, 2.28, -3.118);
+SC.add(SCHEIBE);
+/* Überstrahlung rund ums Fenster */
+const SCHEIN = new THREE.Mesh(
+  new THREE.PlaneGeometry(3.4, 3.4),
+  new THREE.ShaderMaterial({
+    uniforms: { k: { value: LICHT.schein || 0.07 }, sonne: { value: SONNE }, mitte: { value: FENSTER } },
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 u; void main(){ u = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+    fragmentShader: `uniform float k; uniform vec3 sonne, mitte; varying vec2 u;
+void main(){ float r = length(u)*1.7; vec3 d = mitte - cameraPosition; float weit = length(d); d /= weit; float s = pow(max(dot(d, sonne), 0.), 24.);
+  /* aus der Nähe füllt der Schein sonst das halbe Bild */
+  float g = (exp(-r*r*7.) + .35*exp(-r*2.6))*smoothstep(1.7, .9, r)*clamp(weit/4.5, .18, 1.); gl_FragColor = vec4(vec3(1., .86, .66)*g*k*(1. + 1.6*s), 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
+  })
+);
+SCHEIN.position.set(0, 2.28, -2.985);
+SCHEIN.renderOrder = 5;
+SC.add(SCHEIN);
+/* Spiegelungen in Messing, Lack und Glas: Rundumbild des Raums aus Blender (mit Fenster, Lampe und Lichtfleck) */
+if (LICHT.rundum) {
+  const sc = new THREE.Scene(),
+    cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+    typ = R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    rt = new THREE.WebGLRenderTarget(512, 256, { type: typ, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  sc.add(
+    new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShaderMaterial({
+        uniforms: { t: { value: G.d_rundum }, m: { value: LICHT.rundum * (typ === THREE.UnsignedByteType ? 0.2 : 1) } },
+        depthTest: false,
+        toneMapped: false,
+        vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+        fragmentShader: 'uniform sampler2D t; uniform float m; varying vec2 u; void main(){ vec3 c = texture2D(t, vec2(u.x, 1. - u.y)).rgb; gl_FragColor = vec4(c*c*c*m, 1.); }'
+      })
+    )
+  );
+  const tm = R.toneMapping;
+  R.toneMapping = THREE.NoToneMapping;
+  R.setRenderTarget(rt);
+  R.render(sc, cam);
+  R.setRenderTarget(null);
+  R.toneMapping = tm;
+  rt.texture.mapping = THREE.EquirectangularReflectionMapping;
+  rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  SC.environment = new THREE.PMREMGenerator(R).fromEquirectangular(rt.texture).texture;
+  SC.environmentIntensity = (LICHT.umwelt || 0.45) * (typ === THREE.UnsignedByteType ? 5 : 1);
+}
+VOL.s.value = LICHT.volS || 1;
+VOL.glanz.value = LICHT.volG || 1;
+/*>HUELLE-C*/
+/*HUELLE-D<*/
+/* Licht. Auf Dielen, Wänden und Dach ist alles Licht gerechnet. Für Möbel und Dinge leuchtet die Hängelampe als bewegliches Licht mit Schatten,
+   ihr Streulicht kommt aus den Lichtproben. Die Sonne trifft nur die Dielen, deshalb braucht sie kein bewegliches Licht. */
+const LAMP0 = LICHT.lampe || 17;
+const LAMP = new THREE.PointLight(new THREE.Color().setRGB(...FARBE.lampe), LAMP0, 0, 2);
 LAMP.position.set(0, 2.12, -0.35);
 LAMP.castShadow = true;
 LAMP.shadow.mapSize.set(1024, 1024);
@@ -1139,12 +1388,6 @@ LAMP.shadow.bias = -0.002;
 LAMP.shadow.normalBias = 0.025;
 LAMP.shadow.radius = 5;
 SC.add(LAMP);
-const MOON = new THREE.SpotLight('#93b1ff', 34, 9, 0.3, 0.55, 1.2);
-MOON.position.set(-0.3, 3.4, -4.6);
-MOON.target.position.set(0.35, 0, 0.6);
-SC.add(MOON, MOON.target);
-const SPOT = new THREE.SpotLight('#ffd9a0', 0, 5, 0.6, 0.7, 1.3);
-SC.add(SPOT, SPOT.target);
 {
   const g = grp(0, 2.2, -0.35);
   cyl(g, 0.006, 0.006, 1.2, M.black, 0, 0.66, 0, { ns: 1 });
@@ -1167,62 +1410,157 @@ SC.add(SPOT, SPOT.target);
     { ns: 1 }
   );
   add(g, new THREE.SphereGeometry(0.045, 20, 16), M.glow, 0, -0.03, 0, { ns: 1 });
-  // Lichterkette am Balken
+  // Lichterkette am Kehlbalken
   for (let i = 0; i < 15; i++) {
-    const x = -1.6 + (i * 3.2) / 14,
+    const x = -1.25 + (i * 2.5) / 14,
       y = 2.5 - 0.1 * Math.abs(Math.sin((i / 14) * PI * 3));
-    add(SC, new THREE.SphereGeometry(0.018, 10, 8), M.glow, x, y, -1.56, { ns: 1 });
+    add(SC, new THREE.SphereGeometry(0.014, 10, 8), M.glow, x, y, -1.56, { ns: 1 });
   }
-  // Lichtkegel des Fensters
-  const cg = new THREE.CylinderGeometry(0.48, 1.15, 4.1, 40, 1, true),
-    cm = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: 2,
-      blending: THREE.AdditiveBlending,
-      vertexShader:
-        'varying vec2 u;varying vec3 n,v;void main(){u=uv;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
-      fragmentShader:
-        'varying vec2 u;varying vec3 n,v;void main(){float e=pow(abs(dot(n,v)),2.2);gl_FragColor=vec4(.45,.56,.95,e*.16*smoothstep(0.,.9,u.y));}'
-    });
-  const c = new THREE.Mesh(cg, cm);
-  c.position.set(0.12, 1.2, -1.2);
-  c.lookAt(0.35, 0, 0.6);
-  c.rotateX(-PI / 2);
-  SC.add(c);
 }
-/* Staub */
-const DN = 90,
-  dp = new Float32Array(DN * 3),
-  DUST = new THREE.Points(
-    new THREE.BufferGeometry(),
-    new THREE.PointsMaterial({
-      color: '#ffdca6',
-      size: 0.01,
-      map: tex(
-        canvas(32, 32, g => {
-          const q = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-          q.addColorStop(0, 'rgba(255,255,255,1)');
-          q.addColorStop(0.4, 'rgba(255,255,255,.35)');
-          q.addColorStop(1, 'rgba(255,255,255,0)');
-          g.fillStyle = q;
-          g.fillRect(0, 0, 32, 32);
-        })
-      ),
+/* Sonnenstrahl: Der Staub in der Luft macht ihn sichtbar. Gerechnet wird je Bildpunkt die Strecke, die der Blick durch den Strahl läuft. */
+const STRAHL_L = FENSTER.y / SONNE.y,
+  SE1 = V(1, 0, 0).cross(SONNE).normalize(),
+  SE2 = SONNE.clone().cross(SE1).normalize(),
+  STRAHL = new THREE.Mesh(
+    (() => {
+      /* Hülle des Strahls: oben an der Wand, unten schräg auf den Dielen abgeschnitten (sonst verschwände sie dort im Boden) */
+      const n = 28,
+        R = 0.6,
+        P = [],
+        I = [],
+        ort = (w, s) => FENSTER.clone().addScaledVector(SONNE, -s).addScaledVector(SE1, R * Math.cos(w)).addScaledVector(SE2, R * Math.sin(w));
+      for (let i = 0; i < n; i++) {
+        const w = (i / n) * 2 * PI,
+          q = SE1.y * R * Math.cos(w) + SE2.y * R * Math.sin(w),
+          qz = SE1.z * R * Math.cos(w) + SE2.z * R * Math.sin(w),
+          a = ort(w, (-2.985 - FENSTER.z - qz) / -SONNE.z), // oben an der Wand abgeschnitten
+          b = ort(w, (FENSTER.y + q - 0.012) / SONNE.y);
+        P.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+      const ma = FENSTER.clone().addScaledVector(SONNE, -(-2.985 - FENSTER.z) / -SONNE.z),
+        mb = FENSTER.clone().addScaledVector(SONNE, -(FENSTER.y - 0.012) / SONNE.y);
+      P.push(ma.x, ma.y, ma.z, mb.x, mb.y, mb.z);
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        I.push(2 * i, 2 * j, 2 * i + 1, 2 * j, 2 * j + 1, 2 * i + 1, 2 * n, 2 * j, 2 * i, 2 * n + 1, 2 * i + 1, 2 * j + 1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
+      g.setIndex(I);
+      return g;
+    })(),
+    new THREE.ShaderMaterial({
+      uniforms: { A: { value: FENSTER }, b: { value: SONNE.clone().negate() }, k: { value: new THREE.Vector3(0.5, LICHT.strahl || 0.02, STRAHL_L + 0.3) }, f: { value: new THREE.Color().setRGB(...FARBE.sonne) }, zeit: { value: 0 } },
       transparent: true,
-      opacity: 0.2,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      depthTest: false, // sonst fehlt der Strahl überall dort, wo etwas vor seiner hinteren Wand steht
+      side: THREE.FrontSide, // die Flächen zeigen nach innen: gezeichnet wird die hintere Wand, auch wenn man im Strahl steht
+      blending: THREE.AdditiveBlending,
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+      fragmentShader: `uniform vec3 A, b, k, f; uniform float zeit; varying vec3 vW;
+void main(){
+  vec3 o = cameraPosition, d = normalize(vW - o), oc = o - A; float db = dot(d, b), ob = dot(oc, b);
+  vec3 dp = d - b*db, op = oc - b*ob; float a = dot(dp, dp), h = dot(op, dp), c = dot(op, op) - k.x*k.x, q = h*h - a*c;
+  if(q <= 0. || a < 1e-6) discard;
+  float w = sqrt(q), t0 = max((-h - w)/a, 0.), t1 = (-h + w)/a;
+  /* nur zwischen Wand und Dielen */
+  if(abs(db) > 1e-4){ float ta = (.12 - ob)/db, tb = (k.z - ob)/db; t0 = max(t0, min(ta, tb)); t1 = min(t1, max(ta, tb)); }
+  if(d.y < -1e-4) t1 = min(t1, -o.y/d.y);
+  if(d.z < -1e-4) t1 = min(t1, (-3. - o.z)/d.z);
+  float l = max(t1 - t0, 0.), vor = max(dot(d, -b), 0.);
+  float st = 1. - exp(-k.y*l*(1. + .6*pow(vor, 6.) + .4*vor));
+  gl_FragColor = vec4(f*st, 1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`
     })
   );
-for (let i = 0; i < DN; i++) {
-  dp[i * 3] = (rnd() - 0.5) * 5;
-  dp[i * 3 + 1] = rnd() * 2.4;
-  dp[i * 3 + 2] = (rnd() - 0.5) * 5.4;
-}
+STRAHL.renderOrder = 4;
+SC.add(STRAHL);
+/* Staub: tanzt nur dort sichtbar, wo die Sonne hindurchfällt. Beim Paukenschlag rieselt er von den Balken. */
+const DN = 230,
+  dp = new Float32Array(DN * 3),
+  DS = Array.from({ length: DN }, () => {
+    const w = rnd() * 7,
+      r = Math.sqrt(rnd()) * 0.47;
+    return { s: 0.3 + rnd() * (STRAHL_L - 0.6), x: Math.cos(w) * r, y: Math.sin(w) * r, v: [0, 0, 0], f: rnd() * 40 };
+  }),
+  fleck = tex(
+    canvas(32, 32, g => {
+      const q = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      q.addColorStop(0, 'rgba(255,255,255,1)');
+      q.addColorStop(0.4, 'rgba(255,255,255,.35)');
+      q.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = q;
+      g.fillRect(0, 0, 32, 32);
+    })
+  ),
+  DUST = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: '#ffe2b0', size: 0.008, map: fleck, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }));
 DUST.geometry.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-const DV = Array.from({ length: DN }, () => [0, 0, 0]);
+DUST.frustumCulled = false;
+DUST.renderOrder = 6;
 SC.add(DUST);
+const RN = 70,
+  rp = new Float32Array(RN * 3),
+  RV = Array.from({ length: RN }, () => [0, 0, 0]),
+  RIESEL = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: '#ffd7a0', size: 0.012, map: fleck, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+RIESEL.geometry.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+RIESEL.frustumCulled = false;
+RIESEL.renderOrder = 6;
+SC.add(RIESEL);
+let rieselT = 9;
+function rieseln() {
+  rieselT = 0;
+  for (let i = 0; i < RN; i++) {
+    rp[i * 3] = (Math.random() - 0.5) * 1.6;
+    rp[i * 3 + 1] = 2.45 + Math.random() * 0.2;
+    rp[i * 3 + 2] = -0.35 + (Math.random() - 0.5) * 1.6;
+    RV[i] = [(Math.random() - 0.5) * 0.1, -0.05 - Math.random() * 0.2, (Math.random() - 0.5) * 0.1];
+  }
+}
+function staub(dt, ts, wirbel) {
+  for (let i = 0; i < DN; i++) {
+    const p = DS[i],
+      v = p.v,
+      f = p.f;
+    v[0] += (Math.random() - 0.5) * (0.02 * dt + wirbel * 0.1);
+    v[1] += (Math.random() - 0.5) * (0.02 * dt + wirbel * 0.1);
+    v[2] += (Math.random() - 0.5) * (0.014 * dt + wirbel * 0.06);
+    const brems = Math.pow(0.6, dt);
+    v[0] *= brems;
+    v[1] *= brems;
+    v[2] *= brems;
+    p.x += dt * (v[0] + Math.sin(ts * (0.11 + (i % 5) * 0.023) + f) * 0.008);
+    p.y += dt * (v[1] + Math.cos(ts * (0.09 + (i % 3) * 0.031) + f * 0.6) * 0.008);
+    p.s += dt * (v[2] + 0.004 + Math.sin(ts * (0.17 + (i % 7) * 0.019) + f * 1.7) * 0.006);
+    const r = Math.hypot(p.x, p.y);
+    if (r > 0.49) {
+      p.x *= -0.9;
+      p.y *= -0.9;
+    }
+    if (p.s > STRAHL_L - 0.3) p.s = 0.3;
+    if (p.s < 0.25) p.s = STRAHL_L - 0.35;
+    dp[i * 3] = FENSTER.x - SONNE.x * p.s + SE1.x * p.x + SE2.x * p.y;
+    dp[i * 3 + 1] = FENSTER.y - SONNE.y * p.s + SE1.y * p.x + SE2.y * p.y;
+    dp[i * 3 + 2] = FENSTER.z - SONNE.z * p.s + SE1.z * p.x + SE2.z * p.y;
+  }
+  DUST.geometry.attributes.position.needsUpdate = true;
+  if (rieselT < 8) {
+    rieselT += dt;
+    for (let i = 0; i < RN; i++) {
+      const v = RV[i];
+      v[0] += (Math.random() - 0.5) * 0.05 * dt;
+      v[2] += (Math.random() - 0.5) * 0.05 * dt;
+      v[1] += (-0.12 - v[1]) * Math.min(1, dt * 1.2);
+      rp[i * 3] += v[0] * dt;
+      rp[i * 3 + 1] = Math.max(0.01, rp[i * 3 + 1] + v[1] * dt);
+      rp[i * 3 + 2] += v[2] * dt;
+    }
+    RIESEL.geometry.attributes.position.needsUpdate = true;
+    RIESEL.material.opacity = 0.5 * Math.min(1, rieselT * 3) * Math.max(0, 1 - rieselT / 8);
+  }
+}
+/*>HUELLE-D*/
 const SHARP =
   'M0.000 -0.476L0.000 -0.236C0.000 -0.192 0.036 -0.156 0.080 -0.156C0.088 -0.156 0.100 -0.156 0.108 -0.160L0.236 -0.204L0.236 0.436L0.052 0.500C0.020 0.512 0.000 0.544 0.000 0.576L0.000 0.816C0.000 0.860 0.036 0.896 0.080 0.896C0.088 0.896 0.100 0.896 0.108 0.892L0.236 0.844L0.236 1.424C0.236 1.464 0.268 1.500 0.308 1.500C0.348 1.500 0.384 1.464 0.384 1.424L0.384 0.792L0.716 0.668L0.716 1.248C0.716 1.288 0.752 1.324 0.792 1.324C0.832 1.324 0.864 1.288 0.864 1.248L0.864 0.616L1.048 0.548C1.080 0.536 1.100 0.508 1.100 0.476L1.100 0.236C1.100 0.192 1.064 0.156 1.020 0.156C1.012 0.156 1.000 0.156 0.992 0.160L0.864 0.204L0.864 -0.436L1.048 -0.500C1.080 -0.512 1.100 -0.544 1.100 -0.576L1.100 -0.816C1.100 -0.860 1.064 -0.896 1.020 -0.896C1.012 -0.896 1.000 -0.896 0.992 -0.892L0.864 -0.844L0.864 -1.424C0.864 -1.464 0.832 -1.500 0.792 -1.500C0.752 -1.500 0.716 -1.464 0.716 -1.424L0.716 -0.792L0.384 -0.668L0.384 -1.248C0.384 -1.288 0.348 -1.324 0.308 -1.324C0.268 -1.324 0.236 -1.288 0.236 -1.248L0.236 -0.616L0.052 -0.548C0.020 -0.536 0.000 -0.508 0.000 -0.476ZM0.716 -0.380L0.716 0.260L0.384 0.380L0.384 -0.260Z';
 
@@ -1256,9 +1594,9 @@ const bx = (p, w, h, d, m, x, y, z, o) => add(p, new THREE.BoxGeometry(w, h, d),
 const Q = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x || 0, y || 0, z || 0, 'YXZ'));
 
 /* Noten: Schnipsel als Punktbild, Blatt in Notenschrift */
-function torn(g, w, h, s) {
+function torn(g, w, h, s, glatt) {
   let q = 31 + s * 977;
-  const r = () => (q = (q * 16807) % 2147483647) / 2147483647,
+  const r = () => ((q = (q * 16807) % 2147483647) / 2147483647) * (glatt ? 0.16 : 1),
     st = 16;
   g.beginPath();
   g.moveTo(10, 5);
@@ -1268,23 +1606,62 @@ function torn(g, w, h, s) {
   for (let y = h - st; y > 0; y -= st) g.lineTo(5 + r() * 15, y);
   g.closePath();
 }
-function drawScrap(g, w, h, i) {
+const TINTE = '#1d2550';
+/* alt: der Schnipsel aus dem Koffer in seinem ersten Zustand, für das Suchbild in der Partitur */
+function drawScrap(g, w, h, i, alt) {
+  const neu = i === 2, // neu abgeschrieben: helleres Papier, glatt geschnitten
+    fix = neu && S.fix && !alt; // der letzte Punkt ist mit Tinte verbessert
   g.clearRect(0, 0, w, h);
   g.save();
-  torn(g, w, h, i);
+  torn(g, w, h, i, neu);
   g.clip();
-  paper(g, w, h);
+  paper(g, w, h, neu ? '#f6efdc' : 0);
   const x0 = w * 0.11,
     dx = (w * 0.8) / 8,
     r = h * 0.058,
     yOf = k => h * 0.86 - (TONE[k].y + 3) * h * 0.074;
   let t = 0;
-  PHR[i].forEach(([k, d]) => {
+  punkteVon(i, alt).forEach(([k, d], j) => {
     const x = x0 + t * dx + dx * 0.5,
-      y = yOf(k);
+      y = yOf(k),
+      tinte = fix && j === 6;
+    if (tinte) {
+      /* der alte, zu hohe Schluss: blass und durchgestrichen */
+      const ya = yOf('C5'),
+        b = dx * (d - 1) + 2 * r;
+      g.save();
+      g.globalAlpha = 0.3;
+      g.fillStyle = TONE.C5.c;
+      g.strokeStyle = INK;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.roundRect(x - r, ya - r, b, 2 * r, r);
+      g.fill();
+      g.stroke();
+      g.restore();
+      g.strokeStyle = TINTE;
+      g.lineWidth = 4;
+      g.lineCap = 'round';
+      for (let q = 0; q < 6; q++) {
+        g.beginPath();
+        g.moveTo(x - r + (q * b) / 5 - 7, ya + r + 4);
+        g.lineTo(x - r + (q * b) / 5 + 9, ya - r - 4);
+        g.stroke();
+      }
+      g.fillStyle = TINTE;
+      [
+        [0.3, 1.9, 3.2],
+        [1.1, 2.3, 2.1],
+        [-0.5, 1.7, 1.6]
+      ].forEach(([ax, ay, ar]) => {
+        g.beginPath();
+        g.arc(x + b * ax, y + r * ay, ar, 0, 7);
+        g.fill();
+      });
+    }
     g.fillStyle = TONE[k].c;
-    g.strokeStyle = INK;
-    g.lineWidth = TONE[k].y < 0 ? 8 : 3;
+    g.strokeStyle = tinte ? TINTE : INK;
+    g.lineWidth = TONE[k].y < 0 ? 8 : tinte ? 6 : 3;
     g.beginPath();
     if (d > 1) g.roundRect(x - r, y - r, dx * (d - 1) + 2 * r, 2 * r, r);
     else g.arc(x, y, r, 0, 7);
@@ -1297,10 +1674,21 @@ function drawScrap(g, w, h, i) {
 function drawBack(g, w, h, i) {
   g.clearRect(0, 0, w, h);
   g.save();
-  torn(g, w, h, i);
+  torn(g, w, h, i, i === 2);
   g.clip();
-  paper(g, w, h, '#e9dab8');
-  if (i === 1) {
+  paper(g, w, h, i === 2 ? '#efe7d2' : '#e9dab8');
+  if (i === 2) {
+    /* Bleistiftnotiz von Frau Donner */
+    g.fillStyle = 'rgba(62,62,72,.8)';
+    g.font = `600 ${h * 0.2}px ${F.hand}`;
+    g.textAlign = 'center';
+    g.save();
+    g.translate(w / 2, h * 0.46);
+    g.rotate(0.05);
+    g.fillText('neu, aus der', 0, 0);
+    g.fillText('Partitur', 0, h * 0.24);
+    g.restore();
+  } else if (i === 1) {
     g.fillStyle = '#2b3a6a';
     g.font = `600 ${h * 0.46}px ${F.hand}`;
     g.textAlign = 'center';
@@ -1645,10 +2033,12 @@ const SCR = [0, 1, 2, 3].map(i => {
   g.add(inn);
   const f = canvas(512, 330, (c, w, h) => drawScrap(c, w, h, i)),
     b = canvas(512, 330, (c, w, h) => drawBack(c, w, h, i));
-  plane(inn, 0.21, 0.135, pmat(f, { alphaTest: 0.5 }), 0, 0, 0.0006);
+  const fm = pmat(f, { alphaTest: 0.5 });
+  plane(inn, 0.21, 0.135, fm, 0, 0, 0.0006);
   plane(inn, 0.21, 0.135, pmat(b, { alphaTest: 0.5 }), 0, 0, -0.0006, { r: [0, PI, 0] });
   SC.add(g);
   g.userData.inn = inn;
+  g.userData.front = { c: f, m: fm, fix: S.fix };
   const h = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.24, 0.12), new THREE.MeshBasicMaterial({ visible: false }));
   h.userData = { id: 's' + i, pri: 2, at: '*' };
   g.add(h);
@@ -1656,6 +2046,14 @@ const SCR = [0, 1, 2, 3].map(i => {
   g.userData.hit = h;
   return g;
 });
+/* Schnipsel aus dem Koffer neu zeichnen, wenn er verbessert wurde (oder das Spiel neu beginnt) */
+function scrapNeu(i) {
+  const u = SCR[i].userData.front;
+  drawScrap(u.c.getContext('2d'), u.c.width, u.c.height, i);
+  u.m.map.needsUpdate = true;
+  u.fix = S.fix;
+}
+const altBild = () => canvas(384, 248, (c, w, h) => drawScrap(c, w, h, 2, 1)).toDataURL('image/png');
 const HIDE = [
   { p: V(-2.04, 0.853, 1.5), q: Q(-PI / 2, 0.5, 0) },
   { p: V(2.1, 1.43, -2.93), q: Q(0, 0, 0.06) },
@@ -1935,7 +2333,8 @@ const BUCH = [
     s: [
       '<p><b>Montag.</b> Probe. Der Dirigent will das Leise noch leiser. „Ich höre euch ja noch!“, ruft er.</p><p><b>Dienstag.</b> Kassetten sortiert. Zwei von Haydn, ich muss sie besser auseinanderhalten.</p>',
       '<p><b>Mittwoch.</b> Im langsamen Satz sitze ich lange still. Ich lese solange bei den ersten Geigen mit, sonst verpasse ich meinen Einsatz.</p><p><b>Donnerstag.</b> Die Melodie geht mir nicht aus dem Kopf. Erst zweimal fast gleich, dann wieder.</p>',
-      '<p><b>Freitag.</b> Die Schublade klemmt. Sie geht nur auf, wenn jemand die Melodie spielt. Fragt mich nicht, warum.</p><p><b>Samstag.</b> Blatt zerrissen. Geärgert. Morgen klebe ich es. Vielleicht.</p>'
+      '<p><b>Freitag.</b> Die Schublade klemmt. Sie geht nur auf, wenn jemand die Melodie spielt. Fragt mich nicht, warum.</p><p><b>Samstag.</b> Blatt zerrissen. Geärgert. Morgen klebe ich es. Vielleicht.</p>',
+      '<p><b>Sonntag.</b> Ein Schnipsel war nicht mehr zu retten. Ich habe ihn neu geschrieben, aus der Partitur. Den Anfang haben die zweiten Geigen ja auch, weiter hinten im Thema. Ab in den Koffer damit.</p><p><b>Montag.</b> In der Probe klang mein neuer Schnipsel seltsam. Irgendetwas am Schluss.</p>'
     ]
   },
   {
@@ -2058,8 +2457,14 @@ function putBook() {
 /* ---------- Das aufgeschlagene Buch ---------- */
 const zweiSeiten = () => openB >= 0 && !BUCH[openB].score && innerWidth >= 640 && innerHeight >= 420;
 const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zugText = B =>
+  B !== BUCH[4] || !S.fix
+    ? ''
+    : S.zug
+      ? '<p class="zugabe"><b>Gefunden:</b> Der Schnipsel aus dem Koffer steht in Takt 21 und 22 bei den zweiten Geigen (zweite Notenseite, oben rechts).</p>'
+      : '<p class="zugabe"><b>Zugabe:</b> Der Schnipsel aus dem Koffer steht wirklich in dieser Partitur. Sucht die Stelle, tippt die Seite an und dann die Stelle in den Noten.</p>';
 const buchSeiten = B => [
-  `<div class="titel"><span class="zier">❦</span><h2>${B.t}</h2><span class="strich"></span>${B.score ? B.i + NOTENSATZ : '<p class="exlibris">Aus den Büchern von E.&nbsp;Donner</p>'}</div>`,
+  `<div class="titel"><span class="zier">❦</span><h2>${B.t}</h2><span class="strich"></span>${B.score ? B.i + zugText(B) + NOTENSATZ : '<p class="exlibris">Aus den Büchern von E.&nbsp;Donner</p>'}</div>`,
   ...B.s
 ];
 /* Seitenstapel am Rand: je weiter geblättert, desto dicker links */
@@ -2140,18 +2545,38 @@ function blaettern(d) {
   ovBook(d);
 }
 /* Lupe für Notenseiten: zwei Finger vergrößern, einer verschiebt */
+/* Zugabe: Stellen auf den Seiten der Partitur „Andante“, als Anteile der Bildbreite und Bildhöhe (links, oben, rechts, unten) */
+const ZONEN = {
+  ziel: [0.745, 0.405, 1, 0.472], // Seite 2, zweite Violinen, T. 21 und 22
+  vl1: [0.745, 0.345, 1, 0.405], // darüber die ersten Violinen
+  wdh: [0.86, 0.815, 1, 0.91] // T. 29: dort beginnt die Wiederholung derselben Stelle
+};
+const inZone = (z, u, v) => u >= z[0] && u <= z[2] && v >= z[1] && v <= z[3];
 function lupe(img) {
-  const d = document.createElement('div');
+  const datei = img.dataset.n || '',
+    andante = /^sc_a\d/.test(datei),
+    seite2 = datei === 'sc_a2.jpg',
+    suche = andante && S.fix && !S.zug,
+    d = document.createElement('div');
   d.className = 'lupe';
-  d.innerHTML = `<div class="fl"><img alt="${img.alt}" src="${img.src}"></div><p>Mit zwei Fingern vergrößern, mit einem verschieben.</p><button>Zurück zum Buch</button>`;
+  d.innerHTML = `<div class="fl"><img alt="${img.alt}" src="${img.src}"><i class="mk" hidden></i></div><div class="lz">${
+    suche
+      ? `<img alt="Der alte Schnipsel: je zwei gleiche Punkte, dreimal höher, zuletzt ein langer Punkt ganz oben" src="${altBild()}"><p><b>Zugabe:</b> Wo stehen diese sieben Töne? Tippt die Stelle in den Noten an. Mit einem Finger verschieben, mit zwei vergrößern.</p>`
+      : '<p>Mit zwei Fingern vergrößern, mit einem verschieben.</p>'
+  }</div><button>Zurück zum Buch</button>`;
   OV.appendChild(d);
   const fl = d.firstChild,
     bild = fl.firstChild,
+    mk = fl.lastChild,
+    lz = fl.nextSibling,
     P = new Map();
   let k = 1,
     x = 0,
     y = 0,
-    z = null;
+    z = null,
+    t0 = 0,
+    wegS = 0;
+  mk.hidden = !(seite2 && S.zug);
   const setzen = () => {
     const W = fl.clientWidth,
       H = fl.clientHeight,
@@ -2160,6 +2585,41 @@ function lupe(img) {
     x = w <= W ? (W - w) / 2 : klemm(x, W - w, 0);
     y = h <= H ? (H - h) / 2 : klemm(y, H - h, 0);
     bild.style.transform = `translate(${x}px,${y}px) scale(${k})`;
+    if (!mk.hidden) {
+      const Zl = ZONEN.ziel;
+      mk.style.left = x + Zl[0] * w - 4 + 'px';
+      mk.style.top = y + Zl[1] * h - 3 + 'px';
+      mk.style.width = (Zl[2] - Zl[0]) * w + 2 + 'px';
+      mk.style.height = (Zl[3] - Zl[1]) * h + 6 + 'px';
+    }
+  };
+  /* ein Tipp in die Noten, solange die Zugabe offen ist */
+  const stelle = (cx, cy) => {
+    const [mx, my] = ort(cx, cy),
+      u = (mx - x) / (bild.offsetWidth * k),
+      v = (my - y) / (bild.offsetHeight * k);
+    if (u < 0 || u > 1 || v < 0 || v > 1) return;
+    const sag = t => {
+      sfx.click();
+      lz.lastChild.innerHTML = t;
+    };
+    if (!seite2)
+      return sag(
+        datei === 'sc_a1.jpg'
+          ? 'Hier beginnt das Stück. Bei den ersten Geigen endet der Anfang tiefer. Die Stelle mit dem hohen Schluss steht weiter hinten.'
+          : 'So weit hinten ist das Thema schon verändert. Die Stelle steht weiter vorn.'
+      );
+    if (inZone(ZONEN.vl1, u, v)) return sag('Fast. Das sind die ersten Geigen, sie spielen dieselbe Bewegung höher. Schaut eine Zeile tiefer.');
+    if (inZone(ZONEN.wdh, u, v)) return sag('Hier beginnt dieselbe Stelle noch einmal, das ist die Wiederholung. Ganz steht sie weiter oben auf dieser Seite.');
+    if (!inZone(ZONEN.ziel, u, v))
+      return sag('Dort stehen andere Töne. Sucht in der Zeile der zweiten Geigen (die „II“ bei „Vln“): zwei gleiche Töne, zwei höhere, zwei noch höhere, dann ein Sprung nach oben.');
+    S.zug = 1;
+    save();
+    sfx.good();
+    mk.hidden = false;
+    setzen();
+    lz.innerHTML =
+      '<div><p><b>Gefunden!</b> Takt 21 und 22: Die zweiten Geigen spielen den Anfang noch einmal und steigen am Schluss zum hohen C. Darüber spielen die ersten Geigen dieselbe Bewegung, nur höher. Frau Donner hat richtig abgeschrieben, nur an der falschen Stelle.</p><div class="row"><button class="q" data-x="g2">Zweite Geigen hören</button><button class="q" data-x="g12">Beide Geigen hören</button></div></div>';
   };
   const um = (f, mx, my) => {
     const k0 = k;
@@ -2173,7 +2633,11 @@ function lupe(img) {
     return [cx - r.left, cy - r.top];
   };
   fl.onpointerdown = e => {
-    if (e.isPrimary) P.clear();
+    if (e.isPrimary) {
+      P.clear();
+      t0 = performance.now();
+      wegS = 0;
+    } else wegS = 99;
     P.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       fl.setPointerCapture(e.pointerId);
@@ -2187,6 +2651,7 @@ function lupe(img) {
       dy = e.clientY - q.y;
     q.x = e.clientX;
     q.y = e.clientY;
+    wegS += Math.abs(dx) + Math.abs(dy);
     if (P.size > 1) {
       const [a, b] = [...P.values()],
         dist = Math.hypot(a.x - b.x, a.y - b.y),
@@ -2205,8 +2670,10 @@ function lupe(img) {
     }
   };
   fl.onpointerup = fl.onpointercancel = e => {
+    const tipp = e.type === 'pointerup' && P.size === 1 && wegS < 12 && performance.now() - t0 < 700;
     P.delete(e.pointerId);
     z = null;
+    if (tipp && andante && S.fix && !S.zug) stelle(e.clientX, e.clientY);
   };
   fl.onwheel = e => {
     e.preventDefault();
@@ -2348,6 +2815,35 @@ for (let i = 0; i < 3; i++) {
   const a = i * 2.094 + 0.5;
   cyl(PAUKE, 0.016, 0.016, 0.62, M.steel, Math.cos(a) * 0.4, 0.3, Math.sin(a) * 0.4, { r: [-Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3], s: 10 });
 }
+/* Tuch: grobes Leinen mit Faltenwurf, zum Saum hin tiefer und ungleichmäßig */
+const LEINEN = (() => {
+  const hb = document.createElement('canvas');
+  hb.width = hb.height = 256;
+  const h = hb.getContext('2d');
+  h.fillStyle = '#808080';
+  h.fillRect(0, 0, 256, 256);
+  const c = canvas(256, 256, g => {
+    g.fillStyle = '#b9aa8e';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 256; i += 2) {
+      const a = 0.05 + rnd() * 0.12,
+        b = 0.05 + rnd() * 0.12;
+      g.fillStyle = `rgba(60,45,25,${a})`;
+      g.fillRect(i, 0, 1, 256);
+      g.fillStyle = `rgba(255,245,220,${b})`;
+      g.fillRect(0, i, 256, 1);
+      h.fillStyle = `rgba(0,0,0,${a * 2})`;
+      h.fillRect(i, 0, 1, 256);
+      h.fillStyle = `rgba(255,255,255,${b * 2})`;
+      h.fillRect(0, i, 256, 1);
+    }
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = `rgba(${rnd() > 0.5 ? '250,240,215' : '70,52,30'},${rnd() * 0.14})`;
+      rnd() > 0.5 ? g.fillRect(rnd() * 256, rnd() * 256, 6 + rnd() * 18, 1) : g.fillRect(rnd() * 256, rnd() * 256, 1, 6 + rnd() * 18);
+    }
+  });
+  return new THREE.MeshStandardMaterial({ map: tex(c, 9, 3), bumpMap: tex(hb, 9, 3, 1), bumpScale: 0.6, roughness: 1, side: 2 });
+})();
 const CLOTH = add(
   PAUKE,
   new THREE.LatheGeometry(
@@ -2357,13 +2853,16 @@ const CLOTH = add(
       [0.34, 0.868],
       [0.388, 0.83],
       [0.4, 0.7],
+      [0.405, 0.62],
       [0.41, 0.55],
+      [0.42, 0.48],
       [0.43, 0.43],
+      [0.455, 0.39],
       [0.48, 0.37]
     ].map(p => new THREE.Vector2(...p)),
-    40
+    112
   ),
-  Object.assign(mat('#b7a88c', 1), { side: 2 }),
+  LEINEN,
   0,
   0,
   0
@@ -2374,8 +2873,11 @@ const CLOTH = add(
     const x = a.getX(i),
       y = a.getY(i),
       z = a.getZ(i),
-      w = 1 + (0.07 * Math.sin(Math.atan2(z, x) * 7) * Math.max(0, 0.84 - y)) / 0.45;
-    a.setXYZ(i, x * w, y, z * w);
+      w0 = Math.atan2(z, x),
+      t = Math.max(0, 0.84 - y) / 0.45,
+      falte = 0.075 * Math.sin(w0 * 7) + 0.04 * Math.sin(w0 * 13 + 1.3) + 0.03 * Math.sin(w0 * 4 + 2.1) + 0.018 * Math.sin(w0 * 23 + 0.4),
+      w = 1 + falte * t * t * 1.25;
+    a.setXYZ(i, x * w, y - (y < 0.4 ? 0.03 * Math.sin(w0 * 5 + 0.7) + 0.02 * Math.sin(w0 * 9) : 0), z * w);
   }
   CLOTH.geometry.computeVertexNormals();
 }
@@ -2521,66 +3023,270 @@ bx(KOFFER, 0.3, 0.05, 0.26, mat('#d8cdb4', 1), -0.14, 0.235, 0.02, { r: [0, 0.3,
   bx(l, 0.64, 0.4, 0.004, mat('#8a2f3b', 1), 0, 0.23, 0.022, { ns: 1 });
 }
 [-0.2, 0.2].forEach(x => bx(KOFFER, 0.05, 0.03, 0.02, M.brass, x, 0.16, 0.235));
+/* Kartons: Wellpappe mit Fasern, Stoßkanten und Klebeband, von Hand beschriftet */
+function pappe(ton) {
+  const hb = document.createElement('canvas');
+  hb.width = hb.height = 512;
+  const h = hb.getContext('2d');
+  h.fillStyle = '#808080';
+  h.fillRect(0, 0, 512, 512);
+  const c = canvas(512, 512, g => {
+    g.fillStyle = ton;
+    g.fillRect(0, 0, 512, 512);
+    /* Wellen der Pappe scheinen leicht durch */
+    for (let x = 0; x < 512; x += 4) {
+      g.fillStyle = `rgba(0,0,0,${0.025 + rnd() * 0.02})`;
+      g.fillRect(x, 0, 1, 512);
+      h.fillStyle = 'rgba(0,0,0,.08)';
+      h.fillRect(x, 0, 1, 512);
+    }
+    for (let i = 0; i < 5200; i++) {
+      const hell = rnd() > 0.5;
+      g.fillStyle = `rgba(${hell ? '255,236,200' : '60,38,18'},${0.03 + rnd() * 0.07})`;
+      g.fillRect(rnd() * 512, rnd() * 512, 3 + rnd() * 16, 1);
+    }
+    for (let i = 0; i < 26; i++) {
+      const q = g.createRadialGradient(0, 0, 0, 0, 0, 20 + rnd() * 50);
+      q.addColorStop(0, `rgba(${rnd() > 0.5 ? '70,45,20' : '255,235,200'},${0.05 + rnd() * 0.06})`);
+      q.addColorStop(1, 'rgba(0,0,0,0)');
+      g.save();
+      g.translate(rnd() * 512, rnd() * 512);
+      g.scale(1 + rnd() * 2, 1);
+      g.fillStyle = q;
+      g.fillRect(-80, -80, 160, 160);
+      g.restore();
+    }
+    /* Knicke und Kratzer */
+    for (let i = 0; i < 14; i++) {
+      g.strokeStyle = `rgba(${rnd() > 0.4 ? '255,240,215' : '50,30,14'},${0.10 + rnd() * 0.12})`;
+      g.lineWidth = 0.8 + rnd();
+      g.beginPath();
+      const x = rnd() * 512,
+        y = rnd() * 512;
+      g.moveTo(x, y);
+      g.lineTo(x + (rnd() - 0.5) * 150, y + (rnd() - 0.5) * 60);
+      g.stroke();
+    }
+  });
+  return new THREE.MeshStandardMaterial({ map: tex(c, 1.6, 1.6), bumpMap: tex(hb, 1.6, 1.6, 1), bumpScale: 0.5, roughness: 0.96 });
+}
+const PAPPE = [pappe('#ad8d5e'), pappe('#9b7d52'), pappe('#b59868')];
 {
-  const cb = mat('#a98a5c', 0.95),
-    cb2 = mat('#96794e', 0.95);
+  const band = mat('#cdbb92', 0.55),
+    schrift = (t, w, h, schraeg) =>
+      new THREE.MeshStandardMaterial({
+        map: tex(
+          canvas(512, Math.round((512 * h) / w), (c, cw, ch) => {
+            c.clearRect(0, 0, cw, ch);
+            c.fillStyle = 'rgba(28,24,40,.86)';
+            c.font = `600 ${Math.round(ch * 0.62)}px ${F.hand}`;
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.translate(cw / 2, ch / 2);
+            c.rotate(schraeg || 0);
+            c.fillText(t, 0, 0, cw * 0.94);
+          })
+        ),
+        transparent: true,
+        roughness: 0.9,
+        polygonOffset: true,
+        polygonOffsetFactor: -2
+      });
   [
-    [-2.75, 0.22, -2.45, 0.62, 0.44, 0.5, 0.1],
-    [-2.72, 0.62, -2.42, 0.5, 0.36, 0.44, -0.2],
-    [-2.2, 0.17, -2.6, 0.44, 0.34, 0.4, 0.4],
-    [2.9, 0.2, 2.4, 0.5, 0.4, 0.5, 0.2],
-    [2.86, 0.56, 2.42, 0.4, 0.3, 0.4, -0.1],
-    [-2.9, 0.18, 2.55, 0.5, 0.36, 0.46, 0.3]
+    [-2.75, 0.22, -2.45, 0.62, 0.44, 0.5, 0.1, 'Programme 1987–94'],
+    [-2.72, 0.62, -2.42, 0.5, 0.36, 0.44, -0.2, ''],
+    [-2.2, 0.17, -2.6, 0.44, 0.34, 0.4, 0.4, 'Felle'],
+    [2.9, 0.2, 2.4, 0.5, 0.4, 0.5, 0.2, 'Tournee'],
+    [2.86, 0.56, 2.42, 0.4, 0.3, 0.4, -0.1, ''],
+    [-2.9, 0.18, 2.55, 0.5, 0.36, 0.46, 0.3, 'Mama']
   ].forEach((b, i) => {
-    const m = box(SC, b[3], b[4], b[5], i % 2 ? cb2 : cb, b[0], b[1], b[2], { b: 0.01 });
-    m.rotation.y = b[6];
+    const g = grp(b[0], b[1], b[2], b[6]);
+    box(g, b[3], b[4], b[5], PAPPE[i % 3], 0, 0, 0, { b: 0.008 });
+    /* Klebeband über die Stoßkante oben und an den Seiten herunter */
+    bx(g, 0.055, 0.002, b[5] + 0.004, band, 0, b[4] / 2 + 0.0005, 0, { ns: 1 });
+    [-1, 1].forEach(q => bx(g, 0.055, 0.07, 0.002, band, 0, b[4] / 2 - 0.035, (q * (b[5] + 0.002)) / 2, { ns: 1 }));
+    /* Beschriftung auf der Seite, die in den Raum schaut */
+    if (b[7]) {
+      const zur = b[2] > 0 ? -1 : 1,
+        w = Math.min(b[3] * 0.8, 0.42),
+        h = w * 0.3;
+      plane(g, w, h, schrift(b[7], w, h, (rnd() - 0.5) * 0.12), 0.02, -0.02, (zur * b[5]) / 2 + zur * 0.0015, { r: [0, zur > 0 ? 0 : PI, 0], ns: 1 });
+    }
   });
 }
-plane(
-  SC,
-  2.6,
-  1.7,
-  pmat(
-    canvas(768, 512, (c, w, h) => {
-      c.fillStyle = '#6a1e28';
-      c.fillRect(0, 0, w, h);
-      c.strokeStyle = '#d9b36a';
-      c.lineWidth = 10;
-      c.strokeRect(26, 26, w - 52, h - 52);
-      c.lineWidth = 4;
-      c.strokeRect(50, 50, w - 100, h - 100);
-      c.fillStyle = '#23324f';
-      c.fillRect(70, 70, w - 140, h - 140);
-      for (let i = 0; i < 7; i++)
-        for (let j = 0; j < 4; j++) {
-          const x = 130 + i * 85,
-            y = 120 + j * 90;
-          c.fillStyle = (i + j) % 2 ? '#d9b36a' : '#a83a34';
-          c.beginPath();
-          c.moveTo(x, y - 26);
-          c.lineTo(x + 26, y);
-          c.lineTo(x, y + 26);
-          c.lineTo(x - 26, y);
-          c.fill();
-        }
-      for (let i = 0; i < 1600; i++) {
-        c.fillStyle = `rgba(0,0,0,${rnd() * 0.12})`;
-        c.fillRect(rnd() * w, rnd() * h, 2, 5);
+/* Läufer vor dem Schreibtisch: gewebter Flickenteppich mit Fransen. Der Lichtfleck der Sonne fällt auf die blanken Dielen. */
+{
+  const W = 1024,
+    H = 632,
+    fr = 44, // Fransen an beiden Schmalseiten
+    hoch = document.createElement('canvas');
+  hoch.width = W;
+  hoch.height = H;
+  const hg = hoch.getContext('2d');
+  hg.fillStyle = '#000';
+  hg.fillRect(0, 0, W, H);
+  const bild = canvas(W, H, c => {
+    c.clearRect(0, 0, W, H);
+    const farben = ['#8a2e2a', '#27344f', '#c39a4c', '#d6cab0', '#5a3a2a', '#6c7653', '#a44a36', '#1f2a3d', '#b9a27a'];
+    /* Kante leicht wellig */
+    const rand = y => 5 + 3 * Math.sin(y * 0.021) + 2 * Math.sin(y * 0.063 + 1);
+    c.save();
+    c.beginPath();
+    c.moveTo(fr, 6);
+    for (let x = fr; x <= W - fr; x += 16) c.lineTo(x, 6 + 2 * Math.sin(x * 0.03));
+    for (let y = 6; y <= H - 6; y += 16) c.lineTo(W - fr - rand(y) + 5, y);
+    for (let x = W - fr; x >= fr; x -= 16) c.lineTo(x, H - 6 - 2 * Math.sin(x * 0.027 + 2));
+    for (let y = H - 6; y >= 6; y -= 16) c.lineTo(fr + rand(y + 40) - 5, y);
+    c.closePath();
+    c.clip();
+    hg.save();
+    hg.fillStyle = '#777';
+    hg.fillRect(fr - 6, 0, W - 2 * fr + 12, H);
+    /* Streifen quer, unterschiedlich breit */
+    let x = fr - 8;
+    while (x < W - fr + 8) {
+      const b = 10 + Math.floor(rnd() * 5) * 9 + (rnd() > 0.7 ? 40 : 0);
+      c.fillStyle = farben[Math.floor(rnd() * farben.length)];
+      c.fillRect(x, 0, b + 1, H);
+      /* jeder Streifen aus Stoffresten: Flecken in Längsrichtung */
+      for (let k = 0; k < b * 1.4; k++) {
+        c.fillStyle = `rgba(${rnd() > 0.5 ? '255,240,210' : '20,12,8'},${0.04 + rnd() * 0.1})`;
+        c.fillRect(x + rnd() * b, rnd() * H, 2 + rnd() * 3, 14 + rnd() * 60);
       }
+      x += b;
+    }
+    /* Kettfäden: feine helle Linien in Längsrichtung, darüber die Schussreihen */
+    for (let y = 0; y < H; y += 4) {
+      c.fillStyle = 'rgba(235,225,200,.20)';
+      c.fillRect(0, y, W, 1);
+      c.fillStyle = 'rgba(0,0,0,.16)';
+      c.fillRect(0, y + 2, W, 1);
+      hg.fillStyle = '#aaa';
+      hg.fillRect(0, y, W, 2);
+    }
+    for (let xx = fr; xx < W - fr; xx += 6) {
+      c.fillStyle = 'rgba(0,0,0,.10)';
+      c.fillRect(xx, 0, 1, H);
+      hg.fillStyle = 'rgba(0,0,0,.35)';
+      hg.fillRect(xx, 0, 2, H);
+    }
+    /* abgetreten in der Mitte, staubig am Rand */
+    const g = c.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W * 0.5);
+    g.addColorStop(0, 'rgba(214,200,172,.20)');
+    g.addColorStop(0.6, 'rgba(214,200,172,.05)');
+    g.addColorStop(1, 'rgba(40,28,18,.22)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {
+      c.fillStyle = `rgba(${rnd() > 0.5 ? '255,245,225' : '0,0,0'},${rnd() * 0.10})`;
+      c.fillRect(rnd() * W, rnd() * H, 2, 2);
+    }
+    c.restore();
+    hg.restore();
+    /* Fransen */
+    for (let y = 9; y < H - 9; y += 5) {
+      [0, 1].forEach(seite => {
+        const l = fr - 10 - rnd() * 14,
+          x0 = seite ? W - fr - 4 : fr + 4,
+          dy = (rnd() - 0.5) * 9;
+        c.strokeStyle = `rgba(${205 + Math.floor(rnd() * 30)},${190 + Math.floor(rnd() * 28)},${160 + Math.floor(rnd() * 26)},1)`;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(x0, y);
+        c.quadraticCurveTo(x0 + (seite ? 1 : -1) * l * 0.5, y + dy * 0.2, x0 + (seite ? 1 : -1) * l, y + dy);
+        c.stroke();
+        hg.strokeStyle = '#555';
+        hg.lineWidth = 2;
+        hg.beginPath();
+        hg.moveTo(x0, y);
+        hg.lineTo(x0 + (seite ? 1 : -1) * l, y + dy);
+        hg.stroke();
+      });
+    }
+  });
+  /* Deckung als eigenes Bild, darunter die Fransenfarbe: so läuft beim Verkleinern nichts Dunkles in die Fransen */
+  const deck = canvas(W, H, c => {
+      c.clearRect(0, 0, W, H);
+      c.drawImage(bild, 0, 0);
+      c.globalCompositeOperation = 'source-in';
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, W, H);
+      c.globalCompositeOperation = 'destination-over';
+      c.fillStyle = '#000';
+      c.fillRect(0, 0, W, H);
     }),
-    { roughness: 1 }
-  ),
-  0,
-  0.004,
-  0.5,
-  { r: [-PI / 2, 0, 0.12], ns: 1 }
-);
+    voll = canvas(W, H, c => {
+      c.fillStyle = '#d2c2a2';
+      c.fillRect(0, 0, W, H);
+      c.drawImage(bild, 0, 0);
+    });
+  const m = pmat(voll, { roughness: 1, alphaMap: tex(deck, 0, 0, 1), alphaTest: 0.5, bumpMap: tex(hoch, 0, 0, 1), bumpScale: 1.4 });
+  plane(SC, 1.78, 1.1, m, 0.05, 0.006, -1.62, { r: [-PI / 2, 0, 0.05], ns: 1 });
+}
+
+/* Spinnweben in den Ecken unter dem Dach, Lichthof um die Glühbirne */
+{
+  const netz = tex(
+    canvas(256, 256, (c, w, h) => {
+      c.clearRect(0, 0, w, h);
+      c.strokeStyle = 'rgba(232,226,210,.55)';
+      c.lineWidth = 1;
+      const n = 7,
+        L = i => 150 + 90 * Math.abs(Math.sin(i * 2.3));
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * (PI / 2);
+        c.beginPath();
+        c.moveTo(2, 2);
+        c.lineTo(2 + Math.cos(a) * L(i), 2 + Math.sin(a) * L(i));
+        c.stroke();
+      }
+      for (let r = 22; r < 230; r += 15 + rnd() * 12) {
+        c.beginPath();
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * (PI / 2),
+            rr = Math.min(r, L(i) - 6) * (1 - 0.06 * (i % 2)),
+            x = 2 + Math.cos(a) * rr,
+            y = 2 + Math.sin(a) * rr;
+          if (!i) c.moveTo(x, y);
+          else {
+            const a0 = ((i - 0.5) / n) * (PI / 2);
+            c.quadraticCurveTo(2 + Math.cos(a0) * rr * 0.9, 2 + Math.sin(a0) * rr * 0.9, x, y);
+          }
+        }
+        c.stroke();
+      }
+      /* Staub in den Fäden */
+      for (let i = 0; i < 160; i++) {
+        c.fillStyle = `rgba(225,218,200,${rnd() * 0.22})`;
+        const a = rnd() * (PI / 2),
+          r = rnd() * 150;
+        c.fillRect(2 + Math.cos(a) * r, 2 + Math.sin(a) * r, 2, 1);
+      }
+    })
+  );
+  const wm = new THREE.MeshStandardMaterial({ map: netz, transparent: true, opacity: 0.8, roughness: 1, side: 2, depthWrite: false });
+  [
+    [-3.44, 1.24, 0.72, 0.62, [0, PI / 2, PI]], // am Kniestock neben dem Regal, unter der Fußpfette
+    [-2.05, 2.5, -2.97, 0.6, [0, 0, -2.2]], // an der Fensterwand unter der Dachschräge
+    [1.72, 2.36, 2.47, 0.5, [0, PI, -0.6]], // am Schornstein
+    [3.44, 1.22, -2.2, 0.55, [0, -PI / 2, PI]] // hinter dem Notenständer
+  ].forEach(([x, y, z, g, r]) => {
+    const e = plane(SC, g, g, wm, x, y, z, { r, ns: 1 });
+    e.receiveShadow = false;
+    e.renderOrder = 3;
+  });
+  const hof = new THREE.Sprite(new THREE.SpriteMaterial({ map: fleck, color: '#ffc988', transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending }));
+  hof.position.set(0, 2.16, -0.35);
+  hof.scale.set(0.7, 0.7, 1);
+  hof.renderOrder = 5;
+  SC.add(hof);
+}
 
 /* Dinge ohne Aufgabe: antippbar, aber nicht verwendbar */
 const DEKO = {
-  stifte: () => 'Ein Becher mit Stiften. Zum Schreiben ist jetzt keine Zeit.',
+  stifte: () => 'Ein Becher mit Stiften. Sie sind alle eingetrocknet.',
   koffer: () => (S.scr[2] ? 'Ein offener Reisekoffer mit Wäsche. Sonst liegt nichts mehr darin.' : 'Ein offener Reisekoffer mit Wäsche. Seht genau hinein.'),
-  fenster: () => 'Durch das runde Fenster seht ihr die Dächer der Stadt in der Dämmerung. Es lässt sich nicht öffnen.'
+  fenster: () => 'Durch das runde Fenster fällt die tiefe Nachmittagssonne. Draußen liegt Schnee auf den Dächern, ein Kirchturm ragt heraus. Öffnen lässt sich das Fenster nicht.'
 };
 hit(DESK, 'd:stifte', 0.12, 0.3, 0.12, 0.49, 0.92, -0.2).userData.at = 'desk';
 hit(KOFFER, 'd:koffer', 0.8, 0.5, 0.6, 0, 0.25, 0);
@@ -2591,7 +3297,7 @@ const H = {};
 HIT.forEach(h => {
   H[h.userData.id] = h;
 });
-const HOME = V(0, 1.5, 0.75),
+const HOME = V(-0.3, 1.5, -0.15),
   VIEW = {},
   RC = new THREE.Raycaster(),
   TW = [];
@@ -2664,13 +3370,16 @@ let mode = 'room',
   fin = 0,
   playPart = -1,
   lastPos = -1;
+let flugNr = 0;
 function fly(p, q, d, done) {
   const p0 = camP.clone(),
-    q0 = camQ.clone();
+    q0 = camQ.clone(),
+    nr = ++flugNr; // beginnt eine neue Fahrt, führt nur noch sie die Kamera
   camTw++;
   tw(
     d || 0.9,
     k => {
+      if (nr !== flugNr) return;
       const e = ease(k);
       camP.lerpVectors(p0, p, e);
       camQ.slerpQuaternions(q0, q, e);
@@ -2682,8 +3391,342 @@ function fly(p, q, d, done) {
   );
 }
 const stand = n => ansicht(n === 'desk' && S.played && !S.ready ? 'drawer' : n);
+/*HUELLE-E<*/
+/* ---------- Gehen: zu Fuß über die Dielen ----------
+   Ein Tipp auf den Boden führt dorthin, um die Möbel herum. Unter der Dachschräge duckt man sich. Schritte klingen auf Holz, ab und zu knarrt eine Diele. */
+const AUGE = 1.5,
+  dachH = x => KN + ((HW - Math.abs(x)) * (TOP - KN)) / HW,
+  augeBei = x => Math.min(AUGE, dachH(x) - 0.42),
+  START = [-0.3, -0.15];
+/* Was im Weg steht: x von, x bis, z von, z bis */
+const STEHT = [
+  [-0.87, 0.87, -2.93, -2.18], // Schreibtisch
+  [-3.32, -2.98, -1.62, 0.22], // Regal
+  [2.8, 3.1, -1.45, -0.25], // Bank mit den Boomwhackers
+  [2.0, 2.56, -2.59, -2.02], // Notenständer
+  [-2.61, -1.6, 1.03, 2.03], // Pauke
+  [1.66, 2.8, 1.33, 2.43], // Koffer
+  [-3.08, -1.92, -2.87, -2.14], // Kartons hinten links
+  [2.61, 3.19, 2.11, 2.69], // Kartons vorn rechts
+  [-3.22, -2.58, 2.24, 2.86], // Kartons vorn links
+  [1.16, 1.68, 2.48, 3.0] // Schornstein
+];
+const RA = 0.1,
+  RX = 59,
+  RZ = 57,
+  RX0 = -2.9,
+  RZ0 = -2.8,
+  RFREI = new Uint8Array(RX * RZ),
+  RENG = new Float32Array(RX * RZ);
+for (let j = 0; j < RZ; j++)
+  for (let i = 0; i < RX; i++) {
+    const x = RX0 + i * RA,
+      z = RZ0 + j * RA;
+    let d = Math.min(2.72 - Math.abs(x), 2.72 - Math.abs(z));
+    for (const [a, b, c, e] of STEHT) d = Math.min(d, Math.hypot(Math.max(a - x, 0, x - b), Math.max(c - z, 0, z - e)));
+    RFREI[j * RX + i] = d > 0.24 ? 1 : 0;
+    RENG[j * RX + i] = d < 0.45 ? 1.5 : 1; // lieber etwas Abstand halten
+  }
+const rZelle = p => Math.round((klemm(p[1], RZ0, RZ0 + (RZ - 1) * RA) - RZ0) / RA) * RX + Math.round((klemm(p[0], RX0, RX0 + (RX - 1) * RA) - RX0) / RA),
+  rOrt = k => [RX0 + (k % RX) * RA, RZ0 + Math.floor(k / RX) * RA];
+function freieStelle(x, z) {
+  let best = null;
+  for (let k = 0; k < RX * RZ; k++) {
+    if (!RFREI[k]) continue;
+    const [u, v] = rOrt(k),
+      d = (u - x) * (u - x) + (v - z) * (v - z);
+    if (!best || d < best[2]) best = [u, v, d];
+  }
+  return best[2] < 0.0026 ? [x, z] : [best[0], best[1]];
+}
+/* kürzester Weg im Raster (A*), danach gerade gezogen */
+function wegSuchen(a, z) {
+  const A = rZelle(a),
+    Zl = rZelle(z),
+    Gk = new Float64Array(RX * RZ).fill(1e9),
+    ZU = new Uint8Array(RX * RZ),
+    VON = new Int32Array(RX * RZ).fill(-1),
+    H1 = k => Math.hypot(rOrt(k)[0] - z[0], rOrt(k)[1] - z[1]),
+    heap = [[H1(A), A]];
+  const rein = e => {
+      let i = heap.push(e) - 1;
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heap[p][0] <= heap[i][0]) break;
+        [heap[p], heap[i]] = [heap[i], heap[p]];
+        i = p;
+      }
+    },
+    raus = () => {
+      const e = heap[0],
+        l = heap.pop();
+      if (heap.length) {
+        heap[0] = l;
+        let i = 0;
+        for (;;) {
+          let k = 2 * i + 1;
+          if (k >= heap.length) break;
+          if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++;
+          if (heap[i][0] <= heap[k][0]) break;
+          [heap[k], heap[i]] = [heap[i], heap[k]];
+          i = k;
+        }
+      }
+      return e;
+    };
+  if (A === Zl) return [a, z];
+  Gk[A] = 0;
+  while (heap.length) {
+    const k = raus()[1];
+    if (k === Zl) break;
+    if (ZU[k]) continue;
+    ZU[k] = 1;
+    const i = k % RX,
+      j = (k / RX) | 0;
+    for (let dj = -1; dj < 2; dj++)
+      for (let di = -1; di < 2; di++) {
+        if (!di && !dj) continue;
+        const u = i + di,
+          v = j + dj,
+          n = v * RX + u;
+        if (u < 0 || v < 0 || u >= RX || v >= RZ || !RFREI[n] || ZU[n]) continue;
+        if (di && dj && (!RFREI[j * RX + u] || !RFREI[v * RX + i])) continue;
+        const g = Gk[k] + Math.hypot(di, dj) * RA * RENG[n];
+        if (g < Gk[n]) {
+          Gk[n] = g;
+          VON[n] = k;
+          rein([g + H1(n), n]);
+        }
+      }
+  }
+  let W = [];
+  if (VON[Zl] >= 0) for (let k = Zl; k >= 0; k = VON[k]) W.push(rOrt(k));
+  W = W.length ? W.reverse() : [a, z];
+  W[0] = a;
+  W[W.length - 1] = z;
+  const sicht = (p, q) => {
+    const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.05);
+    for (let i = 1; i < n; i++) if (!RFREI[rZelle([p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n])]) return false;
+    return true;
+  };
+  const P = [W[0]];
+  for (let i = 0; i < W.length - 1; ) {
+    let k = W.length - 1;
+    while (k > i + 1 && !sicht(W[i], W[k])) k--;
+    P.push(W[k]);
+    i = k;
+  }
+  return P;
+}
+/* Punktfolge -> dichte, an den Ecken gerundete Bahn: x, z, zurückgelegte Strecke */
+function bahn(P) {
+  let D = [];
+  for (let i = 1; i < P.length; i++) {
+    const [a, b] = [P[i - 1], P[i]],
+      n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.06));
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) D.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  const mittel = (F, w) =>
+    F.map((_, i) => {
+      const r = Math.min(w, i, F.length - 1 - i);
+      let s = 0;
+      for (let k = i - r; k <= i + r; k++) s += F[k];
+      return s / (2 * r + 1);
+    });
+  for (let q = 0; q < 2; q++) {
+    const X = mittel(D.map(p => p[0]), 5),
+      Zz = mittel(D.map(p => p[1]), 5);
+    D = D.map((_, i) => [X[i], Zz[i]]);
+  }
+  let s = 0;
+  return D.map((p, i) => {
+    if (i) s += Math.hypot(p[0] - D[i - 1][0], p[1] - D[i - 1][1]);
+    return [p[0], p[1], s];
+  });
+}
+const GANG = { an: 0 };
+function bahnPunkt(s) {
+  const P = GANG.P;
+  let i = GANG.i || 0;
+  if (P[i][2] > s) i = 0;
+  while (i < P.length - 2 && P[i + 1][2] < s) i++;
+  GANG.i = i;
+  const a = P[i],
+    b = P[Math.min(i + 1, P.length - 1)],
+    k = b[2] > a[2] ? klemm((s - a[2]) / (b[2] - a[2]), 0, 1) : 0;
+  return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+}
+let fuss = 0,
+  letzterTritt = -1,
+  knarrtIn = 3;
+const aufLaeufer = (x, z) => x > -0.8 && x < 0.9 && z > -2.15 && z < -1.1;
+function tritt(x, z, k = 1) {
+  fuss ^= 1;
+  const pan = fuss ? 0.14 : -0.14,
+    zf = () => 0.85 + Math.random() * 0.3,
+    weich = aufLaeufer(x, z);
+  let t = Math.floor(Math.random() * 14);
+  if (t === letzterTritt) t = (t + 5) % 14;
+  letzterTritt = t;
+  klang('gang', { teil: t, laut: (weich ? 0.2 : 0.5) * k * zf(), pan, hall: 0.25, hoehe: (weich ? 0.8 : 0.96) + Math.random() * 0.08, dumpf: weich ? 900 : 0 });
+  if (!weich && --knarrtIn <= 0) {
+    knarrtIn = 3 + Math.floor(Math.random() * 6);
+    klang('diele', { teil: Math.floor(Math.random() * 4), laut: 0.16 * k * zf(), pan, hall: 0.3, wann: 0.05, hoehe: 0.9 + Math.random() * 0.2 });
+  }
+}
+const wenigBewegung = () => {
+  try {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch (e) {
+    return false;
+  }
+};
+let gangNr = 0,
+  SOFORT = /[?&]flink=1/.test(location.search) ? 1 : 0; // Prüfläufe: ohne Weg sofort ankommen
+function gangAus() {
+  gangNr++;
+  if (!GANG.an) return;
+  GANG.an = 0;
+  HOME.set(camP.x, augeBei(camP.x), camP.z);
+  camTw--;
+  busy--;
+}
+/* Losgehen. o: { blick: Richtung am Ziel, nach: feste Punkte hinter dem Ziel, done } */
+function laufe(ziel, o = {}) {
+  zoomAus();
+  busy++;
+  camTw++;
+  const nr = ++gangNr,
+    ende = () => {
+      camTw--;
+      busy--;
+      if (nr === gangNr) o.done && o.done();
+    },
+    a = freieStelle(camP.x, camP.z),
+    P = bahn(wegSuchen(a, freieStelle(ziel[0], ziel[1])).concat(o.nach || [])),
+    E = P[P.length - 1],
+    L = E[2];
+  HOME.set(E[0], augeBei(E[0]), E[1]);
+  if (SOFORT || wenigBewegung()) {
+    if (!SOFORT) [0, 0.45].forEach(t => setTimeout(() => tritt(E[0], E[1], 0.8), t * 1000));
+    if (o.blick != null) yaw = o.blick;
+    pitch = -0.04;
+    camP.copy(HOME);
+    camQ.copy(Q(pitch, yaw, 0));
+    return ende();
+  }
+  const los = () => {
+    if (nr !== gangNr) return ende();
+    Object.assign(GANG, { an: 1, P, L, s: 0, i: 0, v: 0, ph: 0.55, eile: 0, frei: 0, richt: null, blick: o.blick, v0: L < 2.2 ? 0.95 : 1.15, done: ende });
+  };
+  /* aus der Nahansicht erst aufrichten */
+  const auf = V(a[0], augeBei(a[0]), a[1]),
+    d = camP.distanceTo(auf);
+  if (d < 0.08) return los();
+  const v = V(0, 0, -1).applyQuaternion(camQ);
+  yaw = Math.atan2(-v.x, -v.z);
+  pitch = klemm(Math.asin(klemm(v.y, -1, 1)) * 0.35, -0.3, 0.3);
+  fly(auf, Q(pitch, yaw, 0), klemm(d * 0.9, 0.45, 1), los);
+}
+const dreh = (von, nach) => Math.atan2(Math.sin(nach - von), Math.cos(nach - von));
+function laufen(dt) {
+  const g = GANG;
+  if (!g.an) return;
+  const p = bahnPunkt(g.s),
+    q = bahnPunkt(Math.min(g.L, g.s + 0.8)),
+    rest = g.L - g.s;
+  /* der Blick folgt dem Weg, solange niemand selbst zieht */
+  let fehl = 0;
+  if (!g.frei) {
+    if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.12) g.richt = Math.atan2(-(q[0] - p[0]), -(q[1] - p[1]));
+    if (rest < 0.9 && g.blick != null) g.richt = g.blick;
+    if (g.richt != null) {
+      fehl = dreh(yaw, g.richt);
+      yaw += klemm(fehl * (1 - Math.exp(-dt * 3.4)), -2 * dt, 2 * dt);
+    }
+    pitch += ((rest < 0.9 ? -0.04 : -0.09) - pitch) * (1 - Math.exp(-dt * 1.6));
+  }
+  /* erst umdrehen, dann gehen; am Ziel auslaufen */
+  const soll = Math.min(g.v0 * (g.eile ? 1.8 : 1), Math.sqrt(2.6 * Math.max(0, rest)) + 0.1) * (g.frei ? 1 : klemm(1.35 - Math.abs(fehl) * 1.05, 0.06, 1));
+  g.v += klemm(soll - g.v, -3.4 * dt, 2.1 * dt);
+  const weit = Math.min(rest, g.v * dt);
+  g.s += weit;
+  const lang = klemm(0.44 + g.v * 0.17, 0.48, 0.9), // Schrittlänge wächst mit dem Tempo
+    vor = g.ph;
+  g.ph += weit / lang;
+  const n = bahnPunkt(g.s),
+    vf = klemm(g.v / 1.15, 0, 1.15);
+  if (Math.floor(g.ph) > Math.floor(vor)) tritt(n[0], n[1], 0.75 + 0.25 * vf);
+  const auf = -Math.cos(2 * PI * g.ph) * 0.016 * vf,
+    seit = Math.sin(PI * g.ph) * 0.011 * vf;
+  camP.set(n[0] + Math.cos(yaw) * seit, augeBei(n[0]) + auf, n[1] - Math.sin(yaw) * seit);
+  camQ.copy(Q(pitch + Math.sin(2 * PI * g.ph) * 0.0014 * vf, yaw, Math.sin(PI * g.ph) * 0.0022 * vf));
+  if (g.L - g.s < 0.012) {
+    g.an = 0;
+    tritt(n[0], n[1], 0.55);
+    HOME.set(n[0], augeBei(n[0]), n[1]);
+    if (g.blick != null && !g.frei) {
+      /* am Ziel zu Ende drehen */
+      const y0 = yaw,
+        dd = dreh(yaw, g.blick);
+      if (Math.abs(dd) > 0.03) {
+        const f = g.done;
+        return tw(
+          klemm(Math.abs(dd) * 0.5, 0.15, 0.5),
+          k => {
+            yaw = y0 + dd * ease(k);
+            camP.copy(HOME);
+            camQ.copy(Q(pitch, yaw, 0));
+          },
+          f
+        );
+      }
+    }
+    g.done();
+  }
+}
+/* Ein Tipp auf den Boden */
+function hin(x, z) {
+  if (GANG.an && Math.hypot(HOME.x - x, HOME.z - z) < 0.7) return (GANG.eile = 1);
+  gangAus();
+  const f = freieStelle(klemm(x, -2.7, 2.7), klemm(z, -2.7, 2.7));
+  if (Math.hypot(f[0] - camP.x, f[1] - camP.z) < 0.15) return;
+  laufe(f);
+}
+/* Standplatz vor einer Station: gut einen Meter vor dem, was man dort ansieht */
+const ORT = {};
+function standort(n) {
+  if (ORT[n]) return ORT[n];
+  const v = VIEW[n],
+    dx = v.p.x - v.l.x,
+    dz = v.p.z - v.l.z,
+    d = Math.hypot(dx, dz) || 1;
+  return (ORT[n] = freieStelle(v.l.x + (dx / d) * 1.25, v.l.z + (dz / d) * 1.25));
+}
+/*>HUELLE-E*/
+/* Zu einer Station: erst hingehen, dann aus der Nähe ansehen */
 function go(n) {
   if (busy || mode === n) return;
+  if (n !== 'koffer' && n !== 'reihe') {
+    const ort = standort(n),
+      l = VIEW[n].l;
+    if (Math.hypot(camP.x - ort[0], camP.z - ort[1]) > 0.5) {
+      if (mode !== 'room') {
+        punkteStopp();
+        mode = 'room';
+        sel = tsel = -1;
+        sync();
+        ui(1);
+      }
+      return laufe(ort, { blick: Math.atan2(-(l.x - ort[0]), -(l.z - ort[1])), done: () => nahe(n) });
+    }
+    HOME.set(ort[0], augeBei(ort[0]), ort[1]);
+  }
+  nahe(n);
+}
+function nahe(n) {
+  if (busy || mode === n) return;
+  punkteStopp();
   if (S.merged && (n === 'boom' || n === 'pauke')) sheet(n === 'boom' && !S.played && !S.real ? S.phr : -1);
   const z = stand(n);
   if (n === 'boom') stopAll();
@@ -2699,6 +3742,7 @@ function go(n) {
 }
 function back() {
   if (busy || mode === 'room') return;
+  punkteStopp();
   zoomAus();
   /* aus der Nahansicht erst zum ganzen Regal; wer eine Kassette trägt, geht gleich in den Raum */
   if ((mode === 'koffer' || mode === 'reihe') && S.hand == null) {
@@ -2752,13 +3796,28 @@ function acts(list) {
     a.appendChild(b);
   });
 }
+/* Hören mit Übergabe am Kasten mit den fünf Rädern: -1 = frei, 0 = Teil 1 gemeinsam, 1 bis 4 = Hörrunde für Teil 2 bis 5 */
+const hoerStand = () => (!S.ohr || S.ready || S.hoer > 4 ? -1 : S.hoer);
+const hoerRunde = () =>
+  S.played && S.tape === 't2' && mode === 'desk' && hoerStand() > 0 ? { ohr: (S.hb + S.hoer) % S.n, hand: (S.hb + S.hoer + 1) % S.n } : null;
 function role() {
   const r = $('rolle');
   r.hidden = !S.on;
-  const a = S.role % S.n,
-    b = (S.role + 1) % S.n;
+  const h = hoerRunde(),
+    a = h ? h.ohr : S.role % S.n,
+    b = h ? h.hand : (S.role + 1) % S.n;
   r.firstElementChild.style.background = PCOL[a];
-  r.lastElementChild.textContent = `${PN[a]} bedient, ${PN[b]} entscheidet`;
+  r.lastElementChild.textContent = h ? `${PN[a]} hört mit Augen zu, ${PN[b]} bedient` : `${PN[a]} bedient, ${PN[b]} entscheidet`;
+}
+function hoerText() {
+  const hr = hoerStand();
+  if (hr < 0)
+    return S.lock.includes(0)
+      ? 'Fünf Teile auf dem Band, fünf Räder am Kasten. Tippt ein Rad an, um den Buchstaben zu wechseln.'
+      : 'Alle fünf Räder stehen. „Kasten öffnen“ prüft eure Buchstaben. Ihr könnt jeden Teil noch einmal hören.';
+  if (!hr) return 'Hört Teil 1 gemeinsam. Er ist der Maßstab und bekommt den ersten Buchstaben. Tippt das erste Rad an.';
+  const h = hoerRunde();
+  return `Teil ${hr + 1}: ${PN[h.ohr]} schließt die Augen. ${PN[h.hand]} spielt erst Teil 1, dann Teil ${hr + 1}, und stellt danach Rad ${hr + 1}.`;
 }
 const stage = () => (S.scr.includes(0) ? 'such' : !S.merged ? 'legen' : !S.played ? 'boom' : !S.ready ? 'form' : !S.open ? 'pauke' : 'frei');
 const tapeName = () =>
@@ -2772,14 +3831,21 @@ function ui(txt) {
   if (mode === 'room') {
     if (txt) say(S.open ? 'Die Tür steht offen.' : '');
   } else if (mode === 'desk') {
-    const n = S.scr.filter(x => x).length;
+    const n = S.scr.filter(x => x).length,
+      hr = hoerStand();
     if (S.tape === 't2') {
-      [0, 1, 2, 3, 4].forEach(i => L.push(['Teil ' + (i + 1), () => part(i), playPart === i ? '' : 'q']));
+      if (hr < 0) [0, 1, 2, 3, 4].forEach(i => L.push(['Teil ' + (i + 1), () => part(i), playPart === i ? '' : 'q']));
+      else {
+        L.push([hr ? 'Teil 1 zum Vergleich' : 'Teil 1', () => part(0), playPart === 0 ? '' : 'q']);
+        if (hr) L.push(['Teil ' + (hr + 1), () => part(hr), playPart === hr ? '' : 'q']);
+      }
       if (playing) L.push(['Stopp', stopAll, 'q']);
-      if (!S.ready) L.push(['Kasten öffnen', tryLock]);
+      if (!S.ready) L.push(hr < 0 ? ['Kasten öffnen', tryLock] : [hr ? 'Rad steht, tauschen' : 'Rad steht, weiter', hoerWeiter]);
     } else if (S.tape != null) L.push([playing ? 'Stopp' : 'Kassette abspielen', () => (playing ? stopAll() : playTape()), playing ? 'q' : '']);
     if (!S.merged && n) {
+      if (n === 4 && S.tape === 3) L.push(dotOn ? ['Stopp', stopAll, 'q'] : [sel >= 0 ? 'Schnipsel anhören' : 'Punkte anhören', punkte, 'q']);
       if (sel >= 0) L.push(['Umdrehen', flipSel, 'q']);
+      if (sel >= 0 && !S.fix && (S.feder || S.twin)) L.push(['Verbessern', ovFix, 'q']);
       if (n === 4) L.push(['Passt so', check]);
     }
     if (txt)
@@ -2788,7 +3854,7 @@ function ui(txt) {
           ? 'Der Schlägelkasten ist leer. Die Schlägel liegen bei der Pauke.'
           : S.played
             ? S.tape === 't2'
-              ? 'Fünf Teile auf dem Band, fünf Räder am Kasten. Tippt ein Rad an, um den Buchstaben zu wechseln.'
+              ? hoerText()
               : 'Die Schublade ist offen. Darin liegen ein Kasten mit fünf Rädern und eine Kassette.'
             : S.merged
               ? 'Das Notenblatt ist fertig. Mit ihm könnt ihr die Melodie spielen. Wo stehen Instrumente in denselben Farben?'
@@ -2798,7 +3864,9 @@ function ui(txt) {
                   ? `${n} von 4 Schnipseln liegen hier. Tippt einen an, um ihn anzuheben.`
                   : S.tape == null
                     ? 'Alle vier Schnipsel sind da. Punkte statt Noten. Wie gehören sie zusammen? Der Rekorder ist leer.'
-                    : 'Tippt zwei Schnipsel nacheinander an, um sie zu tauschen. Legt sie so, wie die Musik klingt.'
+                    : S.tape === 3
+                      ? 'Tippt zwei Schnipsel nacheinander an, um sie zu tauschen. Legt sie so, wie die Musik klingt. „Punkte anhören“ spielt eure Reihenfolge.'
+                      : 'Tippt zwei Schnipsel nacheinander an, um sie zu tauschen. Legt sie so, wie die Musik klingt.'
       );
   } else if (mode === 'shelf' || mode === 'koffer') {
     if (tsel >= 0) L.push(['Kassette mitnehmen', take]);
@@ -2840,6 +3908,8 @@ function ui(txt) {
 /* ---------- Zustand in die Szene übertragen ---------- */
 const scrQ = i => Q(-PI / 2, (i - 1.5) * 0.035, 0);
 function sync() {
+  if (SCR[2].userData.front.fix !== S.fix) scrapNeu(2);
+  KISTEN[0].ding.visible = !!KISTEN[0].offen && !S.feder;
   SCR.forEach((g, i) => {
     const on = S.scr[i];
     g.visible = !S.merged;
@@ -2864,9 +3934,11 @@ function sync() {
     CLOTH.scale.set(1, 1, 1);
   }
   DRAW.position.z = S.played ? 0.34 : 0;
+  const hr = S.tape === 't2' ? hoerStand() : -1;
   WHEEL.forEach((w, i) => {
     w.material[2] = WLAB[S.lock[i]];
-    H['w' + i].userData.on = S.played && !S.ready ? 1 : 0;
+    w.position.y = 0.042 + (i === hr ? 0.009 : 0); // das Rad, das dran ist, steht ein Stück heraus
+    H['w' + i].userData.on = S.played && !S.ready && (hr < 0 || i === hr) ? 1 : 0;
   });
   LIDG.position.z = S.ready ? -0.17 : 0;
   MAL.forEach(m => {
@@ -2901,7 +3973,64 @@ function sync() {
 /* ---------- Spielzüge ---------- */
 function stopAll() {
   stopTape();
+  punkteStopp();
   playPart = -1;
+  ui();
+}
+/* Punkte anhören: die Schnipsel klingen in der gelegten Reihenfolge (oder nur der angehobene), mit dem Klang der Röhren */
+let dotT = [],
+  dotOn = 0;
+function punkteStopp() {
+  dotT.forEach(clearTimeout);
+  dotT = [];
+  if (dotOn) {
+    dotOn = 0;
+    sync();
+  }
+}
+function punkte() {
+  stopTape();
+  punkteStopp();
+  playPart = -1;
+  const ids = sel >= 0 ? [S.ord[sel]] : S.ord.filter(id => S.scr[id]),
+    E = 480; // Dauer einer Achtel in Millisekunden
+  let t = 0;
+  dotOn = 1;
+  ids.forEach(id => {
+    const g = SCR[id],
+      y0 = SLOT(0).y;
+    dotT.push(
+      setTimeout(() => {
+        g.position.y = y0 + 0.035;
+        shade();
+      }, t * E)
+    );
+    punkteVon(id).forEach(([k, d]) => {
+      dotT.push(setTimeout(() => tube(k), t * E));
+      t += d;
+    });
+    t = Math.ceil(t / 8) * 8; // jeder Schnipsel dauert zwei Takte
+    dotT.push(
+      setTimeout(
+        () => {
+          g.position.y = y0;
+          shade();
+        },
+        t * E - 70
+      )
+    );
+  });
+  dotT.push(
+    setTimeout(
+      () => {
+        dotT = [];
+        dotOn = 0;
+        sync();
+        ui();
+      },
+      t * E + 150
+    )
+  );
   ui();
 }
 function pick(i) {
@@ -2981,6 +4110,7 @@ function flipSel() {
     shade();
   });
   if (id === 1 && S.flip[id]) say('Auf der Rückseite steht ein Name.');
+  if (id === 2 && S.flip[id]) say('Auf der Rückseite steht mit Bleistift: „neu, aus der Partitur“.');
   save();
 }
 function check() {
@@ -3002,7 +4132,21 @@ function check() {
     sfx.bad();
     return say('Die Musik stimmt, die Reihenfolge noch nicht. Hört genau hin: Steigt oder fällt die Melodie am Anfang?');
   }
+  if (!S.fix) {
+    /* richtig gelegt, aber der neu abgeschriebene Schnipsel endet zu hoch */
+    S.fails++;
+    S.twin++;
+    sfx.bad();
+    save();
+    ui();
+    return say(
+      S.twin > 1
+        ? 'Vergleicht die zwei Schnipsel mit dem gleichen Anfang, Punkt für Punkt. Einer endet anders als das Band.'
+        : 'Fast. Die Reihenfolge stimmt, aber ein Schnipsel endet anders als die Musik. Hört die Punkte und das Band nacheinander.'
+    );
+  }
   stopTape();
+  punkteStopp();
   busy++;
   sel = -1;
   sync();
@@ -3028,7 +4172,94 @@ function check() {
     );
   }, 950);
 }
+/* Schnipsel verbessern: eine flache Karte. Punkt antippen, höher oder tiefer schieben (jeder Schritt klingt), mit Tinte festschreiben.
+   Fest wird nur die richtige Verbesserung: der letzte Punkt des Schnipsels aus dem Koffer auf E. */
+let FX = null;
+function ovFix() {
+  if (sel < 0) return;
+  if (!S.feder) return say('Zum Verbessern braucht ihr etwas zum Schreiben. Die Stifte im Becher sind eingetrocknet.');
+  const id = S.ord[sel];
+  if (S.flip[id]) return say('Dreht den Schnipsel erst wieder um.');
+  punkteStopp();
+  FX = { id, n: punkteVon(id).map(x => x.slice()), sel: -1, t: 'Welcher Punkt stimmt nicht? Tippt ihn an.' };
+  fxZeig();
+}
+function fxZeig() {
+  let t = 0;
+  const pk = FX.n
+    .map(([k, d], j) => {
+      const h = `<button class="pk${j === FX.sel ? ' an' : ''}${TONE[k].y < 0 ? ' tief' : ''}${d > 1 ? ' lang' : ''}" data-x="fxp" data-j="${j}" aria-label="Punkt ${j + 1}: ${TONE[k].n}" aria-pressed="${j === FX.sel}" style="left:${11 + t * 10}%;top:${75 - (TONE[k].y + 3) * 7.4}%;width:${d * 10}%"><i style="background:${TONE[k].c}"></i></button>`;
+      t += d;
+      return h;
+    })
+    .join('');
+  ov(
+    `<h2>Schnipsel verbessern</h2><p id="fxt" aria-live="polite">${FX.t}</p><div class="fxp${FX.id === 2 ? ' neu' : ''}">${pk}</div><div class="row"><button class="q" data-x="fxd">Tiefer</button><button class="q" data-x="fxu">Höher</button><button class="q" data-x="fxh">Schnipsel anhören</button>${S.tape === 3 ? '<button class="q" data-x="fxb">Band hören</button>' : ''}</div><div class="row"><button data-x="fxok">Mit Tinte festschreiben</button><button class="q" data-x="zu">Feder weglegen</button></div>`,
+    'fix'
+  );
+}
+function fxSchieb(r) {
+  if (FX.sel < 0) {
+    FX.t = 'Tippt zuerst den Punkt an, den ihr verschieben wollt.';
+    return fxZeig();
+  }
+  const a = FX.n[FX.sel];
+  a[0] = LEITER[klemm(LEITER.indexOf(a[0]) + r, 0, LEITER.length - 1)];
+  stopTape();
+  tube(a[0]);
+  FX.t = 'Schiebt den Punkt, bis der Schnipsel klingt wie auf dem Band. Dann schreibt ihn fest.';
+  fxZeig();
+}
+function fxHoer() {
+  stopTape();
+  punkteStopp();
+  let t = 0;
+  FX.n.forEach(([k, d], j) => {
+    dotT.push(
+      setTimeout(() => {
+        tube(k);
+        const b = OV.querySelector(`.pk[data-j="${j}"]`);
+        if (b) {
+          b.classList.add('klingt');
+          setTimeout(() => b.classList.remove('klingt'), 300);
+        }
+      }, t * 480)
+    );
+    t += d;
+  });
+}
+function fxFest() {
+  const orig = punkteVon(FX.id);
+  if (FX.n.every((x, j) => x[0] === orig[j][0])) {
+    FX.t = 'Ihr habt noch nichts verändert.';
+    return fxZeig();
+  }
+  if (FX.id !== 2 || !FX.n.every((x, j) => x[0] === PHR[2][j][0])) {
+    S.fails++;
+    sfx.bad();
+    FX.t =
+      FX.id === 2
+        ? 'Die Feder kratzt nur. So klingt es noch nicht wie auf dem Band. Hört den Schnipsel und das Band noch einmal.'
+        : 'Die Feder kratzt nur. Dieser Schnipsel klingt schon wie das Band. Sucht den, der anders endet.';
+    FX.n = orig.map(x => x.slice());
+    FX.sel = -1;
+    save();
+    return fxZeig();
+  }
+  S.fix = 1;
+  FX = null;
+  sel = -1;
+  stopTape();
+  punkteStopp();
+  save();
+  ovZu();
+  sfx.good();
+  sync();
+  ui(1);
+  say('Die Tinte trocknet. Jetzt endet der Schnipsel wie auf dem Band. Woher kam bloß der falsche Schluss?');
+}
 function playTape() {
+  punkteStopp();
   if (S.tape === 3) haydn(cue().first[0], cue().first[1], () => ui());
   else (synthK() ? tune : record)(TAPES[S.tape], () => ui());
   ui();
@@ -3071,11 +4302,37 @@ function putIn() {
     ui();
     say(
       h === 't2'
-        ? 'Die Kassette „Fortsetzung“ steckt im Rekorder. Sie hat fünf Teile. Der Kasten hat fünf Räder.'
+        ? hoerStand() >= 0 && !S.ready
+          ? hoerText()
+          : 'Die Kassette „Fortsetzung“ steckt im Rekorder. Sie hat fünf Teile. Der Kasten hat fünf Räder.'
         : `${TAPES[h].k.split(' ').pop()} steckt jetzt im Rekorder.`
     );
+    if (h === 't2' && hoerStand() >= 0 && !S.hin) {
+      S.hin = 1;
+      S.hb = S.role % S.n;
+      ovOhr();
+    }
     save();
   });
+}
+function ovOhr() {
+  ov(
+    `<h2>Hören mit Übergabe</h2><p>Auf dem Band sind fünf Teile. Welche sind gleich, welche nur ähnlich, was ist neu?</p><ol><li><b>Eine Person hört mit geschlossenen Augen.</b> Sie entscheidet allein nach dem Ohr.</li><li>Die zweite bedient: erst Teil 1 zum Vergleich, dann den neuen Teil.</li><li>Wer gehört hat, sagt: <b>gleich</b>, <b>gleicher Anfang mit anderem Schluss</b> oder <b>neu</b>. Wer mag, summt den Schluss nach.</li><li>Das Rad bekommt den passenden Buchstaben. Dann wird getauscht.</li></ol><p>Alle anderen hören mit und sagen erst etwas, wenn das Urteil gefallen ist. Die Buchstaben erklärt der Zettel am Notenständer.</p><div class="row"><button data-x="zu">Verstanden</button></div>`,
+    '',
+    1
+  );
+}
+function hoerWeiter() {
+  const r = S.hoer;
+  if (!S.lock[r]) return say(`Rad ${r + 1} zeigt noch ein Fragezeichen. Tippt es an.`);
+  if (!r && S.lock[0] !== 1) return say('Teil 1 ist der erste Teil. Er bekommt den ersten Buchstaben.');
+  stopTape();
+  playPart = -1;
+  S.hoer = r + 1;
+  sfx.click();
+  save();
+  sync();
+  ui(1);
 }
 function wheel(i) {
   if (!S.played || S.ready) return;
@@ -3251,6 +4508,7 @@ function fell() {
 }
 function onBang() {
   shakeA = 1;
+  rieseln();
   if (fin || S.bang) return;
   S.bang = 1;
   say('Was war das? Mitten im Leisen ein Schlag!');
@@ -3401,6 +4659,32 @@ function blasen() {
   });
   klingt = () => bus.gain.setTargetAtTime(0, AC.currentTime, 0.03);
 }
+/* Zugabe: T. 21 und 22 nach der Partitur, zweite Violine allein oder mit der ersten darüber */
+const VL2 = [60, 60, 64, 64, 67, 67, 72],
+  VL1 = [64, 64, 67, 67, 72, 72, 76];
+function geigen(beide) {
+  audio();
+  still();
+  stopAll();
+  const bus = AC.createGain(),
+    lp = AC.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2300;
+  bus.gain.value = 0.9;
+  bus.connect(lp);
+  lp.connect(OUT);
+  lp.connect(REV);
+  (beide ? [VL2, VL1] : [VL2]).forEach((st, oben) => {
+    let t = AC.currentTime + 0.1;
+    st.forEach((m, j) => {
+      const L = (j === 6 ? 2 : 1) * NB_E;
+      osc('triangle', mf(m), t, 0.02, oben ? 0.2 : 0.3, Math.max(0.3, L * 0.85), bus);
+      osc('sawtooth', mf(m), t, 0.03, oben ? 0.06 : 0.09, Math.max(0.22, L * 0.7), bus);
+      t += L;
+    });
+  });
+  klingt = () => bus.gain.setTargetAtTime(0, AC.currentTime, 0.03);
+}
 let trpOut = 0;
 function trompete() {
   busy++;
@@ -3431,7 +4715,7 @@ const KISTEN = [
     seite = k.p[2] > 0 ? -1 : 1;
   plane(g, k.w - 0.07, k.d - 0.07, mat('#1c120b', 1), 0, 0.002, 0, { r: [-PI / 2, 0, 0], ns: 1 });
   const lid = grp(0, 0.012, (-seite * k.d) / 2, 0, g);
-  box(lid, k.w + 0.02, 0.022, k.d + 0.02, mat('#b3966a', 0.95), 0, 0, (seite * k.d) / 2, { b: 0.005 });
+  box(lid, k.w + 0.02, 0.022, k.d + 0.02, PAPPE[(i + 2) % 3], 0, 0, (seite * k.d) / 2, { b: 0.005 });
   bx(lid, 0.07, 0.004, k.d + 0.024, mat('#d8cdb4', 0.8), 0, 0.012, (seite * k.d) / 2, { ns: 1 });
   const ding = grp(0, -0.2, 0, 0, g);
   if (i === 0) {
@@ -3540,20 +4824,25 @@ function gabel() {
   klingt = () => bus.gain.setTargetAtTime(0, AC.currentTime, 0.03);
 }
 const KTEXT = [
-  '<h2>Feder und Tinte</h2><p>Zu Haydns Zeit gab es keinen Kopierer. <b>Kopisten</b> schrieben aus der Partitur für jedes Pult die Stimme ab, Note für Note, mit Feder und Tinte.</p><p>Ein Fehler beim Abschreiben klang in der Probe sofort falsch.</p><div class="row"><button data-x="zu">Zurücklegen</button></div>',
+  () =>
+    `<h2>Feder und Tinte</h2><p>Zu Haydns Zeit gab es keinen Kopierer. <b>Kopisten</b> schrieben aus der Partitur für jedes Pult die Stimme ab, Note für Note, mit Feder und Tinte.</p><p>Ein Fehler beim Abschreiben klang in der Probe sofort falsch.</p>${
+      S.feder
+        ? '<p><i>Die Kiste ist leer. Feder und Tinte habt ihr dabei.</i></p><div class="row"><button data-x="zu">Schließen</button></div>'
+        : '<div class="row"><button data-x="feder">Mitnehmen</button><button class="q" data-x="zu">Zurücklegen</button></div>'
+    }`,
   '<h2>Perücke mit Zopf</h2><p>So ging ein Kapellmeister zur Arbeit. In Haydns Vertrag mit den Esterházys von 1761 stand: Er soll ordentlich erscheinen, in der Uniform des Hofes, mit weißen Strümpfen, weißer Wäsche und gepudertem Haar oder Perücke.</p><p>Musiker waren damals Angestellte, fast wie Diener.</p><div class="row"><button data-x="zu">Zurücklegen</button></div>',
   '<h2>Eine Stimmgabel</h2><p>Sie klingt immer gleich hoch. Diese hier gibt das <b>a’</b> mit 440 Schwingungen in der Sekunde, den heutigen Stimmton.</p><p>Die Stimmgabel wurde 1711 in England erfunden. Zu Haydns Zeit stimmte man meist etwas tiefer als heute, und nicht überall gleich.</p><div class="row"><button data-x="sg">Anschlagen</button><button class="q" data-x="zu">Zurücklegen</button></div>'
 ];
 function kiste(i) {
   const K = KISTEN[i],
     zeig = () => {
-      ov(KTEXT[i], 'foto');
+      ov(typeof KTEXT[i] === 'function' ? KTEXT[i]() : KTEXT[i], 'foto');
     };
   if (K.offen) return zeig();
   K.offen = 1;
   busy++;
   sfx.wood();
-  K.ding.visible = true;
+  K.ding.visible = !(i === 0 && S.feder);
   tw(
     0.9,
     k => {
@@ -3581,12 +4870,14 @@ function hinaus() {
   yaw = PI;
   pitch = 0;
   say('Kommt, wir gehen.');
-  fly(HOME, Q(0, PI, 0), 0.8, () => {
-    GLARE.visible = true;
-    fly(V(0, 1.45, 3.35), Q(0, PI, 0), 2.6, () => {
+  GLARE.visible = true;
+  laufe([0, 2.3], {
+    blick: PI,
+    nach: [[0, 3.3]],
+    done: () => {
       busy--;
       ovDraussen();
-    });
+    }
   });
 }
 function schneeBild() {
@@ -3609,7 +4900,7 @@ function schneeBild() {
 }
 function ovDraussen() {
   const m = Math.max(1, Math.round(S.t / 60));
-  OV.innerHTML = `<div class="raus" role="dialog" aria-modal="true">${schneeBild()}<div class="ab"><p><b>Draußen!</b> Es schneit. Drüben im Saal brennt schon Licht, die Probe beginnt gleich.</p><p>Frau Donner winkt: „Danke fürs Aufräumen! Und nicht verraten, was in Takt 16 passiert.“</p><p class="hin">Ihr wart ${m === 1 ? 'eine Minute' : m + ' Minuten'} auf dem Dachboden.</p><div class="row"><button data-x="rein">Noch einmal hinein</button><button class="q" data-x="p6">Schluss des Themas hören</button>${KT_KNOPF}</div></div></div>`;
+  OV.innerHTML = `<div class="raus" role="dialog" aria-modal="true">${schneeBild()}<div class="ab"><p><b>Draußen!</b> Die Sonne ist untergegangen, es fängt an zu schneien. Drüben im Saal brennt schon Licht, die Probe beginnt gleich.</p><p>Frau Donner winkt: „Danke fürs Aufräumen! Und nicht verraten, was in Takt 16 passiert.“</p><p class="hin">Ihr wart ${m === 1 ? 'eine Minute' : m + ' Minuten'} auf dem Dachboden.</p><div class="row"><button data-x="rein">Noch einmal hinein</button><button class="q" data-x="p6">Schluss des Themas hören</button>${KT_KNOPF}</div></div></div>`;
   OV.hidden = false;
   ovLock = 1;
   haydn(cue().first[0], cue().first[1], () => ui());
@@ -3620,6 +4911,8 @@ function hinein() {
   stopAll();
   yaw = PI;
   pitch = -0.02;
+  gangAus();
+  HOME.set(0, augeBei(0), 2.1);
   camP.copy(HOME);
   camQ.copy(Q(pitch, yaw, 0));
   say('Wieder auf dem Dachboden. Die Tür steht offen.');
@@ -3637,6 +4930,10 @@ function ov(html, cls, lock) {
 const ovZu = () => {
   OV.hidden = true;
   OV.textContent = '';
+  if (FX) {
+    FX = null;
+    punkteStopp();
+  }
   putBook();
   trompeteZurueck();
   still();
@@ -3658,11 +4955,18 @@ const HINT = {
   ],
   legen: () =>
     S.tape === 3
-      ? [
-          'Hohe Punkte sind hohe Töne. Hört, ob die Melodie am Anfang steigt oder fällt.',
-          'Zwei Schnipsel sehen gleich aus. Die Melodie beginnt zweimal gleich.',
-          'Die Reihenfolge ist steigend, fallend, steigend und zuletzt der Schnipsel mit dem höchsten Punkt.'
-        ]
+      ? S.fix
+        ? [
+            'Hohe Punkte sind hohe Töne. Hört, ob die Melodie am Anfang steigt oder fällt.',
+            'Zwei Schnipsel sehen jetzt gleich aus. Die Melodie beginnt zweimal gleich.',
+            'Die Reihenfolge ist steigend, fallend, steigend und zuletzt der Schnipsel mit dem höchsten Anfang.'
+          ]
+        : [
+            'Hohe Punkte sind hohe Töne. „Punkte anhören“ spielt eure Reihenfolge. Vergleicht sie mit dem Band.',
+            'Zwei Schnipsel fangen gleich an. Auf dem Band enden beide Stellen gleich, auf den Schnipseln nicht.',
+            'Der Schnipsel aus dem Koffer ist neu geschrieben und endet zu hoch. Mit Feder und Tinte lässt er sich verbessern. Seht in die Kisten links neben dem Schreibtisch.',
+            'Hebt den Schnipsel an und tippt auf „Verbessern“. Der letzte, lange Punkt gehört tiefer, auf die Höhe der gelben Punkte. Danach liegt ihr richtig mit: steigend, fallend, steigend, hoher Anfang.'
+          ]
       : [
           'Dreht die Schnipsel um. Auf einem steht ein Name.',
           'Zwei Kassetten im Koffer tragen diesen Namen. Hört beide an und vergleicht den Anfang mit den Punkten.',
@@ -3685,7 +4989,14 @@ const HINT = {
     'Das Band beginnt mit Teil 3. Er klingt wie der Anfang des Notenblatts. Lest von vorn mit, der Schlag kommt ganz am Ende des Blattes.',
     'Nach dem letzten hohen G folgt eine kurze Pause. Der Schlag fällt genau dorthin, wo auf dem Blatt das tiefe G steht.'
   ],
-  frei: () => ['Die Tür ist offen. Seht euch ruhig weiter um.']
+  frei: () =>
+    S.fix && !S.zug
+      ? [
+          'Die Tür ist offen. Zugabe: Der Schnipsel aus dem Koffer war neu geschrieben, „aus der Partitur“. Im Regal steht die Partitur „Andante“.',
+          'Im Tagebuch steht, bei welchen Instrumenten Frau Donner abgeschrieben hat: bei den zweiten Geigen. In der Partitur ist das die Zeile mit der „II“ bei „Vln“.',
+          'Blättert zur zweiten Notenseite und tippt sie an. Die Stelle steht oben rechts: die letzten zwei Takte der zweiten Geigen.'
+        ]
+      : ['Die Tür ist offen. Seht euch ruhig weiter um.']
 };
 function ovHint() {
   const st = stage(),
@@ -3728,30 +5039,66 @@ function ovWin() {
   const m = Math.max(1, Math.round(S.t / 60)),
     h = Object.values(S.hint).reduce((a, b) => a + b, 0);
   ov(
-    `<h1>Die Tür ist offen!</h1><p>Ihr habt ${m === 1 ? 'eine Minute' : m + ' Minuten'} gebraucht und ${h ? (h === 1 ? 'eine Hilfe' : h + ' Hilfen') : 'keine Hilfe'} genutzt.</p><h3>Für das Gespräch in der Klasse</h3><ol>${FRAGEN.map(t => `<li>${t}</li>`).join('')}</ol><div class="row"><button data-x="raus">Hinausgehen</button><button class="q" data-x="p6">Schluss des Themas hören</button><button class="q" data-x="zu">Weiter umsehen</button></div>`
+    `<h1>Die Tür ist offen!</h1><p>Ihr habt ${m === 1 ? 'eine Minute' : m + ' Minuten'} gebraucht und ${h ? (h === 1 ? 'eine Hilfe' : h + ' Hilfen') : 'keine Hilfe'} genutzt.</p><h3>Für das Gespräch in der Klasse</h3><ol>${FRAGEN.map(t => `<li>${t}</li>`).join('')}</ol>${
+      S.zug
+        ? '<p><b>Zugabe gelöst:</b> Der Schnipsel aus dem Koffer steht in Takt 21 und 22 bei den zweiten Geigen.</p>'
+        : S.fix
+          ? '<p><b>Zugabe:</b> Woher kam der Schnipsel mit dem falschen Schluss? Die Partitur „Andante“ im Regal und das Tagebuch wissen mehr.</p>'
+          : ''
+    }<div class="row"><button data-x="raus">Hinausgehen</button><button class="q" data-x="p6">Schluss des Themas hören</button><button class="q" data-x="zu">Weiter umsehen</button></div>`
   );
 }
 function ovLehrkraft() {
   ov(`<h2>Für die Lehrkraft</h2><p><b>Prototyp.</b> Mit KI (Claude) erstellt, technisch geprüft, noch nicht mit Klassen erprobt.</p>
-<h3>Worum es geht</h3><p>Klasse 7/8, etwa 30 Minuten Spiel, zwei bis vier Lernende an einem iPad. Die Gruppen erschließen das Thema aus dem zweiten Satz von Haydns Sinfonie Nr. 94 (T. 1 bis 24) hörend, lesend und musizierend.</p>
-<h3>Lernziel</h3><p>Die Schüler:innen können die fünf Viertakter des Themas (T. 1 bis 20) nach mehrmaligem Hören der Aufnahme mit den Buchstaben a, a′ und b richtig bezeichnen.</p><p>Teilkompetenzen:</p><ul><li>die Aufnahme einem Punktbild zuordnen und vier Abschnitte nach Gehör in die richtige Reihenfolge legen</li><li>die Melodie (T. 1 bis 8) nach farbiger Notenschrift gemeinsam auf Boomwhackers spielen</li><li>den lauten Schlag in Takt 16 zur Aufnahme im richtigen Moment spielen</li></ul>
-<h3>Einstellungen</h3><div class="row"><button class="q" data-x="real" aria-pressed="${!!S.real}">Echte Boomwhackers statt App</button>${[2, 3, 4].map(n => `<button class="q" data-x="n" data-n="${n}" aria-pressed="${S.n === n}">${n} Personen</button>`).join('')}<button class="q" data-x="reset">Spiel neu starten</button></div>
+<h3>Worum es geht</h3><p>Klasse 7/8, Planwert etwa 35 Minuten Spiel (mit Zugabe länger), zwei bis vier Lernende an einem iPad. Die Gruppen erschließen das Thema aus dem zweiten Satz von Haydns Sinfonie Nr. 94 (T. 1 bis 24) hörend, lesend und musizierend.</p>
+<h3>Lernziel</h3><p>Die Schüler:innen können die fünf Viertakter des Themas (T. 1 bis 20) nach mehrmaligem Hören der Aufnahme mit den Buchstaben a, a′ und b richtig bezeichnen.</p><p>Teilkompetenzen:</p><ul><li>die Aufnahme einem Punktbild zuordnen, vier Abschnitte nach Gehör ordnen und einen abweichenden Schlusston erkennen und verbessern</li><li>die Melodie (T. 1 bis 8) nach farbiger Notenschrift gemeinsam auf Boomwhackers spielen</li><li>den lauten Schlag in Takt 16 zur Aufnahme im richtigen Moment spielen</li></ul>
+<h3>Einstellungen</h3><div class="row"><button class="q" data-x="real" aria-pressed="${!!S.real}">Echte Boomwhackers statt App</button>${[2, 3, 4].map(n => `<button class="q" data-x="n" data-n="${n}" aria-pressed="${S.n === n}">${n} Personen</button>`).join('')}<button class="q" data-x="ohr" aria-pressed="${!!S.ohr}">Hören mit Übergabe</button><button class="q" data-x="reset">Spiel neu starten</button></div><small style="margin-top:8px">Hören mit Übergabe: Am Kasten mit den fünf Rädern hört reihum eine Person mit geschlossenen Augen, eine zweite bedient und stellt das Rad. Abgeschaltet hören und stellen alle zugleich.</small>
 ${FREI ? '<p style="margin-top:12px"><small>Das Orchester ist in dieser Fassung im Browser nachgebaut. Die anderen Kassetten spielen alte Aufnahmen aus den Jahren 1915 bis 1924.</small></p>' : `<p style="margin-top:12px">Klang des Orchesters:</p><div class="row"><button class="q" data-x="klang" data-k="auf" aria-pressed="${S.klang !== 'syn'}">Aufnahme von 1929</button><button class="q" data-x="klang" data-k="syn" aria-pressed="${S.klang === 'syn'}">Nachgebaut (frei von Rechten)</button></div><small>Die Aufnahme ist in der EU gemeinfrei, in den USA bis Ende 2029 geschützt. Die nachgebaute Fassung ist im Browser erzeugt und klingt schlichter. Mit …#nachbau oder …#aufnahme am Ende des Links lässt sich der Klang für alle Geräte vorgeben.</small>`}
-<details><summary><b>Ablauf und Lösungen</b></summary><ol><li>Vier Schnipsel suchen: an der Wäscheleine, im Koffer, im Bücherregal und unter dem Tuch auf der Pauke.</li><li>Kassette finden. Auf der Rückseite eines Schnipsels steht „Haydn“, zwei Kassetten tragen den Namen. Richtig ist die Sinfonie Nr. 94.</li><li>Schnipsel am Schreibtisch nach Gehör ordnen: steigend, fallend, steigend, hoher Beginn. Aus den Punkten wird das Notenblatt.</li><li>Melodie auf den Boomwhackers spielen, in vier Abschnitten zu je zwei Takten. Danach öffnet sich die Schublade.</li><li>Kassette „Fortsetzung“ einlegen, fünf Teile hören, Räder stellen: a, a′, a, a′, b. Im vierten Teil erklingt der Schlag zum ersten Mal.</li><li>Zur Aufnahme im richtigen Moment auf die Pauke schlagen (Takt 16, zweite Zählzeit). Die Tür öffnet sich.</li></ol></details>
+<details><summary><b>Ablauf und Lösungen</b></summary><ol><li>Vier Schnipsel suchen: an der Wäscheleine, im Koffer, im Bücherregal und unter dem Tuch auf der Pauke.</li><li>Kassette finden. Auf der Rückseite eines Schnipsels steht „Haydn“, zwei Kassetten tragen den Namen. Richtig ist die Sinfonie Nr. 94.</li><li>Schnipsel am Schreibtisch nach Gehör ordnen: steigend, fallend, steigend, hoher Beginn. Der Schnipsel aus dem Koffer endet auf dem hohen C statt auf E, „Punkte anhören“ macht das hörbar. Feder und Tinte liegen in der oberen Kiste links neben dem Schreibtisch. Am Schreibtisch den Schnipsel anheben, „Verbessern“ antippen, den letzten Punkt antippen, viermal „Tiefer“ bis zum gelben E, dann festschreiben. Aus den Punkten wird das Notenblatt.</li><li>Melodie auf den Boomwhackers spielen, in vier Abschnitten zu je zwei Takten. Danach öffnet sich die Schublade.</li><li>Kassette „Fortsetzung“ einlegen. Hören mit Übergabe: Teil 1 gemeinsam, danach hört je Teil eine Person mit geschlossenen Augen, eine zweite spielt Teil 1 und den neuen Teil und stellt das Rad. Räder: a, a′, a, a′, b. Im vierten Teil erklingt der Schlag zum ersten Mal.</li><li>Zur Aufnahme im richtigen Moment auf die Pauke schlagen (Takt 16, zweite Zählzeit). Die Tür öffnet sich.</li><li>Zugabe, freiwillig: In der Partitur „Andante“ die zweite Notenseite antippen und oben rechts auf die Takte 21 und 22 der zweiten Geigen tippen. Dort steht der Schnipsel aus dem Koffer: c′ c′ e′ e′ g′ g′ c″.</li></ol></details>
 <h3>Vorher und nachher</h3><p>Das Spiel ersetzt weder das Hören des ganzen Satzes noch das Musizieren im Klassenverband. Es passt nach einer ersten Stunde mit Boomwhackers und vor der Arbeit an den Variationen. Der Beiname der Sinfonie sollte vorher nicht fallen, sonst ist die Überraschung weg.</p>
-<h3>Die Bücher</h3><p>Im Regal stehen vier Bücher zum Blättern (Musiklexikon, Die Pauke, Haydn in London, Tagebuch) und zwei Partituren (Andante und Menuett, erste Seiten). Sie sind zum Lösen nicht nötig, geben aber Hinweise und Sachwissen. Das Tagebuch ist erfunden. Den Beinamen der Sinfonie nennt keines.</p>
-<h3>Zum Entdecken</h3><p>Die drei Fotos (Pauke, Haydn, Konzertbericht), die Trompete mit dem Menuett, das Metronom auf dem Tisch (Tempo einstellen, mittippen, beim Musizieren mitticken lassen; die Aufnahme liegt bei etwa 45 Vierteln oder 90 Achteln in der Minute), die drei Kisten (Feder und Tinte, Perücke, Stimmgabel) und zwei Partiturbücher sind zum Lösen nicht nötig. Sie brauchen Zeit: Wer alles ansieht, spielt eher 45 Minuten. Der Konzertbericht ist nacherzählt, Frau Donners Zettel sind erfunden.</p>
+<h3>Die Bücher</h3><p>Im Regal stehen vier Bücher zum Blättern (Musiklexikon, Die Pauke, Haydn in London, Tagebuch) und zwei Partituren (Andante und Menuett, erste Seiten). Sie sind zum Lösen nicht nötig, geben aber Hinweise und Sachwissen. Das Tagebuch ist erfunden, sein letzter Eintrag erklärt, woher der neu geschriebene Schnipsel stammt. Die Partitur „Andante“ wird für die Zugabe gebraucht. Den Beinamen der Sinfonie nennt keines.</p>
+<h3>Zum Entdecken</h3><p>Die drei Fotos (Pauke, Haydn, Konzertbericht), die Trompete mit dem Menuett, das Metronom auf dem Tisch (Tempo einstellen, mittippen, beim Musizieren mitticken lassen; die Aufnahme liegt bei etwa 45 Vierteln oder 90 Achteln in der Minute), die Kisten mit Perücke und Stimmgabel und die Partitur des Menuetts sind zum Lösen nicht nötig. Feder und Tinte aus der dritten Kiste braucht die Gruppe zum Verbessern. Das Entdecken braucht Zeit: Wer alles ansieht, spielt eher 45 Minuten. Der Konzertbericht ist nacherzählt, Frau Donners Zettel sind erfunden.</p>
 <h3>Ton</h3><p>Ohne Ton geht es nicht. Spielen mehrere Gruppen in einem Raum, helfen Kopfhörer mit Kabel und ein Verteiler je iPad. Sitzt nur eine Gruppe im Raum, reicht der Lautsprecher des iPads. Bluetooth-Lautsprecher und Funkkopfhörer geben den Ton verzögert wieder, der Schlag am Schluss gelingt dann schwerer.</p>
-<h3>Auswertung im Plenum</h3><ol>${FRAGEN.map(t => `<li>${t}</li>`).join('')}</ol><details><summary><b>Mögliche Antworten</b></summary><ol><li>Zwei Kassetten tragen den Namen Haydn. Nur bei der Sinfonie Nr. 94 steigt die Melodie in Tonwiederholungen wie die Punkte auf den Schnipseln. Die Melodie des Streichquartetts bewegt sich in Schritten.</li><li>a und a′ beginnen gleich (T. 1 und 2 wie T. 5 und 6). a fällt danach zum tiefen G ab, a′ springt zum hohen C und endet über Fis auf G.</li><li>Die Wiederholung ist noch leiser (pianissimo, die Begleitung gezupft). Das letzte G ist kurz, dann folgt eine Pause. In diese Stille spielt das ganze Orchester fortissimo, mit Pauke.</li><li>T. 21 bis 24 haben den Rhythmus von a und steigen wieder im Dreiklang (E, G, C, E), beginnen aber auf E und schließen auf dem Grundton C. Gut begründen lässt sich a″, vertretbar ist auch ein neuer Buchstabe.</li><li>Im Deutschen heißt sie „mit dem Paukenschlag“, im Englischen „Surprise“.</li></ol></details>
+<h3>Auswertung im Plenum</h3><ol>${FRAGEN.map(t => `<li>${t}</li>`).join('')}</ol><details><summary><b>Mögliche Antworten</b></summary><ol><li>Zwei Kassetten tragen den Namen Haydn. Nur bei der Sinfonie Nr. 94 steigt die Melodie in Tonwiederholungen wie die Punkte auf den Schnipseln. Die Melodie des Streichquartetts bewegt sich in Schritten.</li><li>a und a′ beginnen gleich (T. 1 und 2 wie T. 5 und 6). a fällt danach zum tiefen G ab, a′ springt zum hohen C und endet über Fis auf G.</li><li>Die Wiederholung ist noch leiser (pianissimo, die Begleitung gezupft). Das letzte G ist kurz, dann folgt eine Pause. In diese Stille spielt das ganze Orchester fortissimo, mit Pauke.</li><li>T. 21 bis 24 haben den Rhythmus von a und steigen wieder im Dreiklang (E, G, C, E), beginnen aber auf E und schließen auf dem Grundton C. Gut begründen lässt sich a″, vertretbar ist auch ein neuer Buchstabe.</li><li>Im Deutschen heißt sie „mit dem Paukenschlag“, im Englischen „Surprise“.</li></ol><p><b>Zur Zugabe:</b> Woher kam der Schnipsel mit dem falschen Schluss? Aus der zweiten Violine, T. 21 und 22. Dort kehrt der Anfang wieder, die zweiten Geigen steigen am Schluss zum c″, die ersten spielen dieselbe Bewegung darüber. Das stützt bei Frage 4 den Buchstaben a″.</p></details>
 <h3>Echte Boomwhackers</h3><p>Gebraucht werden C, D, E, F, G und das hohe C aus dem diatonischen Satz, Fis aus dem chromatischen Satz, dazu tiefes G und tiefes H (Bass-Satz oder die Röhren G und H mit Oktavator-Kappe). Ohne tiefe Röhren spielen die Gruppen G und H eine Oktave höher.</p>
 <h3>Sachinformation</h3><p>Joseph Haydn schrieb die Sinfonie Nr. 94 G-Dur 1791 in London, die Uraufführung war am 23. März 1792 in den Hanover Square Rooms. Der zweite Satz ist ein Andante in C-Dur im 2/4-Takt, ein Thema mit vier Variationen. Das Thema besteht aus zwei Achttaktern, die beide wiederholt werden. Die Wiederholung des ersten steht im pianissimo, an ihrem Ende setzt in Takt 16 das ganze Orchester fortissimo ein. Nach seinem Biografen Griesinger wollte Haydn das Publikum mit etwas Neuem überraschen. Dass er Schlafende wecken wollte, verneinte er.</p>
-<h3>Im Spiel vereinfacht</h3><p>Das Notenblatt zeigt die erste Violine ohne Artikulation und Dynamik. Die Buchstaben bezeichnen je vier Takte. In Takt 16 ist das G kürzer als auf dem Blatt, nach einer Achtelpause folgt der Schlag auf der zweiten Zählzeit. Der Schluss des ersten Durchgangs (T. 21 bis 24) fehlt im Schloss und ist Gesprächsanlass für die Auswertung, die Wiederholung T. 25 bis 32 kommt im Spiel nicht vor.</p>
+<h3>Im Spiel vereinfacht</h3><p>Das Notenblatt zeigt die erste Violine ohne Artikulation und Dynamik. Die Buchstaben bezeichnen je vier Takte. In Takt 16 ist das G kürzer als auf dem Blatt, nach einer Achtelpause folgt der Schlag auf der zweiten Zählzeit. Der Schluss des ersten Durchgangs (T. 21 bis 24) fehlt im Schloss und ist Gesprächsanlass für die Auswertung, die Wiederholung T. 25 bis 32 kommt im Spiel nicht vor. Der Schnipsel aus dem Koffer zeigt die zweite Violine aus T. 21 und 22 in derselben Punktschrift wie die übrigen Schnipsel. Dass Frau Donner ihn dort abgeschrieben hat, ist erfunden.</p>
 <h3>Lehrplanbezug</h3><p>Thüringer Lehrplan Musik für das Gymnasium, Entwurf vom 13.08.2026, Klassenstufen 7/8, Pflichtmodul „Begegnung mit historischen Klangwelten“, S. 24 f.: „ein mehrsätziges Instrumentalwerk der Klassik exemplarisch erschließen, indem sie musikalische Formelemente hörend erfassen, diese im Notentext erkennen, […] ausgewählte Abschnitte gestalten“.</p>
-<h3>Quellen</h3><ul>${FREI ? '' : '<li>Aufnahme: Boston Symphony Orchestra, Leitung Serge Koussevitzky, 1929 (Victor M-55), Internet Archive, „Haydn_Symphony_No_94_Surprise“, Ausschnitt aus dem zweiten Satz. In der EU ist die Schutzfrist für diese Aufnahme abgelaufen, in den USA läuft sie bis Ende 2029. Vor einer Veröffentlichung bitte prüfen oder die nachgebaute Fassung fest einstellen.</li>'}<li>${FREI ? 'Orchester' : 'Nachgebaute Fassung'}: eigene Klangsynthese nach dem Notentext, erste Violine und Bass nach der Partitur, Mittelstimme vereinfacht.</li><li>Notentext: Haydn, Sinfonie Nr. 94, 2. Satz, T. 1 bis 24, erste Violine, geprüft an der Partitur IMSLP Nr. 933685 (Neusatz von 2024).</li><li>Entstehung, Uraufführung und Griesinger: Wikipedia, „Symphony No. 94 (Haydn)“, dort nach Gotwals 1968, Haydn. Two Contemporary Portraits, S. 33.</li><li>Die anderen Kassetten, alte Aufnahmen, je ein Ausschnitt, Tonhöhe auf heutige Stimmung gebracht: Mozart, Eine kleine Nachtmusik, Nicolas-Lambinon-Quartett, Odeon AA 79467/68, 1924 (Internet Archive). Beethoven, Sinfonie Nr. 5, Victor Concert Orchestra, 1916, und Bach, Air, dasselbe Orchester, 1917, sowie Grieg, Morgenstimmung, 1915 (Library of Congress, National Jukebox, dort als „Not in copyright“ geführt). Haydn, Kaiserquartett, London String Quartet, Columbia L 1633–1635, aufgenommen 1924 (Internet Archive). Nach unserer Einschätzung sind diese fünf in der EU und in den USA gemeinfrei; eine Rechtsberatung ist das nicht.${FREI ? '' : ' Bei der Einstellung „Nachgebaut“ klingen auch sie synthetisch.'}</li><li>Partiturseiten und Menuett: Haydn, Sinfonie Nr. 94, Neusatz von Timothy Lanfear, 2024, Lizenz CC BY-NC 4.0 (creativecommons.org/licenses/by-nc/4.0), IMSLP Nr. 933685, Kopfzeile abgeschnitten.</li><li>Porträt: Thomas Hardy, Joseph Haydn, 1791 (Royal College of Music), Abbildung aus Wikimedia Commons, gemeinfrei.</li><li>Notenschlüssel und Kreuz stammen aus dem Satzbaukasten.</li><li>three.js r169 (MIT-Lizenz), Schriften Alegreya, Alegreya Sans und Caveat (SIL Open Font License 1.1).</li></ul>
+<h3>Quellen</h3><ul>${FREI ? '' : '<li>Aufnahme: Boston Symphony Orchestra, Leitung Serge Koussevitzky, 1929 (Victor M-55), Internet Archive, „Haydn_Symphony_No_94_Surprise“, Ausschnitt aus dem zweiten Satz. In der EU ist die Schutzfrist für diese Aufnahme abgelaufen, in den USA läuft sie bis Ende 2029. Vor einer Veröffentlichung bitte prüfen oder die nachgebaute Fassung fest einstellen.</li>'}<li>${FREI ? 'Orchester' : 'Nachgebaute Fassung'}: eigene Klangsynthese nach dem Notentext, erste Violine und Bass nach der Partitur, Mittelstimme vereinfacht.</li><li>Notentext: Haydn, Sinfonie Nr. 94, 2. Satz, T. 1 bis 24, erste Violine, dazu zweite Violine T. 21 und 22, geprüft an der Partitur IMSLP Nr. 933685 (Neusatz von 2024).</li><li>Entstehung, Uraufführung und Griesinger: Wikipedia, „Symphony No. 94 (Haydn)“, dort nach Gotwals 1968, Haydn. Two Contemporary Portraits, S. 33.</li><li>Die anderen Kassetten, alte Aufnahmen, je ein Ausschnitt, Tonhöhe auf heutige Stimmung gebracht: Mozart, Eine kleine Nachtmusik, Nicolas-Lambinon-Quartett, Odeon AA 79467/68, 1924 (Internet Archive). Beethoven, Sinfonie Nr. 5, Victor Concert Orchestra, 1916, und Bach, Air, dasselbe Orchester, 1917, sowie Grieg, Morgenstimmung, 1915 (Library of Congress, National Jukebox, dort als „Not in copyright“ geführt). Haydn, Kaiserquartett, London String Quartet, Columbia L 1633–1635, aufgenommen 1924 (Internet Archive). Nach unserer Einschätzung sind diese fünf in der EU und in den USA gemeinfrei; eine Rechtsberatung ist das nicht.${FREI ? '' : ' Bei der Einstellung „Nachgebaut“ klingen auch sie synthetisch.'}</li><li>Partiturseiten und Menuett: Haydn, Sinfonie Nr. 94, Neusatz von Timothy Lanfear, 2024, Lizenz CC BY-NC 4.0 (creativecommons.org/licenses/by-nc/4.0), IMSLP Nr. 933685, Kopfzeile abgeschnitten.</li><li>Porträt: Thomas Hardy, Joseph Haydn, 1791 (Royal College of Music), Abbildung aus Wikimedia Commons, gemeinfrei.</li><li>Notenschlüssel und Kreuz stammen aus dem Satzbaukasten.</li><li>Raum: Dielen, Dach, Balken, Putz und Schornstein in Blender 5.3 gebaut, das Licht dort mit Cycles gerechnet. Die Holzbilder sind selbst erzeugt.</li><li>Blick aus dem Fenster: mit KI erzeugtes Bild (ElevenLabs, Modell GPT Image), kein Foto eines wirklichen Ortes.</li><li>Schritte, Dielen, Gebälk und Wind: mit KI erzeugte Geräusche (ElevenLabs), selbst gemischt.</li><li>three.js r169 (MIT-Lizenz), Schriften Alegreya, Alegreya Sans und Caveat (SIL Open Font License 1.1).</li></ul>
 <div class="row"><button data-x="zu">Schließen</button>${KT_KNOPF}</div>`);
 }
 let resetArm = 0;
 const OVX = {
+  feder: () => {
+    S.feder = 1;
+    save();
+    ovZu();
+    sfx.click();
+    sync();
+    ui();
+    say('Ihr nehmt Feder und Tinte mit. Damit lässt sich etwas verbessern.');
+  },
+  fxp: b => {
+    FX.sel = +b.dataset.j;
+    stopTape();
+    tube(FX.n[FX.sel][0]);
+    FX.t = 'Schiebt den Punkt höher oder tiefer. Jeder Schritt klingt.';
+    fxZeig();
+  },
+  fxu: () => fxSchieb(1),
+  fxd: () => fxSchieb(-1),
+  fxh: fxHoer,
+  fxb: () => (playing ? stopAll() : playTape()),
+  fxok: fxFest,
+  g2: () => geigen(0),
+  g12: () => geigen(1),
+  ohr: b => {
+    S.ohr = S.ohr ? 0 : 1;
+    b.setAttribute('aria-pressed', !!S.ohr);
+    save();
+    sync();
+    ui(1);
+  },
   /* zurück in den Klangtresor: der Rahmen wird dort geschlossen */
   kt: () => {
     stopTape();
@@ -3813,12 +5160,13 @@ const OVX = {
     resetArm = 0;
     stopTape();
     metStop();
-    S = Object.assign(fresh(), { n: S.n, real: S.real, klang: S.klang }); // Einstellungen bleiben
+    S = Object.assign(fresh(), { n: S.n, real: S.real, klang: S.klang, ohr: S.ohr }); // Einstellungen bleiben
     save();
     mode = 'room';
     yaw = PI;
     pitch = -0.04;
-    HOME.set(0, 1.5, 0.75);
+    gangAus();
+    HOME.set(START[0], augeBei(START[0]), START[1]);
     sel = tsel = -1;
     fin = 0;
     sync();
@@ -3846,7 +5194,7 @@ OV.addEventListener('click', e => {
 /* ---------- Eingabe ---------- */
 const PT = new Map();
 function tap(e) {
-  if (busy) return;
+  if (busy && !GANG.an) return;
   const r = cv.getBoundingClientRect();
   RC.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, (-(e.clientY - r.top) / r.height) * 2 + 1), CAM);
   const ebene = mode === 'koffer' || mode === 'reihe' ? 'shelf' : mode,
@@ -3858,16 +5206,38 @@ function tap(e) {
       return u.at === '*' || ((u.at || 'room') === ebene && (!nur || nur.test(u.id)));
     }),
     false
-  ).sort((a, b) => (b.object.userData.pri || 0) - (a.object.userData.pri || 0) || a.distance - b.distance);
-  if (hs[0]) return act(hs[0].object.userData.id);
+  ).sort((a, b) => a.distance - b.distance);
+  /* Kleines vor Großem (Zettel an der Tür, Schnipsel auf dem Fell) gewinnt nur, wenn es dicht dahinter liegt.
+     Sonst öffnete ein Tipp auf die Pauke die Kiste, die verdeckt hinter ihr steht. */
+  if (hs.length > 1) {
+    const d0 = hs[0].distance,
+      rang = h => h.object.userData.pri || 0;
+    hs.splice(0, hs.length, ...hs.filter((h, i) => !i || h.distance <= d0 + (rang(h) > 1 ? 0.9 : 0.6)).sort((a, b) => rang(b) - rang(a) || a.distance - b.distance));
+  }
+  if (hs[0]) {
+    const o = hs[0].object,
+      id = o.userData.id;
+    /* was weiter weg ist, sieht man sich aus der Nähe an: erst hingehen */
+    if (mode === 'room' && !['desk', 'shelf', 'boom'].includes(id) && !(id === 'pauke' && S.cloth) && id !== 'd:fenster') {
+      const p = o.getWorldPosition(V()),
+        d = Math.hypot(p.x - camP.x, p.z - camP.z);
+      if (d > 2.0) {
+        const r = (d - 1.2) / d,
+          f = freieStelle(klemm(camP.x + (p.x - camP.x) * r, -2.7, 2.7), klemm(camP.z + (p.z - camP.z) * r, -2.7, 2.7));
+        gangAus();
+        return laufe(f, { blick: Math.atan2(-(p.x - f[0]), -(p.z - f[1])), done: () => act(id) });
+      }
+    }
+    gangAus();
+    return act(id);
+  }
   /* Tipp auf den freien Boden: dorthin gehen */
-  if (mode === 'room' && !camTw) {
+  if (mode === 'room' && (!camTw || GANG.an)) {
     const o = RC.ray.origin,
       d = RC.ray.direction;
     if (d.y < -0.05) {
       const t = -o.y / d.y;
-      HOME.set(Math.max(-1.5, Math.min(1.5, o.x + d.x * t)), 1.5, Math.max(-1.4, Math.min(1.9, o.z + d.z * t)));
-      fly(HOME.clone(), Q(pitch, yaw, 0), 0.7);
+      hin(o.x + d.x * t, o.z + d.z * t);
     }
   }
 }
@@ -3977,7 +5347,8 @@ cv.addEventListener('pointermove', e => {
     }
     return;
   }
-  if (p.m > 9 && !camTw) {
+  if (p.m > 9 && (!camTw || GANG.an)) {
+    if (GANG.an) GANG.frei = 1;
     yaw += (dx * 0.0046) / Z.z;
     pitch = Math.max(-1.05, Math.min(0.95, pitch + (dy * 0.0046) / Z.z));
   }
@@ -4068,6 +5439,7 @@ function resize() {
 }
 addEventListener('resize', resize);
 resize();
+let raumWar = 0;
 let last = performance.now(),
   fN = 0,
   fT = 0;
@@ -4085,6 +5457,11 @@ function frame(now) {
       a.done && a.done();
     }
   }
+  if ((playing ? 1 : 0) !== raumWar) {
+    raumWar = playing ? 1 : 0;
+    raumLeise(playing ? 0.2 : 1);
+  }
+  laufen(dt);
   if (mode === 'room' && !camTw) {
     camP.copy(HOME);
     camQ.copy(Q(pitch, yaw, 0));
@@ -4095,33 +5472,14 @@ function frame(now) {
   if (shakeA > 0.002) {
     CAM.position.x += (Math.random() - 0.5) * shakeA * 0.06;
     CAM.position.y += (Math.random() - 0.5) * shakeA * 0.06;
-    LAMP.intensity = 17 * (1 - 0.75 * shakeA * Math.random());
+    lampeAn = 1 - 0.75 * shakeA * Math.random();
     shakeA *= Math.pow(0.03, dt);
-  } else LAMP.intensity = 17 + Math.sin(now / 140) * 0.22 + Math.sin(now / 41) * 0.1;
-  /* Staub schwebt: jedes Teilchen torkelt für sich, sinkt ganz langsam und wird beim Schlag aufgewirbelt */
-  const pa = DUST.geometry.attributes.position,
-    ts = now / 1000,
-    wirbel = shakeA > 0.05 ? shakeA : 0;
-  for (let i = 0; i < DN; i++) {
-    const f = i * 2.399,
-      v = DV[i];
-    v[0] += (Math.random() - 0.5) * (0.02 * dt + wirbel * 0.08);
-    v[1] += (Math.random() - 0.5) * (0.014 * dt + wirbel * 0.08);
-    v[2] += (Math.random() - 0.5) * (0.02 * dt + wirbel * 0.08);
-    const brems = Math.pow(0.6, dt);
-    v[0] *= brems;
-    v[1] *= brems;
-    v[2] *= brems;
-    let x = pa.getX(i) + dt * (v[0] + Math.sin(ts * (0.11 + (i % 5) * 0.023) + f) * 0.009),
-      y = pa.getY(i) + dt * (v[1] - 0.0022 + Math.sin(ts * (0.17 + (i % 7) * 0.019) + f * 1.7) * 0.007),
-      z = pa.getZ(i) + dt * (v[2] + Math.cos(ts * (0.09 + (i % 3) * 0.031) + f * 0.6) * 0.009);
-    if (y < 0.02) y = 2.4;
-    if (y > 2.6) y = 2.4;
-    if (Math.abs(x) > 2.6) x *= -0.96;
-    if (Math.abs(z) > 2.8) z *= -0.96;
-    pa.setXYZ(i, x, y, z);
-  }
-  pa.needsUpdate = true;
+  } else lampeAn = 1 + Math.sin(now / 140) * 0.013 + Math.sin(now / 41) * 0.006;
+  LAMP.intensity = LAMP0 * lampeAn;
+  lichtSetzen();
+  /* Staub tanzt im Sonnenstrahl: jedes Teilchen torkelt für sich und wird beim Schlag aufgewirbelt */
+  DUST.visible = mode === 'room'; // aus der Nähe betrachtet stören Staubkörner vor der Nase
+  staub(dt, now / 1000, shakeA > 0.05 ? shakeA : 0);
   if (playing)
     REEL.forEach(r => {
       r.rotation.y -= dt * 3;
@@ -4161,6 +5519,7 @@ function boot(d) {
   if (d && d.on && !S.on) {
     try {
       S = Object.assign(fresh(), JSON.parse(JSON.stringify(d)));
+      if (S.merged) S.fix = 1;
     } catch (e) {}
   }
   sync();
@@ -4211,6 +5570,12 @@ window.__g = {
     yaw = y;
     pitch = p;
   },
+  /* nur für Prüfläufe: an einen Ort stellen */
+  steh: (x, y, z, w, p) => {
+    HOME.set(x, y, z);
+    yaw = w;
+    pitch = p;
+  },
   pos,
   skip: () => {
     let n = 0;
@@ -4226,5 +5591,18 @@ window.__g = {
     ui(1);
   },
   lehrkraft: ovLehrkraft,
-  CAM
+  /* nur für Prüfläufe: Zeichnen anhalten, solange eine Karte geprüft wird */
+  halt: v => R.setAnimationLoop(v ? null : frame),
+  sofort: v => (SOFORT = v),
+  /* zum Eichen des Lichts */
+  licht: { HU, STUFE, FARBE, VOL, STRAHL, SCHEIN, SCHEIBE, HUELLE, LAMP, DUST, setzen: lichtSetzen },
+  GANG,
+  hin,
+  get ort() {
+    return [camP.x, camP.y, camP.z, yaw, pitch];
+  },
+  CAM,
+  SC,
+  THREE,
+  R
 };
