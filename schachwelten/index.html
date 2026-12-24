@@ -558,19 +558,25 @@ body.party #panel > * { pointer-events: none !important; }
 #partyBar .btn.pb-style b { font-weight: 700; } #partyBar .pb-kurz { display: none; }
 #partyBar .btn.pb-style svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
 #partyBar .btn.pb-style[aria-expanded="true"] svg { transform: rotate(180deg); }
-#partyMenu { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 10px; border-radius: 20px;
+#partyMenu { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px); max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); overflow-y: auto; box-sizing: border-box; display: grid; gap: 9px; padding: 10px 12px 12px; border-radius: 20px;
   background: rgba(22, 14, 30, .95) !important; box-shadow: 0 14px 40px rgba(6, 3, 12, .55), inset 0 1px 0 rgba(255, 244, 224, .10) !important; }
 #partyMenu[hidden] { display: none; }
-#partyMenu button { appearance: none; min-height: 46px; min-width: 132px; padding: 8px 16px; border-radius: 13px; border: 1px solid rgba(255, 244, 224, .16) !important; background: rgba(255, 244, 224, .08) !important;
-  color: #f6eedf !important; font: 600 16px/1.2 "Lexend", system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+/* Drei Gruppen. Der Club-Mix geht über die ganze Breite, danach stehen in jeder Gruppe vier Beats: zwei mal zwei oder vier nebeneinander */
+#partyMenu .pm-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#partyMenu .pm-h { grid-column: 1 / -1; font: 600 12.5px/1.2 "Lexend", system-ui, sans-serif; color: #cdbca2 !important; padding-left: 4px; }
+#partyMenu button { appearance: none; min-height: 46px; padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(255, 244, 224, .16) !important; background: rgba(255, 244, 224, .08) !important;
+  color: #f6eedf !important; font: 400 12.5px/1.25 "Lexend", system-ui, sans-serif; text-align: left; white-space: nowrap; cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+#partyMenu button b { font-weight: 600; font-size: 15.5px; color: inherit !important; pointer-events: none; } #partyMenu button i { font-style: normal; color: #d9cbb4 !important; pointer-events: none; }
 #partyMenu button:hover { background: rgba(255, 244, 224, .18) !important; }
-#partyMenu button.on { background: #e7b955 !important; color: #2a1a0c !important; border-color: #e7b955 !important; }
+#partyMenu button.on { background: #e7b955 !important; color: #2a1a0c !important; border-color: #e7b955 !important; } #partyMenu button.on i { color: #4a3214 !important; }
 #partyMenu button.laedt { opacity: .75; }
-/* Der Club-Mix steht über die ganze Breite, die übrigen zwölf füllen zwei, drei oder vier Spalten */
-#partyMenu button:first-child { grid-column: 1 / -1; }
-@media (min-width: 700px) and (min-height: 481px) { #partyMenu { grid-template-columns: repeat(3, auto); } }
-@media (max-height: 480px) { #partyMenu { grid-template-columns: repeat(4, auto); gap: 6px; } #partyMenu button { min-width: 0; padding: 8px 9px; font-size: 14.5px; } }
-@media (max-width: 360px) { #partyBar .pb-san { min-width: 0; } #partyBar .pb-txt { flex: 1 1 0; overflow: hidden; } #partyBar .pb-zug { display: none; } #partyBar .pb-akk:not(:empty)::before { content: none; } }
+#partyMenu button.laedt i { display: block; }
+#partyMenu button[data-st="mix"] { grid-column: 1 / -1; }
+@media (min-width: 700px) { #partyMenu .pm-g { grid-template-columns: repeat(4, minmax(150px, 1fr)); } }
+/* flache Bildschirme: vier Spalten, nur die Namen */
+@media (max-height: 480px) { #partyMenu { gap: 6px; padding: 8px 10px 10px; } #partyMenu .pm-g { grid-template-columns: repeat(4, minmax(0, auto)); gap: 5px; } #partyMenu button { min-height: 40px; padding: 4px 9px; } #partyMenu button b { font-size: 14px; } #partyMenu button i { display: none; } #partyMenu .pm-h { font-size: 12px; } }
+@media (max-width: 360px) { #partyBar .pb-san { min-width: 0; } #partyBar .pb-txt { flex: 1 1 0; overflow: hidden; } #partyBar .pb-zug { display: none; } #partyBar .pb-akk:not(:empty)::before { content: none; } #partyMenu button { min-height: 42px; } #partyMenu button i { display: none; } }
+@media (max-height: 350px) { #partyMenu .pm-h { display: none; } }
 #partyMenu button:focus-visible { outline: 3px solid #f6eedf; outline-offset: 2px; }
 #partyBar .pb-prog { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 3px; border-radius: 2px; background: rgba(255, 244, 224, .12) !important; overflow: hidden; }
 #partyBar .pb-prog i { display: block; height: 100%; width: 0; border-radius: 2px; background: linear-gradient(90deg, #e53935, #f58a1f, #f2c21a, #7cc043, #6a5acd, #e8479a) !important; }
@@ -586,7 +592,6 @@ body.party #panel > * { pointer-events: none !important; }
   #partyBar .btn { padding: 5px 9px; }
   #partyBar .pb-san { font-size: 18px; min-width: 6.5em; }
   #partyBar .pb-lang { display: none; } #partyBar .pb-kurz { display: inline; }
-  #partyMenu button { min-width: 0; padding: 8px 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -13400,7 +13405,7 @@ var SND = (function () {
 
   // ---- Disco: Schlagzeug und Bass aus dem Synthesizer, jeder Klang zu einem festen Zeitpunkt (Uhr des Audio-Systems).
   // Alles läuft über einen eigenen Kompressor, damit Bassdrum, Bass und Töne zusammen nicht übersteuern.
-  var pbus = null, pgain = null;
+  var pbus = null, pgain = null, plim = null;
   function bus() {
     if (!pbus) {
       pgain = ctx.createGain(); pgain.gain.value = 0.8; pgain.connect(master);
@@ -13475,13 +13480,19 @@ var SND = (function () {
     streicher: function (fr, t, dur, p) { if (ok()) streicher(fr, t, dur, p); },
     // Mischpult für die Beats (src/audio/beats.js)
     graph: function () { if (!ok()) return null; bus(); return { ctx: ctx, out: pgain }; },
+    // Lauter stellen, mit einem Begrenzer dahinter (für die Disco, die sonst leiser wäre als die übrigen Beats)
+    lauter: function (k) {
+      if (!ok() || (bus(), plim)) return;
+      plim = ctx.createDynamicsCompressor(); plim.threshold.value = -5; plim.knee.value = 0; plim.ratio.value = 20; plim.attack.value = 0.002; plim.release.value = 0.1;
+      var a = ctx.createGain(); a.gain.value = k; pgain.disconnect(); pgain.connect(plim); plim.connect(a); a.connect(master);
+    },
     // sofort leise: bereits geplante Klänge verklingen in 80 ms
     stop: function () {
       if (!pgain) return;
       var g = pgain, b = pbus, t = ctx.currentTime;
       g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.08);
       setTimeout(function () { try { b.disconnect(); g.disconnect(); } catch (e) { /* schon getrennt */ } }, 400);
-      pbus = null; pgain = null;
+      pbus = null; pgain = null; plim = null;
       if (typeof BEATS !== 'undefined') BEATS.close();
     }
   };
@@ -13618,10 +13629,10 @@ var SND = (function () {
   function render(fn, seconds, stereo) {
     var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!OC) return Promise.resolve(null);
-    var keepCtx = ctx, keepMaster = master, keepBus = pbus, keepGain = pgain, keepNoise = noiseBuf, oc = new OC(stereo ? 2 : 1, Math.ceil(44100 * (seconds || 1)), 44100);
-    ctx = oc; master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination); offline = true; pbus = null; pgain = null;
+    var keepCtx = ctx, keepMaster = master, keepBus = pbus, keepGain = pgain, keepLim = plim, keepNoise = noiseBuf, oc = new OC(stereo ? 2 : 1, Math.ceil(44100 * (seconds || 1)), 44100);
+    ctx = oc; master = oc.createGain(); master.gain.value = 1; master.connect(oc.destination); offline = true; pbus = null; pgain = null; plim = null;
     if (!noiseBuf) { noiseBuf = oc.createBuffer(1, 44100, 44100); var nd = noiseBuf.getChannelData(0); for (var ni = 0; ni < nd.length; ni++) nd[ni] = Math.random() * 2 - 1; }
-    try { fn(); } finally { offline = false; ctx = keepCtx; master = keepMaster; pbus = keepBus; pgain = keepGain; noiseBuf = keepNoise; }
+    try { fn(); } finally { offline = false; ctx = keepCtx; master = keepMaster; pbus = keepBus; pgain = keepGain; plim = keepLim; noiseBuf = keepNoise; }
     return oc.startRendering().then(function (buf) { return stereo ? [buf.getChannelData(0), buf.getChannelData(1)] : buf.getChannelData(0); });
   }
   return { unlock: unlock, play: play, note: note, noteFreq: noteFreq, render: render, setEnabled: setEnabled, setVolume: setVolume, get enabled() { return enabled; }, hz: hz, party: party,
@@ -14236,7 +14247,8 @@ var BEATS = (function () {
 /* ---- src/audio/jazz.js ---- */
 /* ==========================================================================
    Schachwelten – Jazzband zur Party. Echte Einzeltöne aus zwei freien Klangbibliotheken (VSCO 2 Community Edition und
-   Versilian Community Sample Library, beide CC0), zusammengefasst in klang/jazz.mp3. Die Datei lädt erst, wenn jemand Jazz wählt.
+   Versilian Community Sample Library, beide CC0), zusammengefasst in klang/jazz.mp3. Die Datei lädt erst zur Party.
+   Electro-Rock und Lounge (src/audio/synth.js) benutzen einzelne Instrumente daraus mit.
    Was die Band spielt, entsteht aus der Partie: Der Bass läuft in Vierteln von Grundton zu Grundton, das Klavier legt
    Akkorde ohne Grundton dazu, das Schlagzeug swingt, Saxofon und Trompete teilen sich die Melodie. Vor den Höhepunkten
    hat das Schlagzeug zwei Takte für sich, danach setzen die Bläser ein.
@@ -14320,7 +14332,7 @@ var JAZZ = (function () {
     K = { bass: platz(0.78, 0, 0.04), klavier: platz(1.05, -0.34, 0.14), sax: platz(1.75, 0.06, 0.16), trompete: platz(1.5, -0.1, 0.18), vibra: platz(0.5, 0.32, 0.2), horn: platz(0.9, -0.22, 0.24),
       blech: platz(0.56, 0.26, 0.22), becken: platz(0.95, 0.36, 0.06), trommel: platz(1.05, 0, 0.12), fuss: platz(1.15, -0.26, 0.05) };
   }
-  // ein Ton: die nächstgelegene Aufnahme, passend gestimmt. rel: Ausklang in Sekunden, von: Anfang der Tonhöhe (Reinrutschen), weg: Platz im Mischpult
+  // ein Ton: die nächstgelegene Aufnahme, passend gestimmt. rel: Ausklang in Sekunden, von: Anfang der Tonhöhe (Reinrutschen), weg: Platz im Mischpult, ziel: anderer Ausgang (für src/audio/synth.js)
   function ton(k, m, t, dur, v, o) {
     o = o || {};
     var L = T[k], b = L[0], i;
@@ -14329,9 +14341,11 @@ var JAZZ = (function () {
     s.buffer = buf; s.playbackRate.setValueAtTime(o.von ? r * o.von : r, t);
     if (o.von) s.playbackRate.linearRampToValueAtTime(r, t + 0.09);                          // von unten hineinziehen
     g.gain.setValueAtTime(v, t); g.gain.setValueAtTime(v, t + end); g.gain.linearRampToValueAtTime(0.0001, t + end + rel);
-    s.connect(g); g.connect(K[o.weg || k]);
+    s.connect(g); g.connect(o.ziel || K[o.weg || k]);
     s.start(t, Math.max(0, b[0] + versatz), (end + rel) * r + 0.02);
   }
+  // Rohdaten eines Schlags, für Klänge, die vorab bearbeitet werden (src/audio/synth.js)
+  function auszug(k) { var b = T[k][0], sr = buf.sampleRate, a = Math.max(0, Math.round((b[0] + versatz) * sr)), n = Math.round(b[1] * sr), l = buf.getChannelData(0).subarray(a, a + n); return { rate: sr, l: l, r: buf.numberOfChannels > 1 ? buf.getChannelData(1).subarray(a, a + n) : l }; }
   // ein Schlag: dur kürzt ihn, auf lässt ihn anschwellen
   function schlag(k, t, v, o) {
     o = o || {};
@@ -14339,7 +14353,7 @@ var JAZZ = (function () {
     s.buffer = buf; s.playbackRate.value = r; g.gain.setValueAtTime(v, t);
     if (o.dur) { g.gain.setValueAtTime(v, t + len * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + len); }
     if (o.auf) { g.gain.setValueAtTime(v * 0.15, t); g.gain.linearRampToValueAtTime(v, t + len * 0.95); }
-    s.connect(g); g.connect(K[o.weg || 'trommel']); s.start(t, Math.max(0, b[0] + versatz), len * r);
+    s.connect(g); g.connect(o.ziel || K[o.weg || 'trommel']); s.start(t, Math.max(0, b[0] + versatz), len * r);
   }
 
   // ------------------------------------------------------------------ Klavier: Akkorde ohne Grundton, denn den spielt der Bass
@@ -14526,19 +14540,20 @@ var JAZZ = (function () {
     at(s.fin, function (t) { X.pad(s.schluss.v.map(X.hz), t, 2.2, 0.1, { cut: 2200 }); X.hit('cr', t, 0.35); });
   }
 
-  return { laden: laden, bereit: bereit, open: open, voicing: voicing, lauf: lauf, nahe: nahe,
+  return { laden: laden, bereit: bereit, open: open, voicing: voicing, lauf: lauf, nahe: nahe, ton: ton, schlag: schlag, auszug: auszug,
     band: function (s, at, sek, voice, formel) { (buf ? band : notband)(s, at, sek, voice, formel); }, get da() { return !!buf; }, get K() { return K; } };
 })();
 
 /* ---- src/audio/synth.js ---- */
 /* ==========================================================================
-   Schachwelten – Synthesizer-Studio zur Party. Sechs Stile, alles entsteht beim Spielen, es gibt keine Aufnahmen:
+   Schachwelten – Synthesizer-Studio zur Party. Sechs Stile, die beim Spielen entstehen. Nur Electro-Rock und Lounge
+   leihen sich einzelne Instrumente aus der Klangdatei der Jazzband (src/audio/jazz.js), ohne die Datei rechnen sie selbst:
      robo      elektronische Popmusik aus Düsseldorf um 1978: Sequenzer, String-Machine, Vocoder
      weltraum  französische Synthesizermusik um 1976: Streicher mit Phaser, Rhythmusgerät, Bandecho, Wind und Wellen
      tokio     japanischer Technopop um 1979: präzise Sequenzen, Koto, Glasklänge, fallende Toms
      house     französischer Filter-House um 2000: Funkgitarre und Akkorde hinter einem Filter, das auf- und zugeht, dazu Vocoder
-     rock      französischer Electro um 2007: verzerrter Slap-Bass, Orgel und Cembalo, harte Pausen
-     lounge    französische Lounge um 1998: E-Piano, runder Bass, weiche Streicher, sanfter Vocoder
+     rock      französischer Electro um 2007: verzerrter Slap-Bass, Orgel und Cembalo, harte Pausen. Aufnahmen: Bass, Klavier, Schlagzeug, alle verzerrt
+     lounge    französische Lounge um 1998: E-Piano, runder Bass, weiche Streicher, sanfter Vocoder. Aufnahmen: Bass, Trommeln, Vibrafon, Horn
    Übernommen sind Klangfarben und Machart. Melodie und Akkorde kommen aus der Partie, die Wörter aus dem Schach.
    Die Roboterstimme ist ein echter Vocoder: Ein Synthesizerakkord läuft durch 20 Filter, deren Lautstärken den Bändern eines
    gesprochenen Worts folgen. Gespeichert sind nur diese Lautstärken, je Wort etwa tausend Zeichen (party/robo/packen.py).
@@ -14683,7 +14698,26 @@ var SYNTH = (function () {
       T.forEach(function (q, k) { for (var i = 0; i < q.length; i++) d[i + k * ab] += q[i]; });
       return S[key] = b;
     };
+    // Zwei Griffe als ein Stereoklang: links ms1, rechts ms2 einen Hauch später
+    W.griffPaar = function (art, ms1, ms2) {
+      var key = art + 'P' + ms1.join('-') + '/' + ms2.join('-'); if (S[key]) return S[key];
+      var A = W.griff(art, ms1).getChannelData(0), B = W.griff(art, ms2).getChannelData(0), sp = Math.round(sr * 0.011), n = Math.max(A.length, B.length + sp), b = ctx.createBuffer(2, n, sr), l = b.getChannelData(0), r = b.getChannelData(1), i;
+      for (i = 0; i < A.length; i++) { l[i] += A[i]; r[i] += A[i] * 0.18; }
+      for (i = 0; i < B.length; i++) { r[i + sp] += B[i] * 0.88; l[i + sp] += B[i] * 0.16; }
+      return S[key] = b;
+    };
     W.klang = function (name) { return S[name] || (S[name] = puffer(PLAN[name]())); };
+    // Trommeln aus der Klangdatei, übersteuert und mit dem gerechneten Klang zu einem zusammengelegt. So braucht das Schlagzeug beim Spielen keinen
+    // eigenen Verzerrer: [Aufnahme, gerechneter Klang, dessen Anteil, Eingang des Verzerrers, Anteil der Aufnahme]
+    var ECHT = { bdE: ['bd2', 'bdR', 1, 2.9, 0.54], snE: ['snare', 'snR', 1, 3.8, 0.69], crE: ['crash', 'crash', 0.5, 3.1, 1.1] };
+    W.echt = function (name) {
+      if (S[name]) return S[name];
+      var e = ECHT[name], q = JAZZ.auszug(e[0]), a = W.klang(e[1]).getChannelData(0), r = q.rate / sr, n = Math.max(a.length, Math.floor(q.l.length / r)), b = ctx.createBuffer(2, n, sr);
+      [q.l, q.r].forEach(function (x, c) {
+        for (var d = b.getChannelData(c), i = 0, p, k, l = x.length - 1; i < n; i++) { p = i * r; k = Math.floor(p); d[i] = (i < a.length ? a[i] * e[2] : 0) + (k < l ? Math.tanh(e[3] * (x[k] + (x[k + 1] - x[k]) * (p - k))) * e[4] * Math.min(1, 3 * (1 - k / l)) : 0); }
+      });
+      return S[name] = b;
+    };
     W.saite = saite; W.tonika = tonika;
     // Wellenformen: schmale Pulse und der Träger des Vocoders, bei dem alle Obertöne gleich stark sind
     function puls(duty) { var n = 64, a = new Float32Array(n), b = new Float32Array(n); for (var i = 1; i < n; i++) { a[i] = Math.sin(TAU * i * duty) / (Math.PI * i); b[i] = (1 - Math.cos(TAU * i * duty)) / (Math.PI * i); } return ctx.createPeriodicWave(a, b); }
@@ -14696,6 +14730,7 @@ var SYNTH = (function () {
   function vorbereiten(ctx, tonika, stil) {
     if (!ctx.__synth || ctx.__synth.tonika !== tonika) ctx.__synth = werkstatt(ctx, tonika);
     ((STUECK[stil] || {}).trommeln || []).forEach(ctx.__synth.klang);
+    if (JAZZ.da) ((STUECK[stil] || {}).echt || []).forEach(ctx.__synth.echt);
     return ctx.__synth;
   }
 
@@ -14746,6 +14781,11 @@ var SYNTH = (function () {
     K.tuer.connect(K.tuer2); hin(K.tuer2, P.zerre ? 0.5 : 1, G.pump);
     if (P.bassZerre) { K.bassZ = gain(1.5); var bz = zerre(P.bassZerre), bl = filter('lowpass', 4200, 0.8); K.bassZ.connect(bz); bz.connect(bl); hin(bl, 0.5, G.pump); }
     if (P.leadZerre) { K.leadZ = gain(1.2); var lz = zerre(P.leadZerre), lf2 = filter('lowpass', 7000, 0.7); K.leadZ.connect(lz); lz.connect(lf2); hin(lf2, 0.6, K.lead); }
+    // Echte Instrumente aus der Klangdatei der Jazzband, wenn sie geladen ist
+    if (P.aufnahmen && JAZZ.da) JAZZ.open(graph, tonika);
+    if (P.bassRund) { K.bassR = filter('lowpass', P.bassRund, 0.6); K.bassR.connect(K.bass); }
+    // Dopplung der Melodie: zwei leicht schwankende Verzögerungen links und rechts geben ihr Breite und Körper
+    if (P.breit) [[0.013, 0.31, -0.7, 0], [0.021, 0.43, 0.7, 2]].forEach(function (x) { var de = c.createDelay(0.05); de.delayTime.setValueAtTime(x[0], t0); hin(schwing(x[1], t0, bis, x[3]), 0.0016, de.delayTime); hin(K.lead, P.breit, de); pan(de, x[2], G.sum); });
     // E-Piano: wandert langsam zwischen links und rechts
     if (P.tremolo) { K.piano = gain(1); if (P.raum) K.raum.push([K.piano.gain, 1]); var sp1 = c.createStereoPanner ? c.createStereoPanner() : gain(1); if (sp1.pan) hin(schwing(P.tremolo, t0, bis), 0.55, sp1.pan); K.piano.connect(sp1); sp1.connect(G.sum); hin(K.piano, 0.2, G.vin); }
     if (P.stimme) {
@@ -14789,15 +14829,36 @@ var SYNTH = (function () {
     if (chor) [[430, 5, 2.6], [820, 6, 1.9], [2700, 7, 0.9]].forEach(function (x) { var b = filter('bandpass', x[0], x[1]); a.connect(b); hin(b, x[2], h); }); else a.connect(h);
     h.connect(g); g.connect(K.flaeche);
   }
-  // Melodie: einstimmiger Synthesizer. Folgt ein Ton dicht auf den nächsten, gleitet die Höhe hinüber.
+  // Melodie: einstimmiger Synthesizer. Folgt ein Ton gebunden auf den nächsten, gleitet die Höhe hinüber.
   // L.o: Schwinger [Welle, Verhältnis, Cent, Anteil], cut und kf: Filter, auf: Öffnung beim Anschlag, gleit, an, halt, aus: Zeiten und Pegel, vib: [Hz, Cent, ab wann]
-  function melodie(f, von, t, dur, v, L) {
-    var end = t + dur + 0.2, cut = Math.min(12000, (L.cut || 2100) + f * (L.kf == null ? 2.6 : L.kf)), a = filter('lowpass', cut, 0.8), b = filter('lowpass', cut, L.q || 1.6), g = gain(0), alle = [], h = L.halt == null ? 0.74 : L.halt, an = L.an || 0.006, z = t + Math.max(0.2, dur - 0.02), vb = L.vib || [5.3, 9, 0.3];
+  // L.schwell: lange Töne wachsen, L.hack: lange Töne werden nach dem Anschlag im Sechzehntelraster zerhackt
+  // A (Vortrag): vel: Stärke, laute Töne sind auch heller, ende: letzter Ton vor einer Pause, vokal: [von, nach] durch Vokalfilter, vor: Vorschlag (Frequenz), zwei: Frequenz einer zweiten Stimme, takt: Länge eines Sechzehntels
+  var VOKAL = { u: [330, 830, 2250], o: [470, 900, 2450], a: [760, 1230, 2600], e: [520, 1850, 2550], i: [300, 2250, 3000] };
+  function melodie(f, von, t, dur, v, L, A) {
+    A = A || {}; var w = A.vel || 1; v *= w;
+    var end = t + dur + 0.2 + (A.ende ? 0.15 : 0), cut = Math.min(12000, ((L.cut || 2100) + f * (L.kf == null ? 2.6 : L.kf)) * Math.pow(w, 1.3)), a = filter('lowpass', cut, 0.8), b = filter('lowpass', cut, L.q || 1.6), g = gain(0), alle = [], h = L.halt == null ? 0.74 : L.halt, an = L.an || 0.006, z = t + Math.max(0.2, dur - 0.02), vb = L.vib || [5.3, 9, 0.3], k;
     [a, b].forEach(function (x) { x.frequency.setValueAtTime(Math.min(16000, cut * (L.auf || 1.7)), t); x.frequency.exponentialRampToValueAtTime(cut, t + 0.2); });
-    L.o.forEach(function (x) { var o = osc(x[0], (von || f) * x[1], t, end, x[2]), y = gain(x[3]); if (von) o.frequency.exponentialRampToValueAtTime(f * x[1], t + (L.gleit || 0.045)); o.connect(y); y.connect(a); alle.push(o); });
+    L.o.forEach(function (x) {
+      var o = osc(x[0], (A.vor || von || f) * x[1], t, end, x[2]), y = gain(x[3]);
+      if (A.vor) { o.frequency.setValueAtTime(A.vor * x[1], t + 0.05); o.frequency.exponentialRampToValueAtTime(f * x[1], t + 0.062); } else if (von) o.frequency.exponentialRampToValueAtTime(f * x[1], t + (L.gleit || 0.045));
+      o.connect(y); y.connect(a); alle.push(o);
+    });
+    if (A.zwei) L.o.slice(0, 2).forEach(function (x) { var o = osc(x[0], A.zwei * x[1], t, end, x[2]), y = gain(x[3] * 0.6); o.connect(y); y.connect(a); alle.push(o); });
     if (dur > vb[2] + 0.2) { var vo = osc('sine', vb[0], t, end), vd = gain(0); vd.gain.setValueAtTime(0, t + vb[2]); vd.gain.linearRampToValueAtTime(vb[1], t + vb[2] + 0.3); vo.connect(vd); alle.forEach(function (o) { vd.connect(o.detune); }); }
-    a.connect(b); b.connect(g); g.connect(L.weg || K.lead); hin(g, L.ping == null ? 0.2 : L.ping, K.ping); hin(g, L.hall == null ? 0.16 : L.hall, G.vin);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + an); g.gain.exponentialRampToValueAtTime(Math.max(0.0004, v * h), t + 0.2); g.gain.setValueAtTime(Math.max(0.0004, v * h), z); g.gain.linearRampToValueAtTime(0.0001, z + (L.aus || 0.08));
+    a.connect(b);
+    if (A.vokal) {
+      var V0 = VOKAL[A.vokal[0]], V1 = VOKAL[A.vokal[1]];
+      for (k = 0; k < 3; k++) { var bp = filter('bandpass', V0[k], [5, 7, 8][k]); bp.frequency.setValueAtTime(V0[k], t); bp.frequency.exponentialRampToValueAtTime(V1[k], t + Math.min(0.3, Math.max(0.09, dur * 0.6))); b.connect(bp); hin(bp, [2.1, 2, 1.5][k], g); }
+      hin(b, 0.3, g);
+    } else if (L.hack && A.takt && dur > A.takt * 3.5) {
+      var tor = gain(1);
+      for (k = 2; (k + 1) * A.takt < dur; k++) { tor.gain.setValueAtTime(1, t + (k + 0.58) * A.takt); tor.gain.linearRampToValueAtTime(0.12, t + (k + 0.66) * A.takt); tor.gain.setValueAtTime(0.12, t + (k + 0.96) * A.takt); tor.gain.linearRampToValueAtTime(1, t + (k + 1) * A.takt); }
+      b.connect(tor); tor.connect(g);
+    } else b.connect(g);
+    g.connect(L.weg || K.lead); hin(g, (L.ping == null ? 0.2 : L.ping) * (A.ende ? 1.5 : 1), K.ping); hin(g, L.hall == null ? 0.16 : L.hall, G.vin);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + an); g.gain.exponentialRampToValueAtTime(Math.max(0.0004, v * h), t + 0.2);
+    if (L.schwell && dur > 0.8) { g.gain.linearRampToValueAtTime(v * Math.min(1.08, h * 1.3), t + dur * 0.75); g.gain.setValueAtTime(v * Math.min(1.08, h * 1.3), z); } else g.gain.setValueAtTime(Math.max(0.0004, v * h), z);
+    g.gain.linearRampToValueAtTime(0.0001, z + (L.aus || 0.08) * (A.ende ? 2 : 1));
   }
   // Frequenzmodulation: ein Sinus schüttelt den anderen. T: [Verhältnis, Stärke, Abklingen] je Modulator
   function fm(f, t, dur, v, T, ab, weg, o) {
@@ -14813,7 +14874,8 @@ var SYNTH = (function () {
     o = o || {}; var end = t + dur + 0.1, f = filter('lowpass', o.cut || 5200, 1.2), g = gain(0);
     f.frequency.setValueAtTime(o.cut || 5200, t); f.frequency.exponentialRampToValueAtTime((o.cut || 5200) * 0.35, t + Math.max(0.08, dur));
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setValueAtTime(v, t + dur * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.05);
-    fr.forEach(function (x) { osc(o.w || 'sawtooth', x, t, end, -6).connect(f); osc('sawtooth', x, t, end, 7).connect(f); }); f.connect(g); pan(g, o.pan, K.schleife); if (o.hall) hin(g, o.hall, G.vin);
+    // eins: nur ein Schwinger je Ton, spart Rechenzeit
+    fr.forEach(function (x, i) { osc(o.w || 'sawtooth', x, t, end, i % 2 ? 7 : -6).connect(f); if (!o.eins) osc('sawtooth', x, t, end, i % 2 ? -6 : 7).connect(f); }); f.connect(g); pan(g, o.pan, K.schleife); if (o.hall) hin(g, o.hall, G.vin);
   }
   // Wind und Wellen: Rauschen, dessen Filter an- und abschwillt. ph: zusätzlich durch den Phaser der Streicher, dann rauscht es wie ein Düsenflugzeug
   function wind(t, dur, f0, f1, v, o) {
@@ -14858,30 +14920,71 @@ var SYNTH = (function () {
   function lage(c, okt) { return c.v.map(function (m) { return hz(m + (okt || 0)); }); }
   // Bassstufen in Mustern: 0 Grundton, 1 Oktave, 3 Terz, 5 Quinte, 7 kleine Septime (nur bei Septakkorden, sonst Oktave), 8 Oktave tiefer
   function stufe(c, z) { return { 0: 0, 1: 12, 3: c.moll ? 3 : 4, 5: c.ch.art === 'm7b5' ? 6 : 7, 7: c.ch.art && c.ch.art !== 'maj7' ? 10 : 12, 8: -12 }[z]; }
+  // Vortrag: Wie laut, wie lang und wie gebunden wird ein Ton gespielt? Schwere Schläge, Schlagzüge und Schachgebote sind betont, ein Viertaktbogen wächst zur Mitte hin,
+  // enge Schritte sind gebunden, Wiederholungen und weite Sprünge abgesetzt, vor einer Pause klingt der Ton länger aus.
+  function vortrag(s) {
+    var P = s.plies, mitte = P.reduce(function (a, p) { return a + p.midi; }, 0) / P.length, S = (s.key.moll ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map(function (d) { return (s.key.tonic + d) % 12; });
+    return P.map(function (p, k) {
+      var x = p.land - p.bar.b0, nx = P[k + 1], vr = P[k - 1], iv = nx ? nx.midi - p.midi : 0, luft = nx ? nx.land - p.land - p.hold : 9, i = p.bar.i || 0;
+      var vel = (x % 4 < 0.01 ? 1.02 : Math.abs(x - 2) < 0.01 ? 0.93 : x % 1 < 0.01 ? 0.85 : 0.76) + 0.12 * Math.sin(Math.PI * Math.min(1, ((i % 4) * 4 + x) / 15)) - 0.03
+        + 0.012 * Math.max(-6, Math.min(6, p.midi - mitte)) + (p.victim != null ? 0.12 : 0) + (p.check ? 0.08 : 0) + (p.hold >= 1.5 ? 0.05 : 0);
+      var bind = nx && luft < 0.01 && iv && Math.abs(iv) <= 5 && !nx.drop, ende = luft > 0.01, dur = ende ? 0.98 : bind ? 1.02 : iv === 0 ? 0.72 : Math.abs(iv) >= 8 ? 0.84 : 0.93;
+      // Vorschlag: der nächste Leiterton darüber
+      var vor = p.midi + 1; while (S.indexOf(vor % 12) < 0) vor++;
+      // zweite Stimme: eine reine Quarte oder Quinte darunter, wenn sie zum Akkord gehört
+      var zwei = [7, 5].filter(function (d) { return p.cell.ch.pcs.indexOf((p.midi - d) % 12) >= 0; })[0];
+      return { vel: p.drop ? 1.28 : Math.max(0.68, Math.min(1.25, vel)), dur: dur, bind: !!bind, ende: ende, vor: (x % 2 < 0.01 && p.hold >= 1 && (!vr || Math.abs(p.midi - vr.midi) > 2)) ? vor : null, zwei: zwei && p.hold >= 0.5 ? p.midi - zwei : null,
+        vokal: p.hold >= 1.5 ? ['u', 'a'] : p.hold >= 1 ? (k % 2 ? ['o', 'i'] : ['o', 'a']) : k % 3 ? ['o', 'a'] : ['a', 'e'] };
+    });
+  }
   function werk(s, at, sek) {
     return {
       lang: s.bars.length > 11,
       takt: function (B) {
         return { on: function (x, fn) { at(B.b0 + x, fn); }, akk: function (x) { var k = 0; while (k < B.cells.length - 1 && x / 4 >= B.cells[k + 1].b - 1e-6) k++; return B.cells[k]; }, sek: function (a, b) { return sek(B.b0 + a, B.b0 + b); } };
       },
-      // Melodie der Partie und Schlussformel mit einer Klangfarbe. bau(p): Klang und Zusatz für diesen Zug
+      // Melodie der Partie und Schlussformel mit einer Klangfarbe. L: Klang oder Funktion des Zugs, extra: Zusatz für diesen Zug
       melodie: function (voice, formel, L, v, extra) {
-        var raum = STUECK[s.style].pult.raum;
+        var raum = STUECK[s.style].pult.raum, V = vortrag(s);
         s.plies.forEach(function (p, k) {
-          var a = s.plies[k - 1], von = a && p.land - a.land <= 1.01 && !p.drop ? hz(a.midi) : null, ch = p.bar.kind === 'pause', LL = typeof L === 'function' ? L(p) : L;
+          var a = s.plies[k - 1], ch = p.bar.kind === 'pause', LL = typeof L === 'function' ? L(p) : L, A = LL.steif ? { vel: p.drop ? 1.2 : p.victim != null ? 1.1 : 1, dur: 0.94, bind: true } : V[k];
+          var von = a && p.land - a.land <= (LL.steif ? 1.01 : 2.01) && !p.drop && (LL.steif || V[k - 1].bind) ? hz(a.midi) : null, B = { vel: A.vel, ende: A.ende, zwei: LL.zwei && A.zwei ? hz(A.zwei) : null, vor: LL.vor && A.vor ? hz(A.vor) : null, vokal: LL.vokal ? A.vokal : null };
           // liegende Klänge treten unter der Melodie etwas zurück und kommen danach langsam wieder
           if (raum) at(p.land, function (t) { K.raum.forEach(function (x) { x[0].setTargetAtTime(x[1] * raum, t, 0.02); x[0].setTargetAtTime(x[1], t + sek(p.land, p.land + p.hold), 0.22); }); });
           at(p.land, function (t, sp) {
-            var d = sek(p.land, p.land + p.hold), f = hz(p.midi), cap = p.victim != null;
-            melodie(f, von, t, d * 0.94, v * (p.drop ? 1.2 : cap ? 1.1 : 1) * (ch ? 0.8 : 1), Object.assign({}, LL, LL.weg ? { weg: LL.weg() } : null));
-            SND.party.tone(f, t, { voice: voice, top: true, peak: ch ? 0.24 : LL.glocke == null ? 0.1 : LL.glocke, dur: Math.max(0.35, d * 1.1) });
-            if (extra) extra(p, t, d, f, sp);
+            var d = sek(p.land, p.land + p.hold), f = hz(p.midi); B.takt = sp / 4;
+            melodie(f, B.vor ? null : von, t, d * A.dur, v * (ch ? 0.8 : 1), Object.assign({}, LL, LL.weg ? { weg: LL.weg() } : null), B);
+            SND.party.tone(f, t, { voice: voice, top: true, peak: (ch ? 0.24 : LL.glocke == null ? 0.1 : LL.glocke) * (LL.steif ? 1 : A.vel), dur: Math.max(0.35, d * 1.1) });
+            if (extra) extra(p, t, d, f, sp, A.vel);
           }, true);
         });
         formel.forEach(function (n, k) {
-          var LL = typeof L === 'function' ? L(s.plies[s.plies.length - 1]) : L;
-          at(n.b, function (t) { var d = n.ende ? 2.6 : sek(n.b, n.b + n.d); melodie(hz(n.m), k ? hz(formel[k - 1].m) : null, t, d * 0.95, v * (n.ende ? 0.9 : 0.97), Object.assign({}, LL, LL.weg ? { weg: LL.weg() } : null)); SND.party.tone(hz(n.m), t, { voice: voice, top: true, peak: 0.1, dur: Math.max(0.4, d) }); }, true);
+          var LL = typeof L === 'function' ? L(s.plies[s.plies.length - 1]) : L, vk = LL.vokal ? [n.ende ? 'o' : 'u', 'a'] : null;
+          at(n.b, function (t) { var d = n.ende ? 2.6 : sek(n.b, n.b + n.d); melodie(hz(n.m), k ? hz(formel[k - 1].m) : null, t, d * 0.95, v * (n.ende ? 0.9 : 0.97), Object.assign({}, LL, LL.weg ? { weg: LL.weg() } : null), { vokal: vk, ende: n.ende && !LL.steif }); SND.party.tone(hz(n.m), t, { voice: voice, top: true, peak: 0.1, dur: Math.max(0.4, d) }); }, true);
         });
+      },
+      // Rhythmus der Melodie in einem Takt, für Schläge, die alle gemeinsam spielen
+      schlaege: function (B) { return s.plies.filter(function (p) { return p.bar === B; }).map(function (p) { return { x: p.land - B.b0, p: p }; }); },
+      // Antwort: Lässt die Melodie eine Lücke, greift ein anderes Instrument ihr Motiv auf. Alle Töne liegen im selben Akkord
+      antwort: function (B) {
+        var P = s.plies.filter(function (p) { return p.bar === B; }), l = P[P.length - 1]; if (!l || B.kind === 'build' || l.hold < 1.7) return null;
+        var M = P.filter(function (p) { return p.cell === l.cell; }).slice(-3).map(function (p) { return p.midi; }), b = Math.ceil(l.land - B.b0 + 0.75), end = l.cell.b + l.cell.d, v = l.cell.v;
+        if (end - b < 0.9) return null;
+        // ein einzelner Ton wird mit Akkordtönen zum Motiv ergänzt
+        if (M.length < 2) { var o = v.map(function (m) { while (m < l.midi - 6) m += 12; return m; }).filter(function (m) { return m % 12 !== l.midi % 12; }); M = [o[0], l.midi, o[1] || o[0]]; }
+        return { b: b, frei: end - b, toene: M, c: l.cell };
+      },
+      // Auftakt im Bass: Wechselt im nächsten Takt der Akkord, führt der letzte Ton im Halb- oder Ganzton hinein. Reibt er sich an der Melodie, bleibt es beim Muster
+      anlauf: function (B) {
+        var N = s.bars[s.bars.indexOf(B) + 1], z = N ? N.cells[0] : s.schluss, r0 = grund(B.cells[B.cells.length - 1]), r1 = grund(z), best = null, mel = null, x = B.b0 + 3.75, S = (s.key.moll ? [0, 2, 3, 5, 7, 8, 10, 11] : [0, 2, 4, 5, 7, 9, 11]).map(function (d) { return (s.key.tonic + d) % 12; });
+        if (r0 % 12 === r1 % 12) return null;
+        s.plies.forEach(function (p) { if (p.land <= x && p.land + p.hold > x) mel = p.midi; });
+        [-2, -1, 1, 2].forEach(function (d) {
+          var n = r1 + d, q = mel == null ? 6 : ((mel - n) % 12 + 12) % 12, w = Math.abs(n - r0) * 0.1 + (S.indexOf(n % 12) >= 0 ? 0 : 0.5) + (Math.abs(d) === 1 ? 0 : 0.15);
+          if (n % 12 === r0 % 12 || q === 1 || q === 11 || n < 26) return;
+          if (!best || w < best.w) best = { n: n, w: w };
+        });
+        return best ? best.n : null;
       },
       // Stimme: Wörter auf dem ganzen Akkord, Tonnamen auf dem Ton der Melodie, eine Oktave tiefer. S: { ton: Pegel und längste Dauer der Tonnamen, wort: Pegel }
       stimme: function (S) {
@@ -14893,7 +14996,8 @@ var SYNTH = (function () {
             else f = [[hz(grund(r.c)), 0.4]].concat((s.key.sept ? [0, 3, 5].map(function (x) { return 55 + ((r.c.r + stufe(r.c, x) - 55) % 12 + 12) % 12; }) : r.c.v).map(function (m) { return [hz(m), 0.7]; }));
             if (r.m == null) platzmachen(t, d);
             // Im vollen Klang muss die Stimme lauter sein als im Aufbau, wo sie fast allein steht
-            sag(r.w, t, Math.max(0.12, d), f, r.m != null ? S.ton[0] : (r.b < 4 || r.frei ? 0.6 : 1) * S.wort);
+            // Fällt das Wort mit dem Zug zusammen, gehört der Vortritt dem Zielton (land)
+            sag(r.w, t, Math.max(0.12, d), f, r.m != null ? S.ton[0] : (r.b < 4 || r.frei ? 0.6 : r.b < s.fin ? S.land || 1 : 1) * S.wort);
           }, r.m != null);
         });
       }
@@ -14943,7 +15047,7 @@ var SYNTH = (function () {
         if (T > 0) for (var u = 0; u < 16; u++) (function (u) { var c = akk(u), k = FOLGE[(u + 16 * i) % 6], n = c.v[k % 3] + (k > 2 ? 24 : 12); on(u / 4, function (t, sp) { punkt(hz(n), t, sp * 0.17, u % 4 ? 0.03 : 0.045, u % 2 ? 0.55 : -0.55); }); })(u);
         if (!ruhig) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d) - 0.02, T > 0 ? 0.16 : 0.14, T > 1 && T % 2 === 0); }); });
       });
-      w.melodie(voice, formel, { o: [['square', 1, 0, 0.55], ['triangle', 1, 4, 0.4]] }, 0.38, function (p, t) { if (p.victim != null && !p.drop) schlag('zap', t, 0.12, { rate: 1.3, pan: 0.3, ping: 0.3 }); });
+      w.melodie(voice, formel, { steif: true, o: [['square', 1, 0, 0.55], ['triangle', 1, 4, 0.4]] }, 0.38, function (p, t) { if (p.victim != null && !p.drop) schlag('zap', t, 0.12, { rate: 1.3, pan: 0.3, ping: 0.3 }); });
       w.stimme({ ton: [0.48, 0.26], wort: 3 });
       at(s.fin, function (t) {
         var c = s.schluss;
@@ -14955,104 +15059,134 @@ var SYNTH = (function () {
 
   // ================================================================== Weltraum
   STUECK.weltraum = {
-    trommeln: ['bdM', 'snM', 'hhM', 'maraca', 'klave', 'konga'], pult: { pegel: 0.94, raum: 0.42, phaser: 0.11, echo: 0.5, band: true, hall: 0.5 },
+    trommeln: ['bdM', 'snM', 'hhM', 'maraca', 'klave', 'konga'], pult: { pegel: 0.82, raum: 0.42, phaser: 0.11, echo: 0.5, band: true, hall: 0.55, breit: 0.3 },
     band: function (s, at, sek, voice, formel) {
-      var SEQ = ['0.0001.0.0005.1.', '0.0001.0.0051.3.'], bars = s.bars, w = werk(s, at, sek), vor = sek(0, 4), c1 = bars[0].cells[0];
-      var FLOETE = { o: [['triangle', 1, 0, 0.85], ['sine', 2, 3, 0.16], ['sawtooth', 1, -4, 0.1]], cut: 2600, kf: 3, auf: 1.2, gleit: 0.075, an: 0.018, halt: 0.86, aus: 0.16, vib: [5.6, 16, 0.22], ping: 0.42, hall: 0.3 };
-      var LASER = { o: [['sawtooth', 1, -6, 0.4], ['square', 1, 6, 0.26], ['triangle', 1, 0, 0.3]], cut: 900, kf: 2, q: 4, auf: 3.4, gleit: 0.06, an: 0.008, halt: 0.72, aus: 0.14, vib: [5.6, 13, 0.25], ping: 0.4, hall: 0.24 };
-      // Vorspiel: Eine Welle rollt heran, die Streicher blenden auf, die Sequenz kommt aus der Ferne
-      at(0, function (t) { wind(t, vor * 1.5, 320, 2400, 0.3, { wo: 0.6, pan: -0.4, ph: 0.9 }); wind(t + vor * 0.3, vor * 1.5, 500, 3600, 0.18, { wo: 0.55, pan: 0.5, ph: 0.9 }); flaeche(lage(c1, 12).concat([hz(c1.v[0] + 24)]), t, vor, 0.36, false, vor * 0.75, 5600); });
-      for (var q = 0; q < 16; q++) (function (q) { at(q / 4, function (t, sp) { if (SEQ[0][q] !== '.') sequenz(hz(grund(c1) + stufe(c1, SEQ[0][q])), t, sp * 0.18, 0.03 + 0.018 * q, 420 + 40 * q); }); })(q);
+      // Kette: Akkordtöne in Sechzehnteln, betont nach 3 + 3 + 2. Sie fließt durchs Echo, darunter pulsiert ein weicher Bass
+      var KETTE = ['abcabcdbabcabcdc', 'cbacbadbcbacbadb'], BASS = ['0.0.0.0.0.0.0.1.', '0.0.0.0.0.0.5.1.'], bars = s.bars, w = werk(s, at, sek), vor = sek(0, 4), c1 = bars[0].cells[0];
+      var FLOETE = { o: [['triangle', 1, 0, 0.6], ['sawtooth', 1, -7, 0.17], ['sawtooth', 1, 7, 0.17], ['sine', 0.5, 0, 0.2]], cut: 2200, kf: 2.6, auf: 1.25, gleit: 0.085, an: 0.02, halt: 0.84, schwell: true, aus: 0.18, vib: [5.4, 17, 0.25], ping: 0.42, hall: 0.34 };
+      var LASER = { o: [['sawtooth', 1, -8, 0.36], ['square', 1, 7, 0.24], ['triangle', 1, 0, 0.26], ['sine', 0.5, 0, 0.16]], cut: 900, kf: 2, q: 4, auf: 3.6, gleit: 0.07, an: 0.008, halt: 0.74, schwell: true, aus: 0.15, vib: [5.6, 14, 0.25], ping: 0.4, hall: 0.26 };
+      function ton(c, y) { return { a: c.v[0], b: c.v[1], c: c.v[2], d: c.v[0] + 12 }[y]; }
+      function streicher(c, t, d, v, an) { flaeche(lage(c, 12).concat([hz(c.v[0] + 24)]), t, d, v, false, an || 0.14, 5600); }
+      function kette(c, x, y, t, sp, v) { punkt(hz(ton(c, y) + 12), t, sp * 0.34, v * (x % 8 === 0 || x % 8 === 3 || x % 8 === 6 ? 1 : 0.55), 0.62 * Math.sin(x * 0.785), 'sawtooth'); }
+      // Laser: ein Ton stürzt vier Oktaven ab und verliert sich im Echo
+      function laser(t, v, p) { var o = osc('sawtooth', 3400, t, t + 0.6), f = filter('lowpass', 5200, 2), g = gain(0); o.frequency.exponentialRampToValueAtTime(170, t + 0.5); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0004, t + 0.55); o.connect(f); f.connect(g); pan(g, p, G.sum); hin(g, 0.7, K.ping); hin(g, 0.5, G.vin); }
+      // Vorspiel: Eine Welle rollt heran, die Streicher blenden auf, die Kette kommt aus der Ferne
+      at(0, function (t) { wind(t, vor * 1.5, 320, 2400, 0.3, { wo: 0.6, pan: -0.5, ph: 0.9 }); wind(t + vor * 0.3, vor * 1.5, 500, 3600, 0.18, { wo: 0.55, pan: 0.6, ph: 0.9 }); streicher(c1, t, vor, 0.36, vor * 0.75); });
+      jeder(KETTE[0], function (x, y) { at(x / 4, function (t, sp) { kette(c1, x, y, t, sp, 0.02 + 0.011 * x); }); });
       bars.forEach(function (B, j) {
-        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0];
+        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, acht = i % 8, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0], zweite = acht >= 4;
         // Die Streicher liegen durch, hoch und breit. Unter der Melodie treten sie zurück (raum)
-        B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12).concat([hz(c.v[0] + 24)]), t, z.sek(c.b, c.b + c.d), 0.36, false, 0.14, 5600); }); });
+        B.cells.forEach(function (c) { on(c.b, function (t) { streicher(c, t, z.sek(c.b, c.b + c.d), zweite || B.kind === 'drop' ? 0.38 : 0.31); }); });
         if (B.kind === 'build') {
           if (!B.half) on(0, function (t) { wind(t, z.sek(0, 8) * 1.03, 260, 5200, 0.32, { wo: 0.96, f2: 1400, q: 1.3, ph: 0.8 }); });
-          // Blasen: zufällige Akkordtöne aus einem springenden Filter
-          dichter(B, function (x, p, n) { on(x / 4, function (t, sp) { punkt(hz(c0.v[n * 5 % 3] + 24 + 12 * (n * 7 % 2)), t, sp * 0.16, 0.12 + 0.2 * p, n % 2 ? 0.6 : -0.6, 'sine'); }); });
+          // Blasen: springende Akkordtöne
+          dichter(B, function (x, p, n) { on(x / 4, function (t, sp) { punkt(hz(c0.v[n * 5 % 3] + 24 + 12 * (n * 7 % 2)), t, sp * 0.16, 0.12 + 0.2 * p, n % 2 ? 0.7 : -0.7, 'sine'); }); });
           jeder('0.0.0.0.0.0.0.0.', function (x) { on(x / 4, function (t, sp) { sequenz(hz(grund(c0)), t, sp * 0.38, 0.26, 280 + 160 * (x / 2 + (B.half ? 8 : 0))); }); });
           return;
         }
-        if (B.kind === 'pause') { on(0, function (t) { wind(t, z.sek(0, 4) * 1.2, 340, 2100, 0.26, { pan: i % 2 ? 0.5 : -0.5, ph: 0.9 }); }); jeder('x..x..x...x.x...', function (x) { on(x / 4, function (t) { schlag('klave', t, 0.12, { ping: 0.4, hall: 0.3 }); }); }); return; }
-        // Rhythmusgerät: weich, gleichmäßig, wie in einer Heimorgel
-        if (!ruhig) {
-          jeder(['x.....x.x.......', 'x.....x.x.....x.'][i % 2], function (x) { on(x / 4, function (t) { schlag('bdM', t, 0.62); }); });
-          jeder('....x.......x...', function (x) { on(x / 4, function (t) { schlag('snM', t, 0.4, { hall: 0.1 }); }); });
-          jeder('3.123.123.123.12', function (x, a) { on(x / 4, function (t) { schlag('hhM', t, 0.13 * a, { pan: 0.25 }); }); });
-          jeder('.1.1.1.1.1.1.1.1', function (x) { on(x / 4, function (t) { schlag('maraca', t, 0.12, { pan: -0.4 }); }); });
-          if (T > 0 || i >= 4) jeder('x..x..x...x.x...', function (x) { on(x / 4, function (t) { schlag('klave', t, 0.11, { pan: -0.3, hall: 0.2 }); }); });
-          if (m === 3 || B.last) [[2.5, 1.2], [3, 1], [3.5, 0.84]].forEach(function (y) { on(y[0], function (t) { schlag('konga', t, 0.3, { rate: y[1], pan: 0.3, hall: 0.25 }); }); });
+        if (B.kind === 'pause') {
+          on(0, function (t) { wind(t, z.sek(0, 4) * 1.2, 340, 2100, 0.26, { pan: i % 2 ? 0.6 : -0.6, ph: 0.9 }); });
+          jeder(KETTE[i % 2], function (x, y) { on(x / 4, function (t, sp) { kette(akk(x), x, y, t, sp, 0.14); }); });
+          return;
         }
-        if (B.kind === 'drop') on(0, function (t) { wind(t, 2.6, 5200, 420, 0.38, { wo: 0.03, f2: 300, ph: 0.8 }); });
-        // Sequenz: Das Filter atmet über acht Takte
-        jeder(SEQ[i % 2], function (x, y) { on(x / 4, function (t, sp) { var c = akk(x), at8 = 0.5 - 0.5 * Math.cos(TAU * (j * 16 + x) / 128), g = sequenz(hz(grund(c) + stufe(c, y)), t, sp * 0.18, x % 4 ? 0.3 : 0.36, 650 + 1300 * at8, 3.2); if (y !== '0') hin(g, 0.3, K.ping); }); });
-        // hohe Kette aus Sinustönen, wandert durchs Echo
-        if (T > 0 || i >= 4) jeder('a.b.c.b.a.b.c.d.', function (x, y) { var c = akk(x), n = { a: c.v[0], b: c.v[1], c: c.v[2], d: c.v[0] + 12 }[y] + 24; on(x / 4, function (t, sp) { punkt(hz(n), t, sp * 0.4, 0.075, x % 4 ? 0.5 : -0.5, 'triangle'); }); });
+        // Rhythmusgerät: weich, gleichmäßig, wie in einer Heimorgel. Im letzten Takt von acht setzt es aus, nur die Congas laufen weiter
+        var frei = acht === 7 && !B.last;
+        if (!ruhig && !frei) {
+          jeder([['x.......x.......', 'x.......x.....x.'], ['x.....x.x.......', 'x.....x.x..x..x.']][zweite ? 1 : 0][i % 2], function (x) { on(x / 4, function (t) { schlag('bdM', t, 0.56); }); });
+          jeder('....x.......x...', function (x) { on(x / 4, function (t) { schlag('snM', t, 0.36, { hall: 0.16 }); }); });
+          jeder(zweite ? '3121312131213121' : '3.1.3.1.3.1.3.12', function (x, a) { on(x / 4, function (t) { schlag('hhM', t, 0.14 * a, { pan: 0.45 }); }); });
+          jeder('.1.2.1.2.1.2.1.2', function (x, a) { on(x / 4, function (t) { schlag('maraca', t, 0.09 * a, { pan: -0.55 }); }); });
+          if (zweite || T > 0) jeder('x..x..x...x.x...', function (x) { on(x / 4, function (t) { schlag('klave', t, 0.11, { pan: -0.35, hall: 0.25 }); }); });
+        }
+        if (m === 3 || B.last) (frei ? [[0, 1.2], [0.75, 1.2], [1.5, 1], [2, 1.2], [2.5, 1], [3, 0.84], [3.5, 0.84]] : [[2.5, 1.2], [3, 1], [3.5, 0.84]]).forEach(function (y) { on(y[0], function (t) { schlag('konga', t, 0.3, { rate: y[1], pan: 0.35, hall: 0.3 }); }); });
+        if (B.kind === 'drop') on(0, function (t) { wind(t, 2.6, 5200, 420, 0.38, { wo: 0.03, f2: 300, ph: 0.8 }); laser(t, 0.12, -0.5); });
+        else if (acht === 4 || (acht === 0 && i)) on(0, function (t) { laser(t, 0.08, acht ? 0.5 : -0.5); });
+        // Bass: weiche Achtel, das Filter atmet über acht Takte, der letzte Ton führt in den nächsten Akkord
+        var an = w.anlauf(B);
+        jeder(ruhig ? '0...0...0...0...' : BASS[i % 2], function (x, y) { on(x / 4, function (t, sp) { var c = akk(x), at8 = 0.5 - 0.5 * Math.cos(TAU * (j * 16 + x) / 128), n = x === 14 && an != null ? an : grund(c) + stufe(c, y); sequenz(hz(n), t, sp * (ruhig ? 0.8 : 0.4), x % 8 ? 0.3 : 0.38, 380 + 620 * at8, 2.4); }); });
+        jeder(KETTE[Math.floor(i / 2) % 2], function (x, y) { on(x / 4, function (t, sp) { kette(akk(x), x, y, t, sp, zweite ? 0.2 : 0.15); }); });
+        // Antwort: Das Motiv der Melodie kommt eine Oktave höher aus der Ferne zurück
+        var A = w.antwort(B); if (A) A.toene.forEach(function (n, k) { if (k * 0.5 < A.frei) on(A.b + k * 0.5, function (t, sp) { punkt(hz(n + 12), t, sp * 0.7, 0.2, k % 2 ? 0.7 : -0.7, 'triangle'); }); });
       });
-      w.melodie(voice, formel, function (p) { return p.bar.teil % 2 ? LASER : FLOETE; }, 0.46);
-      at(s.fin, function (t) { var c = s.schluss; flaeche(lage(c, 12).concat([hz(c.v[0] + 24)]), t, 3, 0.42, false, 0.05, 5600); sequenz(hz(grund(c)), t, 2, 0.5, 700); wind(t, 4.5, 420, 2600, 0.3, { wo: 0.3, f2: 240, ph: 0.9 }); });
+      // Die Streicher spielen die Melodie eine Oktave tiefer mit
+      w.melodie(voice, formel, function (p) { return p.bar.teil % 2 ? LASER : FLOETE; }, 0.47, function (p, t, d, f, sp, vel) { flaeche([f / 2, f / 2 * 1.004], t, d, 0.2 * vel, false, 0.05, 4800); });
+      at(s.fin, function (t) { var c = s.schluss; streicher(c, t, 3, 0.42, 0.05); sequenz(hz(grund(c)), t, 2, 0.5, 700); laser(t, 0.1, 0.4); wind(t, 4.5, 420, 2600, 0.3, { wo: 0.3, f2: 240, ph: 0.9 }); });
     }
   };
 
   // ================================================================== Tokio
   STUECK.tokio = {
-    trommeln: ['bdT', 'snT', 'hhT', 'hoT', 'klatsch', 'tom', 'tom2', 'knall'], pult: { pegel: 1.08, hall: 0.26, abstand: 0.5, echo: 0.3 },
+    trommeln: ['bdT', 'snT', 'hhT', 'hoT', 'klatsch', 'tom', 'tom2', 'knall'], pult: { pegel: 1.08, hall: 0.26, abstand: 0.5, echo: 0.3, breit: 0.34 },
     band: function (s, at, sek, voice, formel) {
-      var BASS = ['0.0010.10.0010.1', '0.0010.10.0050.5'], KOTO = ['a.bcb.a.cba.bc.b', 'c.bab.c.dcb.ab.a'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
+      var BASS = [['0.0010.10.0010.1', '0.0010.10.0050.5'], ['0010.0100010.010', '0010.01005.1.050']], KOTO = ['a.bcb.a.cba.bc.b', 'c.bab.c.dcb.ab.a'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
       function ton(c, y) { return { a: c.v[0], b: c.v[1], c: c.v[2], d: c.v[0] + 12 }[y]; }
       // Vorspiel: Ein Spielautomat springt an
-      for (var q = 0; q < 16; q++) (function (q) { at(q / 4, function (t, sp) { punkt(hz(c1.v[q % 3] + 12 + 12 * Math.floor(q / 6)), t, sp * 0.18, 0.12, q % 2 ? 0.5 : -0.5); if (q % 4 === 0) schlag('klatsch', t, 0.3 + q * 0.02); if (q > 11) schlag('tom', t, 0.36, { rate: 1.3 - (q - 12) * 0.14, pan: (q - 13.5) * 0.3 }); }); })(q);
+      for (var q = 0; q < 16; q++) (function (q) { at(q / 4, function (t, sp) { punkt(hz(c1.v[q % 3] + 12 + 12 * Math.floor(q / 6)), t, sp * 0.18, 0.12, q % 2 ? 0.7 : -0.7); if (q % 4 === 0) schlag('klatsch', t, 0.3 + q * 0.02); if (q > 11) schlag('tom', t, 0.36, { rate: 1.3 - (q - 12) * 0.14, pan: (q - 13.5) * 0.4 }); }); })(q);
       bars.forEach(function (B, j) {
-        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0];
+        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, acht = i % 8, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0], zweite = acht >= 4;
         if (B.kind === 'build') {
           var b0 = B.half ? 4 : 0;
-          dichter(B, function (x, p, n) { on(x / 4, function (t) { schlag(n % 3 === 2 ? 'tom2' : 'tom', t, 0.22 + 0.3 * p, { rate: 0.8 + 0.7 * p, pan: n % 2 ? 0.5 : -0.5, dur: 0.16 }); }); });
-          for (var y = 0; y < 15; y++) (function (y) { var p = (y / 4 + b0) / 8; on(y / 4, function (t, sp) { punkt(hz(c0.v[y % 3] + 12 * (1 + Math.floor(p * 2.99))), t, sp * 0.18, 0.13 + 0.13 * p, y % 2 ? 0.55 : -0.55); }); })(y);
+          dichter(B, function (x, p, n) { on(x / 4, function (t) { schlag(n % 3 === 2 ? 'tom2' : 'tom', t, 0.22 + 0.3 * p, { rate: 0.8 + 0.7 * p, pan: n % 2 ? 0.6 : -0.6, dur: 0.16 }); }); });
+          for (var y = 0; y < 15; y++) (function (y) { var p = (y / 4 + b0) / 8; on(y / 4, function (t, sp) { punkt(hz(c0.v[y % 3] + 12 * (1 + Math.floor(p * 2.99))), t, sp * 0.18, 0.13 + 0.13 * p, y % 2 ? 0.7 : -0.7); }); })(y);
           on(0, function (t) { schlag('bdT', t, 0.8); stich(lage(c0, 12), t, 0.3, 0.05); });
           jeder('0...0...0...0...', function (x) { on(x / 4, function (t, sp) { sequenz(hz(grund(c0)), t, sp * 0.3, 0.4, 900 + 100 * x); }); });
           return;
         }
-        if (B.kind === 'pause') { B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), 0.16); }); }); jeder(KOTO[i % 2], function (x, y) { on(x / 4, function (t) { zupf('koto', ton(akk(x), y) + 12, t, 0.8, 0.3, { weg: K.lead, pan: 0.25, hall: 0.3, ping: 0.2 }); }); }); return; }
-        jeder(ruhig ? 'x.......x.......' : 'x...x...x...x...', function (x) { on(x / 4, function (t) { schlag('bdT', t, 0.74); }); });
-        if (!ruhig) jeder('....x.......x...', function (x) { on(x / 4, function (t) { schlag('snT', t, 0.66, { hall: 0.1 }); if (T > 0 || m % 2) schlag('klatsch', t, 0.24); }); });
-        jeder('3.213.213.213.21', function (x, a) { on(x / 4, function (t) { schlag('hhT', t, 0.12 * a, { pan: -0.2 }); }); });
-        if (!ruhig) jeder('..o...o...o...o.', function (x) { on(x / 4, function (t, sp) { schlag('hoT', t, 0.22, { dur: sp * 0.3, pan: 0.2 }); }); });
-        if (m === 3 || B.last) [[2.75, 'tom', 1.25], [3, 'tom', 1], [3.25, 'tom2', 1.15], [3.5, 'tom2', 0.9]].forEach(function (y, k) { on(y[0], function (t) { schlag(y[1], t, 0.42, { rate: y[2], pan: -0.5 + k * 0.33, hall: 0.15 }); }); });
+        if (B.kind === 'pause') { B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), 0.16); }); }); jeder(KOTO[i % 2], function (x, y) { on(x / 4, function (t) { zupf('koto', ton(akk(x), y) + 12, t, 0.8, 0.3 * (x % 4 ? 0.75 : 1), { weg: K.lead, pan: x % 8 < 4 ? -0.35 : 0.35, hall: 0.3, ping: 0.2 }); }); }); return; }
+        // Im letzten Takt von acht spielen alle gemeinsam vier harte Schläge, danach geht es weiter
+        var alle = acht === 7 && !B.last;
+        if (alle) {
+          [0, 0.75, 1.5, 2.5].forEach(function (x) { on(x, function (t, sp) { var c = akk(x * 4); schlag('bdT', t, 0.8); schlag('snT', t, 0.5, { hall: 0.2 }); stich(lage(c, 12), t, sp * 0.3, 0.1, { pan: -0.4 }); stich(lage(c), t, sp * 0.3, 0.1, { pan: 0.4 }); sequenz(hz(grund(c)), t, sp * 0.35, 0.55, 1500, 3); }); });
+          [[3, 'tom', 1.25], [3.25, 'tom', 1], [3.5, 'tom2', 1.15], [3.75, 'tom2', 0.9]].forEach(function (y, k) { on(y[0], function (t) { schlag(y[1], t, 0.46, { rate: y[2], pan: -0.6 + k * 0.4, hall: 0.2 }); }); });
+        } else {
+          jeder(ruhig ? 'x.......x.......' : 'x...x...x...x...', function (x) { on(x / 4, function (t) { schlag('bdT', t, 0.74); }); });
+          if (!ruhig) jeder(zweite ? '....x..g.g..x..g' : '....x.......x...', function (x, y) { on(x / 4, function (t) { schlag('snT', t, y === 'g' ? 0.14 : 0.66, { hall: 0.1 }); if (y === 'x' && (T > 0 || zweite)) schlag('klatsch', t, 0.24, { pan: -0.25 }); }); });
+          jeder(zweite ? '3121312131213121' : '3.213.213.213.21', function (x, a) { on(x / 4, function (t) { schlag('hhT', t, 0.12 * a, { pan: -0.45 }); }); });
+          if (!ruhig) jeder('..o...o...o...o.', function (x) { on(x / 4, function (t, sp) { schlag('hoT', t, 0.22, { dur: sp * 0.3, pan: 0.45 }); }); });
+          if (m === 3 || B.last) [[2.75, 'tom', 1.25], [3, 'tom', 1], [3.25, 'tom2', 1.15], [3.5, 'tom2', 0.9]].forEach(function (y, k) { on(y[0], function (t) { schlag(y[1], t, 0.42, { rate: y[2], pan: -0.6 + k * 0.4, hall: 0.15 }); }); });
+          var an = w.anlauf(B), mu = ruhig ? '0...0.1.0...0.1.' : BASS[zweite ? 1 : 0][i % 2];
+          jeder(mu, function (x, y) { on(x / 4, function (t, sp) { var c = akk(x), n = x === 15 && an != null ? an : grund(c) + stufe(c, y); sequenz(hz(n), t, sp * 0.17, x % 4 ? 0.4 : 0.5, 1700, 3); }); });
+          if (an != null && mu[15] === '.') on(3.75, function (t, sp) { sequenz(hz(an), t, sp * 0.17, 0.4, 1700, 3); });
+          if (!ruhig) (zweite ? [0.75, 1.5, 2.75, 3.5] : [1.5, 3.5]).forEach(function (x, k) { on(x, function (t, sp) { stich(lage(akk(x * 4), 12), t, sp * 0.22, 0.06, { pan: k % 2 ? 0.45 : -0.45 }); }); });
+        }
         if (B.kind === 'drop') on(0, function (t) { schlag('knall', t, 0.55, { hall: 0.3 }); });
-        jeder(ruhig ? '0...0.1.0...0.1.' : BASS[i % 2], function (x, y) { on(x / 4, function (t, sp) { var c = akk(x); sequenz(hz(grund(c) + stufe(c, y)), t, sp * 0.17, x % 4 ? 0.42 : 0.5, 1700, 3); }); });
-        // Koto und kurze Akkorde antworten der Melodie
-        if (T > 0 || i >= 2) jeder(KOTO[i % 2], function (x, y) { on(x / 4, function (t) { zupf('koto', ton(akk(x), y) + 12, t, 0.4, x % 4 ? 0.13 : 0.18, { weg: K.lead, pan: 0.4, ping: 0.12 }); }); });
-        if (!ruhig) [1.5, 3.5].forEach(function (x) { on(x, function (t, sp) { stich(lage(akk(x * 4), 12), t, sp * 0.22, 0.06, { pan: -0.3 }); }); });
-        if (T > 0) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche([hz(c.v[2] + 12), hz(c.v[0] + 24)], t, z.sek(c.b, c.b + c.d) - 0.02, 0.1); }); });
+        // Koto: läuft in der zweiten Hälfte mit, sonst greift es das Motiv der Melodie auf, sobald sie Platz lässt
+        var A = w.antwort(B);
+        if (A) [0, 0.25, 0.5, 0.75, 1, 1.25].forEach(function (x, k) { if (x < A.frei - 0.1) on(A.b + x, function (t) { zupf('koto', A.toene[k % A.toene.length] + (k > 2 ? 12 : 0), t, 0.6, 0.34 - 0.03 * k, { weg: K.lead, pan: 0.5, ping: 0.18, hall: 0.12 }); }); });
+        if (zweite && !alle) jeder(KOTO[i % 2], function (x, y) { if (A && x / 4 >= A.b) return; on(x / 4, function (t) { zupf('koto', ton(akk(x), y) + 12, t, 0.4, x % 4 ? 0.12 : 0.18, { weg: K.lead, pan: 0.5, ping: 0.12 }); }); });
+        if (T > 0 || zweite) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche([hz(c.v[2] + 12), hz(c.v[0] + 24)], t, z.sek(c.b, c.b + c.d) - 0.02, 0.1); }); });
       });
-      w.melodie(voice, formel, { o: [['p25', 1, -4, 0.52], ['sawtooth', 1, 5, 0.2], ['sine', 2, 0, 0.18]], cut: 2600, kf: 3.2, gleit: 0.04, vib: [6.2, 14, 0.22], ping: 0.14, hall: 0.1 }, 0.42, function (p, t, d, f) { glas(f * 2, t, Math.min(0.5, d), 0.13, { pan: 0.15 }); });
-      at(s.fin, function (t) { var c = s.schluss; schlag('bdT', t, 0.9); schlag('knall', t, 0.3, { hall: 0.4 }); flaeche(lage(c, 12), t, 2.4, 0.2); sequenz(hz(grund(c)), t, 1.2, 0.5, 1200); [0, 1, 2, 3, 4].forEach(function (k) { zupf('koto', c.v[k % 3] + 12 + 12 * Math.floor(k / 3), t + 0.07 * k, 1, 0.24, { weg: K.lead, pan: -0.3 + 0.15 * k, hall: 0.3 }); }); });
+      w.melodie(voice, formel, { o: [['p25', 1, -9, 0.34], ['p25', 1, 8, 0.3], ['sawtooth', 0.5, 0, 0.2], ['sine', 2, 0, 0.14]], cut: 2300, kf: 3, gleit: 0.04, vor: true, schwell: true, vib: [6.2, 15, 0.22], ping: 0.14, hall: 0.12 }, 0.44, function (p, t, d, f, sp, vel) { glas(f * 2, t, Math.min(0.5, d), 0.12 * vel, { pan: 0.2 }); });
+      at(s.fin, function (t) { var c = s.schluss; schlag('bdT', t, 0.9); schlag('knall', t, 0.3, { hall: 0.4 }); flaeche(lage(c, 12), t, 2.4, 0.2); sequenz(hz(grund(c)), t, 1.2, 0.5, 1200); [0, 1, 2, 3, 4].forEach(function (k) { zupf('koto', c.v[k % 3] + 12 + 12 * Math.floor(k / 3), t + 0.07 * k, 1, 0.24, { weg: K.lead, pan: -0.5 + 0.25 * k, hall: 0.3 }); }); });
     }
   };
 
   // ================================================================== French House
   STUECK.house = {
-    trommeln: ['bd9', 'sn9', 'kl9', 'hh9', 'ho9', 'zapp'], pult: { pumpe: true, phaser: 0.2, stimme: { hall: 0.14 }, offen: 700, hall: 0.24, abstand: 0.75 },
+    trommeln: ['bd9', 'sn9', 'kl9', 'hh9', 'ho9', 'zapp'], pult: { pegel: 0.88, pumpe: true, phaser: 0.2, stimme: { hall: 0.14 }, offen: 700, hall: 0.24, abstand: 0.75, breit: 0.36 },
     band: function (s, at, sek, voice, formel) {
-      var BASS = ['0..0..0.1..0.57.', '0..0..0.1..0.501'], GIT = ['x.xy.xyx.xyx.xy.', 'x.xy.xyx.yx.xyxx'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
+      var BASS = [['0..0..0.1..0.57.', '0..0..0.1..0.501'], ['0..00.1..0.1.05.', '0..00.1..0.57.1.']], GIT = ['x.xy.xyx.xyx.xy.', 'x.xy.xyx.yx.xyxx'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
       // Swing: Jedes zweite Sechzehntel kommt etwas später (60 statt 50 Prozent)
       function sw(x) { return x / 4 + (x % 2 ? 0.05 : 0); }
       function tuer(t, a, b, d) { [K.tuer, K.tuer2].forEach(function (f) { f.frequency.cancelScheduledValues(t); f.frequency.setValueAtTime(a, t); f.frequency.exponentialRampToValueAtTime(b, t + d); }); }
-      function gitarre(c, t, dur, v) { probe(K.W.griff('gitarre', c.v.map(function (m) { return m + 12 > 74 ? m : m + 12; })), t, v, { dur: dur, pan: 0.3 }, K.schleife); }
-      function schleife(c, t, sp, x) { stich(lage(c), t, sp * (x === 0 ? 0.6 : 0.3), 0.055, { pan: -0.2, cut: 6500 }); }
+      // zwei Gitarren, links und rechts, die rechte einen Hauch später und in anderer Lage
+      function gitarre(c, t, dur, v) {
+        var g = c.v.map(function (m) { return m + 12 > 74 ? m : m + 12; });
+        probe(K.W.griffPaar('gitarre', g, g.map(function (m) { return m > 66 ? m - 12 : m; })), t, v, { dur: dur }, K.schleife);
+      }
+      function schleife(c, t, sp, x) { stich(lage(c), t, sp * (x === 0 ? 0.6 : 0.3), 0.085, { pan: x % 4 ? 0.35 : -0.35, cut: 6500, eins: true }); }
       // Vorspiel: Die Schleife läuft schon, aber hinter der Tür
       at(0, function (t) { tuer(t, 170, 700, sek(0, 4)); });
-      jeder(GIT[0], function (x, y) { at(sw(x), function (t, sp) { gitarre(c1, t, sp * (y === 'x' ? 0.2 : 0.07), y === 'x' ? 0.2 : 0.12); if (x % 6 === 0) schleife(c1, t, sp, x); }); });
+      jeder(GIT[0], function (x, y) { at(sw(x), function (t, sp) { gitarre(c1, t, sp * (y === 'x' ? 0.2 : 0.07), y === 'x' ? 0.17 : 0.1); if (x % 6 === 0) schleife(c1, t, sp, x); }); });
       [0, 1, 2, 3].forEach(function (b) { at(b, function (t, sp) { schlag('bd9', t, 0.5 + 0.08 * b); BEATS.duck(t, sp * 0.7, 0.8, 0.5); }); });
       bars.forEach(function (B) {
-        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, auf = B.kind === 'build', p8 = i % 8, still = B.kind === 'pause';
-        // Das Filter öffnet sich über acht Takte, nach dem Höhepunkt steht es offen
+        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, acht = i % 8, auf = B.kind === 'build', still = B.kind === 'pause', zweite = acht >= 4, weg = acht === 7 && !B.last && !auf && !still;
+        // Das Filter öffnet sich über acht Takte, nach dem Höhepunkt steht es offen. Im letzten Takt von acht taucht alles kurz unter
         on(0, function (t) {
-          var f = function (k) { return 520 * Math.pow(15, Math.min(1, k / 7)); };
-          if (auf) tuer(t, B.half ? 380 : 2600, B.half ? 7000 : 380, z.sek(0, B.half ? 3.6 : 4)); else if (still) tuer(t, 420, 420.1, 0.1); else if (T > 0 && i < 4) tuer(t, 8200, 7800, 1); else tuer(t, f(T > 0 ? i % 8 : i), f((T > 0 ? i % 8 : i) + 1), z.sek(0, 4));
+          var f = function (k) { return 520 * Math.pow(15, Math.min(1, k / 6)); };
+          if (auf) tuer(t, B.half ? 380 : 2600, B.half ? 7000 : 380, z.sek(0, B.half ? 3.6 : 4)); else if (still) tuer(t, 420, 420.1, 0.1); else if (weg) tuer(t, 6000, 260, z.sek(0, 3.6)); else if (T > 0 && i < 4) tuer(t, 8200, 7800, 1); else tuer(t, f(acht), f(acht + 1), z.sek(0, 4));
         });
-        jeder(GIT[i % 2], function (x, y) { on(sw(x), function (t, sp) { gitarre(akk(x), t, sp * (y === 'x' ? 0.2 : 0.07), y === 'x' ? 0.19 : 0.11); }); });
+        jeder(GIT[i % 2], function (x, y) { on(sw(x), function (t, sp) { gitarre(akk(x), t, sp * (y === 'x' ? 0.2 : 0.07), y === 'x' ? 0.16 : 0.09); }); });
         [0, 3, 6, 10, 13].forEach(function (x) { on(sw(x), function (t, sp) { schleife(akk(x), t, sp, x); }); });
         if (auf) {
           if (!B.half) on(0, function (t) { schlag('bd9', t, 0.8); schlag('ho9', t, 0.4, { hall: 0.3 }); });
@@ -15060,34 +15194,43 @@ var SYNTH = (function () {
           return;
         }
         if (!still) {
-          (m === 3 ? [0, 1, 2, 3, 3.5] : [0, 1, 2, 3]).forEach(function (b) { if (B.last && b >= 3) return; on(b, function (t, sp) { schlag('bd9', t, 0.78); BEATS.duck(t, sp * 0.8, 0.82, 0.45); }); });
-          jeder('....x.......x...', function (x) { on(x / 4, function (t) { schlag('kl9', t - 0.007, 0.5, { hall: 0.1 }); schlag('sn9', t, 0.3); }); });
-          jeder('..o...o...o...o.', function (x) { on(x / 4, function (t, sp) { schlag('ho9', t, 0.34, { dur: sp * 0.32, pan: 0.12 }); }); });
-          jeder('2131213121312131', function (x, a) { on(sw(x), function (t) { schlag('hh9', t, 0.13 * a, { weg: K.flaeche }); }); });
-          if (B.last) [3, 3.25, 3.5, 3.75].forEach(function (x, k) { on(x, function (t) { schlag('sn9', t, 0.2 + 0.1 * k); }); });
+          (m === 3 ? [0, 1, 2, 3, 3.5] : [0, 1, 2, 3]).forEach(function (b) { if ((B.last && b >= 3) || (weg && b >= 2)) return; on(b, function (t, sp) { schlag('bd9', t, 0.78); BEATS.duck(t, sp * 0.8, 0.82, 0.45); }); });
+          jeder('....x.......x...', function (x) { if (weg && x > 8) return; on(x / 4, function (t) { schlag('kl9', t - 0.007, 0.5, { hall: 0.1, pan: -0.12 }); schlag('sn9', t, 0.3, { pan: 0.12 }); }); });
+          jeder('..o...o...o...o.', function (x) { if (weg && x > 8) return; on(x / 4, function (t, sp) { schlag('ho9', t, 0.34, { dur: sp * 0.32, pan: 0.3 }); }); });
+          jeder(zweite ? '3131313131313131' : '2131213121312131', function (x, a) { on(sw(x), function (t) { schlag('hh9', t, 0.13 * a, { weg: K.flaeche }); }); });
+          if (B.last || weg) [3, 3.25, 3.5, 3.75].forEach(function (x, k) { on(x, function (t) { schlag('sn9', t, (weg ? 0.12 : 0.2) + 0.1 * k); }); });
         }
-        if (B.kind === 'drop') on(0, function (t) { schlag('ho9', t, 0.5, { hall: 0.6 }); BEATS.rausch(t, 1.6, 8000, 700, 0.06, { fall: true }); });
-        jeder(still ? '0...............' : BASS[i % 2], function (x, y) { on(sw(x), function (t, sp) { var c = akk(x), n = grund(c) + stufe(c, y); sequenz(hz(n), t, sp * (x % 8 === 0 ? 0.55 : 0.22), 0.46, 760, 1.4); zupf('slap', n, t, sp * 0.3, 0.13); }); });
+        if (B.kind === 'drop' || (acht === 0 && i)) on(0, function (t) { schlag('ho9', t, B.kind === 'drop' ? 0.5 : 0.3, { hall: 0.6 }); BEATS.rausch(t, 1.6, 8000, 700, 0.06, { fall: true }); });
+        var an = w.anlauf(B), mu = still ? '0...............' : BASS[zweite ? 1 : 0][i % 2], l = mu.search(/[^.]\.*$/);
+        jeder(mu, function (x, y) { on(sw(x), function (t, sp) { var c = akk(x), n = x === l && x > 11 && an != null ? an : grund(c) + stufe(c, y); sequenz(hz(n), t, sp * (x % 8 === 0 ? 0.55 : 0.22), x % 4 ? 0.42 : 0.48, 760, 1.4); zupf('slap', n, t, sp * 0.3, 0.13); }); });
         if (T > 0 || i >= 4) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d) - 0.02, 0.09); }); });
+        // Antwort: Eine Gitarre spielt das Motiv der Melodie als kurze Läufe nach
+        var A = w.antwort(B); if (A) [0, 1, 2, 4, 5].forEach(function (x, k) { if (x / 4 < A.frei - 0.1) on(sw(A.b * 4 + x), function (t, sp) { zupf('gitarre', A.toene[k % A.toene.length], t, sp * 0.3, 0.42, { weg: K.lead, pan: -0.5, ping: 0.2 }); }); });
       });
-      w.melodie(voice, formel, { o: [['sawtooth', 1, -8, 0.4], ['sawtooth', 1, 8, 0.4], ['square', 0.5, 0, 0.14]], cut: 1500, kf: 3, q: 2.6, auf: 2.6, gleit: 0.05, vib: [5.8, 16, 0.25], ping: 0.14, hall: 0.12 }, 0.46);
-      w.stimme({ ton: [0.42, 0.5], wort: 2.6, chor: 0.3 });
+      // Die Melodie singt durch einen Vokalfilter, wie ein Synthesizer mit Schlauch im Mund (Talkbox)
+      w.melodie(voice, formel, { o: [['sawtooth', 1, -9, 0.42], ['sawtooth', 1, 8, 0.42], ['square', 0.5, 0, 0.16]], cut: 2400, kf: 3, q: 1.2, auf: 1.8, gleit: 0.05, vokal: true, schwell: true, vib: [5.8, 16, 0.25], ping: 0.14, hall: 0.12 }, 0.5);
+      w.stimme({ ton: [0.36, 0.5], wort: 2.6, land: 0.45, chor: 0.3 });
       at(s.fin, function (t) { var c = s.schluss; tuer(t, 8000, 500, 2.4); schlag('bd9', t, 0.95); schlag('ho9', t, 0.4, { hall: 0.5 }); stich(lage(c), t, 1.8, 0.07, { hall: 0.3 }); flaeche(lage(c, 12), t, 2.4, 0.16); sequenz(hz(grund(c)), t, 1.4, 0.5, 700); });
     }
   };
 
   // ================================================================== Electro-Rock
   STUECK.rock = {
-    trommeln: ['bdR', 'snR', 'hhR', 'crash'], pult: { pegel: 0.63, pumpe: true, zerre: 9, bassZerre: 14, offen: 5200, hall: 0.3, leadZerre: 3 },
+    trommeln: ['bdR', 'snR', 'hhR', 'crash'], echt: ['bdE', 'snE', 'crE'], pult: { aufnahmen: true, pegel: 0.47, pumpe: true, zerre: 9, bassZerre: 14, offen: 5200, hall: 0.3, leadZerre: 5, breit: 0.4 },
     band: function (s, at, sek, voice, formel) {
-      var BASS = ['0.01.0.1..01.0.5', '0.01.0.1..0.3.51', '0.01.0.1..01.0.5', '0.01.0.10101....'], ORGEL = ['x..x..x.x..x..x.', 'x..x..x.x.x.x...'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
-      function slap(c, y, t, sp, lang) { var n = grund(c) + stufe(c, y); zupf(y === '1' ? 'pop' : 'slap', n, t, sp * (lang || 0.2), y === '1' ? 0.7 : 0.95, { weg: K.bassZ }); if (y !== '1') sequenz(hz(n), t, sp * 0.16, 0.24, 320, 1); }
-      function orgel(c, t, dur, v) { stich(lage(c).concat([hz(c.v[0] + 12)]), t, dur, v, { w: 'square', cut: 7000 }); }
+      var BASS = ['0.01.0.1..01.0.5', '0.01.0.1..0.3.51', '0.01.0.1..01.0.5', '0.01.0.10101..5.'], ORGEL = ['x..x..x.x..x..x.', 'x..x..x.x.x.x...'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
+      // Bass, Klavier und Schlagzeug aus der Klangdatei sind verzerrt, darüber liegt der gerechnete Anschlag
+      var echt = JAZZ.da;
+      function saite(n, hoch, t, sp, lang, v) { v = v || 1; if (echt) JAZZ.ton('bass', n, t, sp * lang + 0.02, 1.5 * v, { ziel: K.bassZ, rel: 0.03 }); zupf(hoch ? 'pop' : 'slap', n, t, sp * lang, (hoch ? 0.7 : 0.95) * v * (echt ? 0.5 : 1), { weg: K.bassZ }); if (!hoch) sequenz(hz(n), t, sp * Math.min(0.3, lang), 0.24, 320, 1); }
+      function trommel(k, t, v) { var o = { hall: k === 'bd' ? 0 : k === 'sn' ? 0.12 : 0.3 }; if (echt) probe(K.W.echt(k + 'E'), t, v, o, K.trommel); else schlag(k === 'cr' ? 'crash' : k + 'R', t, v, o); }
+      function slap(c, y, t, sp, lang, v) { saite(grund(c) + stufe(c, y), y === '1', t, sp, lang || 0.2, v); }
+      // zwei Orgeln, links und rechts in verschiedener Lage
+      function orgel(c, t, dur, v) { stich([hz(c.v[0]), hz(c.v[1]), hz(c.v[0] + 12)], t, dur, v, { w: 'square', cut: 7000, pan: -0.6 }); stich([hz(c.v[2]), hz(c.v[1] + 12)], t, dur, v, { w: 'square', cut: 7000, pan: 0.6 }); }
       // Vorspiel: Bass allein, abgehackt
       jeder(BASS[0], function (x, y) { at(x / 4, function (t, sp) { slap(c1, y, t, sp, 0.13); }); });
       [0, 2].forEach(function (b) { at(b, function (t) { schlag('bdR', t, 0.6); }); }); at(3, function (t) { schlag('snR', t, 0.4); }); [3.5, 3.75].forEach(function (x) { at(x, function (t) { schlag('snR', t, 0.3); }); });
       bars.forEach(function (B) {
-        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0];
+        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, acht = i % 8, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0], zweite = acht >= 4, u, q;
         if (B.kind === 'build') {
           // Aufbau: Chor und Orgel schwellen an, die Snare wird dichter, vor dem Höhepunkt ein Schlag Stille
           on(0, function (t) { flaeche(lage(c0, 12), t, z.sek(0, B.half ? 3 : 4), 0.34, true); if (!B.half) { schlag('bdR', t, 0.7); schlag('crash', t, 0.3); } });
@@ -15095,52 +15238,84 @@ var SYNTH = (function () {
           if (B.half) [3, 3.125, 3.25, 3.375].forEach(function (x, k) { on(x, function (t, sp) { slap(c0, k % 2 ? '1' : '0', t, sp, 0.09); }); });
           return;
         }
-        if (B.kind === 'pause') { B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), 0.34, true); }); }); for (var u = 0; u < 16; u++) (function (u) { var c = akk(u); on(u / 4, function (t) { zupf('cembalo', c.v[[0, 1, 2, 1][u % 4]] + 12 + (u % 8 > 3 ? 12 : 0), t, 0.5, 0.2, { weg: K.lead, pan: u % 2 ? 0.3 : -0.3, hall: 0.35 }); }); })(u); return; }
-        jeder(ruhig ? 'x.......x.......' : ['x...x...x...x...', 'x...x...x..xx...'][i % 2], function (x) { on(x / 4, function (t, sp) { schlag('bdR', t, 0.74); BEATS.duck(t, sp * 0.62, 0.75, 0.3); }); });
-        if (!ruhig) jeder('....x.......x...', function (x) { on(x / 4, function (t, sp) { schlag('snR', t, 0.62, { hall: 0.12 }); BEATS.duck(t, sp * 0.5, 0.6, 0.3); }); });
-        jeder(T > 0 ? '2.312.312.312.31' : '..3...3...3...3.', function (x, a) { on(x / 4, function (t) { schlag('hhR', t, 0.08 * a, { pan: 0.2 }); }); });
-        if (B.kind === 'drop') on(0, function (t) { schlag('crash', t, 0.55, { hall: 0.3 }); flaeche(lage(c0, 12), t, z.sek(0, 4), 0.3, true); });
-        jeder(BASS[m], function (x, y) { on(x / 4, function (t, sp) { slap(akk(x), y, t, sp, x % 8 === 0 ? 0.24 : 0.15); }); });
+        if (B.kind === 'pause') { B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), 0.34, true); }); }); for (u = 0; u < 16; u++) (function (u) { var c = akk(u); on(u / 4, function (t) { zupf('cembalo', c.v[[0, 1, 2, 1][u % 4]] + 12 + (u % 8 > 3 ? 12 : 0), t, 0.5, 0.2, { weg: K.lead, pan: u % 2 ? 0.5 : -0.5, hall: 0.35 }); }); })(u); return; }
+        // loch: Im letzten Takt von acht reißt auf Schlag vier alles ab. riff: Orgel und Bass spielen den Rhythmus der Melodie mit. halb: Schlagzeug im halben Tempo
+        var loch = acht === 7 && !B.last, riff = !ruhig && (B.kind === 'drop' || (i % 2 === 0 && !zweite)), halb = zweite && T % 2 === 1, ende = loch ? 12 : 16;
+        jeder(ruhig ? 'x.......x.......' : halb ? ['x.....x...x.....', 'x..x..x...x..x..'][i % 2] : ['x...x...x...x...', 'x...x...x..xx...'][i % 2], function (x) { if (x < ende) on(x / 4, function (t, sp) { trommel('bd', t, 0.74); BEATS.duck(t, sp * 0.62, 0.75, 0.3); }); });
+        if (!ruhig) jeder(halb ? '........x.......' : '....x.......x...', function (x) { if (x < ende) on(x / 4, function (t, sp) { trommel('sn', t, halb ? 0.72 : 0.58); BEATS.duck(t, sp * 0.5, 0.6, 0.3); }); });
+        jeder(zweite ? '3.213.213.213.21' : T > 0 ? '2.312.312.312.31' : '..3...3...3...3.', function (x, a) { if (x < ende) on(x / 4, function (t) { schlag('hhR', t, 0.08 * a, { pan: 0.4 }); }); });
+        if (loch) on(3.75, function (t) { schlag('snR', t, 0.34); });
+        if (B.kind === 'drop' || (acht === 0 && i)) on(0, function (t) { trommel('cr', t, B.kind === 'drop' ? 0.55 : 0.36); });
+        if (B.kind === 'drop') on(0, function (t) { flaeche(lage(c0, 12), t, z.sek(0, 4), 0.3, true); });
+        var an = w.anlauf(B), S = w.schlaege(B), mu = BASS[m], l = mu.search(/[^.]\.*$/);
+        if (riff) {
+          S.forEach(function (y) { on(y.x, function (t, sp) { var c = akk(y.x * 4), d = Math.min(0.5, y.p.hold * 0.55); orgel(c, t, sp * d, 0.07); if (echt) c.v.forEach(function (m) { JAZZ.ton('klavier', m + 12, t, sp * d, 0.4, { ziel: K.schleife, rel: 0.05 }); }); saite(grund(c), false, t, sp, d, 1.05); }); });
+          // dazwischen füllt der Bass mit Oktaven
+          for (u = 0; u < 16; u++) (function (u) { if (u % 2 === 0 || u === 15 || S.some(function (y) { return Math.abs(y.x * 4 - u) < 1.1; })) return; on(u / 4, function (t, sp) { slap(akk(u), u % 4 === 3 ? '1' : '0', t, sp, 0.13, 0.7); }); })(u);
+          if (an != null) on(3.75, function (t, sp) { saite(an, false, t, sp, 0.2, 0.9); });
+        } else {
+          jeder(mu, function (x, y) { if (x < ende) on(x / 4, function (t, sp) { if (x === l && an != null) saite(an, false, t, sp, 0.2); else slap(akk(x), y, t, sp, x % 8 === 0 ? 0.24 : 0.15); }); });
+          if (!ruhig) jeder(ORGEL[i % 2], function (x) { if (x < ende) on(x / 4, function (t, sp) { orgel(akk(x), t, sp * 0.17, 0.05); }); });
+        }
         // Am Ende jeder Viertaktgruppe stottert der Bass
-        if (m === 3) [3, 3.125, 3.25, 3.375, 3.5, 3.625, 3.75].forEach(function (x, k) { on(x, function (t, sp) { slap(akk(12), k % 2 ? '1' : '0', t, sp, 0.08); }); });
-        if (!ruhig) jeder(ORGEL[i % 2], function (x) { on(x / 4, function (t, sp) { orgel(akk(x), t, sp * 0.17, 0.055); }); });
-        if (T % 2 === 1) for (var q = 0; q < 16; q++) (function (q) { var c = akk(q); on(q / 4, function (t) { zupf('cembalo', c.v[[0, 1, 2, 1][q % 4]] + 12, t, 0.3, 0.12, { weg: K.lead, pan: q % 2 ? 0.45 : -0.45 }); }); })(q);
+        if (m === 3 && !loch) [3, 3.125, 3.25, 3.375, 3.5, 3.625].forEach(function (x, k) { on(x, function (t, sp) { slap(akk(12), k % 2 ? '1' : '0', t, sp, 0.08); }); });
+        // Cembalo: läuft in jedem zweiten Abschnitt mit und antwortet sonst auf die Melodie
+        var A = w.antwort(B);
+        if (T % 2 === 1 && !zweite) for (q = 0; q < 16; q++) (function (q) { var c = akk(q); on(q / 4, function (t) { zupf('cembalo', c.v[[0, 1, 2, 1][q % 4]] + 12, t, 0.3, 0.12, { weg: K.lead, pan: q % 2 ? 0.6 : -0.6 }); }); })(q);
+        else if (A && !loch) [0, 1, 2, 3, 4, 5].forEach(function (x, k) { if (x / 4 < A.frei - 0.1) on(A.b + x / 4, function (t) { zupf('cembalo', A.toene[k % A.toene.length] + (k > 2 ? 12 : 0), t, 0.35, 0.24, { weg: K.lead, pan: k % 2 ? 0.55 : -0.55, ping: 0.12 }); }); });
       });
-      w.melodie(voice, formel, { o: [['sawtooth', 1, -14, 0.4], ['sawtooth', 1, 13, 0.4], ['sawtooth', 0.5, 4, 0.45], ['square', 0.5, -4, 0.3]], cut: 1500, kf: 2.6, q: 1.8, auf: 2, gleit: 0.035, an: 0.004, halt: 0.85, vib: [5.8, 18, 0.25], ping: 0.1, hall: 0.12, weg: function () { return K.leadZ; } }, 0.4);
+      // Lange Töne werden zerhackt, eine zweite Stimme in Quarten und Quinten macht die Verzerrung breit
+      w.melodie(voice, formel, { o: [['sawtooth', 1, -13, 0.42], ['sawtooth', 1, 12, 0.42], ['sawtooth', 0.5, 4, 0.36], ['square', 0.5, -4, 0.26]], cut: 1700, kf: 2.6, q: 1.6, auf: 2, gleit: 0.03, an: 0.004, halt: 0.88, hack: true, zwei: true, vib: [5.8, 18, 0.25], ping: 0.1, hall: 0.12, weg: function () { return K.leadZ; } }, 0.38);
       at(s.fin, function (t) { var c = s.schluss; schlag('bdR', t, 0.95); schlag('crash', t, 0.6, { hall: 0.4 }); orgel(c, t, 1.6, 0.06); flaeche(lage(c, 12), t, 2.6, 0.34, true); slap(c, '0', t, 4, 0.3); });
     }
   };
 
   // ================================================================== Lounge
   STUECK.lounge = {
-    trommeln: ['bdL', 'snL', 'rim', 'shaker', 'hhL'], pult: { pegel: 1, raum: 0.55, tremolo: 0.85, phaser: 0.07, stimme: { hall: 0.28 }, hall: 0.46, echo: 0.34, band: true },
+    trommeln: ['bdL', 'snL', 'rim', 'shaker', 'hhL'], pult: { aufnahmen: true, bassRund: 1300, pegel: 1.07, raum: 0.55, tremolo: 0.85, phaser: 0.07, stimme: { hall: 0.28 }, hall: 0.46, echo: 0.34, band: true, breit: 0.3 },
     band: function (s, at, sek, voice, formel) {
-      var BASS = ['0.....5.1.....5.', '0.....5.1...7.5.', '0..0..5.1.....5.', '0.....5.3.5.7.1.'], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
+      var BASS = [['0.....5.1.....5.', '0.....5.1...7.5.', '0..0..5.1.....5.', '0.....5.3.5.7.1.'], ['0..0..5.1..1..7.', '0.....3.5...1.5.', '0..0..5.1..1..7.', '0.....5.3.5.7.1.']], bars = s.bars, w = werk(s, at, sek), c1 = bars[0].cells[0];
+      // Bass, Trommeln, Vibrafon und Horn sind Aufnahmen. Der Kontrabass geht durch ein Filter, das den Fingeransatz wegnimmt,
+      // so klingt er rund wie ein E-Bass mit geschliffenen Saiten. Fehlt die Klangdatei, übernimmt der Rechner
+      var echt = JAZZ.da, hornLage = 55;
+      function bassTon(n, t, d, v) { if (echt) JAZZ.ton('bass', n > 47 ? n - 12 : n, t, d, v * 1.9, { rel: 0.1, ziel: K.bassR }); else zupf('weich', n, t, d, v); }
       function rhodes(c, t, dur, v) { c.v.forEach(function (m, k) { epiano(hz(m), t + k * 0.012, dur, v * (k ? 0.85 : 1)); }); }
       // Vorspiel: E-Piano und Shaker
       at(0, function (t) { rhodes(c1, t, sek(0, 2.4), 0.16); wind(t, sek(0, 4) * 1.3, 700, 1700, 0.06, { q: 0.5 }); }); at(2.5, function (t) { rhodes(c1, t, sek(2.5, 4), 0.12); });
-      jeder('3121312131213121', function (x, a) { at(x / 4, function (t) { schlag('shaker', t, 0.05 * a * (0.4 + x / 26), { pan: 0.3 }); }); });
+      jeder('3121312131213121', function (x, a) { at(x / 4, function (t) { schlag('shaker', t, 0.05 * a * (0.4 + x / 26), { pan: 0.45 }); }); });
       bars.forEach(function (B) {
-        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0], auf = B.kind === 'build', still = B.kind === 'pause';
-        // E-Piano: Akkord auf die Eins und einmal vorgezogen
-        B.cells.forEach(function (c) { on(c.b, function (t) { rhodes(c, t, z.sek(c.b, c.b + Math.min(c.d, 2.4)), 0.15); }); });
-        if (c0.d > 2) on(2.5, function (t) { rhodes(c0, t, z.sek(2.5, 4), 0.11); });
-        if (!ruhig) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), auf ? 0.24 : still ? 0.2 : 0.15, false, 0.4, 2600); }); });
-        jeder(auf || still ? '0...............' : BASS[m], function (x, y) { on(x / 4, function (t) { var c = akk(x), n = grund(c) + stufe(c, y), nx = BASS[m].slice(x + 1).search(/[^.]/); zupf('weich', n, t, z.sek(x / 4, Math.min(4, x / 4 + (nx < 0 ? 16 - x : nx + 1) / 4)) * 0.94, x ? 0.5 : 0.6); }); });
+        var z = w.takt(B), on = z.on, akk = z.akk, i = B.i, T = B.teil, m = i % 4, acht = i % 8, ruhig = w.lang && T === 0 && i < 2, c0 = B.cells[0], auf = B.kind === 'build', still = B.kind === 'pause', zweite = acht >= 4;
+        // E-Piano: Akkord auf die Eins und einmal vorgezogen, in der zweiten Hälfte gebrochen
+        if (zweite && !auf && !still) jeder('a..b..c.d..c..b.', function (x, y) { on(x / 4, function (t, sp) { var c = akk(x), n = c.v[{ a: 0, b: 1, c: 2, d: 3 }[y] % c.v.length]; epiano(hz(n + (y === 'd' && c.v.length < 4 ? 12 : 0)), t, sp * 1.6, x ? 0.13 : 0.17); }); });
+        else { B.cells.forEach(function (c) { on(c.b, function (t) { rhodes(c, t, z.sek(c.b, c.b + Math.min(c.d, 2.4)), 0.15); }); }); if (c0.d > 2) on(2.5, function (t) { rhodes(c0, t, z.sek(2.5, 4), 0.11); }); }
+        if (!ruhig) B.cells.forEach(function (c) { on(c.b, function (t) { flaeche(lage(c, 12), t, z.sek(c.b, c.b + c.d), auf ? 0.24 : still ? 0.2 : zweite ? 0.19 : 0.14, false, 0.4, 2600); }); });
+        var an = w.anlauf(B), mu = auf || still ? '0...............' : BASS[zweite ? 1 : 0][m], l = mu.search(/[^.]\.*$/);
+        jeder(mu, function (x, y) { on(x / 4, function (t) { var c = akk(x), n = x === l && x > 11 && an != null ? an : grund(c) + stufe(c, y), nx = mu.slice(x + 1).search(/[^.]/); bassTon(n, t, z.sek(x / 4, Math.min(4, x / 4 + (nx < 0 ? 16 - x : nx + 1) / 4)) * 0.94, x ? 0.5 : 0.6); }); });
+        // Horn: eine ruhige Gegenlinie aus Terzen und Septimen, in der zweiten Hälfte und in den Atempausen
+        if (echt && (zweite || still) && !auf) B.cells.forEach(function (c) { var g = c.v.slice(0, 2).map(function (m) { return JAZZ.nahe(m % 12, hornLage, 50, 61); }).sort(function (a, b) { return Math.abs(a - hornLage) - Math.abs(b - hornLage); })[0]; hornLage = g; on(c.b, function (t) { JAZZ.ton('horn', g, t + 0.02, z.sek(c.b, c.b + c.d) * 0.96, 0.5, { rel: 0.25 }); }); });
         if (auf) {
-          dichter(B, function (x, p, n) { on(x / 4, function (t) { schlag('shaker', t, 0.08 + 0.12 * p, { pan: n % 2 ? 0.4 : -0.4 }); if (n % 2 === 0) glas(hz(c0.v[n / 2 % c0.v.length] + 24), t, 0.5, 0.05 + 0.05 * p, { ping: 0.4, hall: 0.4, pan: n % 4 ? 0.5 : -0.5 }); }); });
+          if (echt && B.half) on(2, function (t) { JAZZ.schlag('wirbel', t, 0.45, { dur: z.sek(2, 3.9), auf: true }); });
+          dichter(B, function (x, p, n) { on(x / 4, function (t) { schlag('shaker', t, 0.08 + 0.12 * p, { pan: n % 2 ? 0.5 : -0.5 }); if (n % 2 === 0) glas(hz(c0.v[n / 2 % c0.v.length] + 24), t, 0.5, 0.05 + 0.05 * p, { ping: 0.4, hall: 0.4, pan: n % 4 ? 0.6 : -0.6 }); }); });
           return;
         }
-        if (still) { jeder('a...b...c...b...', function (x, y) { on(x / 4, function (t) { glas(hz(c0.v[{ a: 0, b: 1, c: 2 }[y]] + 24), t, 0.9, 0.07, { ping: 0.4, hall: 0.4 }); }); }); return; }
-        jeder(['x.......x.x.....', 'x.....x.x.......'][i % 2], function (x) { on(x / 4, function (t) { schlag('bdL', t, 0.56); }); });
-        if (!ruhig) jeder('....r.......s...', function (x, y) { on(x / 4, function (t) { schlag(y === 's' || T > 0 ? 'snL' : 'rim', t, y === 's' ? 0.34 : 0.28, { hall: 0.2 }); }); });
-        jeder('3121312131213121', function (x, a) { on(x / 4 + (x % 2 ? 0.03 : 0), function (t) { schlag('shaker', t, 0.05 * a, { pan: 0.3 }); }); });
-        jeder('..x...x...x...x.', function (x) { on(x / 4, function (t) { schlag('hhL', t, 0.12, { pan: -0.25 }); }); });
-        if (B.kind === 'drop' || (T > 0 && m === 0)) [0, 1, 2, 3, 4].forEach(function (k) { on(k * 0.25, function (t) { glas(hz(c0.v[k % c0.v.length] + 24 + (k > 3 ? 12 : 0)), t, 0.7, 0.05, { ping: 0.35, hall: 0.35, pan: -0.4 + 0.2 * k }); }); });
+        if (still) { jeder('a...b...c...b...', function (x, y) { on(x / 4, function (t) { glas(hz(c0.v[{ a: 0, b: 1, c: 2 }[y]] + 24), t, 0.9, 0.07, { ping: 0.4, hall: 0.4, pan: x % 8 ? 0.4 : -0.4 }); }); }); return; }
+        // Im letzten Takt von acht bleibt das Schlagzeug fast stehen
+        var leer = acht === 7 && !B.last;
+        jeder(leer ? 'x...............' : [['x.......x.x.....', 'x.....x.x.......'], ['x..x....x.x.....', 'x.....x.x..x....']][zweite ? 1 : 0][i % 2], function (x) { on(x / 4, function (t) { if (echt) JAZZ.schlag('bd2', t, x ? 0.42 : 0.52); else schlag('bdL', t, 0.56); }); });
+        if (!ruhig) jeder(leer ? '............r.r.' : zweite ? '....s..g.g..s..g' : '....r.......s...', function (x, y) {
+          on(x / 4, function (t) { if (echt) JAZZ.schlag(y === 'g' ? 'snare2' : y === 'r' ? 'rand' : zweite ? 'snare' : 'snare1', t, y === 'g' ? 0.14 : y === 'r' ? 0.5 : 0.42); else schlag(y === 'r' && T === 0 ? 'rim' : 'snL', t, y === 'g' ? 0.07 : y === 's' ? 0.34 : 0.28, { hall: 0.2, pan: y === 'r' ? -0.3 : 0 }); });
+        });
+        jeder('3121312131213121', function (x, a) { on(x / 4 + (x % 2 ? 0.03 : 0), function (t) { schlag('shaker', t, 0.05 * a, { pan: 0.45 }); }); });
+        if (!leer) jeder(zweite ? 'x.xxx.xxx.xxx.xx' : '..x...x...x...x.', function (x) { on(x / 4 + (x % 2 ? 0.03 : 0), function (t) { schlag('hhL', t, x % 2 ? 0.05 : 0.11, { pan: -0.4 }); }); });
+        if (echt && B.kind === 'drop') on(0, function (t) { JAZZ.schlag('crash', t, 0.3, { weg: 'becken' }); });
+        if (B.kind === 'drop' || (T > 0 && m === 0)) [0, 1, 2, 3, 4].forEach(function (k) { on(k * 0.25, function (t) { glas(hz(c0.v[k % c0.v.length] + 24 + (k > 3 ? 12 : 0)), t, 0.7, 0.05, { ping: 0.35, hall: 0.35, pan: -0.6 + 0.3 * k }); }); });
+        // Antwort: Das Vibrafon greift das Motiv der Melodie auf
+        var A = w.antwort(B); if (A) A.toene.forEach(function (n, k) { if (k * 0.5 < A.frei - 0.1) on(A.b + k * 0.5, function (t) { if (echt) JAZZ.ton('vibra', n + 12 > 84 ? n : n + 12, t, 1.1, 1, { rel: 0.4 }); else glas(hz(n + 12), t, 0.8, 0.1, { ping: 0.35, hall: 0.4, pan: k % 2 ? 0.6 : -0.6 }); }); });
       });
-      w.melodie(voice, formel, { o: [['triangle', 1, 0, 0.8], ['sawtooth', 1, 4, 0.14]], cut: 1000, kf: 2, q: 1.4, auf: 1.35, gleit: 0.09, an: 0.03, halt: 0.88, aus: 0.2, vib: [4.8, 14, 0.32], ping: 0.22, hall: 0.34 }, 0.33);
-      w.stimme({ ton: [0.45, 0.8], wort: 1.6, chor: 0.35 });
-      at(s.fin, function (t) { var c = s.schluss; rhodes(c, t, 3, 0.18); flaeche(lage(c, 12), t, 3, 0.2, false, 0.2, 2600); zupf('weich', grund(c), t, 1.3, 0.6); [0, 1, 2, 3].forEach(function (k) { glas(hz(c.v[k % c.v.length] + 24), t + 0.12 * k, 1.2, 0.05, { hall: 0.5, pan: -0.3 + 0.2 * k }); }); });
+      // Das E-Piano schlägt jeden Ton der Melodie mit an, der Synthesizer hält ihn aus
+      w.melodie(voice, formel, { o: [['triangle', 1, 0, 0.7], ['sawtooth', 1, -6, 0.12], ['sawtooth', 1, 6, 0.12], ['sine', 0.5, 0, 0.12]], cut: 1100, kf: 2.1, q: 1.3, auf: 1.35, gleit: 0.1, an: 0.03, halt: 0.86, schwell: true, aus: 0.22, vib: [4.8, 15, 0.32], ping: 0.22, hall: 0.34 }, 0.29, function (p, t, d, f, sp, vel) { epiano(f, t, Math.max(0.5, d), 0.17 * vel); });
+      w.stimme({ ton: [0.36, 0.8], wort: 1.6, land: 0.75, chor: 0.35 });
+      at(s.fin, function (t) { var c = s.schluss; rhodes(c, t, 3, 0.18); flaeche(lage(c, 12), t, 3, 0.2, false, 0.2, 2600); bassTon(grund(c), t, 1.3, 0.6); if (echt) { JAZZ.ton('horn', JAZZ.nahe(c.ch.root, 55, 50, 61), t, 2.2, 0.5, { rel: 0.5 }); JAZZ.schlag('ride', t, 0.4, { weg: 'becken' }); } [0, 1, 2, 3].forEach(function (k) { glas(hz(c.v[k % c.v.length] + 24), t + 0.12 * k, 1.2, 0.05, { hall: 0.5, pan: -0.5 + 0.33 * k }); }); });
     }
   };
 
@@ -18343,6 +18518,7 @@ var APP = (function () {
    Die übrigen Stile spielt das Synthesizer-Studio (src/audio/synth.js): Roboter-Pop, Weltraum, Tokio-Pop, French House, Electro-Rock
    und Lounge. Beim Roboter-Pop rucken Licht, Figuren und Automat von Schlag zu Schlag. Wo eine Vocoderstimme mitspielt, nennt sie die
    Höhepunkte („Dame schlägt Turm“) und singt Tonnamen, eine Leuchttafel zeigt die Wörter dazu.
+   Wer unterwegs den Beat wechselt, hört die Partie an derselben Stelle weiter.
    ========================================================================== */
 var DISCO = (function () {
   'use strict';
@@ -18358,17 +18534,23 @@ var DISCO = (function () {
     dubstep: { name: 'Dubstep', kurz: 'Dubstep', ruf: 'DUBSTEP', bpm: 141, tanz: 0.5 },
     disco: { name: 'Disco', kurz: 'Disco', bpm: [116, 124, 132], tanz: 1 },
     // licht: eigene Farben der drei Scheinwerfer, ton: Anteil der Tonfarbe darin. bpm: kurze, mittlere, lange Partie.
-    // gang: Bewegung des Automaten, wiegen: Tempo der Figuren, dreh: Schläge je Umdrehung der Kugel, wackeln: Kamera beim Höhepunkt
-    jazz: { name: 'Jazz', kurz: 'Jazz', ruf: 'JAZZ', bpm: [146, 164, 184], tanz: 1, licht: [[1, 0.5, 0.14], [0.16, 0.3, 1], [1, 0.26, 0.3]], ton: 0.35, gang: 'clap', wiegen: 0.5, dreh: 64, wackeln: 0.05, takt: 'swing', lage: [60, 77] },
+    // gang: Bewegung des Automaten, wiegen: Tempo der Figuren, dreh: Schläge je Umdrehung der Kugel, wackeln: Kamera beim Höhepunkt, rit: im Schlusstakt langsamer werden, aufnahmen: braucht die Klangdatei
+    jazz: { name: 'Jazz', kurz: 'Jazz', ruf: 'JAZZ', bpm: [146, 164, 184], tanz: 1, licht: [[1, 0.5, 0.14], [0.16, 0.3, 1], [1, 0.26, 0.3]], ton: 0.35, gang: 'clap', wiegen: 0.5, dreh: 64, wackeln: 0.05, takt: 'swing', lage: [60, 77], aufnahmen: true },
     // synth: spielt das Synthesizer-Studio. sept: Septakkorde statt Dreiklänge, half: je höher, desto seltener wechselt der Akkord, moll: Vorliebe für Moll, stimme: Farbe der Leuchttafel, wenn eine Vocoderstimme singt
     robo: { name: 'Roboter-Pop', kurz: 'Robo', bpm: [120, 126, 134], tanz: 1, licht: [[1, 0.03, 0.02], [0.84, 0.93, 1], [1, 0.03, 0.02]], ton: 0.12, gang: 'robot', wackeln: 0.07, takt: 'maschine', synth: true, half: 1, moll: 0.12, stimme: '#ff4a30' },
-    weltraum: { name: 'Weltraum', kurz: 'Weltraum', ruf: 'WELTRAUM', bpm: [122, 126, 134], tanz: 0.5, licht: [[0.08, 0.22, 1], [0.02, 0.95, 0.7], [0.55, 0.1, 1]], ton: 0.25, dreh: 64, wackeln: 0.05, takt: 'maschine', synth: true, half: 1.3, moll: 0.25 },
+    weltraum: { name: 'Weltraum', kurz: 'Weltraum', ruf: 'WELTRAUM', bpm: [122, 126, 134], tanz: 0.5, licht: [[0.08, 0.22, 1], [0.02, 0.95, 0.7], [0.55, 0.1, 1]], ton: 0.25, dreh: 64, wackeln: 0.05, takt: 'maschine', synth: true, half: 1.3, moll: 0.25, rit: true },
     tokio: { name: 'Tokio-Pop', kurz: 'Tokio', ruf: 'TOKIO-POP', bpm: [134, 138, 146], tanz: 1, licht: [[1, 0.08, 0.32], [0.06, 0.85, 1], [1, 0.8, 0.08]], ton: 0.25, takt: 'synkopen', synth: true, half: 0.8, moll: -0.12 },
     house: { name: 'French House', kurz: 'House', ruf: 'FRENCH HOUSE', bpm: [122, 125, 128], tanz: 1, licht: [[1, 0.5, 0.04], [1, 0.08, 0.6], [0.12, 0.3, 1]], ton: 0.3, takt: 'synkopen', synth: true, sept: true, half: 0.6, lage: [64, 82], stimme: '#ffb52e' },
-    rock: { name: 'Electro-Rock', kurz: 'Rock', ruf: 'ELECTRO-ROCK', bpm: [118, 122, 130], tanz: 1, licht: [[1, 0.94, 0.84], [1, 0.3, 0.03], [1, 0.94, 0.84]], ton: 0.15, takt: 'synkopen', synth: true, half: 1, moll: 0.3, lage: [62, 80] },
-    lounge: { name: 'Lounge', kurz: 'Lounge', bpm: [94, 98, 106], tanz: 0.5, licht: [[1, 0.55, 0.4], [0.5, 1, 0.78], [0.72, 0.56, 1]], ton: 0.35, dreh: 96, wackeln: 0.03, takt: 'maschine', synth: true, sept: true, half: 1.2, lage: [62, 79], stimme: '#8ff0cf' }
+    rock: { name: 'Electro-Rock', kurz: 'Rock', ruf: 'ELECTRO-ROCK', bpm: [118, 122, 130], tanz: 1, licht: [[1, 0.94, 0.84], [1, 0.3, 0.03], [1, 0.94, 0.84]], ton: 0.15, takt: 'synkopen', synth: true, half: 1, moll: 0.3, lage: [62, 80], aufnahmen: true },
+    lounge: { name: 'Lounge', kurz: 'Lounge', bpm: [94, 98, 106], tanz: 0.5, licht: [[1, 0.55, 0.4], [0.5, 1, 0.78], [0.72, 0.56, 1]], ton: 0.35, dreh: 96, wackeln: 0.03, takt: 'maschine', synth: true, sept: true, half: 1.2, lage: [62, 79], stimme: '#8ff0cf', rit: true, aufnahmen: true }
   };
-  var STYLE_ORDER = ['mix', 'dnb', 'jungle', 'techno', 'dubstep', 'disco', 'jazz', 'robo', 'weltraum', 'tokio', 'house', 'rock', 'lounge'], MIX_ORDER = ['techno', 'jungle', 'dubstep', 'dnb'];
+  // Auswahl: drei Gruppen, unter jedem Namen steht, wie es klingt
+  var GRUPPEN = [
+    ['Club', { mix: 'wechselt durch alle vier', techno: 'gerade und treibend', dubstep: 'halbes Tempo, viel Bass', jungle: 'schnelle Breakbeats', dnb: 'schnell, rollender Bass' }],
+    ['Synthesizer', { robo: 'strenger Takt, Vocoder', weltraum: 'Streicher, Echo, Wind', tokio: 'Koto und Videospiel', house: 'Funkgitarre und Filter' }],
+    ['Band', { disco: 'Oktavbass, Streicher', jazz: 'Swing mit Bläsern', rock: 'verzerrter Bass, Orgel', lounge: 'ruhig, E-Piano und Horn' }]
+  ];
+  var MIX_ORDER = ['techno', 'jungle', 'dubstep', 'dnb'];
   // Rhythmus der Melodie: Auf welchen Schlägen landen 1, 2, 3 … Züge, die sich einen Akkord teilen (über 4 oder 2 Schläge)?
   // Mehrere Fassungen wechseln sich im Viertakter ab, so kehren Motive wieder.
   var SYNKOPEN = {
@@ -18742,7 +18924,7 @@ var DISCO = (function () {
     // Club-Mix: Ein Schriftzug nennt den Beat, der gerade beginnt. Bei den übrigen Stilen steht er nur am Anfang.
     if ((s.style === 'mix' || STYLES[s.style].licht && STYLES[s.style].ruf) && b >= 4 && b < s.fin) {
       var BB = barAt(s, b);
-      if (BB.first && !BB.genannt && (s.style === 'mix' || BB === s.bars[0])) { BB.genannt = true; SCENE.word(STYLES[BB.st].ruf + '!', 0.2, 3.5, -3.2, { w: 3.4, fill: '#ffd166', life: 1.5 }); }
+      if ((BB.first || BB === s.abBar) && !BB.genannt && (s.style === 'mix' || BB === s.bars[0] || BB === s.abBar)) { BB.genannt = true; SCENE.word(STYLES[BB.st].ruf + '!', 0.2, 3.5, -3.2, { w: 3.4, fill: '#ffd166', life: 1.5 }); }
     }
     // Vocoder: Die Leuchttafel zeigt jedes gesprochene Wort (Tonnamen stehen schon in der Blase über dem Feld)
     while (s.rede && s.ri < s.rede.length && b >= s.rede[s.ri].b) { var W = s.rede[s.ri++]; if (W.m == null && b < W.b + 1) SCENE.tafel(TAFEL[W.w] || W.w.toUpperCase(), 0.2, 3.6, -3.2, { w: 6, farbe: STYLES[s.style].stimme, life: Math.min(1.5, (W.max || 3) * spb(s, b) + 0.05) }); }
@@ -18853,8 +19035,8 @@ var DISCO = (function () {
   // Alle Klänge als Liste: Schlag, Zeitpunkt, Länge eines Schlags an dieser Stelle, und was dann erklingt
   function music(s) {
     var ev = [];
-    // mel: gehört zur Melodie (nur zum Prüfen der Mischung)
-    function at(b, fn, mel) { ev.push({ b: b, t: timeOf(s, b), sp: spb(s, b), fn: fn, mel: !!mel }); }
+    // mel: gehört zur Melodie (nur zum Prüfen der Mischung), immer: baut das Mischpult auf, auch beim Einstieg mitten in der Partie nötig
+    function at(b, fn, mel, immer) { ev.push({ b: b, t: timeOf(s, b), sp: spb(s, b), fn: fn, mel: !!mel, immer: !!immer }); }
     if (s.style === 'disco') musicDisco(s, at); else if (s.style === 'jazz') musicJazz(s, at); else if (STYLES[s.style].synth) musicSynth(s, at); else musicClub(s, at);
     ev.sort(function (x, y) { return x.t - y.t; });
     return ev;
@@ -18882,12 +19064,12 @@ var DISCO = (function () {
     return out;
   }
   function musicJazz(s, at) {
-    at(0, function () { JAZZ.open(SND.party.graph(), s.key.tonic); });
+    at(0, function () { JAZZ.open(SND.party.graph(), s.key.tonic); }, false, true);
     JAZZ.band(s, at, function (b0, b1) { return sek(s, b0, b1); }, s.o.voice, formelJazz(s));
   }
   function musicSynth(s, at) {
     var dauer = sek(s, 0, s.fin) + 6;
-    at(0, function (t, sp) { SYNTH.open(SND.party.graph(), s.key.tonic, s.style, t, sp, t + dauer); });
+    at(0, function (t, sp) { SYNTH.open(SND.party.graph(), s.key.tonic, s.style, t, sp, t + dauer); }, false, true);
     SYNTH.band(s, at, function (b0, b1) { return sek(s, b0, b1); }, s.o.voice, formel(s));
   }
   // Was die Roboterstimme sagt: { b: Schlag, w: Wort, c: Akkord } oder { b, w: Tonname, m: Tonhöhe, d: Länge }, max: Schläge bis zum nächsten Wort
@@ -18916,7 +19098,7 @@ var DISCO = (function () {
   }
   function musicClub(s, at) {
     var M = SND.party, X = BEATS, voice = s.o.voice, first = s.bars[0], st0 = first.st;
-    at(0, function (t, sp) { X.open(M.graph(), s.key.tonic); X.G.dl.delayTime.setValueAtTime(sp * 0.75, t); });
+    at(0, function (t, sp) { X.open(M.graph(), s.key.tonic); X.G.dl.delayTime.setValueAtTime(sp * 0.75, t); }, false, true);
     // Vorspiel: Bassdrum wird lauter, die Fläche des ersten Akkords öffnet sich, Rauschen steigt
     var b, vor = sek(s, 0, 4);
     for (b = 0; b < 4; b++) (function (b) { at(b, function (t) { X.hit('kT', t, 0.42 + b * 0.12); }); if (b < 3) at(b + 0.5, function (t) { X.hit('hc', t, 0.1 + b * 0.04); }); })(b);
@@ -18956,6 +19138,7 @@ var DISCO = (function () {
   // Disco: Bassdrum auf jedem Schlag, Klatschen auf zwei und vier, Becken dazwischen, Oktavbass, dazu Streicher
   function musicDisco(s, at) {
     var M = SND.party, voice = s.o.voice, b, hz = KADENZ.hz;
+    at(0, function () { M.lauter(1); }, false, true);
     function bassHz(c) { return hz(36 + c.ch.root); }
     // Vorspiel: Bassdrum wird lauter, Rauschen steigt an, auf dem vierten Schlag landen alle Figuren
     for (b = 0; b < 4; b++) (function (b) { at(b, function (t) { M.kick(t, 0.45 + b * 0.12); }); })(b);
@@ -19003,8 +19186,10 @@ var DISCO = (function () {
     bar.innerHTML = '<button class="btn small" type="button" id="partyStop" aria-label="Stopp">' + DOM.ICON.stop + '<span>Stopp</span></button>' +
       '<span class="pb-note" aria-hidden="true">♪</span><span class="pb-txt"><span class="pb-san">' + st.name + '!</span><span class="pb-count"><span class="pb-zug">Alle zurück auf Anfang</span><b class="pb-akk"></b></span></span>' +
       '<button class="btn small pb-style" type="button" id="partyStyle" aria-haspopup="true" aria-expanded="false" aria-controls="partyMenu" aria-label="Beat wählen, jetzt ' + st.name + '"><b class="pb-lang">' + st.name + '</b><b class="pb-kurz">' + st.kurz + '</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>' +
-      '<div id="partyMenu" role="radiogroup" aria-label="Beat wählen" hidden>' + STYLE_ORDER.map(function (k) {
-        return '<button type="button" role="radio" data-st="' + k + '" aria-checked="' + (k === s.style) + '"' + (k === s.style ? ' class="on"' : '') + '>' + STYLES[k].name + '</button>';
+      '<div id="partyMenu" role="radiogroup" aria-label="Beat wählen" hidden>' + GRUPPEN.map(function (g) {
+        return '<div class="pm-g"><span class="pm-h">' + g[0] + '</span>' + Object.keys(g[1]).map(function (k) {
+          return '<button type="button" role="radio" data-st="' + k + '" aria-checked="' + (k === s.style) + '"' + (k === s.style ? ' class="on"' : '') + '><b>' + STYLES[k].name + '</b><i>' + g[1][k] + '</i></button>';
+        }).join('') + '</div>';
       }).join('') + '</div>' +
       '<span class="pb-prog" aria-hidden="true"><i></i></span>';
     document.getElementById('stage').appendChild(bar);
@@ -19012,13 +19197,18 @@ var DISCO = (function () {
     s.menu = bar.querySelector('#partyMenu'); s.menuBtn = bar.querySelector('#partyStyle');
     bar.querySelector('#partyStop').addEventListener('click', function () { stop(); });
     s.menuBtn.addEventListener('click', function () { menu(s, s.menu.hidden); });
-    s.menu.addEventListener('click', function (e) { var k = e.target && e.target.getAttribute('data-st'); if (k) chooseStyle(k); });
-    // Pfeiltasten wandern durch die Auswahl
+    s.menu.addEventListener('click', function (e) { var k = e.target && e.target.closest('[data-st]'); if (k) chooseStyle(k.getAttribute('data-st')); });
+    // Pfeiltasten wandern durch die Auswahl: links und rechts der Reihe nach, hoch und runter zum nächstgelegenen Feld
     s.menu.addEventListener('keydown', function (e) {
-      var l = [].slice.call(s.menu.children), i = l.indexOf(document.activeElement), sp = getComputedStyle(s.menu).gridTemplateColumns.split(' ').length, n = l.length;
-      // der erste Eintrag geht über die ganze Breite, darunter stehen sp Spalten
-      var z = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, ArrowDown: i ? (i + sp < n ? i + sp : 0) : 1, ArrowUp: i ? Math.max(0, i - sp) : n - sp }[e.key];
-      if (z != null && i >= 0) { e.preventDefault(); l[z].focus(); }
+      var l = [].slice.call(s.menu.querySelectorAll('[data-st]')), i = l.indexOf(document.activeElement), n = l.length, z = null, d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (i < 0) return;
+      if (e.key === 'ArrowRight') z = l[(i + 1) % n]; else if (e.key === 'ArrowLeft') z = l[(i + n - 1) % n]; else if (e.key === 'Home') z = l[0]; else if (e.key === 'End') z = l[n - 1];
+      else if (d) {
+        var R = l.map(function (x) { return x.getBoundingClientRect(); }), h = R[i], best = 1e9;
+        R.forEach(function (r, k) { var dy = (r.top - h.top) * d, w; if (dy < 5) return; w = dy * 10 + Math.abs(r.left - h.left); if (w < best) { best = w; z = l[k]; } });
+        if (!z) z = d > 0 ? l[0] : l[n - 1];
+      }
+      if (z) { e.preventDefault(); z.focus(); }
     });
     if (!s.table) {
       // drei Ebenen direkt auf der Bühne (ohne gemeinsame Hülle), sonst mischen sie sich nicht mit dem Bild darunter
@@ -19036,11 +19226,13 @@ var DISCO = (function () {
   function menu(s, open) {
     if (!s.menu) return;
     s.menu.hidden = !open; s.menuBtn.setAttribute('aria-expanded', String(!!open));
-    // Die Aufnahmen für den Jazz schon einmal holen, dann beginnt er ohne Wartezeit
+    // Die Aufnahmen schon einmal holen, dann beginnen Jazz, Electro-Rock und Lounge ohne Wartezeit
     if (open && s.audio) JAZZ.laden().catch(function () { /* dann spielt der Synthesizer */ });
     if (open) { var on = s.menu.querySelector('.on'); if (on) { try { on.focus({ preventScroll: true }); } catch (e) { /* egal */ } } }
   }
-  // Beat wechseln: Die Party beginnt im neuen Stil von vorn. Die Wahl merkt sich die App für das nächste Mal.
+  // An welcher Stelle steht die Partie? Nummer des nächsten Zugs, null im Vorspiel und nach dem letzten Zug
+  function stelle(s) { return s.beat >= 4 && s.vi > 0 && s.vi < s.plies.length ? s.vi : null; }
+  // Beat wechseln: Die Party läuft im neuen Stil an derselben Stelle der Partie weiter. Die Wahl merkt sich die App für das nächste Mal.
   function chooseStyle(k) {
     var s = S;
     if (!s || !STYLES[k]) return;
@@ -19048,14 +19240,14 @@ var DISCO = (function () {
     var o = Object.assign({}, s.o, { style: k, back: s.focusBack, view: s.view });
     try { if (typeof APP !== 'undefined' && APP.setPartyStyle) APP.setPartyStyle(k); } catch (e) { /* nur eine Bequemlichkeit */ }
     var nr = ++warteNr;
-    if (k !== 'jazz' || !s.audio || JAZZ.da) { start(o); return; }
+    if (!STYLES[k].aufnahmen || !s.audio || JAZZ.da) { o.ab = stelle(s); start(o); return; }
     // Solange die Aufnahmen laden, läuft die Party im bisherigen Beat weiter
-    var kn = s.menu.querySelector('[data-st="jazz"]');
-    kn.classList.add('laedt'); kn.textContent = 'Jazz lädt …';
-    instrumente(function () { if (nr === warteNr && S === s) start(o); });
+    var kn = s.menu.querySelector('[data-st="' + k + '"]');
+    kn.classList.add('laedt'); kn.querySelector('i').textContent = 'lädt …';
+    instrumente(function () { if (nr === warteNr && S === s) { o.ab = stelle(s); start(o); } });
   }
   var warteNr = 0;
-  // Jazz spielt mit Aufnahmen. Kommen sie nicht in acht Sekunden, übernimmt der Synthesizer.
+  // Jazz, Electro-Rock und Lounge spielen mit Aufnahmen. Kommen sie nicht in acht Sekunden, übernimmt der Synthesizer.
   function instrumente(fn) {
     var u = setTimeout(los, 8000);
     function los() { if (u === null) return; clearTimeout(u); u = null; fn(); }
@@ -19070,7 +19262,7 @@ var DISCO = (function () {
     (function wait() {
       pending = null;
       if (o.sound && !SND.party.ready && tries++ < 12) { pending = setTimeout(wait, 30); return; }
-      if (o.style !== 'jazz' || !o.sound || !SND.party.ready || JAZZ.da) { begin(o); return; }
+      if (!(STYLES[o.style] || {}).aufnahmen || !o.sound || !SND.party.ready || JAZZ.da) { begin(o); return; }
       pending = setTimeout(function () { if (typeof APP !== 'undefined' && APP.toast) APP.toast('Die Band baut auf …', 1600); }, 350);
       instrumente(function () { if (nr !== warteNr) return; clearTimeout(pending); pending = null; if (!document.hidden) begin(o); });
     })();
@@ -19207,6 +19399,7 @@ var DISCO = (function () {
       if (B.kind === 'build') { var w = b > a ? 8 : 3; for (x = 0; x < w; x++) bpm[B.b0 + x] = a + (b - a) * (x + 0.5) / w; }
       else for (x = 0; x < 4; x++) bpm[A.b0 + x] = a + (b - a) * (x + 0.5) / 4;
     }
+    if (STYLES[s.style].rit) [0.98, 0.94, 0.88, 0.8].forEach(function (k, x) { bpm[s.fin - 4 + x] *= k; });
     s.sp = new Float64Array(len); s.cum = new Float64Array(len); s.vk = new Float64Array(len); s.vb = new Float64Array(len);
     for (i = 0; i < len; i++) {
       s.sp[i] = 60 / bpm[i]; s.vk[i] = STYLES[barAt(s, i).st].tanz;
@@ -19273,6 +19466,9 @@ var DISCO = (function () {
     });
     s.lamps.forEach(function (L) { L.tint = L.tintC; });
     s.party = { k: 0, time: 0, rot: 0, ball: [BALL[0], BALL_UP, BALL[2], BALL[3]], lamps: s.lamps, beat: -1, bps: s.vk[0] / s.sp[0], dance: 0, move: 'bounce' };
+    // Einstieg: Wer mittendrin den Beat wechselt, hört ab dem Takt weiter, in dem der nächste Zug fällt (bei einem Höhepunkt ab seinem Aufbau)
+    var ein = o.ab != null && s.plies[o.ab], b0 = ein ? (ein.drop ? ein.build : ein.bar.b0) : 0;
+    if (ein) { s.abBar = barAt(s, b0); while (s.plies[s.vi].land < b0) s.vi++; s.fi = s.vi; }
     // Uhr und Musik
     s.audio = !!(o.sound && SND.party.ready);
     // Schlagzeug vorab berechnen, damit der erste Schlag pünktlich kommt
@@ -19281,10 +19477,12 @@ var DISCO = (function () {
     else if (s.audio && s.style !== 'disco') BEATS.open(SND.party.graph(), s.key.tonic);
     if (s.audio) {
       s.lat = SND.party.latency();
-      s.t0 = SND.party.now() + 0.3;
+      s.t0 = SND.party.now() + 0.3 - timeOf(s, b0);
       s.ev = music(s);
-    } else { s.off = 0; s.t0 = perfSec() + 0.3; s.ev = []; }
-    if (debug.clock) s.t0 = debug.clock() + 0.3;
+      if (ein) { while (s.ai < s.ev.length && s.ev[s.ai].b < b0 - 1e-6) s.ai++; s.ev.forEach(function (e) { if (e.immer) e.fn(SND.party.now() + 0.05, spb(s, b0)); }); }
+    } else { s.off = 0; s.t0 = perfSec() + 0.3 - timeOf(s, b0); s.ev = []; }
+    while (ein && s.rede && s.ri < s.rede.length && s.rede[s.ri].b < b0) s.ri++;
+    if (debug.clock) s.t0 = debug.clock() + 0.3 - timeOf(s, b0);
     S = s;
     // Bühne (der Knopf, mit dem die Party gestartet wurde, bekommt den Fokus am Ende zurück)
     s.focusBack = o.back || document.activeElement;
@@ -19295,6 +19493,7 @@ var DISCO = (function () {
       if (TABLE.auto) { TABLE.auto.free(); TABLE.auto.emote(null, 1); TABLE.auto.mode('idle'); }
     }
     if (o.layout) o.layout();
+    if (ein) { s.barZug.textContent = 'weiter mit Zug ' + (s.vi + 1); frame(0); }
     s.unhook = SCENE.addHook(frame);
     s.timer = setInterval(schedule, 25);
     schedule();

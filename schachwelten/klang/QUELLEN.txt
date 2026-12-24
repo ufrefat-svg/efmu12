@@ -5,3 +5,5 @@ Einzeltöne aus zwei freien Klangbibliotheken von Versilian Studios, beide unter
 - Versilian Community Sample Library (VCSL), https://github.com/sgossner/VCSL (Klavier, Tenorsaxofon, Vibrafon, Schlagzeug)
 
 92 Töne, geschnitten, in der Lautstärke angeglichen und zu einer Datei zusammengefasst. Was die Band spielt, rechnet die App aus den Zügen der Partie.
+
+Zwei weitere Beats der Party benutzen einzelne Instrumente daraus mit: Electro-Rock (Kontrabass, Klavier, Schlagzeug, alle verzerrt) und Lounge (Kontrabass, Trommeln, Vibrafon, Horn). Alles andere rechnet der Browser aus.
