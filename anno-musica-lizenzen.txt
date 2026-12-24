@@ -18,6 +18,11 @@ Anno Musica (Ulrich Frefat, 2026) verwendet folgende Bausteine Dritter:
 - Notenzeichen: Umrisse aus der Notenschrift Bravura von Steinberg,
   SIL Open Font License 1.1, https://openfontlicense.org
   Bezogen über https://github.com/steinbergmedia/bravura
+- Vorzeichen in den Texten: Schrift „Anno Vorzeichen“, drei Zeichen aus
+  Bravura, verkleinert und verschoben. Gleiche Lizenz wie Bravura.
+- Schriften der Oberfläche: Unbounded und Figtree,
+  SIL Open Font License 1.1, https://openfontlicense.org
+  Lizenztexte: fonts/OFL-unbounded.txt, fonts/OFL-figtree.txt
 
 Aufnahmen zu vier Werken, jeweils Ausschnitte von 10 bis 13 Sekunden:
 

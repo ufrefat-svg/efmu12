@@ -1,0 +1,16 @@
+{
+  "name": "Anno Musica",
+  "short_name": "Anno Musica",
+  "description": "Sortier-Duell für den Musikunterricht",
+  "lang": "de",
+  "start_url": "anno-musica.html",
+  "scope": "anno-musica.html",
+  "id": "anno-musica.html",
+  "display": "standalone",
+  "background_color": "#07060F",
+  "theme_color": "#07060F",
+  "icons": [
+    {"src": "anno-musica-symbol-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "anno-musica-symbol-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
