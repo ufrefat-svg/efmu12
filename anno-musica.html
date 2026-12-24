@@ -1556,7 +1556,7 @@ function renderPlan(){
   if ($('#planQ').value !== PQ) $('#planQ').value = PQ;
   if (PQ.trim()) { renderSearch(); return; }
   if (!UI.level) {
-    h += '<div class="crumbs"><span class="cur">Wähle euren Jahrgang</span></div><div class="levels">';
+    h += '<div class="crumbs"><span class="cur">Wählt euren Jahrgang</span></div><div class="levels">';
     GROUPS.concat([{id:'hoer', label:'Hörkarten', short:'', icon:'i-ohr', bg:'linear-gradient(135deg,#0B7FA8,#5B3DF5 60%,#B43DFF)'}]).concat(MINE.length ? [{id:'eigen', label:'Eigene Szenarien', short:'', bg:'linear-gradient(135deg,#3A3360,#1E1840)'}] : []).forEach(function(g){
       var list = levelList(g.id); if (!list.length) return;
       var done = list.filter(function(s){ return PROG.stars[s.id]; }).length, arts = {};
