@@ -31,7 +31,7 @@ Anno Musica (Ulrich Frefat, 2026) verwendet folgende Bausteine Dritter:
   MIT-Lizenz (Text am Ende dieser Datei),
   https://github.com/kazuhikoarase/qrcode-generator
 
-Aufnahmen zu vier Werken, jeweils Ausschnitte von 10 bis 13 Sekunden:
+Aufnahmen zu fünf Werken, jeweils Ausschnitte von 10 bis 13 Sekunden:
 
 - „Die Moldau“ (Bedřich Smetana, aus „Má vlast“), Datei anno-musica-aufn-moldau.js:
   Musopen Symphony Orchestra, 2012, gemeinfrei (Public Domain Mark 1.0),
@@ -44,6 +44,17 @@ Aufnahmen zu vier Werken, jeweils Ausschnitte von 10 bis 13 Sekunden:
   Solveigs Lied: Vera Schwarz, Sopran, mit Orchester, Odeon Rxx 76223,
   aufgenommen im April 1921, gemeinfrei (Public Domain Mark 1.0).
   Bezogen über https://archive.org/details/rxx-76223-vera-schwarz-peer-gynt
+- „Der Nussknacker“ (Pjotr Iljitsch Tschaikowski), Datei
+  anno-musica-aufn-nussknacker.js: American Symphony Orchestra, Edison Diamond
+  Discs 80594 und 80602, aufgenommen zwischen 1918 und 1921. Die Schutzfristen
+  der Musik und der Aufnahmen sind in Deutschland, der EU und den USA abgelaufen.
+  Digitalisate der UC Santa Barbara Library, bezogen über
+  https://archive.org/details/edison-80594_01_6250 (Miniatur-Ouvertüre, Tee)
+  https://archive.org/details/edison-80594_01_6252 (Zuckerfee, Rohrflöten)
+  https://archive.org/details/edison-80602_01_6249 (Blumenwalzer)
+  https://archive.org/details/edison-80602_01_6251 (Kaffee, Trepak)
+  Änderungen: geschnitten, Knistern und Rauschen verringert, in der Lautstärke
+  angeglichen und in MP3 gewandelt.
 - „Bilder einer Ausstellung“ (Modest Mussorgski, Orchesterfassung von Maurice Ravel),
   Datei anno-musica-aufn-bilder.js: Skidmore College Orchestra, als gemeinfrei
   gewidmet (Public Domain Dedication, bei Wikimedia Commons als CC0 1.0 geführt),

@@ -299,7 +299,7 @@ function satz(s, o){
   var reihe = k.slice().sort(function(a, b){ return a.j - b.j; }); reihe.forEach(function(x, i){ x.platz = i && reihe[i - 1].j === x.j ? reihe[i - 1].platz : i + 1; });
   mische(reihe.length, s.id + '|' + s.titel).forEach(function(i, n){ reihe[i].b = buchstabe(n); });
   var karten = reihe.slice().sort(function(a, b){ return a.b.length - b.b.length || (a.b < b.b ? -1 : 1); });
-  var S = {s:s, hear:hear, klingt:klingt && hear !== 'lesen', reihe:reihe, karten:karten, n:reihe.length, gleich:reihe.some(function(x, i){ return i && x.j === reihe[i - 1].j; }), dk:FARBE[s.art] || FARBE.zeit, gr:s.eigen && !s.basis ? 'Eigenes Thema' : A.grp(s.gruppe).label, ziel:A.zielText(s, hear, true), merk:A.merkFuer(s, hear)};
+  var S = {s:s, fest:!!(A.istFest && A.istFest(s)), hear:hear, klingt:klingt && hear !== 'lesen', reihe:reihe, karten:karten, n:reihe.length, gleich:reihe.some(function(x, i){ return i && x.j === reihe[i - 1].j; }), dk:FARBE[s.art] || FARBE.zeit, gr:s.eigen && !s.basis ? 'Eigenes Thema' : A.grp(s.gruppe).label, ziel:A.zielText(s, hear, true), merk:A.merkFuer(s, hear)};
   if (o.sw) S.dk = '#111111';
   S.wort = karten.filter(function(x){ return x.c.h && !x.c.t && !x.c.n; }).length * 2 >= karten.length;
   return S;
@@ -378,7 +378,7 @@ var VORN = {
     p.t(bx, yy + 3 * k, 'Anno Musica', 'u', 9.5 * k, S.dk); satzNr(p, x, y - F.buch + 3.2 * k, F, o, nr);
     yy += 7.5 * k; reiheBild(p, bx, yy, b, S.dk, o); yy += 17 * k;
     var t = 11.5 * k, u; do { u = kopfzeile(S.s.titel, t, b); t -= .5; } while ((u.not || u.weich || hoehe(u, 1.18) > 19 * k) && t > 6 * k); yy += p.abs(bx, yy, u, 1.18, TINTE, 'l') + 4.4 * k;
-    yy += p.abs(bx, yy, umbruch([{t:S.gr, f:'f'}, {t:' · ' + S.n + ' Karten', f:'t'}], 7.6 * k, b), 1.3, TINTE, 'l') + 4 * k;
+    yy += p.abs(bx, yy, umbruch([{t:S.gr + (S.fest ? ' · Weihnachtsedition' : ''), f:'f'}, {t:' · ' + S.n + ' Karten', f:'t'}], 7.6 * k, b), 1.3, TINTE, 'l') + 4 * k;
     var platz = y + F.H - F.rand - 2 * k - yy, z = 8.2 * k, w; do { w = ausgleich(rein(S.ziel, 't'), z, b); z -= .25; } while (hoehe(w, 1.32) > platz && z > 5); p.abs(bx, yy, w, 1.32, BLASS, 'l');
   },
   links:function(p, x, y, F, S, G, o){ achse(p, x, y, F, S, 0); },
@@ -682,13 +682,34 @@ function strahl(x, x0, y0, x1, y1, b0, b1, farbe, a){
   x.restore();
 }
 /* glanz: [{t, f, pt, x, y}] Zeilen, die leuchten; Maße in mm, gemessen ab der linken oberen Bildecke, x = Mitte */
-function buehne(x, w, h, mm, farbe, glanz, boden){
+function buehne(x, w, h, mm, farbe, glanz, boden, fest){
+  if (fest) return winterbuehne(x, w, h, mm, farbe, glanz, boden);
   var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1A1238'); g.addColorStop(1, NACHT); x.fillStyle = g; x.fillRect(0, 0, w, h);
   g = x.createRadialGradient(w / 2, h * .32, 0, w / 2, h * .32, Math.max(w, h) * .62); g.addColorStop(0, 'rgba(118,82,255,.38)'); g.addColorStop(1, 'rgba(118,82,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   strahl(x, w * .1, -h * .08, w * .36, h * 1.05, w * .035, w * .2, '#FF3EA5', .62); strahl(x, w * .9, -h * .08, w * .64, h * 1.05, w * .035, w * .2, '#22E4FF', .5); strahl(x, w * .5, -h * .1, w * .5, h, w * .03, w * .17, '#9D7BFF', .3);
   if (boden) { x.save(); x.strokeStyle = 'rgba(157,123,255,.16)'; x.lineWidth = Math.max(1, mm * .16); for (var i = 0; i < 9; i++) { var y = h - h * boden * Math.pow(1 - i / 9, 1.9); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); } for (i = -9; i <= 9; i++) { x.beginPath(); x.moveTo(w / 2 + i * w * .055, h * (1 - boden)); x.lineTo(w / 2 + i * w * .21, h); x.stroke(); } x.restore(); }
   (glanz || []).forEach(function(q){ var px = q.pt * PT * mm; x.save(); x.font = bildFont(q.f, px); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.shadowColor = farbe; x.shadowOffsetX = 3 * w; [.62, .34, .16].forEach(function(b, n){ x.shadowBlur = px * b; x.globalAlpha = [.75, .8, .85][n]; x.fillText(q.t, q.x * mm - 3 * w, q.y * mm); }); x.restore(); });
   koernung(x, w, h, 5);
+}
+function leuchten(x, w, mm, farbe, glanz){ (glanz || []).forEach(function(q){ var px = q.pt * PT * mm; x.save(); x.font = bildFont(q.f, px); x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000'; x.shadowColor = farbe; x.shadowOffsetX = 3 * w; [.62, .34, .16].forEach(function(b, n){ x.shadowBlur = px * b; x.globalAlpha = [.75, .8, .85][n]; x.fillText(q.t, q.x * mm - 3 * w, q.y * mm); }); x.restore(); }); }
+/* ---------- Weihnachtsedition: Winternacht mit Lichterkette, Schnee und Wald ---------- */
+function zufall(s){ return function(){ s = (s * 16807) % 2147483647; return s / 2147483647; }; }
+function tanne(x, X, Y, H, farbe){ x.fillStyle = farbe; [[0, .46, .4], [.24, .74, .54], [.5, 1, .66]].forEach(function(q){ var o = Y - H + q[0] * H, u = Y - H + q[1] * H, b = H * q[2] / 2; x.beginPath(); x.moveTo(X, o); x.lineTo(X + b, u); x.quadraticCurveTo(X, u + H * .07, X - b, u); x.closePath(); x.fill(); }); }
+function winterbuehne(x, w, h, mm, farbe, glanz, boden){
+  var g = x.createLinearGradient(0, 0, 0, h), z = zufall(4711), i, X, Y; g.addColorStop(0, '#14294F'); g.addColorStop(1, '#0A1428'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  g = x.createRadialGradient(w / 2, h * .1, 0, w / 2, h * .1, Math.max(w, h) * .6); g.addColorStop(0, 'rgba(255,208,90,.22)'); g.addColorStop(1, 'rgba(255,208,90,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  strahl(x, w * .1, -h * .08, w * .36, h * 1.05, w * .035, w * .2, '#FF5056', .5); strahl(x, w * .9, -h * .08, w * .64, h * 1.05, w * .035, w * .2, '#54E39B', .36);
+  if (boden) { var B = h * boden, e = Math.max(4, Math.round(w / (B * .42))); for (i = 0; i <= e; i++) tanne(x, w * (i + (z() - .5) * .5) / e, h - B * .3, B * (.5 + z() * .4), '#1C3A5C'); huegel(x, w, h, B * .36, 'rgba(201,220,245,.18)', .3); e = Math.max(3, Math.round(w / (B * .8))); for (i = 0; i <= e; i++) tanne(x, w * (i + .35 + (z() - .5) * .5) / e, h - B * .12, B * (.62 + z() * .36), '#0F2A3A'); huegel(x, w, h, B * .18, 'rgba(228,238,252,.26)', 2.1); }
+  var n = Math.round(w * h / (mm * mm) / 34); for (i = 0; i < n; i++) { X = z() * w; Y = z() * h; x.fillStyle = 'rgba(255,255,255,' + (.25 + z() * .5).toFixed(2) + ')'; x.beginPath(); x.arc(X, Y, (.12 + z() * .26) * mm, 0, 6.3); x.fill(); }
+  var t = 26 * mm, k = Math.max(2, Math.round(w / t)), oben = 3.2 * mm; t = w / k; x.strokeStyle = '#050B12'; x.lineWidth = .28 * mm; x.beginPath(); x.moveTo(0, oben); for (i = 0; i < k; i++) x.quadraticCurveTo((i + .5) * t, oben + 3 * mm, (i + 1) * t, oben); x.stroke();
+  for (i = 0; i < k * 4; i++) { var q = (i % 4 + .5) / 4; X = (Math.floor(i / 4) + q) * t; Y = oben + 6 * mm * q * (1 - q) + .75 * mm; var f = ['#FF5A5F', '#FFD05A', '#54E39B', '#FF9A4D'][i % 4], c = rgb(f).join(','); g = x.createRadialGradient(X, Y, 0, X, Y, 2 * mm); g.addColorStop(0, 'rgba(' + c + ',.55)'); g.addColorStop(1, 'rgba(' + c + ',0)'); x.fillStyle = g; x.fillRect(X - 2 * mm, Y - 2 * mm, 4 * mm, 4 * mm); x.fillStyle = '#050B12'; x.fillRect(X - .28 * mm, Y - .85 * mm, .56 * mm, .4 * mm); x.fillStyle = f; x.beginPath(); x.ellipse(X, Y, .45 * mm, .62 * mm, 0, 0, 6.3); x.fill(); }
+  leuchten(x, w, mm, farbe, glanz); koernung(x, w, h, 5);
+}
+function huegel(x, w, h, H, farbe, s){ x.fillStyle = farbe; x.beginPath(); x.moveTo(0, h); for (var i = 0; i <= 40; i++) x.lineTo(w * i / 40, h - H * (.8 + .2 * Math.sin(s + i / 40 * 7))); x.lineTo(w, h); x.closePath(); x.fill(); }
+function sternchen(x, X, Y, R, farbe){ x.fillStyle = farbe; x.beginPath(); for (var i = 0; i < 16; i++) { var a = -Math.PI / 2 + i * Math.PI / 8, r = i % 2 ? R * .28 : i % 4 ? R * .55 : R; x[i ? 'lineTo' : 'moveTo'](X + r * Math.cos(a), Y + r * Math.sin(a)); } x.closePath(); x.fill(); }
+function sternmuster(x, w, h, mm){
+  var g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#C8193A'); g.addColorStop(.6, '#8E0F2C'); g.addColorStop(1, '#5E0B22'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  var d = 5.2 * mm, a = Math.ceil(w / d / 2) + 1, b = Math.ceil(h / d / 2) + 1; for (var i = -a; i <= a; i++) for (var j = -b; j <= b; j++) { var hell = (i + j) % 2 === 0; sternchen(x, w / 2 + i * d, h / 2 + j * d, (hell ? 1.25 : .5) * mm, hell ? 'rgba(255,212,121,.85)' : 'rgba(255,212,121,.6)'); } koernung(x, w, h, 4);
 }
 /* Rückseite der Handkarten im Spiel: Verlauf von Pink über Violett nach Cyan mit feinen Streifen */
 function muster(x, w, h, mm){
@@ -745,42 +766,42 @@ var EVORN = {
   },
   leer:function(p, x, y, E, S, o, q, nr, bl){ eBlatt(p, x, y, E, bl, E.kopf); p.r(x - bl, y - bl, E.W + 2 * bl, E.kopf + bl, {fuell:E.nk}); frage(p, x, y, E); eNr(p, x, y - E.rand * .2, E, o, nr, E.frageFarbe); var d = E.H * .085; for (var yy = y + E.y1 + d * .8; yy < y + E.H - E.unten; yy += d) p.l(x + E.rand, yy, x + E.W - E.rand, yy, {strich:'#B9B1D6', lw:.2}); eFuss(p, x, y, E, S, ''); },
   titel:function(p, x, y, E, S, o, q, nr, bl){
-    var k = E.W / 63, bx = x + E.rand + .6, b = E.b - 1.2; p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, 'titel|' + E.W + '|' + bl, function(c, w, h, mm){ buehne(c, w, h, mm, '#FF3EA5', [], .3);
+    var k = E.W / 63, bx = x + E.rand + .6, b = E.b - 1.2; p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, (S.fest ? 'W' : '') + 'titel|' + E.W + '|' + bl, function(c, w, h, mm){ buehne(c, w, h, mm, '#FF3EA5', [], .3, S.fest);
       [.52, .9, .66, 1, .44, .8, .58].forEach(function(v, i){ var H = 9 * k * v * mm, X = (bl + E.rand + .6 + i * 2.15 * k) * mm, Y = (bl + E.rand + 10.5 * k) * mm, g = c.createLinearGradient(0, Y - 9 * k * mm, 0, Y); g.addColorStop(0, i % 2 ? '#FF3EA5' : '#22E4FF'); g.addColorStop(1, '#9D7BFF'); c.fillStyle = g; c.beginPath(); var w1 = 1.35 * k * mm, r = w1 / 2; c.moveTo(X, Y - r); c.lineTo(X, Y - H + r); c.arc(X + r, Y - H + r, r, Math.PI, 0); c.lineTo(X + w1, Y - r); c.arc(X + r, Y - r, r, 0, Math.PI); c.fill(); }); });
     eNr(p, x, y + E.rand * .1, E, o, nr, '#CFC8F5'); var g = E.logo, lk = g * PT, yy = y + E.rand + 10.5 * k + 4 * k + S_UVH * lk, lb = breite('MUSICA', 's', g); if (lb > b) { g *= b / lb; lk = g * PT; lb = b; }
     p.gt(bx, yy, 'ANNO', 's', g, LOGO, lb); p.gt(bx, yy + lk * .94, 'MUSICA', 's', g, LOGO, lb); yy += lk * .94 + 5 * k;
     var t = 11 * k, u, unten = y + E.H - E.rand - 1 * k; do { u = kopfzeile(S.s.titel, t, b); t -= .5; } while ((u.not || u.weich || hoehe(u, 1.18) > 16 * k) && t > 5.5 * k); yy += p.abs(bx, yy, u, 1.18, '#FFFFFF', 'l') + 3.6 * k;
-    yy += p.abs(bx, yy, umbruch(rein(S.gr + ' · ' + S.n + ' Karten', 'f'), 7.4 * k, b), 1.3, E.nk, 'l') + 4 * k;
+    yy += p.abs(bx, yy, umbruch(rein(S.gr + (S.fest ? ' · Weihnachtsedition' : '') + ' · ' + S.n + ' Karten', 'f'), 7.4 * k, b), 1.3, E.nk, 'l') + 4 * k;
     var z = 7.8 * k, w; do { w = ausgleich(rein(S.ziel, 't'), z, b); z -= .25; } while (hoehe(w, 1.32) > unten - yy && z > 4.6); p.abs(bx, yy, w, 1.32, '#CFC8F5', 'l');
   },
   links:function(p, x, y, E, S, o, q, nr, bl){ ePfeil(p, x, y, E, S, 0, bl); }, rechts:function(p, x, y, E, S, o, q, nr, bl){ ePfeil(p, x, y, E, S, 1, bl); }
 };
 function ePfeil(p, x, y, E, S, i, bl){
   var cx = x + E.W / 2, cy = y + E.H * .4, k = Math.min(E.W, E.H) / 63, d = i ? 1 : -1, l = 17 * k, t = 16.5 * k, u; do { u = ausgleich(rein(S.s.achse[i], 's'), t, E.b); t -= .5; } while ((u.not || u.weich || u.z.length > 3) && t > 6);
-  var Z = zeilenMitte(u, 1.15, cx, cy + 14 * k); p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, 'pfeil|' + E.W + '|' + bl + '|' + i + '|' + S.s.achse[i] + '|' + E.nk, function(c, w, h, mm){ buehne(c, w, h, mm, E.nk, Z.map(function(q){ return {t:q.t, f:q.f, pt:q.pt, x:q.x - x + bl, y:q.y - y + bl}; }), .3);
+  var Z = zeilenMitte(u, 1.15, cx, cy + 14 * k); p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, (S.fest ? 'W' : '') + 'pfeil|' + E.W + '|' + bl + '|' + i + '|' + S.s.achse[i] + '|' + E.nk, function(c, w, h, mm){ buehne(c, w, h, mm, E.nk, Z.map(function(q){ return {t:q.t, f:q.f, pt:q.pt, x:q.x - x + bl, y:q.y - y + bl}; }), .3, S.fest);
     var X = (cx - x + bl) * mm, Y = (cy - y + bl) * mm, m = function(a, b){ return [X + d * a * k * mm, Y + b * k * mm]; }, P = [m(-17, -3), m(6, -3), m(6, -9), m(17, 0), m(6, 9), m(6, 3), m(-17, 3)], g = c.createLinearGradient(X - 17 * k * mm, 0, X + 17 * k * mm, 0); g.addColorStop(0, '#FF3EA5'); g.addColorStop(.5, '#9D7BFF'); g.addColorStop(1, '#22E4FF'); c.save(); c.lineJoin = 'round'; c.lineWidth = 1.6 * k * mm; c.fillStyle = c.strokeStyle = g; c.shadowColor = 'rgba(157,123,255,.9)'; c.shadowBlur = 5 * k * mm; c.beginPath(); P.forEach(function(q, n){ if (n) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }); c.closePath(); c.fill(); c.shadowBlur = 0; c.stroke(); c.restore(); });
   Z.forEach(function(q){ p.t(q.x, q.y, q.t, q.f, q.pt, '#FFFFFF', 'c'); }); p.t(cx, y + E.H - E.rand - 1.4, i ? 'Hier endet die Reihe.' : 'Hier beginnt die Reihe.', 't', E.fuss * 1.3, '#CFC8F5', 'c');
 }
 function eMuster(p, x, y, E, S, i, bl){
-  p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, 'muster|' + E.W + '|' + bl, muster); var k = Math.min(E.W, E.H) / 63, t = 14 * k, b = E.b - 8 * k, u; do { u = ausgleich(rein(S.s.achse[i], 's'), t, b); t -= .5; } while ((u.not || u.weich || u.z.length > 3) && t > 6);
+  p.i(x - bl, y - bl, E.W + 2 * bl, E.H + 2 * bl, (S.fest ? 'W' : '') + 'muster|' + E.W + '|' + bl, S.fest ? sternmuster : muster); var k = Math.min(E.W, E.H) / 63, t = 14 * k, b = E.b - 8 * k, u; do { u = ausgleich(rein(S.s.achse[i], 's'), t, b); t -= .5; } while ((u.not || u.weich || u.z.length > 3) && t > 6);
   var h = hoehe(u, 1.15) + 12 * k, w = Math.max(28 * k, Math.max.apply(null, u.z.map(function(z){ return z.w * u.pt * PT / 1000; })) + 11 * k); p.r(x + (E.W - w) / 2, y + (E.H - h) / 2, w, h, {rd:3.4 * k, fuell:NACHT}); p.abs(x + (E.W - b) / 2, y + (E.H - h) / 2 + 6 * k, u, 1.15, '#FFFFFF', 'c', b);
 }
 var EHINTEN = {
   karte:function(p, x, y, E, S, o, q, nr, bl){
     var cx = x + E.W / 2, w = A.wertTeile(q.v), g = q.e.w, u = umbruch(rein(w[0], 's'), g, E.b), h1 = hoehe(u, 1.12), v = w[1] ? umbruch(rein(w[1], 'f'), w2von(g, E), E.b) : null, h2 = v ? hoehe(v, 1.2) : 0, H = h1 + (v ? E.H * .03 + h2 : 0), y0 = E.wm - H / 2;
     var Z = zeilenMitte(u, 1.12, E.W / 2 + bl, y0 + bl); if (v) Z = Z.concat(zeilenMitte(v, 1.2, E.W / 2 + bl, y0 + h1 + E.H * .03 + bl, '#F1EEFF'));
-    p.i(x - bl, y - bl, E.W + 2 * bl, E.zone + bl, 'wert|' + E.W + '|' + bl + '|' + E.nk + '|' + g + '|' + q.v, function(c, a, b, mm){ buehne(c, a, b, mm, E.nk, Z); });
+    p.i(x - bl, y - bl, E.W + 2 * bl, E.zone + bl, (S.fest ? 'W' : '') + 'wert|' + E.W + '|' + bl + '|' + E.nk + '|' + g + '|' + q.v, function(c, a, b, mm){ buehne(c, a, b, mm, E.nk, Z, 0, S.fest); });
     Z.forEach(function(z){ p.t(z.x + x - bl, z.y + y - bl, z.t, z.f, z.pt, z.c || '#FFFFFF', 'c'); });
     /* Platz: Bei gleichen Werten wie „1. Akt“ zeigt erst diese Zahl, ob die Reihe stimmt. */
     p.t(cx, y + E.yp, 'Platz ' + q.platz + ' von ' + S.n, 'f', E.pt, E.nk, 'c');
     eBlatt(p, x, y, E, bl, E.zone); var c = {h:q.c.h, t:q.c.t || klangText(S, q), n:q.c.n}; eBlock(p, c, x + E.rand, y + E.y2, q.e.h, E, E.nb2, E.H2, S.wort || (c.n && !q.c.t), E.neben); eFuss(p, x, y, E, S, q.b);
   },
   leer:function(p, x, y, E, S, o, q, nr, bl){
-    p.i(x - bl, y - bl, E.W + 2 * bl, E.zone + bl, 'leer|' + E.W + '|' + bl, function(c, a, b, mm){ buehne(c, a, b, mm, E.nk, []); }); var w = E.b * .8, h = E.zone * .4; p.r(x + (E.W - w) / 2, y + E.zone * .3, w, h, {rd:h * .16, fuell:'#FFFFFF'}); p.t(x + E.W / 2, y + E.yp, S.s.art === 'zeit' ? 'Jahreszahl' : 'Wert', 'f', E.pt, E.nk, 'c');
+    p.i(x - bl, y - bl, E.W + 2 * bl, E.zone + bl, (S.fest ? 'W' : '') + 'leer|' + E.W + '|' + bl, function(c, a, b, mm){ buehne(c, a, b, mm, E.nk, [], 0, S.fest); }); var w = E.b * .8, h = E.zone * .4; p.r(x + (E.W - w) / 2, y + E.zone * .3, w, h, {rd:h * .16, fuell:'#FFFFFF'}); p.t(x + E.W / 2, y + E.yp, S.s.art === 'zeit' ? 'Jahreszahl' : 'Wert', 'f', E.pt, E.nk, 'c');
     eBlatt(p, x, y, E, bl, E.zone); p.t(x + E.rand, y + E.y2 + 2, 'Quelle', 'f', E.m * .75, INK2); var d = E.H * .085; for (var yy = y + E.y2 + 2 + d; yy < y + E.H - 2 * E.r - E.rand - 2; yy += d) p.l(x + E.rand, yy, x + E.W - E.rand, yy, {strich:'#B9B1D6', lw:.2}); eFuss(p, x, y, E, S, '');
   },
   titel:function(p, x, y, E, S, o, q, nr, bl){
-    var k = E.W / 63, zo = E.kopf; p.i(x - bl, y - bl, E.W + 2 * bl, zo + bl, 'regeln|' + E.W + '|' + bl, function(c, a, b, mm){ buehne(c, a, b, mm, '#FF3EA5', []); }); p.t(x + E.rand, y + zo / 2 + 13 * k * PT * S_UVH / 2, 'Kurzregeln', 's', 13 * k, '#FFFFFF'); eBlatt(p, x, y, E, bl, zo);
+    var k = E.W / 63, zo = E.kopf; p.i(x - bl, y - bl, E.W + 2 * bl, zo + bl, (S.fest ? 'W' : '') + 'regeln|' + E.W + '|' + bl, function(c, a, b, mm){ buehne(c, a, b, mm, '#FF3EA5', [], 0, S.fest); }); p.t(x + E.rand, y + zo / 2 + 13 * k * PT * S_UVH / 2, 'Kurzregeln', 's', 13 * k, '#FFFFFF'); eBlatt(p, x, y, E, bl, zo);
     var R = KURZ(S, o), t = 8.3 * k, b = E.b, yy = y + zo + 4.6 * k, H, Z; do { H = 0; Z = R.map(function(r){ var u = umbruch(rein(r, 't'), t, b - 5 * k); H += hoehe(u, 1.27) + 2.5 * k; return u; }); t -= .25; } while (yy + H > y + E.H - E.rand && t > 5);
     Z.forEach(function(u, i){ p.t(x + E.rand, yy + S_VH * u.pt * PT, String(i + 1), 's', u.pt, '#B5126C'); yy += p.abs(x + E.rand + 5 * k, yy, u, 1.27, INK, 'l') + 2.5 * k; });
   },

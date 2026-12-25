@@ -1,7 +1,7 @@
 /* Anno Musica: Sobald das Spiel einmal geladen war, startet es auch ohne Netz.
    Dieser Helfer gilt nur für anno-musica.html, nicht für die anderen Apps in diesem Ordner.
    Die Seite kommt immer zuerst aus dem Netz, damit neue Fassungen sofort ankommen. */
-const FASSUNG = '20261225a';
+const FASSUNG = '20261225b';
 const LAGER = 'anno-musica-' + FASSUNG;
 const SEITE = 'anno-musica.html';
 const KERN = [SEITE, 'anno-musica-klaenge.js?v=' + FASSUNG, 'anno-musica-druck.js?v=' + FASSUNG,
