@@ -1270,6 +1270,8 @@ body.vk .mlwahl .wahl button.ebfehlt{background:transparent!important;color:#8A8
 .fb-ratenzeile{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
 .fb-ratenzeile .lbl{font-size:13px;font-weight:800;color:#5A5F86!important;margin-right:4px}
 .fb-tipp{min-width:46px;min-height:44px;border:0!important;border-radius:12px;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-size:22px;color:#23264F!important;background:#ffffff!important;box-shadow:0 3px 0 #D3D6EA!important;cursor:pointer}
+/* Lilita One hat nur einen Schnitt: ohne feste Stärke zeichnet der Browser die Titel im Formfenster künstlich fett nach (Beta 38) */
+body.vk .fb-form b,body.vk .fb-teil b,body.vk .fb-tipp{font-weight:400!important}
 .fb-tipp.ok{box-shadow:0 0 0 3px #1F8A96!important}
 .fb-tipp.nein{box-shadow:0 0 0 3px #C1502E!important}
 .fb-ergebnis{font-weight:800;margin-left:6px}
@@ -1787,12 +1789,61 @@ body.vk.vk.vk.vk h2[tabindex="-1"]:focus-visible,body.vk.vk.vk.vk .bgpanel:focus
 }
 body.vk #titel{min-height:44px}
 body.vk #mit-qr{min-width:44px}
+
+/* Startfilm (seit Beta 38): Willkommensfenster, Knopf auf der Startseite */
+.dlg.film{max-width:min(860px,calc((100vh - 300px)*1.7778 + 40px))!important;min-width:min(100%,560px)}
+@media(max-height:599px){.dlg.film{max-width:max(420px,calc((100vh - 120px)*1.7778 + 40px))!important;min-width:0}}
+.film-box.weg{display:none}
+.film-zeile{display:flex;align-items:center;gap:10px 20px;margin:10px 2px 12px}
+.film-zeile .btn{flex:none}
+@media(max-width:599px){.film-zeile{flex-direction:column;align-items:flex-start}}
+.film-box{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#2B2E8C!important;margin-top:4px}
+.film-box video{width:100%;height:100%;display:block;background:#2B2E8C!important}
+.film-box video::cue{background:rgba(35,38,79,.78);color:#ffffff;font-family:'Nunito',system-ui,sans-serif}
+.film-los{position:absolute;inset:0;width:100%;border:0!important;padding:0;cursor:pointer;background:#2B2E8C radial-gradient(circle at 50% 38%,rgba(255,255,255,.15) 0,rgba(255,255,255,0) 62%)!important;font:inherit;color:#ffffff!important}
+.film-rohre{position:absolute;left:26%;right:26%;top:9%;height:44%;display:flex;gap:2.4%;align-items:flex-end}
+.film-rohre i{flex:1;border-radius:12px;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.film-rohre .fr0{height:100%}.film-los .fr0,.film-kap .fr0{background:#E72D46!important;color:#ffffff!important}
+.film-rohre .fr1{height:93%}.film-los .fr1,.film-kap .fr1{background:#F1852F!important;color:#23264F!important}
+.film-rohre .fr2{height:85%}.film-los .fr2,.film-kap .fr2{background:#FFCC00!important;color:#23264F!important}
+.film-rohre .fr3{height:78%}.film-los .fr3,.film-kap .fr3{background:#9BC31C!important;color:#23264F!important}
+.film-rohre .fr4{height:71%}.film-los .fr4,.film-kap .fr4{background:#00776E!important;color:#ffffff!important}
+.film-rohre .fr5{height:64%}.film-los .fr5,.film-kap .fr5{background:#585AA4!important;color:#ffffff!important}
+.film-rohre .fr6{height:56%}.film-los .fr6,.film-kap .fr6{background:#B64492!important;color:#ffffff!important}
+.film-rohre .fr7{height:49%}.film-los .fr7,.film-kap .fr7{background:#E72D46!important;color:#ffffff!important}
+.film-titel{position:absolute;left:0;right:0;top:57%;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-weight:400;font-size:clamp(17px,3.6vw,34px);line-height:1.1;color:#ffffff!important}
+.film-knopf{position:absolute;left:50%;bottom:7%;height:24%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#FFB020!important;box-shadow:0 8px 26px rgba(10,12,60,.5);display:flex;align-items:center;justify-content:center}
+.film-knopf svg{width:52%;height:52%;margin-left:7%;fill:#23264F!important}
+.film-los:focus-visible .film-knopf{outline:4px solid #ffffff;outline-offset:3px}
+.film-fuss{font-size:14px;line-height:1.45;color:#5A5F86!important;margin:0;flex:1}
+.film-fuss a{color:#3A3DB8!important;font-weight:700}
+body.vk .film-kh{font-size:16px;margin:0 2px 8px;color:#23264F!important}
+.film-kap{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}
+.film-kap button{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px 6px 8px;border:0!important;border-radius:14px;background:#F1F2FB!important;color:#23264F!important;font:inherit;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:0 3px 0 #D3D6EA!important}
+.film-kap button:active{transform:translateY(2px);box-shadow:0 1px 0 #D3D6EA!important}
+.film-kap i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:15px}
+.film-kap span{color:#23264F!important}
+.st-film{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 18px 6px 12px;border:0!important;border-radius:16px;background:#FFB020!important;color:#23264F!important;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #C98500!important}
+.st-film:active{transform:translateY(3px);box-shadow:0 1px 0 #C98500!important}
+.st-film svg{fill:#23264F!important;flex:none}
+.st-film span{color:#23264F!important;white-space:nowrap}
+@media(max-width:599px){.st-film{align-self:flex-start;margin-top:8px}.dlg.film{max-width:100%!important}}
+
+/* Verweis auf das Padlet „Musikunterricht digital gestalten 2.1“ (seit Beta 38) */
+.padletk{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:18px 0;padding:14px 18px;border-radius:20px;background:#ffffff!important;box-shadow:0 6px 0 #DCDFF0!important}
+.pk-bild{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#E3F4F3!important;color:#17717C!important}
+.pk-text{flex:1 1 300px;min-width:0}
+.pk-text b{display:block;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-weight:400!important;font-size:20px;line-height:1.15;margin-bottom:3px;color:#23264F!important}
+.pk-text span{display:block;font-size:14px;line-height:1.45;font-weight:600;color:#5A5F86!important}
+.pk-link{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 20px;border-radius:14px;background:#4C4FD8!important;color:#ffffff!important;font-size:15.5px;font-weight:800;text-decoration:none!important;box-shadow:0 4px 0 #33359E!important}
+.pk-link:active{transform:translateY(3px);box-shadow:0 1px 0 #33359E!important}
+.pk-link:focus-visible{outline:3px solid #FFB020;outline-offset:3px}
 </style>
 </head>
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 37</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 38</span><span class="luecke"></span>
   <button type="button" id="b-saetze" aria-label="Bibliothek: alle Stücke und eigene">Bibliothek</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
@@ -16920,12 +16971,13 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Mit der Klasse spielen.</b> Der Knopf öffnet die große Ansicht. Der runde Knopf unten startet, die App zählt vor.</li>" +
       "<li><b>Drucken.</b> Unter „Blätter“ speichern Sie Partitur oder Stimmen als PDF.</li></ol>" +
       "<p>Wer noch nie mit Röhren unterrichtet hat, beginnt mit „Morgen zum ersten Mal mit Röhren“. Dort steht alles für die erste Stunde auf einer Seite.</p>" +
+      "<p>Der Film „So geht der Satzbaukasten“ zeigt alles einmal in sieben Minuten. Er steht auf der Startseite neben der Suche.</p>" +
       "<p>Auf iPad und iPhone erklingt der Ton erst nach einem Tipp. Bleibt es still, hilft ein Blick auf Lautstärke und Stummschalter.</p>",
     tiefer: [
       ["Was wo liegt", "<ul><li><b>Oben</b> stehen die „Bibliothek“ mit allen Stücken und „Hilfe“ mit den Karten zur aktuellen Ansicht.</li><li><b>Fünf Reiter</b> führen durch die App: Start, Bauen, Noten, Blätter und Wissen. Rechts daneben steht bei manchen eine zweite Wahl, etwa Noten und Mitlesen.</li><li><b>Unten</b> liegen Abspielen, Tempo, Schleife, Besetzung und „Mit der Klasse spielen“.</li></ul>"],
       ["Wo meine Arbeit bleibt", "<p>Satz und Einstellungen bleiben in diesem Browser auf diesem Gerät. Die App überträgt keine Daten. Für ein anderes Gerät nehmen Sie den Satz als Link oder Code mit.</p>"]
     ],
-    tun: [["Startseite öffnen", "start"], ["Morgen zum ersten Mal mit Röhren", "ersteseite"], ["Karte Merken und weitergeben öffnen", "thema:anleitung:merken"]]
+    tun: [["Film ansehen", "film"], ["Startseite öffnen", "start"], ["Morgen zum ersten Mal mit Röhren", "ersteseite"], ["Karte Merken und weitergeben öffnen", "thema:anleitung:merken"]]
   };
   T.bibliothek = {
     titel: "Ein Stück aus der Bibliothek", kurz: "Suchen, Klasse wählen, reinhören, öffnen",
@@ -17845,6 +17897,165 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   SB.bildNamen = Object.keys(Z);
 })();
 
+/* Vom Filmbau geschrieben (daten.py). Zeiten in Sekunden. */
+SB.FILM = { datei: "satzbaukasten-film/startfilm.mp4", netz: "https://ufrefat-svg.github.io/efmu12/satzbaukasten-film/startfilm.mp4", dauer: "Sieben Minuten", mb: 30, laenge: 412.0,
+  kapitel: [[23.52, "Sofort loslegen"], [67.08, "Die Klassenansicht"], [146.18, "Das passende Stück finden"], [178.85, "Die erste Stunde mit Röhren"], [216.28, "Blätter drucken"], [255.55, "Einen eigenen Satz bauen"], [313.62, "Rhythmus und Instrumente"], [349.62, "Planen, hören, nachschlagen"]],
+  text: [
+    [1.55, 4.69, "Vertretungsstunde in der 7b."],
+    [4.94, 10.44, "Im Musikraum steht eine Kiste Boomwhackers,\nund in zehn Minuten klingelt es."],
+    [10.98, 13.52, "Dafür ist der Satzbaukasten da."],
+    [13.54, 17.0, "Er läuft kostenlos im Browser, ohne Konto."],
+    [17.02, 21.59, "In diesem Film sehen Sie einmal alles,\nwas Sie für den Anfang brauchen."],
+    [26.32, 29.79, "Tippen Sie auf „Sofort loslegen“."],
+    [29.84, 34.58, "Die App fragt, was im Raum ist\nund welche Klasse vor Ihnen sitzt."],
+    [34.6, 39.05, "Dann schlägt sie drei Stücke vor,\nfür die Sie nichts vorbereiten müssen."],
+    [39.07, 43.98, "Auf jeder Karte steht,\nwie viele Gruppen und welche Röhren Sie brauchen."],
+    [44.06, 49.14, "Wir nehmen „Bruder Jakob“\nund tippen auf „Mit der Klasse spielen“."],
+    [50.33, 52.62, "Die App zählt vor."],
+    [53.71, 58.87, "Die Töne laufen auf den Strich zu,\nund wer dort seine Farbe sieht, schlägt an."],
+    [69.88, 73.63, "Das war die Klassenansicht\nfür Beamer oder Tafel."],
+    [73.65, 79.06, "Ein Lied zeigt sie auf fünf Arten,\nund Sie können mitten im Spiel wechseln."],
+    [79.49, 83.17, "Bei „Mitspielen“ liest die Klasse voraus."],
+    [85.4, 89.76, "Bei „Fallende Töne“\nlandet jeder Ton in seinem Ring."],
+    [92.35, 97.17, "Das „Raster“ zeigt,\nwelche Gruppe auf welchem Schlag dran ist."],
+    [99.35, 103.76, "In den „Noten“ behält jeder Ton\ndie Farbe seiner Röhre."],
+    [106.18, 110.21, "Und unter „Singen“\nsteht der Text groß an der Wand."],
+    [112.76, 116.44, "Ist es zu schnell,\nnehmen Sie das Tempo zurück."],
+    [118.82, 121.83, "Unter „Besetzung“ stellen Sie\neinzelne Gruppen leise,"],
+    [121.85, 124.57, "damit eine allein üben kann."],
+    [127.55, 130.86, "Dort holen Sie auch eine Begleitband dazu."],
+    [136.99, 142.28, "Und unter „Ansicht wählen“\ngibt es eine ruhige, reizarme Darstellung."],
+    [148.98, 154.73, "In der Bibliothek liegen über hundert Stücke,\nvom Kinderlied bis zur Moldau."],
+    [155.12, 157.03, "Sie filtern nach Klasse und Rubrik"],
+    [157.05, 161.79, "oder suchen nach einem Titel,\neinem Anlass oder einer Liedzeile."],
+    [162.38, 165.77, "Mit „Reinhören“ klingt das Stück sofort."],
+    [172.31, 177.35, "Auch der Bezug zum Thüringer Lehrplan\nund die Quelle der Melodie sind hinterlegt."],
+    [181.65, 185.02, "Sie haben noch nie\nmit Boomwhackers unterrichtet?"],
+    [185.04, 189.99, "Dann öffnen Sie auf der Startseite\n„Morgen zum ersten Mal mit Röhren“."],
+    [190.17, 193.56, "Stellen Sie ein, wie viele Lernende da sind."],
+    [194.31, 199.51, "Die App rechnet aus, welche Röhren Sie bereitlegen,\nund zeichnet den Sitzplan."],
+    [200.09, 204.45, "Darunter finden Sie ein leichtes Stück\nund einen Ablauf für 45 Minuten,"],
+    [204.47, 206.85, "mit Sätzen zum Vorlesen."],
+    [207.41, 210.75, "Auch für den Fall, dass es hakt,\nsteht etwas da."],
+    [211.13, 214.77, "Die ganze Seite können Sie als PDF mitnehmen."],
+    [219.08, 223.32, "Unter „Blätter“ wählen Sie,\nwas aufs Papier soll."],
+    [223.59, 228.49, "Die Partitur zeigt alle Gruppen,\nin Raster und Noten untereinander."],
+    [228.96, 232.65, "Bei den Stimmenauszügen bekommt\njede Gruppe ihr eigenes Blatt,"],
+    [232.67, 236.4, "auf Wunsch in drei Stufen\nvon leicht bis schwer."],
+    [237.06, 240.41, "Der QR-Code darauf öffnet\ndas Stück auf dem Tablet,"],
+    [240.43, 244.08, "und die eigene Stimme\nklingt lauter als die anderen."],
+    [244.86, 249.77, "Für Sie gibt es das Blatt für die Lehrkraft,\nmit Hinweisen zum Einstudieren."],
+    [250.25, 254.24, "Ein Knopf speichert alles zusammen als PDF."],
+    [258.35, 263.38, "Ihre Klasse wünscht sich einen Song,\nund Sie haben nur die Akkorde?"],
+    [263.39, 267.08, "Tippen Sie die Akkorde ein,\nfür jeden Takt einen."],
+    [267.31, 270.36, "Die App erkennt Strophe und Refrain."],
+    [270.63, 274.06, "Jetzt entscheiden Sie,\nwie viel die Klasse spielen soll."],
+    [274.08, 277.81, "Bei „Leicht“ hält jede Person eine Röhre."],
+    [277.99, 280.08, "Und so klingt das."],
+    [288.79, 292.47, "Im Reiter „Bauen“ können Sie jeden Ton ändern."],
+    [292.5, 296.73, "Unten wählen Sie eine Farbe,\noben tippen Sie in ein Feld."],
+    [298.6, 302.33, "Unter „Werkzeuge“ versetzen Sie den Satz\nin eine andere Tonart,"],
+    [302.35, 306.46, "tragen einen Liedtext ein\noder ergänzen einen Rhythmus."],
+    [306.8, 312.51, "Haben Sie Noten in einem Notenprogramm,\nlesen Sie sie als MusicXML-Datei ein."],
+    [316.42, 319.0, "Es geht auch ganz ohne Röhren."],
+    [319.02, 322.37, "Für Körper, Becher, Schulsachen\nund kleine Percussion"],
+    [322.39, 326.54, "liegen Rhythmen bereit,\nzum Beispiel in der Beatwerkstatt."],
+    [335.12, 337.75, "Und wenn Sie Bläser oder Streicher\nin der Klasse haben,"],
+    [337.77, 342.39, "schreibt die App ihre Stimmen dazu,\npassend für jedes Instrument."],
+    [352.42, 356.36, "Mit „Eine Stunde planen“ verteilen Sie\nIhre Röhren auf die Klasse"],
+    [356.38, 359.35, "und bekommen einen Ablauf dazu."],
+    [359.93, 363.62, "Im Fenster „Form“ hört die Klasse,\nwie ein Stück gebaut ist,"],
+    [363.63, 366.94, "rät den Bauplan und prüft ihn."],
+    [371.08, 374.36, "Fragen beantwortet der Reiter „Wissen“."],
+    [374.38, 376.55, "In der Anleitung steht jeder Handgriff,"],
+    [376.57, 381.94, "in der Didaktik finden Sie Ideen\nzum Einstudieren und Leiten, mit Quellen."],
+    [385.15, 388.71, "Was Ihnen gefällt, legen Sie mit „Merken“ ab."],
+    [389.35, 394.51, "Es bleibt auf Ihrem Gerät,\nund per Link oder QR-Code geben Sie es weiter."],
+    [395.26, 398.18, "Der Satzbaukasten ist noch in der Beta."],
+    [398.2, 399.78, "Schreiben Sie unter „Feedback“,"],
+    [399.8, 403.82, "was in Ihrer Klasse geklappt hat\nund wo es gehakt hat."],
+    [404.53, 407.34, "Und jetzt sind Sie dran."]
+  ] };
+/* Satzbaukasten · Startfilm (seit Beta 38). Der Film liegt als eigene Datei neben der App und lädt erst, wenn ihn jemand startet. Beim ersten Öffnen
+   steht er im Willkommensfenster, danach auf der Startseite und unter „Hilfe“. Wer über einen Link oder QR-Code kommt, sieht gleich das Stück.
+   Zeiten, Kapitel und Untertitel stehen in film_daten.js, das der Filmbau schreibt. */
+(SB.MODULE = SB.MODULE || []).push(function (U) {
+  "use strict";
+  var $ = U.$, at = U.at, esc = SB.esc, F = SB.FILM, KEY = "satzbaukasten.film", spurAdr = "";
+  function zeit(s) { return ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60).toFixed(3)).slice(-6); }
+  function spur() {                                                        // Untertitel liegen im Programm und gehen als kleine Datei an den Film
+    if (spurAdr) return spurAdr;
+    try { spurAdr = URL.createObjectURL(new Blob(["WEBVTT\n\n" + F.text.map(function (z) { return "00:" + zeit(z[0]) + " --> 00:" + zeit(z[1]) + "\n" + z[2]; }).join("\n\n") + "\n"], { type: "text/vtt" })); } catch (e) { /* ohne Untertitel */ }
+    return spurAdr;
+  }
+  function merken() { try { window.localStorage.setItem(KEY, "1"); } catch (e) { /* kein Speicher verfügbar */ } }
+  U.film = function (erster) {
+    var t = spur(), v, fertig = false;
+    var html = '<div class="film-box"><video id="film-v" preload="none" playsinline aria-label="Film: So geht der Satzbaukasten">' + (t ? '<track kind="captions" srclang="de" label="Deutsch" src="' + t + '" default>' : "") + "</video>" +
+      '<button type="button" class="film-los" id="film-los" aria-label="Film abspielen"><span class="film-rohre" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { return '<i class="fr' + i + '"></i>'; }).join("") + "</span>" +
+      '<span class="film-titel" aria-hidden="true">So geht der Satzbaukasten</span><span class="film-knopf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></button></div>' +
+      '<div class="film-zeile"><p class="film-fuss" id="film-fuss" role="status">' + F.dauer + " mit Ton und Untertiteln, " + F.mb + " MB. Der Film lädt erst, wenn Sie ihn starten. Die Stimme ist mit KI erzeugt." + (erster ? " Sie finden ihn später auf der Startseite und unter „Hilfe“." : "") + "</p>" + (erster ? '<button type="button" class="btn stark" id="film-weiter">Direkt loslegen</button>' : "") + "</div>" +
+      '<div id="film-kapitel"><h3 class="film-kh" id="film-kh">Gleich zu einem Kapitel</h3><div class="film-kap" role="group" aria-labelledby="film-kh">' + F.kapitel.map(function (k, i) {
+        return '<button type="button" data-kap="' + i + '"><i class="fr' + (i % 8) + '">' + (i + 1) + "</i><span>" + esc(k[1]) + "</span></button>";
+      }).join("") + "</div></div>";
+    merken();
+    var d = U.dialog(erster ? "Willkommen beim Satzbaukasten" : "Der Film zum Satzbaukasten", html, "breit film", { wieder: function () { U.film(false); } });
+    v = $("film-v");
+    d.beimSchliessen = function () { fertig = true; try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) { /* schon weg */ } };
+    function verloren() {
+      if (fertig) return;
+      v.parentNode.classList.add("weg"); $("film-kapitel").hidden = true;
+      $("film-fuss").innerHTML = "Hier lässt sich der Film gerade nicht laden. Er liegt neben der Online-Fassung der App: " + '<a href="' + F.netz + '" target="_blank" rel="noopener">Film im Browser öffnen</a>. Zum Nachlesen gibt es die Anleitung im Reiter „Wissen“.';
+    }
+    // Manche Server liefern Videos nur am Stück: Dann lädt die App den Film ganz, damit er in Safari läuft und das Springen geht
+    var ganz = false, wunsch = null;
+    function allesLaden() {
+      if (ganz || fertig) return;
+      ganz = true;
+      if (!window.fetch || window.location.protocol === "file:") { verloren(); return; }   // die Einzeldatei auf dem Rechner: der Film liegt nur im Netz
+      fetch(F.datei, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (bl) {
+        if (fertig) return;
+        var ab = wunsch !== null ? wunsch : v.currentTime || 0, los = !v.paused || !!v.error || wunsch !== null;
+        wunsch = ab;
+        v.src = URL.createObjectURL(new Blob([bl], { type: "video/mp4" }));
+        if (los) abspielen();
+      }).catch(function () { if (v.error || !v.readyState) verloren(); });
+    }
+    function abspielen() { var p = v.play(); if (p && p.catch) p.catch(function () { /* dann über die Bedienleiste */ }); }
+    function springen() { if (wunsch === null || !v.readyState) return; var z = wunsch; wunsch = null; try { v.currentTime = z; } catch (e) { /* bleibt am Anfang */ } }
+    v.addEventListener("error", function () { if (fertig || !at(v, "src")) return; if (ganz) verloren(); else allesLaden(); });
+    v.addEventListener("loadedmetadata", function () {
+      if (!ganz && window.fetch && window.AbortController && window.location.protocol !== "file:") {
+        var ac = new AbortController();
+        fetch(F.datei, { headers: { Range: "bytes=0-1" }, cache: "no-store", signal: ac.signal }).then(function (r) { var ok = r.status === 206; ac.abort(); if (!ok) allesLaden(); else springen(); }).catch(springen);
+      } else springen();
+    });
+    function los(ab) {
+      var k = $("film-los"); if (k) k.parentNode.removeChild(k);
+      if (!at(v, "src")) v.src = F.datei;                                // erst jetzt weiß der Browser, wo der Film liegt. Safari fragt sonst schon beim Öffnen danach
+      v.controls = true;
+      try { if (v.textTracks[0]) v.textTracks[0].mode = "showing"; } catch (e) { /* über die Bedienleiste */ }   // Safari blendet Untertitel sonst nicht von selbst ein
+      if (typeof ab === "number") { wunsch = ab; springen(); }
+      abspielen();
+      try { v.focus({ preventScroll: true }); } catch (e) { /* ohne */ }
+    }
+    $("film-los").addEventListener("click", function () { los(); });
+    d.el.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-kap]") : null;
+      if (b) { los(F.kapitel[+at(b, "data-kap")][0]); $("film-v").scrollIntoView({ block: "nearest" }); }
+    });
+    if (erster) $("film-weiter").addEventListener("click", function () { d.zu(); });
+  };
+  // Einmal je Gerät. Ohne Speicher (privates Fenster, strenger Rahmen) käme das Fenster bei jedem Start, dann bleibt es weg.
+  U.filmWillkommen = function () {
+    try {
+      if (window.localStorage.getItem(KEY)) return;
+      window.localStorage.setItem(KEY + ".test", "1"); if (window.localStorage.getItem(KEY + ".test") !== "1") return;
+      window.localStorage.removeItem(KEY + ".test");
+    } catch (e) { return; }
+    U.film(true);
+  };
+});
 /* Satzbaukasten · Reiter Anleitung und Didaktik zum Stöbern: Wege für einen Anlass, Bereiche mit Karten, Karte ziehen, Merkliste.
    Jede Karte öffnet ihr Thema als Fenster. Dort lässt sich weiterblättern, merken und zu verwandten Karten springen. */
 (SB.MODULE = SB.MODULE || []).push(function (U) {
@@ -17912,6 +18123,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   }
 
   /* ---------------------------------------------------------------- Übersicht */
+  // Verweis auf das öffentliche Padlet (seit Beta 38): auf der Startseite und unter „Wissen“. Ein echter Link, damit er auch in Rahmen aufgeht, die neue Fenster sperren.
+  U.padletKarte = function () {
+    return '<section class="padletk" aria-label="Padlet zum Musikunterricht"><span class="pk-bild" aria-hidden="true">' + SB.bild("karten", 30) + '</span><div class="pk-text"><b>Musikunterricht digital gestalten 2.1</b><span>Werkzeuge, Apps, Medien, Material und KI für den Musikunterricht, auf einem öffentlichen Padlet gesammelt. Der Link führt aus der App hinaus zu padlet.com.</span></div>' +
+      '<a class="pk-link" href="https://padlet.com/Music_Teacher/musikunterricht-digital-gestalten-2-1-s024ml0x1qeuz162rfvx" target="_blank" rel="noopener">Padlet öffnen</a></section>';
+  };
   U.zeichneWissen = function (art) {
     var sec = $("v-" + art), A = W[art];
     if (!A) { sec.innerHTML = '<p class="hinweis">Dieser Teil fehlt in dieser Fassung.</p>'; return; }
@@ -17921,7 +18137,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         '<div class="wwerk"><div class="suche mitbild"><label for="ws-' + art + '" class="sr">Karten durchsuchen</label>' + SB.bild("lupe", 18) + '<input type="search" id="ws-' + art + '" autocomplete="off" placeholder="' + esc(K.suchwort) + '"></div>' +
         '<button type="button" class="btn zieh" id="wz-' + art + '">' + SB.bild("karten", 20) + "<span>Karte ziehen</span></button>" +
         '<button type="button" class="btn klein" id="wa-' + art + '" aria-pressed="false" title="Alle Karten untereinander zeigen">Als Liste</button></div></div>' +
-        '<div id="wm-' + art + '"></div><div id="ww-' + art + '"></div><div id="wb-' + art + '"></div><div id="wl-' + art + '"></div>' + U.fusszeile();
+        '<div id="wm-' + art + '"></div><div id="ww-' + art + '"></div><div id="wb-' + art + '"></div><div id="wl-' + art + '"></div>' + U.padletKarte() + U.fusszeile();
       $("ws-" + art).addEventListener("input", function () { Z.wsuche[art] = this.value; liste(art); });
       $("wz-" + art).addEventListener("click", function () { ziehe(art); });
       sec.addEventListener("click", function (e) {
@@ -18082,10 +18298,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         "<li><b>Karte ziehen</b> öffnet eine Karte, die Sie noch nicht angesehen haben.</li><li>Der <b>Stern</b> merkt eine Karte, der <b>Haken</b> zeigt, was Sie schon angesehen haben. Beides bleibt auf diesem Gerät.</li>" +
         "<li>Im Fenster einer Karte blättern die Knöpfe unten und die Pfeiltasten weiter.</li></ul>";
     }
-    html += '<div class="aktionen">' + U.knopf("hi-anl", "Ganze Anleitung") + U.knopf("hi-did", "In der Didaktik stöbern") + "</div>";
+    html += '<div class="aktionen">' + U.knopf("hi-anl", "Ganze Anleitung") + U.knopf("hi-did", "In der Didaktik stöbern") + U.knopf("hi-film", "Film ansehen") + "</div>";
     var d = U.dialog("Hilfe und Tipps", html, "breit hilfe", { wieder: U.hilfe });
     $("hi-anl").addEventListener("click", function () { d.zu(); U.zeige("anleitung"); });
     $("hi-did").addEventListener("click", function () { d.zu(); U.zeige("didaktik"); });
+    $("hi-film").addEventListener("click", function () { d.zu(); U.film(false); });
     d.el.addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("[data-tun]") : null;
       if (b) { d.zu(); U.fuehreAus(at(b, "data-tun")); }
@@ -18098,6 +18315,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (code === "assistent") U.assistent();                              // der Assistent liegt über der Ansicht, aus der er gerufen wird
     else if (code === "akkordblatt") U.assistent("blatt");
     else if (code === "saetze") U.bibliothek();
+    else if (code === "film") U.film(false);                              // seit Beta 38: der Startfilm
     else if (code === "ersteseite") U.ersteSeite();                       // seit Beta 37: die erste Stunde auf einer Seite
     else if (code === "meine") U.bibliothek("meine");
     else if (code === "ablauf") { U.zeige("bauen"); U.ablaufDialog(); }
@@ -18173,7 +18391,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var html = '<div class="st"><div class="st-oben"><div class="st-kopf"><h2>Vom Stück zum Klassensatz</h2><p>Stücke für Boomwhackers finden, mit der ganzen Klasse spielen, Blätter drucken oder eigene Sätze bauen. Ohne Konto, alles bleibt auf diesem Gerät.</p></div>' +
       '<button type="button" class="st-erste" id="st-erste">' + SB.bild("sonne", 30) + "<span><b>Morgen zum ersten Mal mit Röhren?</b><span>Alles Nötige auf einer Seite: Röhren, Sitzplan, Stück und 45 Minuten Ablauf</span></span>" + SB.bild("rechts", 20) + "</button></div>" +
       '<div class="st-suche" role="search"><label for="st-q">Stück suchen</label><div class="feld"><input type="search" id="st-q" autocomplete="off" spellcheck="false" placeholder="Titel, Komponist, Liedzeile, Akkorde, Anlass" aria-controls="st-treffer">' +
-      '<div id="st-treffer" class="st-treffer" hidden></div></div></div>';
+      '<div id="st-treffer" class="st-treffer" hidden></div></div><button type="button" class="st-film" id="st-film"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Film: So geht es</span></button></div>';
     if (hat) weiter = '<section class="st-weiter" aria-labelledby="st-wh"><span class="teller" role="img" aria-label="' + (roehren.length ? roehren.length + " verschiedene Röhren" : "Becherstimme") + '">' +
       roehren.slice(0, 13).map(function (r) { return U.kreisSvg(r, 26); }).join("") + '</span><div class="wt"><small id="st-wh">' + (Z.neu ? "Zum Ausprobieren" : "Zuletzt geöffnet") + "</small><b>" + esc(s.titel) + "</b><span>" +
       SB.takt(s.zz).name + "-Takt, " + s.takte + (s.takte === 1 ? " Takt, " : " Takte, ") + gruppen + (gruppen === 1 ? " Gruppe" : " Gruppen") + '</span></div><div class="kn">' +
@@ -18197,7 +18415,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var wege = WEGE_START.map(function (w) { return U.wegKarte ? U.wegKarte(w[0], w[1]).replace('data-weg="', 'data-art="' + w[0] + '" data-weg="') : ""; }).join("");
     if (wege) html += '<section class="st-lernen" aria-labelledby="st-lh"><div class="st-titel"><h3 id="st-lh">Anleitung und Didaktik</h3><p>Vier Wege für den Anfang. Jeder führt in wenigen Karten durch ein Thema.</p></div>' +
       '<div class="st-wegreihe">' + wege + '</div><div class="zeile">' + knopf("st-anl", "Ganze Anleitung") + knopf("st-did", "Alle Didaktik-Karten") + '<button type="button" class="btn zieh" id="st-zieh">' + SB.bild("karten", 20) + "<span>Karte ziehen</span></button></div></section>";
-    html += "</div>";
+    html += "</div>" + U.padletKarte();
     html += '<section class="st-fuss"><p>' +  "Beta-Fassung für das Fachseminar Musik. Ihre Stücke bleiben auf diesem Gerät, die App überträgt keine Daten. Ihre Rückmeldung hilft beim Weiterbauen." 
        + '</p><div class="zeile">' +
       knopf("st-fb", "Rückmeldung geben") + knopf("st-gt", "Gerätetest", "klein") + "</div></section>" + U.fusszeile() + "</div>";
@@ -18205,6 +18423,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     function still() { U.vorhoeren(null); }
     startSuche(still);
     $("st-erste").addEventListener("click", function () { still(); U.ersteSeite(); });
+    $("st-film").addEventListener("click", function () { still(); U.film(false); });
     if (U.zieleBinden) U.zieleBinden(sec);
     $("st-alle").addEventListener("click", function () {                   // aufgeklappt bleibt es auch beim nächsten Besuch
       Z.opt.werkzeuge = !Z.opt.werkzeuge; U.sichern(); U.zeichneStart();
@@ -20150,6 +20369,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (Z.ansicht === "start") U.zeichneStart();
     else U.zeichneWissen(Z.ansicht);
     if (bes.offen) besFeld();                                              // das Feld „Besetzung“ zeigt den neuen Stand, auch was auf der Bühne keinen Platz hat
+    // Seit Beta 38: Wechselt die Ansicht mitten im Spiel, steht sofort die laufende Stelle da. Vorher zeigte das neue Bild bis zum nächsten Schlag den Anfang.
+    var jz = player.aktiv && !Z.vorschau ? player.jetzt : null;
+    if (jz && jz.s < s.takte * SB.spt(s)) { zeigeSchritt(jz.s, jz.i, !!player.reihe); mitBild(player.lage()); }
   }
 
   // Besetzung (seit Beta 34). Rückmeldung vom 09.12.2026: „Die Bedienung beim Auswählen der Instrumente und beim Abspielen Tafelansicht ist immer noch
@@ -23930,6 +24152,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     zeichne();
     if (ohneKappenEinrichten() >= 0) { geaendert(); toast(ohneGrund() + " Der Satz ist jetzt ohne sie eingerichtet."); }
     if (ausLink(String(window.location.hash || "").slice(1))) { linkWeg(); uebenStart(); }   // ein Link mit #satz= oder #bsp= öffnet den Satz
+    else if (!window.location.hash && !/[?&]ueben=/.test(window.location.search || "") && U.filmWillkommen) U.filmWillkommen();   // seit Beta 38: beim ersten Öffnen der Film
   }
   function linkWeg() {                                                    // den Satz aus der Adresse nehmen, damit Neuladen ihn nicht noch einmal öffnet
     try { history.replaceState(history.state, "", window.location.pathname + window.location.search); } catch (e) { /* in manchen Rahmen gesperrt */ }
