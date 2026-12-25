@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Anno Musica</title>
-<meta name="description" content="Sortier-Duell für den Musikunterricht: Zu zweit, gegen den Rechner oder als Klasse Karten in die richtige Reihenfolge legen. 120 Themen von der Grundschule bis zur Oberstufe, 18 davon klingen.">
+<meta name="description" content="Sortier-Duell für den Musikunterricht: Zu zweit, gegen den Rechner oder als Klasse Karten in die richtige Reihenfolge legen. 120 Themen von der Grundschule bis zur Oberstufe, 18 davon klingen. Jedes Thema lässt sich als Kartensatz drucken.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230E0B22'/%3E%3Cg%3E%3Crect%20x='11'%20y='30'%20width='7'%20height='22'%20rx='3.5'%20fill='%23FF3EA5'/%3E%3Crect%20x='22'%20y='16'%20width='7'%20height='36'%20rx='3.5'%20fill='%23C65CD0'/%3E%3Crect%20x='33'%20y='24'%20width='7'%20height='28'%20rx='3.5'%20fill='%237D93EC'/%3E%3Crect%20x='44'%20y='10'%20width='7'%20height='42'%20rx='3.5'%20fill='%2322E4FF'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="192x192" href="anno-musica-symbol-192.png">
 <link rel="apple-touch-icon" href="anno-musica-symbol-180.png">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="Anno Musica">
-<meta property="og:description" content="Sortier-Duell für den Musikunterricht: Zu zweit, gegen den Rechner oder als Klasse Karten in die richtige Reihenfolge legen. 120 Themen von der Grundschule bis zur Oberstufe, 18 davon klingen.">
+<meta property="og:description" content="Sortier-Duell für den Musikunterricht: Zu zweit, gegen den Rechner oder als Klasse Karten in die richtige Reihenfolge legen. 120 Themen von der Grundschule bis zur Oberstufe, 18 davon klingen. Jedes Thema lässt sich als Kartensatz drucken.">
 <meta property="og:url" content="https://ufrefat-svg.github.io/efmu12/anno-musica.html">
 <meta property="og:image" content="https://ufrefat-svg.github.io/efmu12/anno-musica-vorschau.jpg">
 <meta property="og:image:width" content="1200">
@@ -154,6 +154,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--p2);outline-offs
 .eq i:nth-child(1){animation-delay:-.2s}.eq i:nth-child(2){animation-delay:-.7s}.eq i:nth-child(3){animation-delay:-.4s}.eq i:nth-child(4){animation-delay:-.9s}.eq i:nth-child(5){animation-delay:-.1s}.eq i:nth-child(6){animation-delay:-.6s}.eq i:nth-child(7){animation-delay:-.3s}
 .logo{margin:0;font-family:var(--f-display);font-weight:900;font-size:clamp(2.5rem,8.4vw,5.75rem);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;
   background:linear-gradient(100deg,#FFFFFF 0%,#FFD1EC 30%,#FF3EA5 55%,#22E4FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0.375rem 1.875rem rgba(255,62,165,.35))}
+.padlet{grid-column:1/-1;justify-self:center;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 0.5rem;text-align:center;font-size:0.9375rem;color:var(--mute)}
+.padlet a{position:relative;display:inline-flex;align-items:center;gap:0.4375rem;min-height:2.75rem;color:#FFE3A1;font-weight:700;text-underline-offset:0.1875rem}
+.padlet a:hover{color:#fff}
+.padlet .leise{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.padlet svg{width:1rem;height:1rem;flex:none}
 .angefangen{margin:0;font-size:0.875rem;color:var(--mute)}
 .tagline{margin:0;font-size:clamp(1.0625rem,2.4vw,1.375rem);font-weight:600;color:#DCD6FF;max-width:30ch;text-wrap:balance}
 .intro-acts{display:flex;flex-wrap:wrap;gap:0.625rem;margin-top:0.375rem}
@@ -194,6 +199,19 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--p2);outline-offs
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-family:var(--f-display);font-weight:700;font-size:0.8125rem;letter-spacing:.04em;text-transform:uppercase}
 .crumbs button{color:var(--mute);min-height:2.75rem;padding-right:0.25rem;text-transform:inherit;letter-spacing:inherit}
 .crumbs .cur{margin:0;font:inherit;color:var(--text)}
+.crumbs button.btn{color:var(--text);padding:0 .95em;margin-left:auto}
+.crumbs button.btn svg{color:var(--amber)}
+.foot-acts.startknoepfe .btn.ghost{min-width:3rem;padding:0 .9em;font-size:0.75rem;gap:.45em}
+@media (max-width:760px){.foot-acts.startknoepfe{flex-wrap:nowrap;align-items:stretch;gap:0.5rem}.foot-acts.startknoepfe .btn.big{flex:1;padding:0 0.625rem;white-space:nowrap}}
+@media (max-width:480px){.foot-acts.startknoepfe .btn.ghost{padding:0;flex:none}.foot-acts.startknoepfe .btn.big{font-size:0.9375rem}}
+@media (max-width:374px){.foot-acts.startknoepfe .btn.ghost{min-width:2.75rem}.foot-acts.startknoepfe .btn.big{font-size:0.8125rem;padding:0 0.375rem;gap:.4em}}
+.hoerkarte{justify-items:center;text-align:center}
+.hoerkarte .btn.go{min-width:min(100%,16rem);min-height:4.5rem;font-size:1.25rem}
+.hoerkarte h2{width:100%;box-sizing:border-box;padding:0 2.75rem}
+.hoerkarte .frage{margin:0;font-size:1.25rem;font-weight:700;line-height:1.3;text-wrap:balance}
+.hoerkarte .btn .i2{display:none}
+.hoerkarte .btn.klingt .i1{display:none}
+.hoerkarte .btn.klingt .i2{display:block}
 .crumbs i{color:var(--dim);font-style:normal}
 .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14.375rem),1fr));gap:0.75rem}
 .level{position:relative;overflow:hidden;display:grid;align-content:end;gap:0.375rem;min-height:clamp(8.125rem,19vh,11rem);padding:1rem 1.125rem;border-radius:1.375rem;text-align:left;color:#fff;
@@ -942,6 +960,8 @@ input[type=search]{-webkit-appearance:none;appearance:none}
     <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></symbol>
+    <symbol id="i-druck" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 8.5V3.5h10v5M7 17H4.5V10.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2V17H17M7.5 14h9v6.5h-9zM16.5 11.5h.01"/></symbol>
+    <symbol id="i-raus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5H5.5A1.5 1.5 0 0 0 4 6.5V18.5A1.5 1.5 0 0 0 5.5 20H17.5A1.5 1.5 0 0 0 19 18.5V15M13 4h7v7M20 4l-9.5 9.5"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v8h14v-8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19.5 9l-5.7 1.6L12 16l-1.8-5.4L4.5 9l5.7-1.4L12 2Zm7 12 .9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14Z"/></symbol>
@@ -988,6 +1008,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
         <li><div class="ic" style="background:var(--lime)"><svg><use href="#i-hilfe"/></svg></div><div><b>Hilfen, Serie, Zeit</b><span>Es gibt drei Hilfen: den Tipp, die Nachbarn und die Merkhilfe. Drei Punkte in Folge bringen einen Bonus. Auf Wunsch läuft eine Uhr.</span></div></li>
         <li><div class="ic" style="background:var(--violet)"><svg><use href="#i-star"/></svg></div><div><b>Applaus und Sterne</b><span>Am Ende wird alles aufgedeckt. Liegt alles richtig, gibt es bis zu drei Sterne. Dann schätzt ihr ein, wie sicher ihr euer Ziel erreicht habt.</span></div></li>
       </ol>
+      <p class="padlet"><span>Mehr Ideen für den Unterricht gibt es auf dem Padlet</span> <a href="https://padlet.com/Music_Teacher/musikunterricht-digital-gestalten-2-1-s024ml0x1qeuz162rfvx" target="_blank" rel="noopener">„Musikunterricht digital gestalten 2.1“<svg aria-hidden="true"><use href="#i-raus"/></svg><span class="leise">(öffnet eine neue Seite)</span></a></p>
     </div>
   </section>
 
@@ -1105,6 +1126,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}
               <li><b>Karneval der Tiere:</b> (O) Neal und Nancy O’Doan, Klaviere, Seattle Youth Symphony, Leitung Vilem Sokol, <a href="https://www.ibiblio.org/pandora/" target="_blank" rel="noopener">Pandora Records</a>, EFF Open Audio License, heute weitergeführt als <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener">CC BY-SA 2.0</a>. Für die Ausschnitte gilt dieselbe Lizenz</li>
               <li><b>Alle Aufnahmen:</b> gekürzt, auf eine Spur gemischt, in der Lautstärke angeglichen und in MP3 gewandelt</li>
               <li><b>Notenzeichen:</b> Bravura, © 2015 Steinberg Media Technologies GmbH, <a href="https://openfontlicense.org" target="_blank" rel="noopener">SIL Open Font License 1.1</a>. Die Vorzeichen in den Texten sind daraus abgeleitet (Anno Vorzeichen, gleiche Lizenz).</li>
+              <li><b>QR-Codes auf gedruckten Hörkarten:</b> qrcode-generator von Kazuhiko Arase, <a href="https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE" target="_blank" rel="noopener">MIT-Lizenz</a></li>
               <li><b>Schriften:</b> Unbounded und Figtree, SIL Open Font License 1.1. Alle Lizenztexte stehen in der <a href="anno-musica-lizenzen.txt" target="_blank" rel="noopener">Lizenzdatei</a>.</li>
             </ul>
           </div>
@@ -1114,7 +1136,9 @@ input[type=search]{-webkit-appearance:none;appearance:none}
               <li><b>Was bleibt auf dem Gerät?</b> Einstellungen, Sterne, Abzeichen, eigene Themen und ein angefangenes Spiel. Namen bleiben nur bis zum Ende des Tages. Öffnet ihr das Spiel später wieder, sind sie gelöscht. Ein Kürzel genügt.</li>
               <li><b>Ohne Netz spielen:</b> Sobald das Spiel auf diesem Gerät einmal geladen war, startet es auch offline. Die Aufnahmen zu einem Thema sind dann da, wenn ihr es einmal mit Netz geöffnet habt.</li>
               <li><b>Was geht ins Netz?</b> Vom Spiel selbst nichts: kein Konto, keine Werbung, keine Auswertung. Die Seite lädt nur eigene Dateien, fremde Adressen sind im Code gesperrt. GitHub liefert die Seite aus und speichert dabei aus Sicherheitsgründen die IP-Adresse.</li>
-              <li><b>Idee, Didaktik und Themen:</b> Ulrich Frefat. Gebaut mit Claude (Anthropic). Stand 25.12.2026, zweite Fassung</li>
+              <li><b>Als Kartenspiel drucken:</b> Jedes Thema gibt es auch auf Papier, mit Druckanleitung, Spielanleitung, Lösungsblatt und Spielbericht. Es gibt sie schlicht für den Schuldrucker und in den Farben des Spiels für Copyshop oder Druckerei. Öffnet ein Thema und tippt auf „Karten drucken“. Das PDF entsteht auf eurem Gerät.</li>
+              <li><b>Mehr für den Musikunterricht:</b> Apps, Methoden und Materialien sammelt Ulrich Frefat auf dem Padlet <a href="https://padlet.com/Music_Teacher/musikunterricht-digital-gestalten-2-1-s024ml0x1qeuz162rfvx" target="_blank" rel="noopener">„Musikunterricht digital gestalten 2.1“</a>.</li>
+              <li><b>Idee, Didaktik und Themen:</b> Ulrich Frefat. Gebaut mit Claude (Anthropic). Stand 25.12.2026, mit Kartendruck</li>
             </ul>
           </div>
         </div>
@@ -1409,9 +1433,10 @@ function speak(text){ try { if (!window.speechSynthesis) return toast('Vorlesen 
 /* ================= Hörkarten ================= */
 /* Jede Karte kann klingen. Der Klang steht im Feld s oder ergibt sich aus Notenbild, Titel oder Anzeige:
    ton:c4 · hz:440 · int:c4:e4 · cent:386.314 · dur:q. · dur:rq · takt:3/4 · dyn:mf · bpm:90 · modus:dorisch */
-var FASSUNG = '?v=20261224b'; /* neue Zahl, sobald sich eine Klangdatei ändert */
+var FASSUNG = '?v=20261225a'; /* neue Zahl, sobald sich eine Klangdatei ändert */
 var KLANG_DATEI = 'anno-musica-klaenge.js' + FASSUNG;
 var AUFN_PFAD = 'anno-musica-aufn-';
+var DRUCK_DATEI = 'anno-musica-druck.js' + FASSUNG;
 /* Aufnahmen zu ganzen Werken. Klang einer Karte: aufn:<Paket>:<Nummer>. gleich = Karten, die wie eine andere klingen und bei „nur hören“ fehlen. */
 var AUFN = {
   moldau: {frage:'Hör zu: Welche Station der Moldau ist das?', wer:'Musopen Symphony Orchestra', liz:'gemeinfrei', gleich:{'7':'3'}},
@@ -1854,7 +1879,7 @@ function renderPlan(){
   var g = UI.level === 'eigen' ? {label:'Eigene Themen'} : UI.level === 'hoer' ? {label:'Hörkarten'} : grp(UI.level), list = levelList(UI.level);
   var present = KINDS.filter(function(k){ return list.some(function(s){ return s.art === k.id; }); });
   if (UI.folder !== 'alle' && !present.some(function(k){ return k.id === UI.folder; })) UI.folder = 'alle';
-  h += '<div class="crumbs"><button type="button" id="crumbBack">Jahrgänge</button><i aria-hidden="true">›</i><span class="cur">' + esc(g.label) + '</span></div>';
+  h += '<div class="crumbs"><button type="button" id="crumbBack">Jahrgänge</button><i aria-hidden="true">›</i><span class="cur">' + esc(g.label) + '</span><button type="button" class="btn sm" id="lvDruck"><svg><use href="#i-druck"/></svg>Kartensätze drucken</button></div>';
   if (present.length > 1) h += '<div class="folders"><button type="button" class="folder" data-f="alle" aria-pressed="' + (UI.folder === 'alle') + '">Alle <em>' + list.length + '</em></button>' + present.map(function(k){ var n = list.filter(function(s){ return s.art === k.id; }).length; return '<button type="button" class="folder" data-f="' + k.id + '" aria-pressed="' + (UI.folder === k.id) + '"><i style="background:' + k.c + '"></i>' + esc(k.label) + ' <em>' + n + '</em></button>'; }).join('') + '</div>';
   present.forEach(function(k){
     if (UI.folder !== 'alle' && UI.folder !== k.id) return;
@@ -1873,6 +1898,7 @@ function renderPlan(){
 function fokus(e, sel){ var x = e.detail ? null : $(sel); if (x) try { x.focus({preventScroll:true}); } catch(err){} }
 $('#pane-plan').addEventListener('click', function(e){
   var lv = e.target.closest('.level'); if (lv) { UI.level = lv.dataset.level; UI.folder = 'alle'; saveUI(); renderPlan(); $('.panes').scrollTop = 0; fokus(e, '#crumbBack'); return; }
+  if (e.target.closest('#lvDruck')) return drucken(null, UI.level);
   if (e.target.closest('#crumbBack')) { var war = UI.level; UI.level = null; saveUI(); renderPlan(); fokus(e, '.level[data-level="' + war + '"]'); return; }
   var f = e.target.closest('.folder'); if (f) { UI.folder = f.dataset.f; saveUI(); renderPlan(); fokus(e, '.folder[data-f="' + UI.folder + '"]'); return; }
   var b = e.target.closest('.play'); if (b) { var s = findScen(b.dataset.id); if (s) openStart(s); }
@@ -1883,10 +1909,10 @@ function renderMine(){
   if (!MINE.length) { ul.innerHTML = '<li class="empty" style="display:block">Noch keine eigenen Themen. Legt in der Werkstatt eines an oder fügt einen Code ein.<br><button class="btn sm" type="button" id="zurWerk" style="margin-top:12px"><svg><use href="#i-wand"/></svg>Zur Werkstatt</button></li>'; $('#zurWerk').addEventListener('click', function(){ showTab('werk'); $('#btnNew').focus(); }); return; }
   ul.innerHTML = MINE.map(function(s){
     return '<li data-id="' + esc(s.id) + '"><div><div class="tt">' + esc(s.titel) + (s.ki ? ' <span class="kpill">KI-Entwurf</span>' : '') + (s.basis ? ' <span class="kpill ok">angepasst</span>' : '') + '</div><div class="mm">' + esc(grp(s.gruppe).label) + ' · ' + s.karten.length + ' Karten · ' + esc(s.achse[0]) + ' → ' + esc(s.achse[1]) + '</div></div>' +
-      '<div class="acts"><button class="btn go sm" data-a="play" type="button"><svg><use href="#i-play"/></svg>Spielen</button><button class="btn sm" data-a="edit" type="button"><svg><use href="#i-edit"/></svg>Bearbeiten</button><button class="btn sm" data-a="share" type="button"><svg><use href="#i-share"/></svg>Code</button></div></li>';
+      '<div class="acts"><button class="btn go sm" data-a="play" type="button"><svg><use href="#i-play"/></svg>Spielen</button><button class="btn sm" data-a="edit" type="button"><svg><use href="#i-edit"/></svg>Bearbeiten</button><button class="btn sm" data-a="druck" type="button"><svg><use href="#i-druck"/></svg>Drucken</button><button class="btn sm" data-a="share" type="button"><svg><use href="#i-share"/></svg>Code</button></div></li>';
   }).join('');
 }
-$('#myList').addEventListener('click', function(e){ var b = e.target.closest('button[data-a]'); if (!b) return; var s = findScen(b.closest('li').dataset.id); if (!s) return; if (b.dataset.a === 'play') openStart(s); else if (b.dataset.a === 'edit') openEditor(s); else shareScen(s); });
+$('#myList').addEventListener('click', function(e){ var b = e.target.closest('button[data-a]'); if (!b) return; var s = findScen(b.closest('li').dataset.id); if (!s) return; if (b.dataset.a === 'play') openStart(s); else if (b.dataset.a === 'edit') openEditor(s); else if (b.dataset.a === 'druck') drucken(s); else shareScen(s); });
 
 /* ================= Erfolge ================= */
 var BADGES = [
@@ -1980,7 +2006,7 @@ function openStart(s){
     '<div class="names" id="nmRow"><label id="nm0Wrap"><span class="lbl pn"><i style="background:var(--p1)"></i><span id="nm0L">Spieler:in 1</span></span><input type="text" id="nm0" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>' +
     '<label id="nm1Wrap"><span class="lbl pn"><i style="background:var(--p2)"></i><span id="nm1L">Spieler:in 2</span></span><input type="text" id="nm1" maxlength="20" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label></div>' +
     '<div><span class="lbl">Wer beginnt?</span><div class="seg" id="segFirst"><button type="button" data-v="r" aria-pressed="true">Zufall</button><button type="button" data-v="0" aria-pressed="false" id="f0"></button><button type="button" data-v="1" aria-pressed="false" id="f1"></button></div></div>' +
-    '<div class="foot-acts"><button class="btn ghost" type="button" id="stEdit" aria-label="Karten ändern"><svg><use href="#i-edit"/></svg><span class="lang">Karten ändern</span></button><button class="btn go big" type="button" id="stGo"><svg><use href="#i-play"/></svg>Show starten</button></div>');
+    '<div class="foot-acts startknoepfe"><button class="btn ghost" type="button" id="stEdit" aria-label="Karten ändern"><svg><use href="#i-edit"/></svg><span class="lang">Karten ändern</span></button><button class="btn ghost" type="button" id="stDruck" aria-label="Karten drucken"><svg><use href="#i-druck"/></svg><span class="lang">Karten drucken</span></button><button class="btn go big" type="button" id="stGo"><svg><use href="#i-play"/></svg>Show starten</button></div>');
   var first = 'r', duoNames = names.slice();
   var readNames = function(){
     if (UI.mode === 'klasse' && UI.split === 'eigen') UI.teams = [$('#nm0', d).value.trim() || 'Team links', $('#nm1', d).value.trim() || 'Team rechts'], UI.teamTag = heute();
@@ -2013,6 +2039,7 @@ function openStart(s){
   ['#nm0', '#nm1'].forEach(function(id){ $(id, d).addEventListener('focus', function(){ var f = this; setTimeout(function(){ try { f.select(); } catch(e){} }, 0); }); $(id, d).addEventListener('keydown', function(e){ if (e.key === 'Enter') this.blur(); }); $(id, d).addEventListener('input', function(){ readNames(); if (UI.mode === 'klasse') { saveUI(); $('#roomPic', d).innerHTML = roomSvg(teamNames(), UI.split, UI.win); } var nm = UI.mode === 'klasse' ? teamNames() : duoNames; $('#f0', d).textContent = nm[0]; $('#f1', d).textContent = UI.mode === 'cpu' ? CPU[UI.cpu || 'mittel'].name : nm[1]; }); });
   refresh();
   $('#stEdit', d).addEventListener('click', function(){ closeDlg(); adaptScen(s); });
+  $('#stDruck', d).addEventListener('click', function(){ if (mitKlang) { hoerMap[s.basis || s.id] = hear; LS.set('am.hoer.v1', hoerMap); } drucken(s); });
   $('#segFirst', d).addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; first = b.dataset.v; $$('#segFirst button', d).forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); });
   $('#stGo', d).addEventListener('click', function(){
     AU.wake(); HK.stopp(); readNames(); saveUI();
@@ -2030,6 +2057,36 @@ function openStart(s){
     newGame(s, nm, first === 'r' ? rnd(2) : +first, cpu, team, hear);
   });
 }
+
+/* ================= Drucken ================= */
+/* Merkhilfe eines Themas außerhalb des Spiels: Die Funktion liest aus G, also bekommt sie kurz ein stilles Spiel. */
+function merkFuer(s, hear){ var war = G, kl = klangCodes(s); try { G = {quelle:s.basis || s.id, sid:s.id, art:s.art, hear:hear || 'lesen', cards:s.karten.map(function(c, i){ return {j:c.j, n:c.n || '', h:c.h, k:kl[i]}; })}; return merkhilfe(); } catch(e){ return null; } finally { G = war; } }
+var LADER = null; /* Speichern im Claude-Artefakt */
+function speicherWeg(){ if (!(window.claude && typeof window.claude.use === 'function')) return Promise.resolve('web'); if (!LADER) LADER = cap('downloads').then(function(x){ return x || null; }); return LADER; }
+function speichern(blob, name){
+  return speicherWeg().then(function(w){
+    if (w && w !== 'web') return w.save({filename:name, data:blob}).then(function(){ toast('Das PDF ist gespeichert.'); }, function(e){ if (!/declin|cancel|abort/i.test(String(e && (e.code || e.name || e.message)))) toast('Das PDF ließ sich hier nicht speichern.'); });
+    var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000); toast('Das PDF liegt bei euren Downloads.');
+  });
+}
+function druckZugang(){ return {stand:'25.12.2026', heute:heute, esc:esc, toast:toast, openDlg:openDlg, X_BTN:X_BTN, LS:LS, fugen:FUGEN, nota:NOTA.render, klangCodes:klangCodes, hoerWahl:hoerWahl, hoerAuftrag:hoerAuftrag, aufnGleich:aufnGleich, fmtVal:fmtVal, wertTeile:wertTeile, grp:grp, kind:kind, zielText:zielText, merkFuer:merkFuer, SELBST:SELBST, speichern:speichern,
+  hoerStart:function(s){ return (LS.get('am.hoer.v1', {}) || {})[s.basis || s.id] || hoerWahl(s).start; }, imRahmen:!!(window.claude && window.claude.use), kannSpeichern:function(){ return speicherWeg().then(Boolean); }}; }
+function drucken(s, stufe){
+  var liste = s ? (s.eigen ? MINE.slice() : levelList(s.gruppe)) : levelList(stufe).slice(), g = stufe === 'eigen' ? 'Eigene Themen' : stufe === 'hoer' ? 'Hörkarten' : stufe ? grp(stufe).label : '';
+  liste.sort(function(a, b){ return a.titel.localeCompare(b.titel, 'de'); });
+  (window.AnnoDruck ? Promise.resolve() : loadScript([DRUCK_DATEI])).then(function(){ HK.stopp(); window.AnnoDruck.oeffne(druckZugang(), s, liste, g); }).catch(function(e){ if (window.console) console.error(e); toast('Der Druckteil konnte nicht geladen werden. Prüft die Verbindung und versucht es noch einmal.'); });
+}
+/* Seite hinter dem QR-Code einer Hörkarte: spielt den Klang und verrät nichts. Aufbau: #h=<Buchstabe>.<Klang, verschlüsselt> */
+function hoerKarte(h){
+  var m = /^h=([A-Z]{1,2})\.([A-Za-z0-9_-]{4,60})$/.exec(h), k = ''; if (!m) return false;
+  try { k = new TextDecoder().decode(unb64u(m[2])); } catch(e){}
+  if (!/^(aufn:[a-z]+:\d+|dur:[a-z0-9.]+|ton:[a-h][#b]?\d|int:[a-h][#b]?\d:[a-h][#b]?\d|dyn:[mpf]{1,3}|takt:\d{1,2}\/\d{1,2}|bpm:\d+|modus:[a-zä]+|cent:[\d.]+|hz:[\d.]+)$/.test(k)) return false;
+  var a = aufnVon(k), d = openDlg(X_BTN + '<h2><small>Hörkarte</small>Karte ' + esc(m[1]) + '</h2><p class="frage">' + esc(hoerAuftrag(k)) + '</p><button class="btn go big" type="button" id="hkPlay"><svg class="i1"><use href="#i-play"/></svg><svg class="i2"><use href="#i-stopp"/></svg><span>Anhören</span></button>' +
+    '<p class="hint">Ihr dürft die Karte so oft anhören, wie ihr wollt. Für die nächste Karte scannt ihr den nächsten Code.</p>' + (a ? '<p class="hint">Aufnahme: ' + esc(a.wer) + ', ' + esc(a.liz) + '</p>' : ''), 'hoerkarte');
+  $('#hkPlay', d).addEventListener('click', function(){ if (HK.aktiv()) HK.stopp(); else HK.spiele([{k:k, el:null}], this); });
+  HK.lade(); HK.ladeThema([k]); return true;
+}
+addEventListener('hashchange', function(){ var h = (location.hash || '').slice(1); if (/^h=/.test(h)) hoerKarte(h); });
 
 /* ================= Spiel ================= */
 var G = null, TM = {id:0, end:0, rest:0, halt:false};
@@ -3160,7 +3217,9 @@ function resumeGame(){
 function start(data){
   renderOpts(); renderPlan(); showTab(UI.tab === 'plan' || !UI.tab ? 'plan' : UI.tab); renderResume(); renderAI();
   var h = ''; try { h = decodeURIComponent((location.hash || '').slice(1)); } catch(e){}
-  if (/^AM1\./.test(h)) decodeScen(h).then(function(s){ s = nimmThema(s).s; try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} showScreen('pick'); renderPlan(); openStart(s); }, function(e){ toast(e.message); });
+  if (/^h=/.test(h)) hoerKarte(h);
+  else if (/^druck=/.test(h)) { var ds = findScen(h.slice(6)); if (ds) { showScreen('pick'); drucken(ds); } }
+  else if (/^AM1\./.test(h)) decodeScen(h).then(function(s){ s = nimmThema(s).s; try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} showScreen('pick'); renderPlan(); openStart(s); }, function(e){ toast(e.message); });
   if (data && data.G && data.G.v === 2) { G = data.G; fixG(); resumeGame(); }
   else if (data && data.screen === 'pick') showScreen('pick');
 }
@@ -3172,7 +3231,7 @@ if (hot && hot.ready) { try { hot.ready(boot); } catch(e){ boot({}); } setTimeou
 else boot((hot && hot.data) || {});
 document.addEventListener('pointerdown', function(){ AU.wake(); }, {once:true});
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /[?&]sw\b/.test(location.search))) addEventListener('load', function(){ navigator.serviceWorker.register('anno-musica-sw.js', {scope:'anno-musica.html'}).catch(function(){}); });
-if (/[?&]test\b/.test(location.search)) window.__am = {get G(){ return G; }, P:P, placeAt:placeAt, reveal:reveal, accept:accept, cont:cont, BUILTIN:BUILTIN, NOTA:NOTA, HK:HK, klangCodes:klangCodes, hoerWahl:hoerWahl, AUFN:AUFN, zielText:zielText, tippText:tippText, merkhilfe:merkhilfe, merkArt:merkArt, openHilfe:openHilfe, timeUp:timeUp, stolperRunde:stolperRunde, fehlerInfo:fehlerInfo, openStart:openStart, findScen:findScen, renderHand:renderHand, renderRow:renderRow, renderJudge:renderJudge, renderGame:renderGame};
+if (/[?&]test\b/.test(location.search)) window.__am = {get G(){ return G; }, P:P, placeAt:placeAt, reveal:reveal, accept:accept, cont:cont, BUILTIN:BUILTIN, NOTA:NOTA, HK:HK, klangCodes:klangCodes, hoerWahl:hoerWahl, AUFN:AUFN, zielText:zielText, tippText:tippText, merkhilfe:merkhilfe, merkArt:merkArt, drucken:drucken, druckZugang:druckZugang, normScen:normScen, hoerKarte:hoerKarte, openHilfe:openHilfe, timeUp:timeUp, stolperRunde:stolperRunde, fehlerInfo:fehlerInfo, openStart:openStart, findScen:findScen, renderHand:renderHand, renderRow:renderRow, renderJudge:renderJudge, renderGame:renderGame};
 })();
 </script>
 
