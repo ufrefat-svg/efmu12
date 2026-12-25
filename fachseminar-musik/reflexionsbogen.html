@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light">
 <title>Reflexionsbogen nach dem Unterrichtsbesuch</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Fünf Module, Fachfeld Musik und der eigene Vorschlag für die Niederschrift. Im Browser ausfüllen, drucken oder als Word-Datei sichern.">
+<meta name="description" content="Zehn Pflichtfragen und weitere freiwillige Fragen in fünf Modulen, mit Fachfeld Musik und Vorschlag für die Niederschrift. Im Browser ausfüllen, drucken, als Word- oder Markdown-Datei sichern.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fachseminar Musik">
 <meta property="og:title" content="Reflexionsbogen nach dem Unterrichtsbesuch">
-<meta property="og:description" content="Fünf Module, Fachfeld Musik und der eigene Vorschlag für die Niederschrift. Im Browser ausfüllen, drucken oder als Word-Datei sichern.">
+<meta property="og:description" content="Zehn Pflichtfragen und weitere freiwillige Fragen in fünf Modulen, mit Fachfeld Musik und Vorschlag für die Niederschrift. Im Browser ausfüllen, drucken, als Word- oder Markdown-Datei sichern.">
 <meta property="og:url" content="https://ufrefat-svg.github.io/efmu12/fachseminar-musik/reflexionsbogen.html">
 <meta property="og:image" content="https://ufrefat-svg.github.io/efmu12/fachseminar-musik/bild/reflexionsbogen.jpg">
 <meta property="og:image:width" content="1200">
@@ -70,6 +70,11 @@ dl{margin:0 !important;padding:0 .9rem .8rem !important}
 dt{color:#232B35 !important;font-weight:700 !important;font-size:.9rem !important;margin-top:.5rem !important}
 dd{color:#3D4450 !important;margin:0 !important;font-size:.92rem !important}
 .holen{font-weight:400 !important;font-size:.8rem !important;padding:.25rem .6rem !important}
+.pf,.fw{flex-basis:auto;font-size:.76rem !important;font-weight:500 !important;border-radius:6px !important;padding:.1rem .5rem !important}
+.pf{background:#A8421F !important;color:#FFFFFF !important}
+.fw{background:#E3EFF0 !important;color:#175660 !important}
+.frage h3 label{flex:1 1 100%}
+details.frei summary{color:#1F6E78 !important;font-weight:500 !important;font-size:.92rem !important;padding:.45rem 0 !important;cursor:pointer !important}
 .pr,.pr1{display:none}
 .ohne .hilfe{display:none !important}
 footer{color:#5F6673 !important;font-size:.82rem !important;padding:.2rem 1.1rem 1.6rem !important}
@@ -81,11 +86,12 @@ dialog div{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem !imp
 @media print{
  @page{size:A4;margin:16mm 15mm}
  html,body{background:#FFFFFF !important;font-size:10.5pt !important}
- .leiste,.werk,.starter,.holen,.hilfe,.nurschirm,details.tab,textarea,select,dialog{display:none !important}
+ .leiste,.werk,details.frei summary,.starter,.holen,.hilfe,.nurschirm,details.tab,textarea,select,dialog{display:none !important}
  header{background:#FFFFFF !important;border-bottom:2px solid #C1502E !important;padding:0 0 3mm !important}h1{color:#C1502E !important}header p{color:#3D4450 !important}
  main{padding:4mm 0 0 !important}section{border:0 !important;padding:0 !important;margin:0 0 6mm !important}
  h2{break-after:avoid}h3{break-after:avoid;margin-top:4mm !important}h4{break-after:avoid}
  .frage{break-inside:avoid}.bezug,section>p{break-after:avoid}
+ .pf,.fw{background:#FFFFFF !important;color:#3D4450 !important;border:1px solid #9AA1AC !important}
  .pr{display:block !important;white-space:pre-wrap;color:#232B35 !important;border-bottom:1px solid #C9CDD4 !important;padding-bottom:1mm !important}
  .pr1{display:inline !important;font-weight:400 !important;margin-left:.4rem}
  input[type=text],input[type=date]{border:0 !important;border-bottom:1px solid #C9CDD4 !important;border-radius:0 !important;padding:0 !important}
@@ -93,42 +99,42 @@ dialog div{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem !imp
 </style>
 </head>
 <body>
-<header><div class="innen"><h1>Reflexionsbogen nach dem Unterrichtsbesuch</h1><p>Fachseminar Musik · mit Fachfeld Musik, Kernkarten und Kompetenzkärtchen Musik · Stand 23. Dezember 2026</p></div></header>
+<header><div class="innen"><h1>Reflexionsbogen nach dem Unterrichtsbesuch</h1><p>Fachseminar Musik · mit Fachfeld Musik, Kernkarten und Kompetenzkärtchen Musik · Stand 25. Dezember 2026</p></div></header>
 <nav class="leiste" aria-label="Module"><div class="innen"><button type="button" data-ziel="m-1"><b style="background:#C1502E !important">1</b>Fokusmoment</button><button type="button" data-ziel="m-2"><b style="background:#232B35 !important">2</b>Sichtstruktur</button><button type="button" data-ziel="m-3"><b style="background:#1F6E78 !important">3</b>Tiefenstruktur</button><button type="button" data-ziel="m-F"><b style="background:#C1502E !important">F</b>Fachfeld Musik</button><button type="button" data-ziel="m-4"><b style="background:#5B2C5E !important">4</b>Stärken- und Entwicklungsfeld</button><button type="button" data-ziel="m-5"><b style="background:#232B35 !important">5</b>Ziel</button><button type="button" data-ziel="m-N"><b style="background:#5B2C5E !important">✓</b>Niederschrift</button></div></nav>
 <main class="innen">
-<div class="hin pflicht"><p><b>Verbindlich:</b> Zu jedem Unterrichtsbesuch und jeder BLP liegt dieser Bogen bereit, hier geöffnet oder ausgedruckt. Sie füllen ihn nach der Stunde und vor dem Beratungsgespräch aus. Stichworte genügen.</p></div>
-<div class="hin nurschirm"><p>Ihre Eingaben bleiben auf diesem Gerät in diesem Browser. Schreiben Sie keine Namen von Schüler:innen hinein, „Schülerin X“ reicht. An einem gemeinsam genutzten Gerät sichern Sie den Bogen als Word-Datei und leeren ihn danach.</p></div>
-<div class="werk"><button type="button" class="haupt" id="word">Als Word-Datei sichern</button><button type="button" id="drucken">Drucken oder PDF</button><button type="button" id="leeren">Bogen leeren</button><label class="stand"><input type="checkbox" id="hilfen" checked> Hilfen und Satzstarter zeigen</label><span class="stand" id="stand" role="status"></span></div>
-<div class="kopf"><label>Name<input type="text" data-feld="name" autocomplete="name"></label><label>Datum<input type="date" data-feld="datum"></label><label>Klasse oder Lerngruppe<input type="text" data-feld="klasse"></label><label>Thema der Stunde<input type="text" data-feld="thema"></label></div>
+<div class="hin pflicht"><p><b>Verbindlich:</b> Zu jedem Unterrichtsbesuch und jeder BLP liegt dieser Bogen bereit, hier geöffnet oder ausgedruckt. Sie füllen ihn nach der Stunde und vor dem Beratungsgespräch aus. Zehn Fragen sind Pflicht, alle weiteren beantworten Sie freiwillig. Stichworte genügen.</p></div>
+<div class="hin nurschirm"><p>Ihre Eingaben bleiben auf diesem Gerät in diesem Browser. Schreiben Sie keine Namen hinein, weder Ihren noch die von Schüler:innen. Für Sie genügt Ihr Kürzel, im Text reicht „Schülerin X“. An einem gemeinsam genutzten Gerät sichern Sie den Bogen als Datei und leeren ihn danach.</p></div>
+<div class="werk"><button type="button" class="haupt" id="word">Als Word-Datei sichern</button><button type="button" data-md="datei">Als Markdown-Datei sichern</button><button type="button" data-md="kopie">Markdown-Text kopieren</button><button type="button" id="drucken">Drucken oder PDF</button><button type="button" id="leeren">Bogen leeren</button><label class="stand"><input type="checkbox" id="hilfen" checked> Hilfen und Satzstarter zeigen</label><span class="stand" id="stand" role="status"></span><span class="stand" id="pstand"></span></div>
+<div class="kopf"><label>Kürzel<input type="text" data-feld="kuerzel" autocomplete="off" maxlength="12"></label><label>Datum<input type="date" data-feld="datum"></label><label>Klasse oder Lerngruppe<input type="text" data-feld="klasse"></label><label>Thema der Stunde<input type="text" data-feld="thema"></label></div>
 <section id="m-1"><h2><span class="nr" style="background:#C1502E !important">1</span>Fokusmoment: Einstieg in die Reflexion</h2><p class="bezug">Kernkarte I.5 · Fokus und Beleg</p>
-<div class="frage"><h3><label for="q1">Welchen konkreten Moment wählen Sie, und warum ist er Ihnen im Gedächtnis geblieben?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q1">Welchen konkreten Moment wählen Sie, und warum ist er Ihnen im Gedächtnis geblieben?</label></h3>
 <p class="hilfe">Wählen Sie einen einzigen Moment aus der Stunde, gelungen oder irritierend, und beschreiben Sie ihn in zwei bis drei Sätzen. Konkret wird es so: „Als Schülerin X plötzlich fragte, ob …, weil …“. Zu allgemein bleibt: „Die Erarbeitungsphase lief gut.“</p>
 <fieldset class="kreuz"><legend>Was für ein Moment?</legend><label><input type="checkbox" data-feld="k2-0" value="unerwartete Schülerreaktion"> unerwartete Schülerreaktion</label><label><input type="checkbox" data-feld="k2-1" value="eigene spontane Entscheidung"> eigene spontane Entscheidung</label><label><input type="checkbox" data-feld="k2-2" value="Wendepunkt der Stunde"> Wendepunkt der Stunde</label><label><input type="checkbox" data-feld="k2-3" value="Lernprodukt oder Äußerung"> Lernprodukt oder Äußerung</label><label><input type="checkbox" data-feld="k2-4" value="Atmosphäre oder Dynamik"> Atmosphäre oder Dynamik</label><label><input type="checkbox" data-feld="k2-5" value="Sonstiges"> Sonstiges</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q1">Besonders beschäftigt mich der Moment, als …</button> <button type="button" data-in="q1">Ich war überrascht, weil …</button> <button type="button" data-in="q1">Irritiert hat mich, dass …</button> <button type="button" data-in="q1">Dieser Moment zeigt mir, dass …</button></p>
 <textarea id="q1" data-feld="q1" rows="7"></textarea><div class="pr" data-pr="q1" style="min-height:42mm"></div>
 </div>
-<div class="frage"><h3><label for="q3">Was sagt dieser Moment über Ihre Unterrichtsgestaltung aus?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q3">Was sagt dieser Moment über Ihre Unterrichtsgestaltung aus?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q3">Dieser Moment zeigt mir, dass meine Entscheidung, …, … bewirkt hat.</button> <button type="button" data-in="q3">Wenn das öfter passiert, liegt es möglicherweise daran, dass …</button> <button type="button" data-in="q3">Für mich bedeutet das, dass …</button></p>
 <textarea id="q3" data-feld="q3" rows="7"></textarea><div class="pr" data-pr="q3" style="min-height:42mm"></div>
-</div>
+</details></div>
 </section>
 <section id="m-2"><h2><span class="nr" style="background:#232B35 !important">2</span>Sichtstruktur: Entscheidungen und ihre Begründung</h2><p class="bezug">Kernkarten I.2, I.3, II.2 · Organisation, Zeit, Material</p>
 <div class="hin hilfe"><p><b>Was hier nicht hingehört</b></p><p>Was Sie im Unterrichtsentwurf schon begründet haben, müssen Sie nicht wiederholen: Lernziele, Lernausgangslagen, didaktische Analyse, methodische Entscheidungen als Planung. Gefragt ist, was in der Durchführung passiert ist. Haben Ihre Entscheidungen gehalten, und warum hat das Geplante gewirkt oder nicht?</p></div>
-<div class="frage"><h3><label for="q4">Welche Ihrer Entscheidungen aus dem Entwurf haben sich in der Durchführung bewährt, und warum war das so?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q4">Welche Ihrer Entscheidungen aus dem Entwurf haben sich in der Durchführung bewährt, und warum war das so?</label></h3>
 <div class="hin hilfe"><p><b>Denkfalle</b></p><p>Eine Entscheidung zu benennen reicht nicht. Begründen Sie, warum genau diese Entscheidung für diesen Gegenstand und diese Lerngruppe gewirkt hat.</p></div>
 <fieldset class="kreuz"><legend>Kategorien</legend><label><input type="checkbox" data-feld="k5-0" value="Sozialform"> Sozialform</label><label><input type="checkbox" data-feld="k5-1" value="Methode oder Inszenierung"> Methode oder Inszenierung</label><label><input type="checkbox" data-feld="k5-2" value="Zeitstruktur"> Zeitstruktur</label><label><input type="checkbox" data-feld="k5-3" value="Medieneinsatz"> Medieneinsatz</label><label><input type="checkbox" data-feld="k5-4" value="Aufgabenformat"> Aufgabenformat</label><label><input type="checkbox" data-feld="k5-5" value="Phasierung"> Phasierung</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q4">Ich hatte … geplant, weil … Das hat sich bewährt, weil in der Durchführung …</button> <button type="button" data-in="q4">Die Lernenden haben … reagiert, was zeigt, dass …</button> <button type="button" data-in="q4">Eine andere Möglichkeit wäre … gewesen. Ich habe sie verworfen, weil …, und das war richtig oder falsch, da …</button></p>
 <textarea id="q4" data-feld="q4" rows="7"></textarea><div class="pr" data-pr="q4" style="min-height:42mm"></div>
 </div>
-<div class="frage"><h3><label for="q6">Wo haben Sie in der Stunde spontan umgeplant, was hat Sie dazu veranlasst, und was hat das bewirkt?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q6">Wo haben Sie in der Stunde spontan umgeplant, was hat Sie dazu veranlasst, und was hat das bewirkt?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q6">Ich hatte … geplant, habe aber dann …, weil die Lernenden …</button> <button type="button" data-in="q6">In dem Moment habe ich gemerkt, dass meine ursprüngliche Entscheidung …</button> <button type="button" data-in="q6">Die Reaktion der Klasse hat mich veranlasst, … Das hat bewirkt, dass …</button></p>
 <textarea id="q6" data-feld="q6" rows="6"></textarea><div class="pr" data-pr="q6" style="min-height:35mm"></div>
-</div>
-<div class="frage"><h3><label for="q7">Was zeigt Ihnen diese Situation über Ihre Reaktionsfähigkeit und über die Anforderungen Ihrer Lerngruppe?</label></h3>
+</details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q7">Was zeigt Ihnen diese Situation über Ihre Reaktionsfähigkeit und über die Anforderungen Ihrer Lerngruppe?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q7">Das zeigt mir, dass ich künftig … stärker berücksichtigen sollte.</button> <button type="button" data-in="q7">Ich habe spontan … getan, was im Rückblick … war, weil …</button></p>
 <textarea id="q7" data-feld="q7" rows="5"></textarea><div class="pr" data-pr="q7" style="min-height:28mm"></div>
-</div>
-<div class="frage"><h3><label for="q8">Welcher Begriff oder welches Modell aus dem Seminar erklärt, warum die Entscheidung gewirkt hat oder nicht?</label></h3>
+</details></div>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q8">Welcher Begriff oder welches Modell aus dem Seminar erklärt, warum die Entscheidung gewirkt hat oder nicht?</label></h3>
 <p class="hilfe">Gemeint ist ein Begriff, mit dem Sie im Seminar gearbeitet haben, etwa eine der drei Basisdimensionen Klassenführung, kognitive Aktivierung und konstruktive Unterstützung. Nennen Sie die Quelle, wenn Sie sie kennen.</p>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q8">Erklären lässt sich das mit …</button> <button type="button" data-in="q8">Nach … wirkt eine Entscheidung wie meine, wenn …</button></p>
 <textarea id="q8" data-feld="q8" rows="5"></textarea><div class="pr" data-pr="q8" style="min-height:28mm"></div>
@@ -136,41 +142,41 @@ dialog div{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem !imp
 </section>
 <section id="m-3"><h2><span class="nr" style="background:#1F6E78 !important">3</span>Tiefenstruktur: Schlussfolgern über das Lernen</h2><p class="bezug">Kernkarten I.4, II.3, III.1 · Aktivierung, Unterstützung, Feedback</p>
 <div class="hin hilfe"><p><b>Hinweis</b></p><p>Tiefenstrukturen sind nie direkt sichtbar. Sie werden aus Beobachtungen erschlossen. Fragen Sie sich, was Sie konkret gehört oder gesehen haben und was Sie daraus schließen.</p></div>
-<div class="frage"><h3><label for="q9">Woran konnten Sie erkennen, dass die Lernenden über die äußere Aktivität hinaus kognitiv mit dem Gegenstand beschäftigt waren?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q9">Woran konnten Sie erkennen, dass die Lernenden über die äußere Aktivität hinaus kognitiv mit dem Gegenstand beschäftigt waren?</label></h3>
 <fieldset class="kreuz"><legend>Belege</legend><label><input type="checkbox" data-feld="k10-0" value="Schüleräußerung oder Frage"> Schüleräußerung oder Frage</label><label><input type="checkbox" data-feld="k10-1" value="Fehler mit Erkenntniswert"> Fehler mit Erkenntniswert</label><label><input type="checkbox" data-feld="k10-2" value="sichtbares Lernprodukt"> sichtbares Lernprodukt</label><label><input type="checkbox" data-feld="k10-3" value="Diskussion oder Aushandlung"> Diskussion oder Aushandlung</label><label><input type="checkbox" data-feld="k10-4" value="verändertes Verhalten im Verlauf"> verändertes Verhalten im Verlauf</label></fieldset>
 <fieldset class="kreuz"><legend>Kategorien</legend><label><input type="checkbox" data-feld="k11-0" value="kognitive Aktivierung"> kognitive Aktivierung</label><label><input type="checkbox" data-feld="k11-1" value="Frageverhalten der Lernenden"> Frageverhalten der Lernenden</label><label><input type="checkbox" data-feld="k11-2" value="Fehlerkultur"> Fehlerkultur</label><label><input type="checkbox" data-feld="k11-3" value="Lernprodukte"> Lernprodukte</label><label><input type="checkbox" data-feld="k11-4" value="Interaktion mit dem Gegenstand"> Interaktion mit dem Gegenstand</label><label><input type="checkbox" data-feld="k11-5" value="Tempo und Verarbeitungstiefe"> Tempo und Verarbeitungstiefe</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q9">Dass gedacht wurde, schließe ich daraus, dass …</button> <button type="button" data-in="q9">Auffällig war, dass … Das deutet darauf hin, dass …</button> <button type="button" data-in="q9">Der Unterschied zwischen Aktivsein und Lernen zeigte sich daran, dass …</button></p>
 <textarea id="q9" data-feld="q9" rows="6"></textarea><div class="pr" data-pr="q9" style="min-height:35mm"></div>
 </div>
-<div class="frage"><h3><label for="q12">Wo hat Ihr Handeln das Denken der Lernenden angestoßen oder vertieft, und wo blieb die erhoffte Wirkung aus?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q12">Wo hat Ihr Handeln das Denken der Lernenden angestoßen oder vertieft, und wo blieb die erhoffte Wirkung aus?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <fieldset class="kreuz"><legend>Kategorien</legend><label><input type="checkbox" data-feld="k13-0" value="Impulse und Fragen der Lehrkraft"> Impulse und Fragen der Lehrkraft</label><label><input type="checkbox" data-feld="k13-1" value="lernförderliche Interaktion"> lernförderliche Interaktion</label><label><input type="checkbox" data-feld="k13-2" value="Feedback an die Lernenden"> Feedback an die Lernenden</label><label><input type="checkbox" data-feld="k13-3" value="Lernklima"> Lernklima</label><label><input type="checkbox" data-feld="k13-4" value="Zeitdruck oder Tempo"> Zeitdruck oder Tempo</label><label><input type="checkbox" data-feld="k13-5" value="Aufgabenklarheit"> Aufgabenklarheit</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q12">Mein Impuls … hat bewirkt, dass …</button> <button type="button" data-in="q12">Die erhoffte Reaktion blieb aus, vermutlich weil …</button> <button type="button" data-in="q12">Ich hätte … anders formulieren sollen, da …</button> <button type="button" data-in="q12">Als ich …, haben die Lernenden …</button></p>
 <textarea id="q12" data-feld="q12" rows="6"></textarea><div class="pr" data-pr="q12" style="min-height:35mm"></div>
-</div>
-<div class="frage"><h3><label for="q14">Nennen Sie eine Äußerung oder Handlung eines Lernenden, die Sie überrascht hat. Was sagt sie über das Verständnis dieser Person?</label></h3>
+</details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q14">Nennen Sie eine Äußerung oder Handlung eines Lernenden, die Sie überrascht hat. Was sagt sie über das Verständnis dieser Person?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q14">… hat … gesagt oder getan, was mich überrascht hat, weil …</button> <button type="button" data-in="q14">Das zeigt mir, dass diese Person … noch nicht oder bereits …</button> <button type="button" data-in="q14">Darauf hätte ich reagieren können, indem ich …</button></p>
 <textarea id="q14" data-feld="q14" rows="5"></textarea><div class="pr" data-pr="q14" style="min-height:28mm"></div>
-</div>
-<div class="frage"><h3><label for="q15">Wie sah die Stunde aus Sicht einzelner Lernender aus?</label></h3>
+</details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q15">Wie sah die Stunde aus Sicht einzelner Lernender aus?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="hilfe">Wählen Sie zwei Lernende mit unterschiedlichen Voraussetzungen. Was haben sie getan, gehört und verstanden, und wo hat ihnen etwas gefehlt?</p>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q15">Aus Sicht von … war die Stunde …, weil …</button> <button type="button" data-in="q15">Für … war der schwierigste Moment …</button></p>
 <textarea id="q15" data-feld="q15" rows="5"></textarea><div class="pr" data-pr="q15" style="min-height:28mm"></div>
-</div>
-<div class="frage"><h3><label for="q16">Wie haben Sie auf unterschiedliche Lernausgangslagen reagiert, oder wie hätten Sie reagieren wollen?</label></h3>
+</details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q16">Wie haben Sie auf unterschiedliche Lernausgangslagen reagiert, oder wie hätten Sie reagieren wollen?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <fieldset class="kreuz"><legend>Meine Reaktion</legend><label><input type="checkbox" data-feld="k17-0" value="Differenzierung geplant"> Differenzierung geplant</label><label><input type="checkbox" data-feld="k17-1" value="spontan angepasst"> spontan angepasst</label><label><input type="checkbox" data-feld="k17-2" value="nicht reagiert (warum?)"> nicht reagiert (warum?)</label><label><input type="checkbox" data-feld="k17-3" value="reagiert, aber anders als gewünscht"> reagiert, aber anders als gewünscht</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q16">Ich habe bemerkt, dass …, und daher …</button> <button type="button" data-in="q16">Eine Person war schon fertig, ich habe …</button> <button type="button" data-in="q16">Eine Person war überfordert, ich habe …</button> <button type="button" data-in="q16">Beim nächsten Mal würde ich früher …</button></p>
 <textarea id="q16" data-feld="q16" rows="5"></textarea><div class="pr" data-pr="q16" style="min-height:28mm"></div>
-</div>
+</details></div>
 </section>
 <section id="m-F"><h2><span class="nr" style="background:#C1502E !important">F</span>Fachfeld Musik: die Sache der Stunde</h2><p class="bezug">Kernkarte I.1 · Musikspezifische Felder</p>
 <p>Das Fachfeld fragt, wie Sie die musikalische Sache vereinfacht, vorgemacht und erklärt haben und was die Lernenden am Ende musikalisch konnten. Die sechs musikspezifischen Felder helfen beim Benennen.</p>
 <details class="tab hilfe"><summary>Die sechs musikspezifischen Felder</summary><dl><dt>Musikpraxis und Ensembleleitung</dt><dd>Anteil des Musizierens, Einsätze und Gesten, Tempo und Dynamik, Rollen im Ensemble</dd><dt>Hörauftrags-Qualität</dt><dd>Hörauftrag mit Parameter und Denkauftrag, Wiederholungshören mit neuem Fokus</dd><dt>Klang und Raum</dt><dd>Klangbalance, Instrumentenlogistik, Raumnutzung, Umgang mit Stille</dd><dt>Lehrersprache im Musikunterricht</dt><dd>wenig Worte beim Musizieren, musikbezogene Operatoren, Stimme und Spiel als Modell</dd><dt>Probenmethodik</dt><dd>Zerlegen und Zusammensetzen, Loop und Pattern, Üben mit klarem Fokus</dd><dt>RPR-Balance</dt><dd>Verhältnis von Rezeption, Produktion und Reflexion in der Stunde</dd></dl></details>
-<div class="frage"><h3><label for="q18">Wo haben Sie die musikalische Sache vereinfacht oder vorgemacht, etwa vorgesungen, vorgespielt oder dirigiert, und blieb sie dabei richtig?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q18">Wo haben Sie die musikalische Sache vereinfacht oder vorgemacht, etwa vorgesungen, vorgespielt oder dirigiert, und blieb sie dabei richtig?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <fieldset class="kreuz"><legend>Was habe ich getan?</legend><label><input type="checkbox" data-feld="k19-0" value="vereinfacht"> vereinfacht</label><label><input type="checkbox" data-feld="k19-1" value="erklärt"> erklärt</label><label><input type="checkbox" data-feld="k19-2" value="vorgesungen"> vorgesungen</label><label><input type="checkbox" data-feld="k19-3" value="vorgespielt"> vorgespielt</label><label><input type="checkbox" data-feld="k19-4" value="dirigiert oder angezeigt"> dirigiert oder angezeigt</label><label><input type="checkbox" data-feld="k19-5" value="richtiggestellt"> richtiggestellt</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q18">Vereinfacht habe ich …, richtig bleibt dabei …</button> <button type="button" data-in="q18">Vorgemacht habe ich …, danach haben die Lernenden …</button> <button type="button" data-in="q18">Richtiggestellt habe ich …, weil …</button></p>
 <textarea id="q18" data-feld="q18" rows="5"></textarea><div class="pr" data-pr="q18" style="min-height:28mm"></div>
-</div>
-<div class="frage"><h3><label for="q20">Was konnten die Lernenden am Ende musikalisch, und woran war ihre eigene Leistung zu hören oder zu sehen?</label></h3>
+</details></div>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q20">Was konnten die Lernenden am Ende musikalisch, und woran war ihre eigene Leistung zu hören oder zu sehen?</label></h3>
 <p class="hilfe">Unterscheiden Sie, was die Lernenden allein gezeigt haben und was nur mit Ihrer Hilfe gelang.</p>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q20">Am Ende war zu hören, dass …</button> <button type="button" data-in="q20">Allein gelungen ist den Lernenden …</button> <button type="button" data-in="q20">Mit meiner Hilfe gelang …</button></p>
 <textarea id="q20" data-feld="q20" rows="5"></textarea><div class="pr" data-pr="q20" style="min-height:28mm"></div>
@@ -181,92 +187,105 @@ dialog div{display:flex;gap:.6rem;justify-content:flex-end;margin-top:.8rem !imp
 <section id="m-4"><h2><span class="nr" style="background:#5B2C5E !important">4</span>Stärkenfeld und Entwicklungsfeld</h2><p class="bezug">Begriffe für die Niederschrift · Kernkarte I.5 Ursachen</p>
 <div class="hin hilfe"><p><b>Grundregel: Behauptungen brauchen Belege</b></p><p>„Die Lernenden waren motiviert“ oder „Das Arbeitsblatt wurde ausgefüllt“ reichen als Beleg nicht aus. Benennen Sie, was Sie konkret gehört, gesehen oder gelesen haben, und was Sie daraus schließen. Erst dann lässt sich einschätzen, ob eine Stärke wirklich eine Stärke ist.</p></div>
 <h4>Stärkenfeld</h4>
-<div class="frage"><h3><label for="q22">Was war wirklich gelungen, und woran war das konkret beobachtbar?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q22">Was war wirklich gelungen, und woran war das konkret beobachtbar?</label></h3>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q22">Das hat funktioniert, ich habe beobachtet, dass …</button> <button type="button" data-in="q22">Als ich …, haben die Lernenden …, was zeigt, dass …</button> <button type="button" data-in="q22">Belegt wird das dadurch, dass …</button></p>
 <textarea id="q22" data-feld="q22" rows="6"></textarea><div class="pr" data-pr="q22" style="min-height:35mm"></div>
 </div>
-<div class="frage"><h3><label for="q23">Lässt sich das wiederholen? Was genau in Ihrem Handeln hat dazu beigetragen, und wie sichern Sie das?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q23">Lässt sich das wiederholen? Was genau in Ihrem Handeln hat dazu beigetragen, und wie sichern Sie das?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q23">Das war kein Zufall, denn …</button> <button type="button" data-in="q23">Ich kann das wiederholen, indem ich …</button> <button type="button" data-in="q23">Diese Stärke möchte ich künftig nutzen, um …</button></p>
 <textarea id="q23" data-feld="q23" rows="5"></textarea><div class="pr" data-pr="q23" style="min-height:28mm"></div>
-</div>
+</details></div>
 <h4>Entwicklungsfeld</h4>
-<div class="frage"><h3><label for="q24">Was hätte besser laufen können, und warum schätzen Sie das so ein?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q24">Was hätte besser laufen können, und warum schätzen Sie das so ein?</label></h3>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q24">Das hätte ich anders gestalten sollen, weil …</button> <button type="button" data-in="q24">Ich merke, dass mir noch … fehlt.</button> <button type="button" data-in="q24">Das deutet darauf hin, dass …</button></p>
 <textarea id="q24" data-feld="q24" rows="6"></textarea><div class="pr" data-pr="q24" style="min-height:35mm"></div>
 </div>
-<div class="frage"><h3><label for="q25">Wo liegt die Ursache? Ordnen Sie ein und begründen Sie.</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q25">Wo liegt die Ursache? Ordnen Sie ein und begründen Sie.</label></h3>
 <fieldset class="kreuz"><legend>Ursache</legend><label><input type="checkbox" data-feld="k26-0" value="Planung"> Planung</label><label><input type="checkbox" data-feld="k26-1" value="Durchführung"> Durchführung</label><label><input type="checkbox" data-feld="k26-2" value="Reaktion oder Improvisation"> Reaktion oder Improvisation</label><label><input type="checkbox" data-feld="k26-3" value="Rahmenbedingungen"> Rahmenbedingungen</label></fieldset>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q25">Das lag an meiner Planung, genauer an …</button> <button type="button" data-in="q25">In der Situation habe ich … übersehen.</button> <button type="button" data-in="q25">Ich hätte flexibler reagieren können, indem …</button></p>
 <textarea id="q25" data-feld="q25" rows="5"></textarea><div class="pr" data-pr="q25" style="min-height:28mm"></div>
 </div>
 <div class="reihe">
-<label class="wahl">Karte zum Stärkenfeld<select data-feld="w27"><option value="">Karte wählen</option><optgroup label="Kernkarten"><option>I.1 Fachlichkeit</option><option>I.2 Planung</option><option>I.3 Steuerung</option><option>I.4 Verstehen und Aneignung</option><option>I.5 Reflexion</option><option>II.1 Grundhaltung</option><option>II.2 Klassenführung</option><option>II.3 Kommunikation</option><option>II.4 Erzieherisches Handeln</option><option>III.1 Diagnose und Bewertung</option><option>IV.1 Weiterentwicklung</option><option>IV.2 Mitwirkung</option><option>V.1 Zusammenarbeit</option><option>V.2 Rechtliche Vorgaben</option></optgroup><optgroup label="Kompetenzkärtchen Musik"><option>B 1.1 Konzeption, Lehrplan &amp; Repertoire</option><option>B 2.1 Singen &amp; Musizieren anleiten</option><option>B 2.2 Klassenmusizieren organisieren</option><option>B 2.3 Klang, Ausdruck &amp; Stil</option><option>B 2.4 Stimme, Gehör &amp; Körper</option><option>B 3.1 Improvisieren, Komponieren, Produzieren</option><option>B 3.2 Bewegung &amp; Szene</option><option>B 4.1 Höraufgaben &amp; Hörerziehung</option><option>B 4.2 Analyse, Fachsprache &amp; Kontext</option><option>B 5.1 Dirigat &amp; Probenarbeit</option><option>B 5.2 Ensemble, Auftritt &amp; Schulkultur</option><option>B 6.1 Musizieren, Gestalten, Präsentieren bewerten</option></optgroup></select><span class="pr1" data-pr="w27"></span></label>
-<label class="wahl">Karte zum Entwicklungsfeld<select data-feld="w28"><option value="">Karte wählen</option><optgroup label="Kernkarten"><option>I.1 Fachlichkeit</option><option>I.2 Planung</option><option>I.3 Steuerung</option><option>I.4 Verstehen und Aneignung</option><option>I.5 Reflexion</option><option>II.1 Grundhaltung</option><option>II.2 Klassenführung</option><option>II.3 Kommunikation</option><option>II.4 Erzieherisches Handeln</option><option>III.1 Diagnose und Bewertung</option><option>IV.1 Weiterentwicklung</option><option>IV.2 Mitwirkung</option><option>V.1 Zusammenarbeit</option><option>V.2 Rechtliche Vorgaben</option></optgroup><optgroup label="Kompetenzkärtchen Musik"><option>B 1.1 Konzeption, Lehrplan &amp; Repertoire</option><option>B 2.1 Singen &amp; Musizieren anleiten</option><option>B 2.2 Klassenmusizieren organisieren</option><option>B 2.3 Klang, Ausdruck &amp; Stil</option><option>B 2.4 Stimme, Gehör &amp; Körper</option><option>B 3.1 Improvisieren, Komponieren, Produzieren</option><option>B 3.2 Bewegung &amp; Szene</option><option>B 4.1 Höraufgaben &amp; Hörerziehung</option><option>B 4.2 Analyse, Fachsprache &amp; Kontext</option><option>B 5.1 Dirigat &amp; Probenarbeit</option><option>B 5.2 Ensemble, Auftritt &amp; Schulkultur</option><option>B 6.1 Musizieren, Gestalten, Präsentieren bewerten</option></optgroup></select><span class="pr1" data-pr="w28"></span></label>
+<label class="wahl">Karte zum Stärkenfeld (freiwillig)<select data-feld="w27"><option value="">Karte wählen</option><optgroup label="Kernkarten"><option>I.1 Fachlichkeit</option><option>I.2 Planung</option><option>I.3 Steuerung</option><option>I.4 Verstehen und Aneignung</option><option>I.5 Reflexion</option><option>II.1 Grundhaltung</option><option>II.2 Klassenführung</option><option>II.3 Kommunikation</option><option>II.4 Erzieherisches Handeln</option><option>III.1 Diagnose und Bewertung</option><option>IV.1 Weiterentwicklung</option><option>IV.2 Mitwirkung</option><option>V.1 Zusammenarbeit</option><option>V.2 Rechtliche Vorgaben</option></optgroup><optgroup label="Kompetenzkärtchen Musik"><option>B 1.1 Konzeption, Lehrplan &amp; Repertoire</option><option>B 2.1 Singen &amp; Musizieren anleiten</option><option>B 2.2 Klassenmusizieren organisieren</option><option>B 2.3 Klang, Ausdruck &amp; Stil</option><option>B 2.4 Stimme, Gehör &amp; Körper</option><option>B 3.1 Improvisieren, Komponieren, Produzieren</option><option>B 3.2 Bewegung &amp; Szene</option><option>B 4.1 Höraufgaben &amp; Hörerziehung</option><option>B 4.2 Analyse, Fachsprache &amp; Kontext</option><option>B 5.1 Dirigat &amp; Probenarbeit</option><option>B 5.2 Ensemble, Auftritt &amp; Schulkultur</option><option>B 6.1 Musizieren, Gestalten, Präsentieren bewerten</option></optgroup></select><span class="pr1" data-pr="w27"></span></label>
+<label class="wahl">Karte zum Entwicklungsfeld (freiwillig)<select data-feld="w28"><option value="">Karte wählen</option><optgroup label="Kernkarten"><option>I.1 Fachlichkeit</option><option>I.2 Planung</option><option>I.3 Steuerung</option><option>I.4 Verstehen und Aneignung</option><option>I.5 Reflexion</option><option>II.1 Grundhaltung</option><option>II.2 Klassenführung</option><option>II.3 Kommunikation</option><option>II.4 Erzieherisches Handeln</option><option>III.1 Diagnose und Bewertung</option><option>IV.1 Weiterentwicklung</option><option>IV.2 Mitwirkung</option><option>V.1 Zusammenarbeit</option><option>V.2 Rechtliche Vorgaben</option></optgroup><optgroup label="Kompetenzkärtchen Musik"><option>B 1.1 Konzeption, Lehrplan &amp; Repertoire</option><option>B 2.1 Singen &amp; Musizieren anleiten</option><option>B 2.2 Klassenmusizieren organisieren</option><option>B 2.3 Klang, Ausdruck &amp; Stil</option><option>B 2.4 Stimme, Gehör &amp; Körper</option><option>B 3.1 Improvisieren, Komponieren, Produzieren</option><option>B 3.2 Bewegung &amp; Szene</option><option>B 4.1 Höraufgaben &amp; Hörerziehung</option><option>B 4.2 Analyse, Fachsprache &amp; Kontext</option><option>B 5.1 Dirigat &amp; Probenarbeit</option><option>B 5.2 Ensemble, Auftritt &amp; Schulkultur</option><option>B 6.1 Musizieren, Gestalten, Präsentieren bewerten</option></optgroup></select><span class="pr1" data-pr="w28"></span></label>
 </div>
 </section>
 <section id="m-5"><h2><span class="nr" style="background:#232B35 !important">5</span>Ziel und nächste Schritte</h2><p class="bezug">Kernkarte IV.1 · Entwicklungsaufgabe</p>
 <div class="hin hilfe"><p><b>Denkfalle</b></p><p>Ein Wunsch reicht als Ziel nicht aus. Ein Ziel benennt eine konkrete Veränderung des eigenen Handelns, einen überprüfbaren Schritt und ein Kriterium, woran Fortschritt erkennbar ist.</p></div>
 <h4>Rückblick · seit dem letzten Besuch</h4>
-<div class="frage"><h3><label for="q29">Woran haben Sie seit dem letzten Besuch gearbeitet, und was davon war heute zu sehen?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q29">Woran haben Sie seit dem letzten Besuch gearbeitet, und was davon war heute zu sehen?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q29">Seit dem letzten Besuch arbeite ich an …</button> <button type="button" data-in="q29">Heute war davon zu sehen, dass …</button> <button type="button" data-in="q29">Noch nicht gelungen ist …</button></p>
 <textarea id="q29" data-feld="q29" rows="5"></textarea><div class="pr" data-pr="q29" style="min-height:28mm"></div>
-</div>
+</details></div>
 <h4>5a · Kurzfristiges Ziel · nächste Stunde, nächste zwei Wochen</h4>
-<div class="frage"><h3><label for="q30">Was machen Sie in der nächsten Stunde anders, abgeleitet aus Ihrer Analyse in Modul 4?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q30">Was machen Sie in der nächsten Stunde anders, abgeleitet aus Ihrer Analyse in Modul 4?</label></h3>
 <p class="hilfe">Konkret wird es so: „Ich werde … tun, weil …“. Zu allgemein bleibt: „Ich möchte besser werden in …“.</p>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q30">In der nächsten Stunde werde ich …, weil …</button> <button type="button" data-in="q30">Konkret heißt das, ich … statt …</button> <button type="button" data-in="q30">Mein Ziel ist es, … zu verändern, da …</button></p>
 <textarea id="q30" data-feld="q30" rows="6"></textarea><div class="pr" data-pr="q30" style="min-height:35mm"></div>
 </div>
-<div class="frage"><h3><label for="q31">Woran erkennen Sie, dass Sie dieses Ziel erreicht haben?</label></h3>
+<div class="frage" data-pflicht><h3><span class="pf">Pflichtfrage</span><label for="q31">Woran erkennen Sie, dass Sie dieses Ziel erreicht haben?</label></h3>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q31">Erreicht ist es, wenn ich beobachte, dass …</button> <button type="button" data-in="q31">Fortschritt zeigt sich daran, dass …</button></p>
 <textarea id="q31" data-feld="q31" rows="4"></textarea><div class="pr" data-pr="q31" style="min-height:21mm"></div>
 <fieldset class="kreuz"><legend>Ich brauche dafür</legend><label><input type="checkbox" data-feld="k32-0" value="Beratungsgespräch"> Beratungsgespräch</label><label><input type="checkbox" data-feld="k32-1" value="Fachliteratur"> Fachliteratur</label><label><input type="checkbox" data-feld="k32-2" value="kollegialen Austausch"> kollegialen Austausch</label><label><input type="checkbox" data-feld="k32-3" value="erneute Hospitation"> erneute Hospitation</label><label><input type="checkbox" data-feld="k32-4" value="eigene Erprobung"> eigene Erprobung</label></fieldset>
 </div>
 <h4>5b · Längerfristiges Ziel · dieser Ausbildungsabschnitt</h4>
-<div class="frage"><h3><label for="q33">Welche Kompetenz möchten Sie in diesem Ausbildungsabschnitt weiterentwickeln, und was zeigt Ihnen, dass das nötig ist?</label></h3>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q33">Welche Kompetenz möchten Sie in diesem Ausbildungsabschnitt weiterentwickeln, und was zeigt Ihnen, dass das nötig ist?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q33">Über die nächste Stunde hinaus möchte ich …, weil …</button> <button type="button" data-in="q33">Ein Muster, das ich in meinem Unterricht verändern möchte, ist …</button> <button type="button" data-in="q33">Mit meinem Stärkenfeld oder Entwicklungsfeld hängt das so zusammen …</button></p>
 <textarea id="q33" data-feld="q33" rows="5"></textarea><div class="pr" data-pr="q33" style="min-height:28mm"></div>
-</div>
-<div class="frage"><h3><label for="q34">Welche Karte benennt dieses Ziel, und wo sehen Sie sich dort?</label></h3>
+</details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="q34">Welche Karte benennt dieses Ziel, und wo sehen Sie sich dort?</label></h3><details class="frei"><summary>Ich beantworte diese Frage.</summary>
 <p class="hilfe">Infrage kommen die Kernkarten des Gesamtseminars und die Kompetenzkärtchen Musik. Die drei Schritte der Kernkarten (Einstieg, Aufbau, Routine) dienen der eigenen Einordnung, Stufen der Beurteilung sind sie nicht.</p>
 <p class="starter hilfe"><span>Satzstarter, antippen fügt ein:</span> <button type="button" data-in="q34">Ich verorte mich bei Karte …, weil …</button> <button type="button" data-in="q34">Den Entwicklungsbedarf sehe ich darin, dass …</button></p>
 <label class="wahl">Karte<select data-feld="wz"><option value="">Karte wählen</option><optgroup label="Kernkarten"><option>I.1 Fachlichkeit</option><option>I.2 Planung</option><option>I.3 Steuerung</option><option>I.4 Verstehen und Aneignung</option><option>I.5 Reflexion</option><option>II.1 Grundhaltung</option><option>II.2 Klassenführung</option><option>II.3 Kommunikation</option><option>II.4 Erzieherisches Handeln</option><option>III.1 Diagnose und Bewertung</option><option>IV.1 Weiterentwicklung</option><option>IV.2 Mitwirkung</option><option>V.1 Zusammenarbeit</option><option>V.2 Rechtliche Vorgaben</option></optgroup><optgroup label="Kompetenzkärtchen Musik"><option>B 1.1 Konzeption, Lehrplan &amp; Repertoire</option><option>B 2.1 Singen &amp; Musizieren anleiten</option><option>B 2.2 Klassenmusizieren organisieren</option><option>B 2.3 Klang, Ausdruck &amp; Stil</option><option>B 2.4 Stimme, Gehör &amp; Körper</option><option>B 3.1 Improvisieren, Komponieren, Produzieren</option><option>B 3.2 Bewegung &amp; Szene</option><option>B 4.1 Höraufgaben &amp; Hörerziehung</option><option>B 4.2 Analyse, Fachsprache &amp; Kontext</option><option>B 5.1 Dirigat &amp; Probenarbeit</option><option>B 5.2 Ensemble, Auftritt &amp; Schulkultur</option><option>B 6.1 Musizieren, Gestalten, Präsentieren bewerten</option></optgroup></select><span class="pr1" data-pr="wz"></span></label><textarea id="q34" data-feld="q34" rows="4"></textarea><div class="pr" data-pr="q34" style="min-height:21mm"></div>
-</div>
+</details></div>
 </section>
 <section id="m-N"><h2><span class="nr" style="background:#5B2C5E !important">✓</span>Für die Niederschrift</h2>
 <p>Ihr Vorschlag für das Gespräch. Im Beratungsgespräch wird er geprüft und ergänzt. Die Begriffe stammen aus dem Vordruck „Niederschrift“.</p>
-<div class="frage"><h3><label for="n35">Stärkenfeld</label><button type="button" class="holen" data-holen="n35" data-aus="4">Aus Modul 4 holen</button></h3><p class="hilfe">aus Modul 4, mit Beleg</p><textarea id="n35" data-feld="n35" rows="4"></textarea><div class="pr" data-pr="n35" style="min-height:21mm"></div></div>
-<div class="frage"><h3><label for="n36">Beratungsschwerpunkte zu den Sicht- und Tiefenstrukturen</label></h3><p class="hilfe">aus den Modulen 2, 3 und F, zwei bis drei</p><textarea id="n36" data-feld="n36" rows="5"></textarea><div class="pr" data-pr="n36" style="min-height:28mm"></div></div>
-<div class="frage"><h3><label for="n37">Entwicklungsfeld</label><button type="button" class="holen" data-holen="n37" data-aus="5">Aus Modul 5 holen</button></h3><p class="hilfe">aus Modul 5, mit nächstem Schritt</p><textarea id="n37" data-feld="n37" rows="4"></textarea><div class="pr" data-pr="n37" style="min-height:21mm"></div></div>
-<div class="frage"><h3><label for="n38">Beobachtungsschwerpunkte für den nächsten Besuch</label></h3><p class="hilfe">als Karte oder Facette</p><textarea id="n38" data-feld="n38" rows="3"></textarea><div class="pr" data-pr="n38" style="min-height:14mm"></div></div>
-<div class="frage"><h3><label for="n39">Blick aufs Ganze</label></h3><p class="hilfe">nach dem Gespräch notiert, eine Stärke und ein Entwicklungsfeld außerhalb der Schwerpunkte</p><textarea id="n39" data-feld="n39" rows="4"></textarea><div class="pr" data-pr="n39" style="min-height:21mm"></div></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="n35">Stärkenfeld</label><button type="button" class="holen" data-holen="n35" data-aus="4">Aus Modul 4 holen</button></h3><details class="frei"><summary>Ich fülle dieses Feld aus.</summary><p class="hilfe">aus Modul 4, mit Beleg</p><textarea id="n35" data-feld="n35" rows="4"></textarea><div class="pr" data-pr="n35" style="min-height:21mm"></div></details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="n36">Beratungsschwerpunkte zu den Sicht- und Tiefenstrukturen</label></h3><details class="frei"><summary>Ich fülle dieses Feld aus.</summary><p class="hilfe">aus den Modulen 2, 3 und F, zwei bis drei</p><textarea id="n36" data-feld="n36" rows="5"></textarea><div class="pr" data-pr="n36" style="min-height:28mm"></div></details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="n37">Entwicklungsfeld</label><button type="button" class="holen" data-holen="n37" data-aus="5">Aus Modul 5 holen</button></h3><details class="frei"><summary>Ich fülle dieses Feld aus.</summary><p class="hilfe">aus Modul 5, mit nächstem Schritt</p><textarea id="n37" data-feld="n37" rows="4"></textarea><div class="pr" data-pr="n37" style="min-height:21mm"></div></details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="n38">Beobachtungsschwerpunkte für den nächsten Besuch</label></h3><details class="frei"><summary>Ich fülle dieses Feld aus.</summary><p class="hilfe">als Karte oder Facette</p><textarea id="n38" data-feld="n38" rows="3"></textarea><div class="pr" data-pr="n38" style="min-height:14mm"></div></details></div>
+<div class="frage"><h3><span class="fw">Freiwillig</span><label for="n39">Blick aufs Ganze</label></h3><details class="frei"><summary>Ich fülle dieses Feld aus.</summary><p class="hilfe">nach dem Gespräch notiert, eine Stärke und ein Entwicklungsfeld außerhalb der Schwerpunkte</p><textarea id="n39" data-feld="n39" rows="4"></textarea><div class="pr" data-pr="n39" style="min-height:21mm"></div></details></div>
 <div class="hin hilfe"><p><b>Nach dem Bogen: der Reflektierende Dialog</b></p><p>Der Bogen bildet die Grundlage des Reflektierenden Dialogs im Beratungsgespräch (vgl. Junghans 2022, S. 121 f. und 236 f.). Nach dem Gespräch ergänzen Sie den Teil „Für die Niederschrift“, den Blick aufs Ganze notieren Sie selbst.</p></div>
 </section>
+<div class="hin nurschirm"><p><b>Bogen weitergeben</b></p><p id="pende"></p><p>Der Markdown-Text enthält Ihre Antworten und am Ende zwei Listen mit den Pflichtfragen und den freiwilligen Fragen, die offen geblieben sind. Lesen Sie ihn vor dem Weitergeben durch und prüfen Sie, dass keine Namen darin stehen.</p><div class="werk" style="margin:.6rem 0 0 !important"><button type="button" class="haupt" data-md="datei">Als Markdown-Datei sichern</button><button type="button" data-md="kopie">Markdown-Text kopieren</button><button type="button" id="word2">Als Word-Datei sichern</button><span class="stand" id="stand2"></span></div></div>
 <details class="tab"><summary>Wortspeicher: Beispielwörter für Ihre Notizen</summary><dl><dt>Was für ein Moment?</dt><dd>unerwartete Schülerreaktion · spontane Entscheidung · Wendepunkt · Lernprodukt oder Äußerung · Atmosphäre</dd><dt>Entscheidungen</dt><dd>Sozialform · Methode oder Inszenierung · Zeitstruktur · Medieneinsatz · Aufgabenformat · Phasierung</dd><dt>Belege für Denken</dt><dd>Schüleräußerung oder Frage · Fehler mit Erkenntniswert · Lernprodukt · Aushandlung · verändertes Verhalten</dd><dt>Perspektiven</dt><dd>einzelne Lernende · die musikalische Sache · ich selbst</dd><dt>Wirkungsfelder</dt><dd>kognitive Aktivierung · Frageverhalten · Fehlerkultur · Interaktion mit dem Gegenstand · Tempo · Impulse und Fragen · Feedback · Lernklima · Aufgabenklarheit · Differenzierung</dd><dt>Musikspezifische Felder</dt><dd>Musikpraxis und Ensembleleitung · Hörauftrags-Qualität · Klang und Raum · Lehrersprache im Musikunterricht · Probenmethodik · RPR-Balance</dd><dt>Wo liegt die Ursache?</dt><dd>Planung · Durchführung · Reaktion oder Improvisation · Rahmenbedingungen</dd><dt>Ich brauche dafür</dt><dd>Beratungsgespräch · Fachliteratur · kollegialer Austausch · erneute Hospitation · eigene Erprobung</dd></dl></details>
 </main>
 <footer class="innen"><p>Ulrich Frefat · Fachleiter Musik / Doppelfach Musik · Staatliches Studienseminar für Lehrerausbildung – Regionalstelle Mittelthüringen (Erfurt). Grundlagen und Literatur: Skript „Reflexionsbogen nach dem Unterrichtsbesuch“.</p></footer>
-<dialog id="frage"><p><b>Bogen wirklich leeren?</b></p><p>Alle Eingaben auf diesem Gerät werden gelöscht. Sichern Sie vorher bei Bedarf die Word-Datei.</p><div><button type="button" id="nein">Abbrechen</button><button type="button" id="ja">Leeren</button></div></dialog>
+<dialog id="frage"><p><b>Bogen wirklich leeren?</b></p><p>Alle Eingaben auf diesem Gerät werden gelöscht. Sichern Sie vorher bei Bedarf eine Datei.</p><div><button type="button" id="nein">Abbrechen</button><button type="button" id="ja">Leeren</button></div></dialog>
 <script>
 var KEY='reflexionsbogen-ub-2026-12', $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
 function gotoSection(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
 $$('[data-ziel]').forEach(function(b){b.addEventListener('click',function(){gotoSection(b.dataset.ziel);});});
 var felder=$$('[data-feld]'), stand=$('#stand'), uhr=null, geht=true;
 function lesen(){var o={};felder.forEach(function(f){if(f.type==='checkbox'){if(f.checked)o[f.dataset.feld]=1;}else if(f.value)o[f.dataset.feld]=f.value;});return o;}
-function setzen(o){felder.forEach(function(f){var v=o[f.dataset.feld];if(f.type==='checkbox')f.checked=!!v;else f.value=v||'';});$$('textarea').forEach(hoch);}
+function setzen(o){felder.forEach(function(f){var v=o[f.dataset.feld];if(f.type==='checkbox')f.checked=!!v;else f.value=v||'';});aufklappen();$$('textarea').forEach(hoch);zaehlen();}
+function gefuellt(d){return [].slice.call(d.querySelectorAll('[data-feld]')).some(function(f){return f.type==='checkbox'?f.checked:f.value.trim()});}
+function aufklappen(){$$('details.frei').forEach(function(d){d.open=gefuellt(d);});}
+function text(c){return c.querySelector('textarea').value.trim();}
+function zaehlen(){var a=$$('[data-pflicht]'),n=a.filter(text).length;$('#pstand').textContent=n+' von '+a.length+' Pflichtfragen beantwortet';
+ $('#pende').textContent=n===a.length?'Sie haben alle zehn Pflichtfragen beantwortet.':'Sie haben '+n+' von '+a.length+' Pflichtfragen beantwortet. Weitergeben können Sie den Bogen trotzdem.';}
+function melde(x){stand.textContent=x;$('#stand2').textContent=x;}
 function hoch(t){t.style.height='auto';if(t.scrollHeight>t.offsetHeight)t.style.height=(t.scrollHeight+4)+'px';}
-function merken(){try{localStorage.setItem(KEY,JSON.stringify(lesen()));geht=true;}catch(e){geht=false;}
- stand.textContent=geht?'Auf diesem Gerät gespeichert, '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'Dieser Browser speichert nicht. Bitte als Word-Datei sichern.';}
+function merken(){zaehlen();$('#stand2').textContent='';try{localStorage.setItem(KEY,JSON.stringify(lesen()));geht=true;}catch(e){geht=false;}
+ stand.textContent=geht?'Auf diesem Gerät gespeichert, '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'Dieser Browser speichert nicht. Bitte als Datei sichern.';}
 document.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')hoch(e.target);clearTimeout(uhr);uhr=setTimeout(merken,500);});
 document.addEventListener('change',function(){clearTimeout(uhr);uhr=setTimeout(merken,200);});
 try{var alt=JSON.parse(localStorage.getItem(KEY)||'null');if(alt){setzen(alt);stand.textContent='Letzter Stand von diesem Gerät geladen';}}catch(e){}
 $$('[data-in]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.in),x=b.textContent.replace(/\s*…\s*$/,' ');t.value=(t.value?t.value.replace(/\s*$/,'')+'\n':'')+x;t.focus();t.setSelectionRange(t.value.length,t.value.length);hoch(t);merken();});});
+$$('details.frei').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)[].slice.call(d.querySelectorAll('textarea')).forEach(hoch);});
+ d.parentNode.querySelector('h3 label').addEventListener('click',function(){d.open=true;});});
+zaehlen();
 $$('[data-holen]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.holen);
  var aus=b.dataset.aus==='4'?$$('#m-4 textarea').slice(0,1):$$('#m-5 textarea').slice(1,2);var x=aus.map(function(a){return a.value.trim()}).filter(Boolean).join('\n');
- if(!x){stand.textContent='In Modul '+b.dataset.aus+' steht noch nichts.';return;}t.value=(t.value.trim()?t.value.trim()+'\n':'')+x;hoch(t);merken();});});
+ if(!x){stand.textContent='In Modul '+b.dataset.aus+' steht noch nichts.';return;}t.closest('details').open=true;t.value=(t.value.trim()?t.value.trim()+'\n':'')+x;hoch(t);merken();});});
 $('#hilfen').addEventListener('change',function(e){document.body.classList.toggle('ohne',!e.target.checked);});
 function druckfelder(){$$('[data-pr]').forEach(function(d){var f=document.querySelector('[data-feld="'+d.dataset.pr+'"]');d.textContent=f?f.value:'';});}
-window.addEventListener('beforeprint',druckfelder);
-$('#drucken').addEventListener('click',function(){druckfelder();window.print();});
+var zuDruck=null;
+function druckauf(){druckfelder();if(!zuDruck){zuDruck=$$('details.frei').filter(function(d){return !d.open});zuDruck.forEach(function(d){d.open=true;});}}
+window.addEventListener('beforeprint',druckauf);
+window.addEventListener('afterprint',function(){(zuDruck||[]).forEach(function(d){d.open=false;});zuDruck=null;});
+$('#drucken').addEventListener('click',function(){druckauf();window.print();});
 var dlg=$('#frage');
 $('#leeren').addEventListener('click',function(){if(dlg.showModal)dlg.showModal();else{setzen({});merken();}});
 $('#ja').addEventListener('click',function(){setzen({});try{localStorage.removeItem(KEY);}catch(e){}stand.textContent='Bogen geleert';dlg.close();});
@@ -286,16 +305,35 @@ function word(){var o=[absatz('Reflexionsbogen nach dem Unterrichtsbesuch',{fett
   [].slice.call(s.children).forEach(function(c){if(c.tagName==='H4')o.push(absatz(c.textContent,{fett:1,gr:22,farbe:'5B2C5E',vor:200,kopf:1}));
    if(c.classList.contains('kreuz'))kreuz(c,o);
    if(c.classList.contains('reihe'))[].slice.call(c.querySelectorAll('select')).forEach(function(w){if(w.value)o.push(absatz(w.parentNode.firstChild.textContent+': '+w.value));});
-   if(c.classList.contains('frage')){o.push(absatz(c.querySelector('h3 label').textContent,{fett:1,vor:160,kopf:1}));[].slice.call(c.querySelectorAll('.kreuz')).forEach(function(k){kreuz(k,o)});var w=c.querySelector('select');if(w&&w.value)o.push(absatz('Karte: '+w.value));o.push(absatz((c.querySelector('textarea')||{}).value||'–'));}});});
+   if(c.classList.contains('frage')){o.push(absatz(c.querySelector('h3 label').textContent+(c.hasAttribute('data-pflicht')?' (Pflichtfrage)':' (freiwillig)'),{fett:1,vor:160,kopf:1}));[].slice.call(c.querySelectorAll('.kreuz')).forEach(function(k){kreuz(k,o)});var w=c.querySelector('select');if(w&&w.value)o.push(absatz('Karte: '+w.value));o.push(absatz((c.querySelector('textarea')||{}).value||'–'));}});});
  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+o.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
  return zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],['word/document.xml',doc]]);}
 function kreuz(k,o){var a=[].slice.call(k.querySelectorAll('input:checked')).map(function(i){return i.value});if(a.length)o.push(absatz(k.querySelector('legend').textContent.replace(/[:?]?$/,function(z){return z||':'})+' '+a.join(', '),{kursiv:1}));}
 var ablage=null,inClaude=false;try{if(window.claude&&typeof window.claude.use==='function'){inClaude=true;window.claude.use('downloads').then(function(d){ablage=d}).catch(function(){});}}catch(e){}
-function sichern(name,blob){
- if(ablage){ablage.save({filename:name,data:blob}).then(function(){stand.textContent='Word-Datei gesichert'}).catch(function(e){stand.textContent=e&&e.code==='declined'?'Nicht gesichert':'Sichern geht hier nicht. Nehmen Sie die HTML-Datei aus dem Grundlagen-Raum.'});return;}
- if(inClaude){stand.textContent='Sichern geht hier nicht. Nehmen Sie die HTML-Datei aus dem Grundlagen-Raum oder drucken Sie den Bogen.';return;}
- var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);stand.textContent='Word-Datei erstellt';}
-$('#word').addEventListener('click',function(){sichern('Reflexionsbogen_'+($('[data-feld=datum]').value||new Date().toISOString().slice(0,10))+'.docx',word())});
+function sichern(name,inhalt,art){
+ if(ablage){ablage.save({filename:name,data:inhalt}).then(function(){melde(art+'-Datei gesichert')}).catch(function(e){melde(e&&e.code==='declined'?'Nicht gesichert':'Sichern geht hier nicht. Öffnen Sie den Bogen in der Web-Fassung.')});return;}
+ if(inClaude){melde('Sichern geht hier nicht. Öffnen Sie den Bogen in der Web-Fassung oder drucken Sie ihn.');return;}
+ var u=URL.createObjectURL(typeof inhalt==='string'?new Blob([inhalt],{type:'text/markdown;charset=utf-8'}):inhalt),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);melde(art+'-Datei erstellt');}
+function dateiname(e){var k=$('[data-feld=kuerzel]').value.replace(/[^\wäöüÄÖÜß-]+/g,'-').replace(/^-+|-+$/g,'');return 'Reflexionsbogen_'+(k?k+'_':'')+($('[data-feld=datum]').value||new Date().toLocaleDateString('sv-SE'))+e;}
+// ---- Markdown: Antworten als Zitat, am Ende die offenen Fragen
+function markdown(){var o=['# Reflexionsbogen nach dem Unterrichtsbesuch',''],offen=[],frei=[];
+ $$('.kopf label').forEach(function(l){var f=l.querySelector('input'),v=f.value.replace(/\s+/g,' ').trim();if(v&&f.type==='date')v=v.split('-').reverse().join('.');o.push('- '+l.firstChild.textContent.trim()+': '+(v||'nicht angegeben'));});
+ o.push('- Fassung des Bogens: 25.12.2026','','Die Antworten stehen als Zitat (>) unter der jeweiligen Frage.');
+ $$('main section').forEach(function(s){var nr=s.id.slice(2),wo=nr==='N'?'Für die Niederschrift':nr==='F'?'Fachfeld Musik':'Modul '+nr,h2=s.querySelector('h2'),b=[];
+  $$('#'+s.id+' .frage').forEach(function(c){var p=c.hasAttribute('data-pflicht'),q=c.querySelector('h3 label').textContent,x=text(c),k=[];
+   [].slice.call(c.querySelectorAll('.kreuz')).forEach(function(f){var a=[].slice.call(f.querySelectorAll('input:checked')).map(function(i){return i.value});if(a.length)k.push('- '+f.querySelector('legend').textContent.replace(/[:?]$/,'')+': '+a.join(', '));});
+   var w=c.querySelector('select');if(w&&w.value)k.push('- Karte: '+w.value);
+   if(!x&&c.querySelector('textarea').id!=='n39')(p?offen:frei).push('- '+wo+': '+q+(k.length?' (nur angekreuzt)':''));
+   if(!x&&!k.length)return;
+   b.push('','### '+q+(p?'':' (freiwillig)'),'');if(k.length)b.push(k.join('\n'));if(k.length&&x)b.push('');if(x)b.push(x.split(/\r?\n/).map(function(z){return '> '+z}).join('\n'));});
+  $$('#'+s.id+' .reihe select').forEach(function(w){if(w.value)b.push('','- '+w.parentNode.firstChild.textContent+': '+w.value);});
+  if(b.length)o.push('','## '+(nr==='N'?'':nr+' ')+h2.lastChild.textContent.trim(),b.join('\n'));});
+ return o.concat(['','## Offene Pflichtfragen','',offen.join('\n')||'Alle Pflichtfragen sind beantwortet.','','## Nicht beantwortete freiwillige Fragen','',frei.join('\n')||'Alle freiwilligen Fragen sind beantwortet.','']).join('\n');}
+$$('[data-md]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.md==='datei'){sichern(dateiname('.md'),markdown(),'Markdown');return;}
+ var geht=navigator.clipboard?navigator.clipboard.writeText(markdown()):Promise.reject();
+ geht.then(function(){melde('Markdown-Text kopiert')}).catch(function(){melde('Kopieren geht hier nicht. Sichern Sie bitte die Markdown-Datei.')});});});
+$('#word2').addEventListener('click',function(){$('#word').click();});
+$('#word').addEventListener('click',function(){sichern(dateiname('.docx'),word(),'Word')});
 </script>
 </body>
 </html>

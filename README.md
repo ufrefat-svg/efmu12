@@ -41,7 +41,7 @@ Staatliches Studienseminar für Lehrerausbildung, Regionalstelle Mittelthüringe
 - `fachseminar-musik/lernziel-tool.html`: Lernziel-Tool 2.1 mit Vorprüfung, Satzbaukasten, Ableitungsweg vom Lehrplan zur Stunde, Selbstkontrolle, Operatorenliste des Lehrplans 2026 und Glossar. Lizenz CC BY-NC-SA 4.0
 - `fachseminar-musik/kernkarten-musikkarten.html`: Leseversion der 26 Karten mit Suche
 - `fachseminar-musik/hospitationsbogen-generator.html`: Hospitationsbogen-Generator 7.1. Eine bis drei Karten wählen, Bogen in drei Umfängen erstellen, ausfüllen, drucken, als HTML oder Word speichern. Mit 15 Beobachtungsfehlern zum Nachlesen
-- `fachseminar-musik/reflexionsbogen.html`: Reflexionsbogen nach dem Unterrichtsbesuch zum Ausfüllen, mit fünf Modulen, Fachfeld Musik und Vorschlag für die Niederschrift. Druck und Word-Datei
+- `fachseminar-musik/reflexionsbogen.html`: Reflexionsbogen nach dem Unterrichtsbesuch zum Ausfüllen, Stand 25.12.2026, mit zehn Pflichtfragen und zugeklappten freiwilligen Fragen in fünf Modulen, Fachfeld Musik und Vorschlag für die Niederschrift. Kürzel statt Name. Druck, Word-Datei und Markdown-Text mit einer Liste der offenen Fragen
 - `fachseminar-musik/bild/`: Vorschaubilder für Links und das Symbol für den Home-Bildschirm
 
 In diesen Fassungen ist keine KI eingebaut, die KI-Knöpfe zeigen einen fertigen Prompt zum Kopieren. Die Schriften Poppins, Playfair Display und DM Sans stehen unter der SIL Open Font License 1.1 (Lizenztexte in `fonts/`).
