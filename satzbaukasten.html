@@ -1298,6 +1298,22 @@ body.besauf #toast{z-index:40}
 /* Leiste zwischen 1101 und 1279 px: „Besetzung“ ist breiter als „Klang“ war, damit die Zeile beim Abspielen nicht umbricht */
 @media (min-width:1101px) and (max-width:1279px){.transport{gap:6px 5px}.transport .btn.klein{padding-left:9px;padding-right:9px}.transport .ansichten{gap:4px;padding-left:7px}}
 
+
+/* Passende Spiele zu einem Stück (seit Beta 41) */
+.dz-idee{margin:2px 0 14px;padding:14px 18px;border-radius:18px;background:#FFF3DA!important;color:#23264F!important;font-size:16px;line-height:1.5}
+.dz-idee b{display:block;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-weight:400!important;font-size:18px;margin-bottom:3px;color:#23264F!important}
+.dz-liste{display:grid;gap:10px;margin:0 0 12px}
+.dz{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px 10px 12px;border-radius:18px;background:#ffffff!important;color:#23264F!important;text-decoration:none!important;box-shadow:0 0 0 2px #E1E3F3,0 4px 0 2px #D3D6EA!important}
+.dz:active{transform:translateY(2px);box-shadow:0 0 0 2px #E1E3F3,0 2px 0 2px #D3D6EA!important}
+.dz:focus-visible{outline:3px solid #FFB020;outline-offset:4px}
+.dz-nr{flex:none;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:14px;font-family:"SBK Anzeige","Trebuchet MS",system-ui,sans-serif;font-size:21px;background:#4C4FD8!important;color:#ffffff!important}
+.dz-v .dz-nr{background:#17717C!important}.dz-f .dz-nr{background:#A8410F!important}
+.dz-text{flex:1;min-width:0;color:#23264F!important;font-size:14.5px;line-height:1.4}
+.dz-text small{display:block;font-size:13.5px;font-weight:700;color:#5A5F86!important}
+.dz-text b{display:block;font-size:17px;line-height:1.25;color:#23264F!important}.dz-text span{color:#5A5F86!important}
+.dz svg{flex:none;fill:none;color:#5A5F86!important}
+.dz-zeile{margin:6px 0 0}.dz-zeile a{color:#3A3DB8!important;font-weight:700}
+#bl-kartzahl{min-width:72px}
 /* Satzbaukasten · Aufbau seit Beta 37: fünf Bereiche statt neun Reiter, Werkzeuge in einem Feld, ein Knopf für die Klasse */
 .reiterzeile{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;background:#ffffff!important;border-bottom:1px solid #DCDFF0!important;padding:0 12px 0 0;flex:none}
 .reiterzeile .reiter{border-bottom:0!important;flex:0 1 auto}
@@ -1850,13 +1866,14 @@ body.vk .film-kh{font-size:16px;margin:0 2px 8px;color:#23264F!important}
 <body class="vk">
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
-  <h1>Satzbaukasten</h1><span class="pille">Beta 40</span><span class="luecke"></span>
+  <h1>Satzbaukasten</h1><span class="pille">Beta 41</span><span class="luecke"></span>
   <button type="button" id="b-saetze" aria-label="Bibliothek: alle Stücke und eigene">Bibliothek</button>
   <button type="button" id="b-hilfe">Hilfe</button>
 </header>
 <div class="satzzeile">
   <input id="titel" type="text" aria-label="Titel des Satzes" maxlength="80">
   <button type="button" class="btn klein" id="b-merken" title="Auf diesem Gerät merken, zu finden in der Bibliothek unter Meine Stücke">Merken</button>
+  <button type="button" class="btn klein" id="b-dazu" title="Passende Spiele zu diesem Stück in Anno Musica, Vierklang und Kompetenz Fußball" hidden>Passt dazu</button>
   <span class="untertext" id="untertext"></span>
   <span class="info" id="info"></span>
   <span class="info stufe" id="stufe" hidden></span>
@@ -10949,13 +10966,13 @@ if (st < 3 && !mel) {
               else if (zelle.length === 1) SB.tonkreis(g, cx, cy, ring(Math.min(r, hO * 0.42), zelle[0], hO), zelle[0], ko);
               else if (druck && (hO < 24 || cw < 26)) { var r2 = Math.min(cw * 0.46, hO * 0.23, r); SB.tonkreis(g, cx, cy + r2 * 1.06, r2, zelle[0], ko); SB.tonkreis(g, cx, cy - r2 * 1.06, r2, zelle[1], ko); }
               else { SB.tonkreis(g, cx - cw * 0.17, cy + ch * 0.15, r * 0.7, zelle[0], ko); SB.tonkreis(g, cx + cw * 0.17, cy - ch * 0.15, r * 0.7, zelle[1], ko); }
-              if (sil) { var rs = silbenRaum(satz.stimmen[si].z, t * spt, i, spt, cb); silbeSetzen(g, sil, cx, rs.L, rs.R, yo + hz - fsS * 0.26, fsS, true); }
+              if (sil) { var rs = silbenRaum(satz.stimmen[si].z, t * spt, i, spt, cb); silbeSetzen(g, sil, cx, Math.min(rs.L, (i - ab + 0.5) * cb), rs.R, yo + hz - fsS * 0.26, fsS, true); }   // im Auftakt endet der Platz links am ersten gezeichneten Feld (seit Beta 41)
             }
             else if (zelle && silben[si] && art === "m") {                 // Melodie mit Liedtext: der Ton rückt nach oben, darunter die Silbe
               var ls = silben[si][t * spt + i], ry = cy - ch * 0.12;
               if (zelle.length === 1) SB.tonkreis(g, cx, ry, r * 0.78, zelle[0], ko);
               else { SB.tonkreis(g, cx - cw * 0.17, ry + ch * 0.1, r * 0.55, zelle[0], ko); SB.tonkreis(g, cx + cw * 0.17, ry - ch * 0.1, r * 0.55, zelle[1], ko); }
-              if (ls) { var lr = silbenRaum(satz.stimmen[si].z, t * spt, i, spt, cw); silbeSetzen(g, ls, cx, lr.L, lr.R, yo + ch - ch * 0.07, Math.max(4.5, Math.min(cw * 0.3, ch * 0.24))); }
+              if (ls) { var lr = silbenRaum(satz.stimmen[si].z, t * spt, i, spt, cw); silbeSetzen(g, ls, cx, Math.min(lr.L, (i - ab + 0.5) * cw), lr.R, yo + ch - ch * 0.07, Math.max(4.5, Math.min(cw * 0.3, ch * 0.24))); }
             }
             else if (zelle && silben[si]) {                                 // Becherstimme: Kachel, darunter die Silbe des Merksatzes
               var silB = silben[si][t * spt + i];
@@ -11016,10 +11033,18 @@ if (st < 3 && !mel) {
       if (beg.length > 1) {
         liste = liste.filter(function (e) { return beg.indexOf(e) < 0; });
         var stelle = 0; liste.forEach(function (e, k) { if (e.st.art === "m") stelle = k + 1; });
-        // Der Bass steht im gemeinsamen System als eigene Schicht: Hals nach unten und eigener Notenwert, die Oberstimmen mit dem Hals nach oben (Prüfrunde vom 24.12.2026)
-        var bass = beg.filter(function (e) { return /^bass\b/i.test(e.st.name); })[0], rest = beg.filter(function (e) { return e !== bass; });
-        liste.splice(stelle, 0, { st: { name: "Begleitung", art: "b", z: SB.buendel(beg.map(function (e) { return e.st; })) }, i: beg[0].i, text: SB.vonBis(beg.map(function (e) { return e.i + 1; })),
-          schichten: bass && rest.length ? [{ art: "b", z: SB.buendel(rest.map(function (e) { return e.st; })) }, bass.st] : null });
+        // Seit Beta 41 (Uli, 25.12.2026): Schülerinnen und Schüler lesen sicher nur im Oktavraum c' bis c''. Stimmen mit Oktavkappe bekommen deshalb ein eigenes System
+        // mit der 8 unter dem Schlüssel, die übrigen stehen darüber im normalen Violinschlüssel. Vorher rückten sie mit nach oben, bis über die zweite Hilfslinie.
+        var tief = beg.filter(function (e) { return SB.tiefeStimme(satz, e.st); }), hoch = beg.filter(function (e) { return tief.indexOf(e) < 0; });
+        if (o.lage === "roehre" || o.lage === "klingend" || !tief.length || !hoch.length) { hoch = beg; tief = []; }   // liegt alles gleich, reicht ein System
+        [tief, hoch].forEach(function (gr) {                                // tief zuerst einsetzen, dann rückt hoch davor
+          if (!gr.length) return;
+          if (gr.length === 1) { liste.splice(stelle, 0, gr[0]); return; }
+          // Der Bass steht im gemeinsamen System als eigene Schicht: Hals nach unten und eigener Notenwert, die Oberstimmen mit dem Hals nach oben (Prüfrunde vom 24.12.2026)
+          var bass = gr.filter(function (e) { return /^bass\b/i.test(e.st.name); })[0], rest = gr.filter(function (e) { return e !== bass; });
+          liste.splice(stelle, 0, { st: { name: "Begleitung", art: "b", z: SB.buendel(gr.map(function (e) { return e.st; })) }, i: gr[0].i, text: SB.vonBis(gr.map(function (e) { return e.i + 1; })),
+            schichten: bass && rest.length ? [{ art: "b", z: SB.buendel(rest.map(function (e) { return e.st; })) }, bass.st] : null });
+        });
       }
     }
     var S = o.S, B = o.B, zz = satz.zz, spt = SB.spt(satz), tk = SB.takt(zz), ns = liste.length, hilfe = o.hilfe || 1, druck = !!o.druck;
@@ -11258,7 +11283,7 @@ if (st < 3 && !mel) {
       });
       var luft = o.eng ? 0.35 : 0.6, raum = liste.map(function (e, si) {
         if (leer[si]) return { weg: true, oben: 0, basis: 0, ton: 0, lied: 0, hand: 0, unten: 0 };
-        var b = bild[si], rhy = e.st.art === "r", oben = rhy ? Math.max(0.2, b.oben - 4 + luft) : Math.max(o.eng ? 1.55 : 1.75, b.oben - 4 + luft), unten = rhy ? 0 : Math.max(klingt[si] === "okt" ? 2.9 : o.eng ? 1.6 : 1.8, -b.unten + luft);   // mindestens so viel, wie der Schlüssel über und unter das System ragt
+        var b = bild[si], rhy = e.st.art === "r", oben = rhy ? Math.max(0.2, b.oben - 4 + luft) : Math.max(o.eng ? (liste.length < 2 ? 1.55 : 1.75) : 1.9, b.oben - 4 + luft), unten = rhy ? 0 : Math.max(klingt[si] === "okt" ? 2.9 : o.eng ? (liste.length < 2 ? 1.6 : 1.7) : 1.8, -b.unten + luft);   // mindestens so viel, wie der Schlüssel über und unter das System ragt, bei mehreren Systemen mit etwas Luft, damit sich zwei Schlüssel nicht berühren
         boegen[si].forEach(function (q) { oben = Math.max(oben, q.hoch - 4 + (o.eng ? 0 : 0.2)); unten = Math.max(unten, -q.tief - (o.eng ? 0.4 : 0.1)); });
         var hTon = hilfe === 3 && !rhy ? fs(1.4 * S) * 1.25 : 0, hZ = rhy ? zg * 1.08 - S * 1.25 : 0, hL = lied[si] ? fsS * 1.35 : 0, hH = hand[si] ? fs(1.2 * T) * 1.25 : 0;
         return { oben: oben * S, basis: unten * S + Math.max(0, hZ), ton: hTon, lied: hL, hand: hH, unten: unten * S + Math.max(0, hZ) + hTon + hL + hH };
@@ -12655,13 +12680,19 @@ if (st < 3 && !mel) {
     }
     var mel = sicht.filter(function (i) { return satz.stimmen[i].art === "m" && SB.hatToene(satz.stimmen[i]); }), beg = sicht.filter(function (i) { return satz.stimmen[i].art !== "m"; });
     function schluss() { instrMit.forEach(instrumentTeil); bgHaupt(); }
+    function mitBlick(idx) {                                               // „Auf einen Blick“ steht vorn, mit form.hinten nach den Noten: Das spart mit drei Systemen je Zeile oft eine Seite (seit Beta 41)
+      if (opt.roehren && !form.hinten) blick(idx);
+      inhalt(idx, !!opt.roehren);
+      if (opt.roehren && form.hinten) { platz(messen(function () { blick(idx); }) + 6); y += 6; blick(idx); }
+    }
+    function hinten(formen) { return opt.roehren ? formen.concat(formen.map(function (f) { return Object.assign({ hinten: true }, f); })) : formen; }
     if (opt.druck === "stimmen" && (mel.length > 1 || (mel.length && beg.length))) {   // seit Beta 37 je Melodiestimme ein eigenes Blatt, die Begleitung zusammen auf dem letzten (Rückmeldung vom 24.12.2026)
       mel.forEach(function (i) {
         bogen(function () { seite(true); abschnitt((mel.length > 1 ? "Melodiestimme " + (mel.indexOf(i) + 1) + " von " + mel.length + ": " : /melodie/i.test(satz.stimmen[i].name) ? "" : "Melodie: ") + satz.stimmen[i].name, 90); ablaufUndHinweis(); if (opt.roehren) blick([i]); inhalt([i], !!opt.roehren); if (!beg.length && i === mel[mel.length - 1]) schluss(); }, EINZEL);
       });
-      if (beg.length) bogen(function () { seite(true); abschnitt("Begleitung", 90); ablaufUndHinweis(); if (opt.roehren) blick(beg); inhalt(beg, !!opt.roehren); schluss(); }, beg.length > 1 ? [{}, { eng: true }] : EINZEL);
-    } else bogen(function () { seite(true); ablaufUndHinweis(); if (opt.roehren) blick(sicht); inhalt(sicht, !!opt.roehren); schluss(); },
-      nurR ? RHYTHMUS.concat(sicht.length < 2 ? EINZEL : [{}, { eng: true }]) : sicht.length < 2 ? EINZEL : opt.noten && sicht.some(function (i) { return satz.stimmen[i].art !== "r"; }) ? (opt.raster || !opt.noten ? [{}, { eng: true }, { eng: true, S: 9 }, { eng: true, S: 8.4 }, { eng: true, S: 9, knapp: true }, { eng: true, S: 8.4, knapp: true }, { getrennt: true }, { getrennt: true, eng: true }, { getrennt: true, eng: true, S: 8.4 }] : [{}, { eng: true }, { eng: true, S: 9 }, { eng: true, S: 8.4 }]) : [{ halb: true, zeile: 30 }, { halb: true }, {}, { eng: true, zeile: 14 }]);   // nur Raster: große Felder, wenn der Platz reicht
+      if (beg.length) bogen(function () { seite(true); abschnitt("Begleitung", 90); ablaufUndHinweis(); mitBlick(beg); schluss(); }, beg.length > 1 ? hinten([{}, { eng: true }, { eng: true, S: 9 }]) : EINZEL);
+    } else bogen(function () { seite(true); ablaufUndHinweis(); mitBlick(sicht); schluss(); },
+      nurR ? RHYTHMUS.concat(sicht.length < 2 ? EINZEL : [{}, { eng: true }]) : sicht.length < 2 ? EINZEL : opt.noten && sicht.some(function (i) { return satz.stimmen[i].art !== "r"; }) ? hinten(opt.raster || !opt.noten ? [{}, { eng: true }, { eng: true, S: 9 }, { eng: true, S: 8.4 }, { eng: true, S: 9, knapp: true }, { eng: true, S: 8.4, knapp: true }, { getrennt: true }, { getrennt: true, eng: true }, { getrennt: true, eng: true, S: 8.4 }] : [{}, { eng: true }, { eng: true, S: 9 }, { eng: true, S: 8.4 }]) : [{ halb: true, zeile: 30 }, { halb: true }, {}, { eng: true, zeile: 14 }]);   // nur Raster: große Felder, wenn der Platz reicht
     bgAnhang();
     return { seiten: seiten, B: B, H: H };
   };
@@ -16765,6 +16796,124 @@ if (st < 3 && !mel) {
     "Schtschedryk": [["Wikipedia", "https://en.wikipedia.org/wiki/Shchedryk_(song)"]]
   };
 })(typeof window !== "undefined" ? window : globalThis);
+/* Satzbaukasten · Verbindungen zu anderen Apps (seit Beta 41, Idee von Uli am 25.12.2026). Zu einem Stück gehören passende Spiele: in Anno Musica einordnen,
+   mit Vierklang Begriffe erklären, mit Kompetenz Fußball abfragen. Jede Verbindung ist am Wortlaut der anderen App geprüft (tests/verbindungen.py):
+   Das Stück, sein Komponist oder sein Thema kommt dort vor. Werk: Kennung in Anno Musica (a), Vierklang (v), Kompetenz Fußball (f), dazu eine Idee für die Stunde. */
+(function (root) {
+  "use strict";
+  var SB = root.SB, NETZ = "https://ufrefat-svg.github.io/efmu12/";
+  SB.APPS = {
+    a: { name: "Anno Musica", adr: function (id) { return NETZ + "anno-musica.html#thema=" + id; }, tun: "Einordnen", was: "Karten zu zweit oder mit der Klasse in die richtige Reihenfolge legen" },
+    v: { name: "Vierklang", adr: function (id) { return NETZ + "vierklang.html#" + id; }, tun: "Erklären", was: "Fachbegriffe beschreiben, ohne sie zu nennen" },
+    f: { name: "Kompetenz Fußball", adr: function (id) { return NETZ + "kompetenz-fussball.html#set=" + id; }, tun: "Abfragen", was: "zwei Teams beantworten Fragen und spielen sich zum Tor" }
+  };
+  // Titel der Themen, wie sie in der anderen App heißen
+  var T = {
+    "m56-peer-gynt-geschichte": "Peer Gynt: Die Geschichte", "m56-moldau-stationen": "Die Moldau: Eine Reise den Fluss entlang", "m78-nussknacker": "Der Nussknacker: Die Geschichte", "m56-zauberfloete-handlung": "Die Zauberflöte: Was passiert wann?",
+    "m78-stille-nacht": "Stille Nacht: Ein Lied reist um die Welt", "m56-weihnachtslieder": "Weihnachtslieder: Was ist älter?", "mos-weihnachtsmusik": "Weihnachtsmusik von Pérotin bis John Adams", "m56-beethoven": "Beethoven und seine Zeit",
+    "mos-sinfonie": "Die Sinfonie von Haydn bis Mahler", "m78-wiener-klassik-zeit": "Wiener Klassik und ihre Zeit", "m56-mozart": "Mozart: Leben und Reisen", "m56-haydn": "Joseph Haydn: Vom Sängerknaben zum Star", "m56-hymnen": "Hymnen: Lieder für ein ganzes Land",
+    "m78-klassik-zitiert": "Barock und Klassik in Pop, Film und Werbung", "m56-natur-in-der-musik": "Natur in der Musik: Was ist älter?", "m78-taenze": "Tänze durch die Jahrhunderte", "m56-bach-haendel": "Bach und Händel: Zwei Barock-Stars",
+    "mos-barock": "Barock: Das Generalbasszeitalter", "mos-romantik": "Romantik: Musik im 19. Jahrhundert", "mos-kunstlied": "Das Kunstlied von Schubert bis Strauss", "m10-wien-atonalitaet": "Wandel in Wien: Der Weg zur Atonalität",
+    "mos-popgeschichte": "Popgeschichte: Ragtime bis Punk", "m710-jazz": "Jazz: Stile und Geschichte", "m10-elektronische-musik": "Elektronische Musik: Vom Theremin zur DAW", "m710-hiphop": "Hip-Hop: Von der Blockparty zum Mainstream",
+    "m78-popsong-bauplan": "Popsong-Bauplan", "m710-filmmusik-klassiker": "Filmmusik: Große Soundtracks", "m710-quintenzirkel-dur": "Quintenzirkel: Dur-Tonarten", "mos-quintenzirkel-moll": "Quintenzirkel: Moll und Dur",
+    "m710-weltmusik-20jh": "Weltmusik: Begegnungen der Kulturen", "m9-weihnachtshits": "Weihnachtshits: Vom Radio bis zum Stream", "m710-elvis-rocknroll": "Elvis und der Rock ’n’ Roll", "m710-songs-stars-hits": "Stars und Hits: Songs von Folk bis Hip-Hop",
+    "m78-hits-neu": "Hits aus dem Unterricht: Neue Songs", "m78-hits-klassiker": "Hits aus dem Unterricht: Popklassiker", "m78-film-serie": "Songs und Sounds aus Film und Serie", "m710-krieg-frieden": "Krieg und Frieden in der Musik",
+    "m10-weihnachtslieder-politik": "Weihnachtslieder und Politik",
+    "k05-programmmusik": "Musik erzählt: Peer Gynt und Programmmusik", "k09-romantik": "Musik im 19. Jahrhundert: Salon und Saal", "k12-romantik": "Romantik: Musik im 19. Jahrhundert", "k06-jahreskreis": "Advent und Weihnachten im Jahreskreis",
+    "k05-komponistinnen": "Komponist:innen und ihre Werke", "k06-zauberfloete": "Mozart und die Zauberflöte", "k08-klassik": "Wiener Klassik: Haydn, Mozart, Beethoven", "k12-sonate": "Beethoven: Sonate, Sinfonie, Ouvertüre",
+    "k05-lieder": "Lieder, Melodie und Form", "k12-gesellschaft": "Musik, Politik und Gesellschaft", "k11-barock": "Generalbasszeitalter: Affekt, Figur, Fuge", "k07-barock": "Generalbasszeitalter: Hof, Kirche, Konzert", "k11-fuge": "Fuge: Thema, Bauplan, Technik",
+    "k07-welttanz": "Welttanzprogramm: Walzer, Cha-Cha und Co.", "k10-moderne": "Aufbruch in die Moderne", "k12-jazz": "Jazz: Wurzeln, Stile, Spielpraxis", "k08-blues": "Blues: Wurzeln von Rock und Jazz", "k10-latin": "Rhythmen aus Lateinamerika und Karibik",
+    "k08-popstile": "Popstile von Soul bis K-Pop", "k09-europa": "Europa: Flamenco, Klezmer, Fado, Folk", "k05-bewegung": "Bewegung, Tanz und Bodypercussion", "k07-afrika": "Afrika: Trommeln und Call and Response",
+    "k12-neuemusik": "Neue Musik nach 1945: Ordnung und Zufall", "k11-harmonik": "Harmonik und Tonsatz", "k06-durmoll": "Dur, Moll und Tonleitern", "filmmusik": "Filmmusik: wie Musik Bilder lenkt", "k07-rhythmus": "Rhythmusgefühl: Swing, Shuffle, Offbeat",
+    "k08-begleitung": "Liedbegleitung: Akkorde und Leadsheet", "k09-asien": "Asien: Raga, Gamelan und Peking-Oper", "k12-popanalyse": "Popanalyse: von ABBA bis Taylor Swift", "k10-chor": "Mehrstimmig singen: Chor und Satz",
+    "sam-peergynt": "Peer Gynt und Programmmusik", "sam-sinfonische-dichtung": "Sinfonische Dichtung", "sam-weihnachten": "Weihnachtslieder", "sam-weihnachtsmusik": "Weihnachtsmusik von Bach bis Wham!", "sam-zauberfloete": "Die Zauberflöte",
+    "sam-beethoven56": "Beethoven: Leben und Zeit", "sam-beethoven": "Beethoven: Coriolan, Fünfte, Mondschein", "sam-sinfonie-geschichte": "Die Sinfonie von Haydn bis Mahler", "sam-mozart": "Mozart: Leben und Werk", "sam-form": "Musik und Form",
+    "sam-haydn": "Haydn und die Sinfonie mit dem Paukenschlag", "sam-hymnen": "Nationalhymnen", "sam-barock": "Barock mal anders", "sam-dvorak": "Dvořák: Aus der Neuen Welt", "sam-komponisten-steckbriefe": "Komponisten-Steckbriefe",
+    "sam-taenze": "Tänze: Walzer, Polka, Menuett", "sam-passion": "Passion und Oratorium", "sam-klassik-hits": "Klassik-Hits zum Mitspielen", "sam-generalbass": "Generalbasszeitalter: Concerto und Fuge", "sam-lied": "Schubert und das Kunstlied",
+    "sam-moderne": "Aufbruch in die Moderne", "sam-impressionismus": "Impressionismus: Debussy und Ravel", "sam-bach": "Johann Sebastian Bach", "sam-karneval": "Der Karneval der Tiere", "sam-jazz-spielweisen": "Jazz: Besetzung, Begriffe, Spielweisen",
+    "sam-blues": "Blues und Jazz", "sam-latin": "Latin: Samba bis Reggaeton", "sam-elektro": "Elektronische Musik und Sampling", "sam-rap": "Rap und Gesellschaft", "sam-cupsongs": "Cupsongs: Becher-Percussion", "sam-schultaschen": "Schultaschen-Percussion",
+    "sam-afrika": "Musik aus Afrika", "sam-minimal": "Minimal Music", "sam-klassik": "Wiener Klassik: Periode, Sinfonie, Sonatenform", "sam-kadenz-funktionen": "Kadenz und Funktionen: Grundlagen", "sam-tonleitern": "Tonleitern: Dur und Moll",
+    "sam-filmmusik": "Filmmusik", "sam-rhythmus": "Rhythmus: Puls, Takt, Du und dei", "sam-popsong": "Popsong: Aufbau und Produktion", "sam-singen": "Singen: Stimme, Lied und Kanon", "sam-rockpop": "Rock und Pop: Stile und Geschichte",
+    "sam-songs-folk-hiphop": "Songs von Folk bis Hip-Hop", "sam-popklassiker": "Popklassiker von 1970 bis 1992", "sam-pdm-hits-des-monats": "Hits des Monats: Eilish bis Yungblud", "sam-protest": "Protestsongs: Musik gegen Krieg und Gewalt", "sam-pdm168-songs": "Fünf Songs: Perry bis sombr"
+  };
+  var W = "Erst die Melodie im Raum spielen, dann die Karten legen: Welches Lied ist älter?";
+  // Name des Stücks: [Anno Musica, Vierklang, Kompetenz Fußball, Idee für die Stunde]
+  var V = SB.VERBINDUNGEN = {
+    "Grieg: In der Halle des Bergkönigs": ["m56-peer-gynt-geschichte", "k05-programmmusik", "sam-peergynt", "Die Klasse spielt das Thema und wird dabei schneller. Danach legt sie in Anno Musica die Geschichte von Peer Gynt. Auf welcher Karte steht ihr Stück, und was passiert dort gerade?"],
+    "Grieg: Morgenstimmung": ["m56-peer-gynt-geschichte", "k05-programmmusik", "sam-peergynt", "Vor dem Spielen vermutet die Klasse, zu welcher Tageszeit die Musik passt. Danach sucht sie in Anno Musica die Karte zur „Morgenstimmung“: Wo ist Peer Gynt in diesem Moment?"],
+    "Smetana: Die Moldau": ["m56-moldau-stationen", "k09-romantik", "sam-sinfonische-dichtung", "Erst spielt die Klasse das Thema, dann legt sie in Anno Musica die Stationen des Flusses, auf Wunsch mit Ausschnitten einer Aufnahme. Wer das eigene Thema heraushört, zeigt auf."],
+    "Tschaikowsky: Marsch aus dem Nussknacker": ["m78-nussknacker", "k06-jahreskreis", "", "Die Klasse spielt den Marsch und legt danach die Geschichte. An welcher Stelle passt ihr Stück?"],
+    "Tschaikowsky: Schwanensee": ["", "k05-komponistinnen", "", ""],
+    "Mozart: Der Vogelfänger bin ich ja": ["m56-zauberfloete-handlung", "k06-zauberfloete", "sam-zauberfloete", "Nach dem Lied beschreibt die Klasse Papageno nur mit dem, was sie gehört hat. Dann legt sie die Handlung der Oper und prüft, ob die Beschreibung stimmt."],
+    "Mozart: Eine kleine Nachtmusik": ["m78-wiener-klassik-zeit", "k08-klassik", "sam-mozart", ""],
+    "Mozart: Thema aus der Klaviersonate A-Dur": ["m56-mozart", "k08-klassik", "sam-form", ""],
+    "Haydn: Sinfonie mit dem Paukenschlag": ["m56-haydn", "k08-klassik", "sam-haydn", "Die Klasse spielt das Thema und entscheidet selbst, wo ein lauter Schlag am meisten überrascht. Danach vergleicht sie mit Haydns Stelle und klärt mit Kompetenz Fußball, was über das Stück bekannt ist."],
+    "Ode an die Freude": ["m56-beethoven", "k08-klassik", "sam-beethoven56", "Nach dem Spielen legt die Klasse Beethovens Leben. Wie alt war er, als die Neunte zum ersten Mal erklang?"],
+    "Beethoven: 5. Sinfonie": ["m56-beethoven", "k12-sonate", "sam-beethoven", ""],
+    "Beethoven: 7. Sinfonie, Allegretto": ["mos-sinfonie", "", "sam-sinfonie-geschichte", ""],
+    "Beethoven: Für Elise": ["m56-beethoven", "k05-komponistinnen", "sam-beethoven56", ""],
+    "Brahms: Hauptthema der 1. Sinfonie": ["mos-sinfonie", "k12-romantik", "sam-sinfonie-geschichte", ""],
+    "Dvořák: Largo aus der 9. Sinfonie": ["mos-sinfonie", "", "sam-dvorak", ""],
+    "Deutsche Nationalhymne": ["m56-hymnen", "k12-gesellschaft", "sam-hymnen", "Erst spielen, dann in Anno Musica Hymnen nach ihrem Alter legen. Frage danach: Warum bekommt eine alte Melodie einen neuen Text?"],
+    "Pachelbel: Kanon": ["m78-klassik-zitiert", "k11-barock", "sam-barock", "Die Klasse spielt die Akkordfolge als Schleife. In Anno Musica findet sie einen Popsong, der auf diesem Kanon aufbaut."],
+    "Vivaldi: Der Frühling": ["m56-natur-in-der-musik", "k07-barock", "sam-komponisten-steckbriefe", ""],
+    "Strauß: An der schönen blauen Donau": ["m78-taenze", "k07-welttanz", "sam-taenze", "Eine Hälfte spielt den Bass auf der Eins, die andere den Nachschlag auf Zwei und Drei. Danach legt die Klasse Tänze nach ihrem Alter."],
+    "Menuett G-Dur aus dem Notenbüchlein": ["m78-taenze", "k07-barock", "sam-taenze", "Spielen und dabei die Eins betonen. Danach ordnet die Klasse das Menuett zwischen andere Tänze ein."],
+    "Offenbach: Cancan": ["", "", "sam-karneval", "In Saint-Saëns’ „Karneval der Tiere“ kehrt dieser Cancan sehr langsam wieder. Spielen Sie das Stück im halben Tempo und lassen Sie raten, welches Tier gemeint ist."],
+    "Händel: Halleluja": ["m56-bach-haendel", "k07-barock", "sam-passion", ""],
+    "Corelli: Pastorale aus dem Weihnachtskonzert": ["mos-weihnachtsmusik", "k07-barock", "sam-generalbass", ""],
+    "Purcell: Rondeau aus Abdelazer": ["mos-barock", "", "sam-barock", ""],
+    "Elgar: Pomp and Circumstance Nr. 1": ["", "", "sam-klassik-hits", ""],
+    "Bach: Präludium C-Dur": ["m56-bach-haendel", "k11-fuge", "sam-bach", ""],
+    "Heidenröslein (Schubert)": ["mos-romantik", "k09-romantik", "sam-lied", "Die Klasse spielt beide Vertonungen, die von Schubert und die von Werner, und sammelt Unterschiede. Danach ordnet sie Schuberts Lied in die Romantik ein."],
+    "Heidenröslein (Werner)": ["mos-romantik", "k09-romantik", "sam-lied", "Die Klasse spielt beide Vertonungen, die von Werner und die von Schubert, und sammelt Unterschiede. Danach ordnet sie Schuberts Lied in die Romantik ein."],
+    "Guten Abend, gut Nacht": ["mos-kunstlied", "", "", ""],
+    "Satie: Gymnopédie Nr. 1": ["", "", "sam-impressionismus", ""],
+    "Pentatonik und Ganztonleiter": ["", "k10-moderne", "sam-impressionismus", ""],
+    "Zwölftonreihe mit Krebs und Umkehrung": ["m10-wien-atonalitaet", "k10-moderne", "sam-moderne", "Erst die Reihe spielen und beschreiben, was fehlt: Grundton, Schluss, vertraute Akkorde. Dann in Anno Musica legen, wie es in Wien dazu kam."],
+    "Joplin: The Entertainer": ["mos-popgeschichte", "k12-jazz", "sam-jazz-spielweisen", ""],
+    "Blues in C": ["m710-jazz", "k08-blues", "sam-blues", "Die Klasse spielt das Schema, bis es ohne Blatt läuft. Danach erklären sich Teams mit Vierklang die Wörter dazu, und Anno Musica zeigt, was aus dem Blues wurde."],
+    "Blues mit Shuffle": ["m710-jazz", "k08-blues", "sam-blues", ""],
+    "Jazz-Kadenz II V I": ["m710-jazz", "k12-jazz", "sam-jazz-spielweisen", ""],
+    "Samba-Schichten": ["", "k10-latin", "sam-latin", ""], "Latin-Pop-Schleife": ["", "k10-latin", "sam-latin", ""],
+    "House-Schleife mit Break": ["m10-elektronische-musik", "k08-popstile", "sam-elektro", ""],
+    "Rap-Unterlage mit Septakkorden": ["m710-hiphop", "", "sam-rap", ""],
+    "Andalusische Kadenz": ["", "k09-europa", "", ""], "Hava Nagila": ["", "k09-europa", "", ""], "Tumbalalaika": ["", "k09-europa", "", ""], "Sakura": ["", "k09-asien", "", ""],
+    "Becherspiel": ["", "k05-bewegung", "sam-cupsongs", "Nach dem Becherspiel erfindet jede Gruppe einen Takt und erklärt ihn mit den Fachwörtern aus Vierklang, ohne ihn vorzumachen."],
+    "Bodypercussion-Baukasten": ["", "k05-bewegung", "", ""], "Rhythmus-Rondo mit Schulsachen": ["", "k05-bewegung", "sam-schultaschen", ""], "Beatwerkstatt: Vier Grooves": ["", "k07-rhythmus", "sam-rhythmus", ""],
+    "Drunken Sailor": ["", "", "sam-schultaschen", ""],
+    "Glockenmuster aus Westafrika": ["", "k07-afrika", "sam-afrika", ""],
+    "Phasen für zwei Gruppen": ["m710-weltmusik-20jh", "k12-neuemusik", "sam-minimal", ""],
+    "Lamento-Bass zum Improvisieren": ["mos-barock", "k11-barock", "sam-generalbass", ""],
+    "Periode zum Weiterbauen": ["", "k08-klassik", "sam-klassik", ""], "Schlüsse im Vergleich": ["", "k11-harmonik", "sam-kadenz-funktionen", ""], "Rondo zum Weiterbauen": ["", "k05-lieder", "sam-form", ""],
+    "Tonleitern und Kadenz in Dur": ["m710-quintenzirkel-dur", "k06-durmoll", "sam-tonleitern", ""], "Tonleitern und Kadenz in Moll": ["mos-quintenzirkel-moll", "k06-durmoll", "sam-tonleitern", ""],
+    "Filmmusik in Schichten": ["m710-filmmusik-klassiker", "filmmusik", "sam-filmmusik", ""],
+    "Four-Chord-Song": ["m78-popsong-bauplan", "k08-begleitung", "sam-popsong", "Die vier Akkorde laufen als Schleife, Gruppen steigen nacheinander ein. Danach legt die Klasse in Anno Musica den Bauplan eines Popsongs und verteilt die Einsätze neu: Wer spielt in der Strophe, wer erst im Refrain?"],
+    "Oh! Susanna": ["", "k08-begleitung", "", ""], "Bruder Jakob": ["", "k05-lieder", "sam-singen", ""],
+    "Stille Nacht": ["m78-stille-nacht", "k06-jahreskreis", "sam-weihnachten", "Die Klasse spielt das Lied und legt danach seinen Weg um die Welt. Vermutung vorab: Wie konnte sich ein Lied ohne Radio und Internet so weit verbreiten?"],
+    "O Tannenbaum": ["m56-weihnachtslieder", "k06-jahreskreis", "sam-weihnachten", W], "Jingle Bells": ["m56-weihnachtslieder", "k06-jahreskreis", "sam-weihnachten", W], "Jingle Bells (Strophe und Refrain)": ["m56-weihnachtslieder", "k06-jahreskreis", "sam-weihnachten", W],
+    "Alle Jahre wieder": ["m56-weihnachtslieder", "k06-jahreskreis", "sam-weihnachten", W],
+    "Ihr Kinderlein, kommet": ["", "", "sam-weihnachten", ""], "Leise rieselt der Schnee": ["", "", "sam-weihnachten", ""], "Kling, Glöckchen": ["", "", "sam-weihnachten", ""], "Schtschedryk": ["", "k06-jahreskreis", "sam-weihnachtsmusik", ""]
+  };
+  // Songs der Vollversion, nach dem Titel in Anführungszeichen
+  var SONGS = {
+    "Dance Monkey": ["", "", "sam-cupsongs"], "Last Christmas": ["m9-weihnachtshits", "", "sam-weihnachtsmusik"], "The Lion Sleeps Tonight": ["m710-weltmusik-20jh", "k07-afrika", ""], "Always on My Mind": ["m710-elvis-rocknroll", "", ""],
+    "Angels": ["m710-songs-stars-hits", "", "sam-songs-folk-hiphop"], "Apologize": ["", "", "sam-songs-folk-hiphop"], "Down Under": ["", "", "sam-songs-folk-hiphop"], "Nothing Else Matters": ["m710-songs-stars-hits", "k08-begleitung", ""],
+    "Wake Me Up When September Ends": ["", "", "sam-songs-folk-hiphop"], "I Will Survive": ["", "k08-popstile", "sam-rockpop"], "Zombie": ["m78-hits-neu", "k12-popanalyse", "sam-protest"], "Snowman": ["", "", "sam-weihnachten"],
+    "Knockin’ on Heaven’s Door": ["", "", "sam-rockpop"], "Perfect": ["m78-hits-neu", "k05-bewegung", "sam-cupsongs"], "Riptide": ["", "k08-begleitung", ""], "Can You Feel the Love Tonight": ["m78-film-serie", "", ""], "Oye Como Va": ["", "", "sam-latin"],
+    "Schrei nach Liebe": ["", "", "sam-pdm-hits-des-monats"], "Rennsteiglied": ["", "k05-lieder", ""], "Let It Be": ["", "k08-begleitung", ""], "Three Little Birds": ["", "k10-latin", ""], "What’s Up": ["m78-hits-klassiker", "", "sam-popklassiker"],
+    "Viva la Vida": ["m710-songs-stars-hits", "k10-chor", "sam-songs-folk-hiphop"], "99 Luftballons": ["m710-krieg-frieden", "k12-gesellschaft", "sam-protest"], "Hit the Road Jack": ["", "k08-blues", "sam-pdm168-songs"], "Sind die Lichter angezündet": ["m10-weihnachtslieder-politik", "", ""]
+  };
+  SB.VERBINDUNG_TITEL = T;
+  // Liefert { idee, liste: [{ app, id, titel, adr, tun, was }] } oder null
+  SB.verbindungen = function (name) {
+    var m = /„([^“]+)“/.exec(name || ""), v = V[name] || (m && SONGS[m[1]]) || null, l = [], wege = { a: "in Anno Musica einordnen", v: "mit Vierklang Begriffe erklären", f: "mit Kompetenz Fußball abfragen" }, teile;
+    if (!v) return null;
+    ["a", "v", "f"].forEach(function (k, i) { var A = SB.APPS[k], id = v[i]; if (id) l.push({ k: k, app: A.name, id: id, titel: T[id], adr: A.adr(id), tun: A.tun, was: A.was }); });
+    teile = l.map(function (x) { return wege[x.k]; });
+    return l.length ? { eigen: !!v[3], idee: v[3] || "Erst spielen, danach " + (teile.length > 1 ? teile.slice(0, -1).join(", ") + " und am Ende " + teile[teile.length - 1] : teile[0]) + ".", liste: l } : null;
+  };
+})(typeof window !== "undefined" ? window : globalThis);
 /* Satzbaukasten · Eine Stunde mit diesem Stück (seit Beta 37, nach der Prüfrunde vom 24.12.2026: „dieselbe Stunde für alle Stücke“).
    Je Stück drei Angaben für das Blatt der Lehrkraft: Lernziel, Hörauftrag für alle, die gerade nicht spielen, und die Lösung dazu.
    Taktzahlen wie auf dem Blatt, der Auftakt zählt nicht mit. tests/hinweise.js vergleicht die genannten Takte und Töne mit dem Satz.
@@ -19040,7 +19189,7 @@ if (st < 3 && !mel) {
     gruppen: [
       { titel: "Schnell starten", themen: ["start", "bibliothek", "akkorde", "akkordblatt", "song", "melodie", "import"] },
       { titel: "Den Satz gestalten", themen: ["raster", "satzarten", "gruppen", "form", "formbild", "tonart", "takt", "becher"] },
-      { titel: "Zeigen, üben, drucken", themen: ["mitspielen", "abspielen", "zeigen", "mitlesen", "ansichten", "instrumente", "noten", "blatt", "orchester", "klavier", "fachwoerter", "lehrkraft", "roehren", "merken"] },
+      { titel: "Zeigen, üben, drucken", themen: ["mitspielen", "abspielen", "zeigen", "mitlesen", "ansichten", "instrumente", "noten", "blatt", "orchester", "klavier", "dazu", "fachwoerter", "lehrkraft", "roehren", "merken"] },
       { titel: "Nachschlagen", themen: ["einfach", "stoebern", "tastatur", "pruefen", "grenzen", "ueber"] }
     ],
     themen: {}
@@ -19304,7 +19453,7 @@ if (st < 3 && !mel) {
     titel: "Notenschrift und Hilfen", kurz: "Vier Stufen von farbig mit Buchstaben bis schwarz",
     kern: "Die Notenschrift entsteht aus dem Raster. Die Hilfe lässt sich in vier Stufen abbauen.",
     html: "<ol><li><b>Farbig mit Buchstaben.</b> Der Kopf trägt Farbe und Namen des Tons.</li><li><b>Farbig.</b></li><li><b>Schwarz mit Namen</b> unter den Noten.</li><li><b>Schwarz.</b></li></ol>" +
-      "<p>Vorzeichen stehen am Anfang jeder Zeile. Ein Auftakt steht vor Takt 1 und zählt nicht mit. Steht unter dem Schlüssel eine kleine 8, klingt alles eine Oktave tiefer. So bleiben tiefe Stimmen lesbar.</p>",
+      "<p>Vorzeichen stehen am Anfang jeder Zeile. Ein Auftakt steht vor Takt 1 und zählt nicht mit. Steht unter dem Schlüssel eine kleine 8, klingt alles eine Oktave tiefer. In Partitur und Klassenansicht stehen Stimmen mit Oktavkappen in einem eigenen System unter den übrigen. So liegt fast jeder Begleitton zwischen c' und c'', und niemand liest hohe Hilfslinien.</p>",
     tiefer: [
       ["Töne mit Oktavkappe", "<p>Unter „Werkzeuge“ schaltet „Alle Töne und Schreibweisen“ eine Wahl über den Noten frei. „Automatisch“ nimmt für tiefe Stimmen den Schlüssel mit der 8. „Klingend“ schreibt die echte Tonhöhe mit Hilfslinien. „An der Röhrenstelle“ zeigt den Ton dort, wo die Röhre ohne Kappe läge, mit einem Ring.</p>"],
       ["Grenzen", "<p>Haltebögen über den Taktstrich, Triolen und Sechzehntel fehlen. Rhythmusstimmen stehen im Raster und auf dem Blatt.</p>"]
@@ -19341,6 +19490,17 @@ if (st < 3 && !mel) {
       ["Was zum Instrument passt", "<p>Das Horn bekommt Nachschläge und wenige große Sprünge, die Posaune kurze Zugwege, die Klarinette möglichst keinen schnellen Registerwechsel. Streicher bleiben bis Mittel in der ersten Lage. Bläser atmen am Ende jeder Phrase. Dauert es bis dahin zu lange, steht an der nächsten Zäsur ein Atemzeichen, beim Anfang nach etwa fünf Sekunden, bei Fortgeschrittenen nach etwa neun.</p>"],
       ["Grenzen", "<p>Die Stimmen sind ein Vorschlag, die Tonumfänge sind Richtwerte. Schwere Tonarten für einzelne Instrumente löst das Transponieren des ganzen Satzes. Leiterfremde Töne stehen in Stimmen und Partitur so, wie es zu den Nachbartönen passt, zum Beispiel dis statt es. Auf den Blättern für die Röhren steht weiter der Name der Röhre. Zu Songs entstehen nur Begleitstimmen aus der Akkordfolge, die Melodie des Originals ist nicht enthalten.</p>"]],
     tun: [["Blätter öffnen", "reiter:blatt"], ["Karte Klavier spielt mit öffnen", "thema:anleitung:klavier"], ["Karte Blätter und PDF öffnen", "thema:anleitung:blatt"]]
+  };
+  T.dazu = {
+    titel: "Passende Spiele zum Stück", kurz: "Vom Spielen zum Einordnen, Erklären und Abfragen",
+    kern: "Zu vielen Stücken gibt es ein passendes Thema in Anno Musica, Vierklang und Kompetenz Fußball. „Passt dazu“ neben dem Titel führt direkt hin.",
+    html: "<ul><li><b>Einordnen mit Anno Musica.</b> Die Klasse legt Karten in die richtige Reihenfolge, etwa die Stationen der Moldau oder die Geschichte von Peer Gynt.</li>" +
+      "<li><b>Erklären mit Vierklang.</b> Lernende beschreiben einen Fachbegriff, ohne ihn zu nennen.</li>" +
+      "<li><b>Abfragen mit Kompetenz Fußball.</b> Zwei Teams beantworten Fragen, gut für den Schluss der Stunde oder der Reihe.</li></ul>" +
+      "<p>Die Klasse kennt das Stück dann schon vom eigenen Spielen. Lassen Sie sie im Spiel die Karte oder Frage suchen, die zu ihrem Stück gehört.</p>",
+    tiefer: [["Wo die Hinweise stehen", "<p>Der Knopf „Passt dazu“ erscheint neben dem Titel, sobald es eine Verbindung gibt. In der Bibliothek stehen die Links bei den Angaben zu Lehrplan und Herkunft, auf dem Blatt für die Lehrkraft als eigene Zeile. Zu einigen Stücken gibt es eine Idee für die Stunde.</p>"],
+      ["Auswahl", "<p>Verbunden ist nur, was wirklich zusammengehört: Das Stück, die Komponistin oder der Komponist oder das musikalische Thema kommt im anderen Spiel vor. Für Klasse 5 und 6 und für die Oberstufe gibt es oft verschiedene Themen. Prüfen Sie kurz, ob die Stufe passt.</p>"]],
+    tun: [["Bibliothek öffnen", "saetze"], ["Karte Blatt für die Lehrkraft öffnen", "thema:anleitung:lehrkraft"]]
   };
   T.klavier = {
     titel: "Klavier spielt mit", kurz: "Eine Stimme für jemanden aus der Klasse",
@@ -19515,7 +19675,7 @@ if (st < 3 && !mel) {
   W.ort = {
     start: { name: "Start", anl: ["start", "bibliothek", "akkordblatt", "akkorde", "import"], did: ["auswahl", "erste", "stunde"] },
     bauen: { name: "Bauen", anl: ["raster", "abspielen", "gruppen", "form", "instrumente"], did: ["auswahl", "differenzieren", "schichten"] },
-    mitlesen: { name: "Mitlesen", anl: ["mitlesen", "ansichten", "orchester", "klavier", "noten"], did: ["noten", "proben", "dirigat"] },   // seit Beta 30
+    mitlesen: { name: "Mitlesen", anl: ["mitlesen", "ansichten", "orchester", "klavier", "dazu", "noten"], did: ["noten", "proben", "dirigat"] },   // seit Beta 30
     noten: { name: "Noten", anl: ["noten", "zeigen", "instrumente", "ansichten"], did: ["noten", "melodie"] },
     roehren: { name: "Röhren", anl: ["roehren", "tonart"], did: ["material", "instrument", "raum"] },
     blatt: { name: "Arbeitsblatt", anl: ["blatt", "fachwoerter", "lehrkraft", "zeigen", "merken"], did: ["stunde", "checkliste", "auftraege", "wortblatt", "gruppen"] },
@@ -19701,6 +19861,8 @@ if (st < 3 && !mel) {
     out.blick.push({ k: "Vorzählen", t: SB.vorzaehlen(satz) });
     var lp = SB.lehrplanVon ? SB.lehrplanVon(satz, satz)[0] : null;          // seit Beta 26: Bezug zum neuen Lehrplan, das erste Zitat
     if (lp) out.blick.push({ k: "Lehrplan", t: opt && opt.lpKurz ? SB.lehrplanKurz(lp) : SB.lehrplanZeile(lp) });   // knapper Platz: ohne Zitat
+    var dazu = SB.verbindungen && !opt.lpKurz ? SB.verbindungen(satz.titel) : null;   // seit Beta 41: passende Spiele, nur wenn das Blatt Platz hat
+    if (dazu) out.blick.push({ k: "Passt dazu", t: dazu.liste.map(function (x) { return x.app + " „" + x.titel + "“"; }).join(", ") + "." });
     satz.stimmen.forEach(function (st, i) {                                // in der Reihenfolge des Rasters
       var x = folge.filter(function (f) { return f.i === i; })[0];
       if (!x) return;
@@ -20441,6 +20603,26 @@ SB.FILM = { datei: "satzbaukasten-film/startfilm.mp4", netz: "https://ufrefat-sv
   };
 });
 
+/* Satzbaukasten · „Passt dazu“ (seit Beta 41): von einem Stück zu den passenden Spielen in Anno Musica, Vierklang und Kompetenz Fußball. Daten in verbindungen.js. */
+(SB.MODULE = SB.MODULE || []).push(function (U) {
+  "use strict";
+  var esc = SB.esc;
+  function karte(x, i) {
+    return '<a class="dz dz-' + x.k + '" href="' + esc(x.adr) + '" target="_blank" rel="noopener"><span class="dz-nr" aria-hidden="true">' + (i + 1) + '</span><span class="dz-text"><small>' + esc(x.tun) + " mit " + esc(x.app) + "</small><b>" + esc(x.titel) + "</b><span>" + esc(x.was.charAt(0).toUpperCase() + x.was.slice(1)) + ".</span></span>" + SB.bild("rechts", 20) + "</a>";
+  }
+  U.dazuFinden = function (titel) { return SB.verbindungen(titel); };
+  U.dazu = function (titel) {
+    var v = SB.verbindungen(titel); if (!v) return;
+    U.dialog("Passt dazu: " + titel, '<p class="dz-idee"><b>' + (v.eigen ? "Idee für die Stunde" : "Möglicher Weg") + "</b>" + esc(v.idee) + '</p><div class="dz-liste">' + v.liste.map(karte).join("") + "</div>" +
+      '<p class="klein">Jeder Link öffnet eine andere App in einem neuen Fenster und dort gleich das passende Thema. Auch sie laufen im Browser und ohne Konto.</p>', "dazu", { wieder: function () { U.dazu(titel); } });
+  };
+  // Eine Zeile für die Karten der Bibliothek
+  U.dazuZeile = function (name) {
+    var v = SB.verbindungen(name); if (!v) return "";
+    return '<p class="dz-zeile"><b>Passt dazu:</b> ' + v.liste.map(function (x) { return '<a href="' + esc(x.adr) + '" target="_blank" rel="noopener">' + esc(x.app) + "</a>, „" + esc(x.titel) + "“"; }).join("; ") + ".</p>";
+  };
+  U.$("b-dazu").addEventListener("click", function () { U.dazu(U.$("titel").value); });
+});
 /* Satzbaukasten · Startseite, Bibliothek mit Suche und Karten, MusicXML einlesen */
 (SB.MODULE = SB.MODULE || []).push(function (U) {
   "use strict";
@@ -20728,7 +20910,7 @@ SB.FILM = { datei: "satzbaukasten-film/startfilm.mp4", netz: "https://ufrefat-sv
     var hin = SB.HINWEISE[k.b.name];
     return (hin ? '<p class="gut"><b>Gut zu wissen:</b> ' + esc(hin) + "</p>" : "") + '<div class="lp">' +
       (lp.length ? lp.map(function (e) { return "<p>„" + esc(e.t) + "“ <small>(Kl. " + esc(e.kl) + ", " + esc(e.ab) + ")</small></p>"; }).join("") + '<p class="quelle">' + esc(SB.LEHRPLAN_QUELLE) + "</p>" : "") +
-      '<p class="quelle"><b>Herkunft:</b> ' + esc((q.quelle ? q.quelle + ", " : "") + q.text) + ".</p></div>";
+      '<p class="quelle"><b>Herkunft:</b> ' + esc((q.quelle ? q.quelle + ", " : "") + q.text) + ".</p>" + U.dazuZeile(k.b.name) + "</div>";
   }
   function karte(k, fund) {
     function feld(c) { var g = new SB.Svg(); SB.becherFeld(g, 11, 11, 18, c); return g.html(22, 22, ' aria-hidden="true"'); }
@@ -22417,6 +22599,7 @@ SB.FILM = { datei: "satzbaukasten-film/startfilm.mp4", netz: "https://ufrefat-sv
     $("titel").disabled = Z.ansicht !== "bauen";                          // umbenannt wird beim Bauen, sonst ist der Titel nur Überschrift
     if (document.activeElement !== $("unter")) $("unter").value = s.unter;
     $("untertext").textContent = s.unter;
+    $("b-dazu").hidden = !SB.verbindungen(s.titel);
     $("info").textContent = SB.takt(s.zz).name + "-Takt, " + SB.taktZahl(s) + (s.klassen ? "," : "");
     // Klassenstufen als Vorschlag nach Anspruch und Stil: breit in der Titelzeile ausgeschrieben, am Handy kurz, damit das Raster Platz behält
     $("stufe").hidden = !s.klassen;
@@ -23138,7 +23321,7 @@ SB.FILM = { datei: "satzbaukasten-film/startfilm.mp4", netz: "https://ufrefat-sv
   }
   function mlBloecke(k, ids, S, tpz, B) {
     var teil = mlTeil(k, ids);
-    if (!teil) return SB.bloeckeNoten(k.sz, { lage: Z.opt.lage, hilfe: Z.opt.hilfe, lauf: true, ft: true, leereWeg: true, nur: mlGruppen(ids), rhythmus: true, buendeln: !!Z.tafel, B: B, S: S, tpz: tpz });   // an der Tafel teilen sich die Begleitstimmen ein System, der Bass mit den Hälsen nach unten
+    if (!teil) return SB.bloeckeNoten(k.sz, { lage: Z.opt.lage, hilfe: Z.opt.hilfe, lauf: true, ft: true, leereWeg: true, nur: mlGruppen(ids), rhythmus: true, buendeln: !!Z.tafel, B: B, S: S, tpz: tpz });   // an der Tafel stehen die Begleitstimmen gebündelt, die mit Oktavkappen in einem eigenen System (seit Beta 41)
     return SB.bloeckeStimme(teil, { B: B, S: S, tpz: tpz, labelW: mlLabel(teil, S, k.W), tMin: 4, lauf: true, farbig: Z.opt.hilfe <= 2 });
   }
   // Größe und Takte je Zeile für eine Auswahl. Breite: Zwischenräume S je Takt wie im Reiter Noten (2,4 S je Achtel). Höhe: höchste Zeile,

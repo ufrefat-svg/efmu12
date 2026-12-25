@@ -715,6 +715,8 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .zielbox{display:grid;grid-template-columns:auto 1fr;gap:0.75rem;align-items:center;padding:0.75rem 0.875rem;border-radius:1.125rem;border:1.5px solid rgba(166,255,77,.4);background:rgba(166,255,77,.07)}
 .zielbox>svg{width:1.875rem;height:1.875rem;color:var(--lime)}
 .zielbox .lbl{margin:0 0 2px;color:var(--lime)}
+.zielbox.selbst{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}.zielbox.selbst svg{width:1.75rem;height:1.75rem}.zielbox.selbst .lbl{color:var(--mute)}
+.zielbox.selbst a{display:inline-block;margin:0.125rem 1rem 0.125rem 0;padding:0.375rem 0;color:var(--text);font-weight:700;text-decoration:underline;text-underline-offset:0.1875rem}
 .zielbox b{display:block;font-family:var(--f-display);font-weight:700;font-size:clamp(0.9062rem,2.3vh,1.0625rem);line-height:1.3;text-wrap:balance}
 .zielbox .hint{display:block;margin-top:0.1875rem;font-size:0.8438rem}
 .selbst{display:grid;gap:0.625rem}
@@ -2037,6 +2039,13 @@ function hoerHinweis(hear, hw, s){
   }
   return hear === 'lesen' ? 'Ihr seht Noten und Namen. Nach dem Aufdecken könnt ihr die ganze Reihe anhören.' : hear === 'beides' ? 'Jede Karte lässt sich lesen und anhören.' + (hw.typ === 'cent' ? ' Achtet auf die Schwebung.' : '') : 'Noten und Namen bleiben bis zum Aufdecken verdeckt. ' + (hw.typ === 'dyn' ? 'Stellt die Lautstärke jetzt ein und ändert sie dann nicht mehr.' : 'Am besten mit Kopfhörern oder in einem ruhigen Raum.');
 }
+/* Selbst spielen: Stücke zum Thema im Satzbaukasten für Boomwhackers. Entsteht aus src/verbindungen.js des Satzbaukastens (tools/rueckverweise.py) */
+var MUSIZIEREN = {"m56-beethoven":["Ode an die Freude","Beethoven: 5. Sinfonie","Beethoven: Für Elise"],"m78-popsong-bauplan":["Four-Chord-Song"],"m710-jazz":["Blues in C","Blues mit Shuffle","Jazz-Kadenz II V I"],"mos-sinfonie":["Brahms: Hauptthema der 1. Sinfonie","Dvořák: Largo aus der 9. Sinfonie","Beethoven: 7. Sinfonie, Allegretto"],"m78-wiener-klassik-zeit":["Mozart: Eine kleine Nachtmusik"],"m56-weihnachtslieder":["Jingle Bells","O Tannenbaum","Alle Jahre wieder","Jingle Bells (Strophe und Refrain)"],"m56-peer-gynt-geschichte":["Grieg: Morgenstimmung","Grieg: In der Halle des Bergkönigs"],"m56-haydn":["Haydn: Sinfonie mit dem Paukenschlag"],"m78-klassik-zitiert":["Pachelbel: Kanon"],"m78-stille-nacht":["Stille Nacht"],"mos-popgeschichte":["Joplin: The Entertainer"],"m56-natur-in-der-musik":["Vivaldi: Der Frühling"],"m78-taenze":["Strauß: An der schönen blauen Donau","Menuett G-Dur aus dem Notenbüchlein"],"m56-bach-haendel":["Händel: Halleluja","Bach: Präludium C-Dur"],"mos-barock":["Purcell: Rondeau aus Abdelazer","Lamento-Bass zum Improvisieren"],"m56-hymnen":["Deutsche Nationalhymne"],"m56-zauberfloete-handlung":["Mozart: Der Vogelfänger bin ich ja"],"m710-quintenzirkel-dur":["Tonleitern und Kadenz in Dur"],"mos-quintenzirkel-moll":["Tonleitern und Kadenz in Moll"],"mos-weihnachtsmusik":["Corelli: Pastorale aus dem Weihnachtskonzert"],"mos-romantik":["Heidenröslein (Werner)","Heidenröslein (Schubert)"],"m10-wien-atonalitaet":["Zwölftonreihe mit Krebs und Umkehrung"],"m78-nussknacker":["Tschaikowsky: Marsch aus dem Nussknacker"],"mos-kunstlied":["Guten Abend, gut Nacht"],"m56-mozart":["Mozart: Thema aus der Klaviersonate A-Dur"],"m56-moldau-stationen":["Smetana: Die Moldau"],"m710-weltmusik-20jh":["Phasen für zwei Gruppen"],"m710-filmmusik-klassiker":["Filmmusik in Schichten"],"m10-elektronische-musik":["House-Schleife mit Break"],"m710-hiphop":["Rap-Unterlage mit Septakkorden"]};
+function musizierZeile(s){
+  var l = MUSIZIEREN[s.basis || s.id]; if (!l) return '';
+  return '<div class="zielbox selbst"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="3.6" height="18" rx="1.8" fill="#FF6B7A"/><rect x="10.2" y="6" width="3.6" height="15" rx="1.8" fill="#FFCC4D"/><rect x="16.4" y="9" width="3.6" height="12" rx="1.8" fill="#5AD19A"/></svg><div><span class="lbl">Selbst spielen, mit Boomwhackers</span>' +
+    l.map(function(n){ return '<a href="https://ufrefat-svg.github.io/efmu12/satzbaukasten.html#bsp=' + encodeURIComponent(n) + '" target="_blank" rel="noopener">' + esc(n) + '</a>'; }).join('') + '</div></div>';
+}
 function openStart(s){
   var nq = LS.get(K.names, null), names = nq && nq.d === heute() && Array.isArray(nq.n) ? nq.n : ['Spieler:in 1', 'Spieler:in 2'];
   var n = P.count && P.count < s.karten.length ? P.count : s.karten.length, k = kind(s.art);
@@ -2047,7 +2056,7 @@ function openStart(s){
   var d = openDlg(X_BTN + '<h2><small>' + esc(grp(s.gruppe).label) + ' · ' + esc(k.label) + ' · ' + n + ' Karten</small>' + esc(s.titel) + '</h2>' +
     '<p class="hint">' + (s.kurz ? esc(s.kurz) + ' ' : '') + 'Von links nach rechts: <b style="color:#fff">' + esc(s.achse[0]) + ' → ' + esc(s.achse[1]) + '</b>.</p>' +
     (s.ki ? '<p class="note">KI-Entwurf: Bitte die Werte vor dem Spiel prüfen.</p>' : '') +
-    '<div class="zielbox"><svg><use href="#i-ziel"/></svg><div><span class="lbl">Euer Ziel</span><b id="stZiel"></b></div></div>' +
+    '<div class="zielbox"><svg><use href="#i-ziel"/></svg><div><span class="lbl">Euer Ziel</span><b id="stZiel"></b></div></div>' + musizierZeile(s) +
     (mitKlang ? '<div class="hoerwahl"><div><span class="lbl">Wie sortiert ihr?</span><div class="seg" id="segHear"><button type="button" data-v="lesen" ' + pr('lesen', hear) + '>Lesen</button><button type="button" data-v="beides" ' + pr('beides', hear) + '>Lesen und hören</button>' + (hw.nurHoeren ? '<button type="button" data-v="hoeren" ' + pr('hoeren', hear) + '>Nur hören</button>' : '') + '</div></div><div class="row"><p class="hint" id="hearHint"></p><button type="button" class="btn sm" id="hearTest"><svg class="i1"><use href="#i-speak"/></svg><svg class="i2"><use href="#i-stopp"/></svg>Lautstärke testen</button></div></div>' : '') +
     '<div><span class="lbl">Wer spielt?</span><div class="seg" id="segMode"><button type="button" data-v="duo" ' + pr('duo', UI.mode) + '>Zu zweit</button><button type="button" data-v="cpu" ' + pr('cpu', UI.mode) + '>Gegen den Rechner</button><button type="button" data-v="klasse" ' + pr('klasse', UI.mode) + '>Klasse im Plenum</button></div></div>' +
     '<div id="cpuRow"><span class="lbl">Schwierigkeit</span><div class="seg" id="segLevel">' + Object.keys(CPU).map(function(k){ return '<button type="button" data-v="' + k + '" ' + pr(k, UI.cpu || 'mittel') + '>' + CPU[k].label + ' · ' + CPU[k].name + '</button>'; }).join('') + '</div></div>' +
@@ -2138,7 +2147,13 @@ function hoerKarte(h){
   $('#hkPlay', d).addEventListener('click', function(){ if (HK.aktiv()) HK.stopp(); else HK.spiele([{k:k, el:null}], this); });
   HK.lade(); HK.ladeThema([k]); return true;
 }
-addEventListener('hashchange', function(){ var h = (location.hash || '').slice(1); if (/^h=/.test(h)) hoerKarte(h); else if (h === 'weihnacht' && $('#game').hidden) { PQ = ''; UI.level = 'fest'; UI.folder = 'alle'; showScreen('pick'); showTab('plan'); renderPlan(); } });
+/* Direktlink auf ein Thema: anno-musica.html#thema=<Kennung> öffnet das Startfenster, etwa aus dem Satzbaukasten */
+function themaAusLink(id){
+  var s = findScen(id); try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  showScreen('pick'); showTab('plan'); renderPlan();
+  if (s) openStart(s); else toast('Das Thema aus dem Link gibt es hier nicht.');
+}
+addEventListener('hashchange', function(){ var h = (location.hash || '').slice(1); if (/^h=/.test(h)) hoerKarte(h); else if (/^thema=/.test(h) && $('#game').hidden) themaAusLink(h.slice(6)); else if (h === 'weihnacht' && $('#game').hidden) { PQ = ''; UI.level = 'fest'; UI.folder = 'alle'; showScreen('pick'); showTab('plan'); renderPlan(); } });
 
 /* ================= Spiel ================= */
 var G = null, TM = {id:0, end:0, rest:0, halt:false};
@@ -3288,6 +3303,7 @@ function start(data){
   var h = ''; try { h = decodeURIComponent((location.hash || '').slice(1)); } catch(e){}
   if (/^h=/.test(h)) hoerKarte(h);
   else if (h === 'weihnacht') { PQ = ''; UI.tab = 'plan'; UI.level = 'fest'; UI.folder = 'alle'; showScreen('pick'); showTab('plan'); renderPlan(); }
+  else if (/^thema=/.test(h)) themaAusLink(h.slice(6));
   else if (/^druck=/.test(h)) { var ds = findScen(h.slice(6)); if (ds) { showScreen('pick'); drucken(ds); } }
   else if (/^AM1\./.test(h)) decodeScen(h).then(function(s){ s = nimmThema(s).s; try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} showScreen('pick'); renderPlan(); openStart(s); }, function(e){ toast(e.message); });
   if (data && data.G && data.G.v === 2) { G = data.G; fixG(); resumeGame(); }

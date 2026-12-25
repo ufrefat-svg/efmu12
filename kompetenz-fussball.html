@@ -73,6 +73,7 @@ svg{display:block}
 .chip:hover{background:var(--wf-raise)}
 .lbl{display:block;margin-bottom:6px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--wf-mute)}
 .hint{margin:0;font-size:13px;line-height:1.42;color:var(--wf-mute)}
+.hint.dazu{font-size:14px;line-height:1.7;padding:2px 0 6px}.hint.dazu a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}.hint.dazu b{font-weight:700}
 .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font-family:var(--f-text);font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;vertical-align:2px;background:rgba(255,212,59,.14);color:var(--wf-flood)}
 .note{margin:0;padding:10px 12px;border-radius:9px;font-size:13.5px;line-height:1.42;background:rgba(255,212,59,.08);border:1px solid rgba(255,212,59,.30);color:#FFE9A3}
 .note.err{background:rgba(255,85,103,.09);border-color:rgba(255,85,103,.34);color:#FFC4CB}
@@ -1016,6 +1017,7 @@ body.calm .field::after{animation:none}
 
             <section class="card" aria-label="Aktuelles Fragenset">
               <div class="card-h"><span class="kicker">Aktuelles Set</span><span class="kicker" id="curMeta"></span></div>
+              <p class="hint dazu" id="curDazu" hidden></p>
               <div class="cur-head"><input type="text" class="title-in" id="curTitle" aria-label="Titel des Sets" maxlength="70"></div>
               <div class="cur-tools">
                 <button class="chip" id="btnMore" type="button"></button>
@@ -5606,7 +5608,15 @@ function renderFiles(){
     return '<li class="file ' + it.state + '"><span class="nm">' + esc(it.name) + '</span><span class="inf">' + esc(it.info || '') + '</span><button type="button" class="mini" data-act="unfile" data-id="' + it.id + '" aria-label="' + esc(it.name) + ' entfernen">' + IC.close + '</button></li>';
   }).join('');
 }
+/* Selbst spielen: Stücke zur Sammlung im Satzbaukasten für Boomwhackers. Entsteht aus src/verbindungen.js des Satzbaukastens (tools/rueckverweise.py) */
+var MUSIZIEREN = {"sam-singen":["Bruder Jakob"],"sam-beethoven56":["Ode an die Freude","Beethoven: Für Elise"],"sam-popsong":["Four-Chord-Song"],"sam-blues":["Blues in C","Blues mit Shuffle"],"sam-sinfonie-geschichte":["Brahms: Hauptthema der 1. Sinfonie","Beethoven: 7. Sinfonie, Allegretto"],"sam-mozart":["Mozart: Eine kleine Nachtmusik"],"sam-weihnachten":["Jingle Bells","Kling, Glöckchen","O Tannenbaum","Stille Nacht"],"sam-peergynt":["Grieg: Morgenstimmung","Grieg: In der Halle des Bergkönigs"],"sam-haydn":["Haydn: Sinfonie mit dem Paukenschlag"],"sam-barock":["Pachelbel: Kanon","Purcell: Rondeau aus Abdelazer"],"sam-jazz-spielweisen":["Joplin: The Entertainer","Jazz-Kadenz II V I"],"sam-cupsongs":["Becherspiel"],"sam-schultaschen":["Rhythmus-Rondo mit Schulsachen","Drunken Sailor"],"sam-dvorak":["Dvořák: Largo aus der 9. Sinfonie"],"sam-beethoven":["Beethoven: 5. Sinfonie"],"sam-komponisten-steckbriefe":["Vivaldi: Der Frühling"],"sam-taenze":["Strauß: An der schönen blauen Donau","Menuett G-Dur aus dem Notenbüchlein"],"sam-passion":["Händel: Halleluja"],"sam-klassik-hits":["Elgar: Pomp and Circumstance Nr. 1"],"sam-hymnen":["Deutsche Nationalhymne"],"sam-zauberfloete":["Mozart: Der Vogelfänger bin ich ja"],"sam-tonleitern":["Tonleitern und Kadenz in Dur","Tonleitern und Kadenz in Moll"],"sam-generalbass":["Corelli: Pastorale aus dem Weihnachtskonzert","Lamento-Bass zum Improvisieren"],"sam-lied":["Heidenröslein (Werner)","Heidenröslein (Schubert)"],"sam-impressionismus":["Pentatonik und Ganztonleiter","Satie: Gymnopédie Nr. 1"],"sam-moderne":["Zwölftonreihe mit Krebs und Umkehrung"],"sam-latin":["Samba-Schichten","Latin-Pop-Schleife"],"sam-afrika":["Glockenmuster aus Westafrika"],"sam-form":["Mozart: Thema aus der Klaviersonate A-Dur","Rondo zum Weiterbauen"],"sam-karneval":["Offenbach: Cancan"],"sam-klassik":["Periode zum Weiterbauen"],"sam-kadenz-funktionen":["Schlüsse im Vergleich"],"sam-bach":["Bach: Präludium C-Dur"],"sam-sinfonische-dichtung":["Smetana: Die Moldau"],"sam-weihnachtsmusik":["Schtschedryk"],"sam-minimal":["Phasen für zwei Gruppen"],"sam-filmmusik":["Filmmusik in Schichten"],"sam-rhythmus":["Beatwerkstatt: Vier Grooves"],"sam-elektro":["House-Schleife mit Break"],"sam-rap":["Rap-Unterlage mit Septakkorden"]};
+function renderMusizieren(){
+  var p = $('#curDazu'), l = MUSIZIEREN[CUR.id]; if (!p) return;
+  p.hidden = !l; if (!l) { p.innerHTML = ''; return; }
+  p.innerHTML = '<b>Selbst spielen, mit Boomwhackers:</b> ' + l.map(function(n){ return '<a href="https://ufrefat-svg.github.io/efmu12/satzbaukasten.html#bsp=' + encodeURIComponent(n) + '" target="_blank" rel="noopener">' + esc(n) + '</a>'; }).join(', ');
+}
 function renderCur(){
+  renderMusizieren();
   var ti = $('#curTitle'); if (document.activeElement !== ti) ti.value = CUR.titel || '';
   $('#curMeta').textContent = CUR.fragen.length + ' Fragen' + (isBuiltIn(CUR) ? ' · fertige Sammlung' : '') + (CUR.quelle === 'Lernende' ? ' · von Lernenden' + (CUR.team && !CUR.teile ? ', Team ' + CUR.team : '') : '');
   $('#btnMore').hidden = !(AI.state === 'ready' || AI.state === 'pending');
