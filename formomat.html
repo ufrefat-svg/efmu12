@@ -288,7 +288,7 @@ table.tab th{background:#EEF0FA!important;font-weight:800}
 <header class="kopf">
   <button type="button" id="b-zurueck" class="zur" hidden>Zurück</button>
   <button type="button" class="marke" id="b-start" aria-label="Form’o’mat, zur Startseite">Form’o’mat</button>
-  <span class="pille">Beta 5</span>
+  <span class="pille">Beta 6</span>
   <span class="luecke"></span>
   <button type="button" class="kk" id="b-wissen" aria-pressed="false">Wissen</button>
   <button type="button" class="kk" id="b-lehrkraft" aria-pressed="false"><span class="lang">Für </span>Lehrkräfte</button>
@@ -9274,6 +9274,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   };
   var FUNKTION = { T: "C", S: "F", D: "G", D7: "G7", Tp: "Am", Sp: "Dm", Dp: "Em" };
   FQ.FOLGEN = ["T S D T", "T Tp S D", "T S T D", "T D Tp S", "T Sp D T", "T Tp Sp D7", "T S D Tp", "T D S T"];
+  // Beta 6: Klasse 7/8 übt mit den drei Hauptfunktionen und der Folge des 4-Chord-Songs. Je zwei Folgen unterscheiden sich an mindestens zwei Stellen.
+  FQ.FOLGEN2 = ["T S D T", "T S T D", "T D S T", "T D Tp S"];
   FQ.folgeSatz = function (ton, folge) {
     var f = folge.split(" "), s = SB.neuerSatz({ titel: "Akkordfolge in " + TONNAME[ton], unter: "für den Form’o’mat", zz: 4, takte: f.length, tempo: 72, stimmen: 0 });
     SB._bsp.mitBegleitung(s, f.map(function (x) { return FUNKTION[x]; }).join(" | "), { art: 3, stufe: 1 });
@@ -9381,10 +9383,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     satz: { name: "Vordersatz oder Nachsatz?", stufen: [2, 3, 4], tafel: true, blatt: true },
     periode: { name: "Welches Ende passt?", stufen: [2, 3, 4], tafel: true, blatt: true },
     schluss4: { name: "Welcher Schluss?", stufen: [2, 3, 4], tafel: true, blatt: true },
-    folge: { name: "Welche Akkordfolge?", stufen: [3, 4], tafel: true, blatt: true },
+    folge: { name: "Welche Akkordfolge?", stufen: [2, 3, 4], tafel: true, blatt: true },
     mitlegen: { name: "Bauplan mitlegen", stufen: [1, 2, 3, 4], tafel: false, blatt: false },
     legen: { name: "Form bauen", stufen: [1, 2, 3, 4], tafel: false, blatt: false },
-    kadenz: { name: "Akkorde legen", stufen: [3, 4], tafel: false, blatt: false }
+    kadenz: { name: "Akkorde legen", stufen: [2, 3, 4], tafel: false, blatt: false }
   };
   FQ.STUFEN = { 1: "Klasse 5/6", 2: "Klasse 7/8", 3: "Klasse 9/10", 4: "Fachseminar" };
 
@@ -9399,9 +9401,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     else if (typ === "satz") PERIODEN.leicht.concat(stufe >= 3 ? PERIODEN.schwer : []).forEach(function (st) { out.push("satz." + st + ".0", "satz." + st + ".1"); });
     else if (typ === "periode") PERIODE_VOLL.forEach(function (st) { out.push("periode." + st); });
     else if (typ === "schluss4") Object.keys(TONARTEN).forEach(function (t) { (SCHLUSS4[stufe] || []).forEach(function (a) { out.push("schluss4." + t + "." + a + "." + stufe); }); });
-    else if (typ === "folge") ["C", "G", "F"].forEach(function (t) { FQ.FOLGEN.forEach(function (f) { out.push("folge." + t + "." + f.replace(/ /g, "-")); }); });
+    else if (typ === "folge") ["C", "G", "F"].forEach(function (t) { (stufe === 2 ? FQ.FOLGEN2 : FQ.FOLGEN).forEach(function (f) { out.push("folge." + t + "." + f.replace(/ /g, "-") + (stufe === 2 ? ".2" : "")); }); });
     else if (typ === "legen") (LEGEN[stufe] || []).forEach(function (k) { out.push("legen." + k + "." + stufe); });
-    else if (typ === "kadenz") ["ganz", "halb", "trug", "plagal"].forEach(function (a) { out.push("kadenz." + a); });
+    else if (typ === "kadenz") (SCHLUSS4[stufe] || []).forEach(function (a) { out.push("kadenz." + a + (stufe === 2 ? ".2" : "")); });
     return out;
   };
   // seit Form’o’mat Beta 5: Bei „Welche Form?“ entscheidet erst die Form, dann das Stück. Vorher war in Klasse 5/6 in mehr als der Hälfte der Aufgaben
@@ -9630,8 +9632,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     else if (typ === "folge") {
       var ton2 = key, folge = (p[2] || "").replace(/-/g, " ");
-      if (FQ.FOLGEN.indexOf(folge) < 0 || !TONARTEN.hasOwnProperty(ton2)) return null;
-      var weit = FQ.FOLGEN.filter(function (f) { if (f === folge) return false; var x = f.split(" "), y = folge.split(" "), d = 0; x.forEach(function (q, k) { if (q.replace("7", "") !== y[k].replace("7", "")) d++; }); return d >= 2; });
+      var leicht = p[3] === "2", vorratF = leicht ? FQ.FOLGEN2 : FQ.FOLGEN;
+      if (vorratF.indexOf(folge) < 0 || !TONARTEN.hasOwnProperty(ton2)) return null;
+      var weit = vorratF.filter(function (f) { if (f === folge) return false; var x = f.split(" "), y = folge.split(" "), d = 0; x.forEach(function (q, k) { if (q.replace("7", "") !== y[k].replace("7", "")) d++; }); return d >= 2; });
       a.frage = "Hör die vier Akkorde. Welche Folge von Funktionen ist es?";
       a.hoeren = [{ text: "Akkordfolge", satz: function () { return FQ.folgeSatz(ton2, folge); }, bloecke: function () { return nummern(4, folge.split(" ")); } }];
       a.optionen = FQ.mische([folge].concat(FQ.mische(weit, r).slice(0, 2)), r).map(function (f) { return { k: f, text: f }; });
@@ -9639,6 +9642,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       a.erklaerung = "Die Folge heißt " + folge + ". T steht für die Tonika, S für die Subdominante, D für die Dominante, ein kleines p für die Parallele, also den Mollakkord eine kleine Terz tiefer." +
         (/D7/.test(folge) ? " D7 ist die Dominante mit Septime." : "");
       a.hilfen = ["Der erste Akkord ist immer die Tonika. Sing ihren Grundton und halte ihn leise mit.", "Die Dominante klingt gespannt und will zur Tonika. Die Subdominante klingt weicher, wie ein Schritt weg vom Zuhause."];
+      if (leicht) {
+        a.erklaerung = "Die Folge heißt " + folge + ". T steht für die Tonika, S für die Subdominante, D für die Dominante." +
+          (/Tp/.test(folge) ? " Tp ist die Parallele der Tonika, ein Mollakkord. Diese Folge steckt in vielen Popsongs, in C-Dur heißt sie C G Am F." : "");
+        if (a.optionen.some(function (o) { return /Tp/.test(o.k); })) a.hilfen[1] += " Tp ist ein Mollakkord und klingt dunkler.";
+      }
     }
     else if (typ === "mitlegen") {
       s = FQ.satz(key); if (!s) return null;
@@ -9668,12 +9676,15 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       a.hoeren = [];
     }
     else if (typ === "kadenz") {
-      if (!FQ.SCHLUSS[key]) return null;
-      a.art = "kadenz"; a.ziel = key;
+      var leichtK = p[2] === "2";
+      if (!FQ.SCHLUSS[key] || (leichtK && SCHLUSS4[2].indexOf(key) < 0)) return null;
+      a.art = "kadenz"; a.ziel = key; a.leicht = leichtK;
+      a.steine = leichtK ? ["C", "F", "G", "Am"] : FQ.KADENZ_AKKORDE;
+      a.beispiel = leichtK ? { ganz: "C F G C", halb: "C F C G" }[key] : { ganz: "C F G7 C", halb: "C Am Dm G", trug: "C F G7 Am", plagal: "C Am F C" }[key];
       a.frage = "Leg vier Akkorde in C-Dur. Die Folge beginnt mit C und endet mit einem " + FQ.SCHLUSS[key].name + ".";
       a.richtig = null;
       a.erklaerung = FQ.SCHLUSS[key].name + ": " + FQ.SCHLUSS[key].kurz + ".";
-      a.hilfen = ["Für den Schluss zählen nur die letzten beiden Akkorde.", "C ist die Tonika, F die Subdominante, G oder G7 die Dominante, Am die Parallele der Tonika."];
+      a.hilfen = ["Für den Schluss zählen nur die letzten beiden Akkorde.", "C ist die Tonika, F die Subdominante, " + (leichtK ? "G" : "G oder G7") + " die Dominante, Am die Parallele der Tonika."];
       a.hoeren = [];
     }
     return a;
@@ -9761,7 +9772,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
 /* Form’o’mat · Oberfläche (Beta 1, 09.12.2026; Beta 2 mit der Songform in Klasse 7/8, 10.12.2026; Beta 3 mit zweiter Chance und
    80-Prozent-Marke beim Üben, 23.12.2026; Beta 4 mit Haken je Aufgabenart, zwei Zielen für die geschaffte Stufe und einer Zwischenseite mit
    Lösung, Tipp und Wissenskarte, 24.12.2026; Beta 5 nach mehreren Prüfrunden mit zwei Treffern für den Haken bei zwei oder drei Antworten,
-   fairen Paaren an der Tafel, Bau-Aufgaben ohne verratene Lösung und besserer Bedienung, 24.12.2026; Beta 3 bis 5 sind in der gebauten Datei ergänzt). Uli: eine eigene App zum Formenlernen für Klasse 5/6, 7/8, 9/10 und das Fachseminar,
+   fairen Paaren an der Tafel, Bau-Aufgaben ohne verratene Lösung und besserer Bedienung, 24.12.2026; Beta 6 mit Kadenz und Akkordfolgen in Klasse 7/8, 30.12.2026; Beta 3 bis 6 sind in der gebauten Datei ergänzt). Uli: eine eigene App zum Formenlernen für Klasse 5/6, 7/8, 9/10 und das Fachseminar,
    für das Tablet allein oder zu zweit, für die Tafel mit zwei Teams und als Arbeitsblatt im PDF. Die Aufgaben baut src/formquiz.js, den Klang
    liefert der Player des Satzbaukastens. Ansichten: Start, Üben, Tafel, Bauen, Arbeitsblatt, Wissen, Für Lehrkräfte und die Hörstation, die ein
    QR-Code des Arbeitsblatts öffnet (#hoer=Kennung). Fortschritt und Einstellungen bleiben auf dem Gerät. */
@@ -10072,7 +10083,6 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   // Antworten ohne feste Reihenfolge werden beim Üben in jeder Runde neu gemischt. Die vier Schlüsse behalten ihren Platz: Dort ist jede Antwort
   // gleich oft richtig, und feste Plätze ersparen das Suchen.
   var MISCHBAR = { form: 1, bauplan: 1, folge: 1 };
-  var KADENZ_BSP = { ganz: "C F G7 C", halb: "C Am Dm G", trug: "C F G7 Am", plagal: "C Am F C" };
   // Die Wissenskarte zu einer Aufgabe, gesucht über den Titel der Karte
   var WISSEN_FORM = { ab: "Liedform A B", aba: "Liedform A B A", aaba: "Liedform A A B A", rondo: "Rondo", kette: "Kettenrondo und Bogenrondo", bogen: "Kettenrondo und Bogenrondo",
     barform: "Barform", song: "Strophe und Refrain", pop: "Songform mit Bridge" };
@@ -10102,7 +10112,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     }
     if (a.art === "mitlegen") return wo + "der Bauplan " + a.richtig.join(" ") + " richtig.";
     if (a.art === "legen") { var f = FQ.FORMEN[a.ziel]; return "Eben war " + f.bau + " gesucht" + (f.name.indexOf(f.plan) >= 0 ? "." : ", zum Beispiel mit dem Bauplan " + f.plan + "."); }
-    if (a.art === "kadenz") return "Eben war ein " + FQ.SCHLUSS[a.ziel].name + " gesucht, zum Beispiel " + KADENZ_BSP[a.ziel] + ".";
+    if (a.art === "kadenz") return "Eben war ein " + FQ.SCHLUSS[a.ziel].name + " gesucht, zum Beispiel " + a.beispiel + ".";
     return "";
   }
   function sternWort(n) { return n === 1 ? "1 Stern" : n + " Sterne"; }
@@ -10221,7 +10231,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     var rund = FQ.mische(typen, r), k = 0, leer = 0;
     while (a.length < RUNDE && leer < rund.length) {
       var t = rund[k++ % rund.length];
-      if ((zahl[t] || 0) >= 2 || !nimm(t)) { leer++; continue; }
+      if ((zahl[t] || 0) >= 2 || (toepfe[t] && toepfe[t].length < 2) || !nimm(t)) { leer++; continue; }
       leer = 0;
     }
     // Kommt ein Stück doch zweimal vor, weicht eine der beiden Aufgaben auf ein anderes Stück aus. Das betrifft die beiden Songs: „Welcher Formteil?“
@@ -10624,10 +10634,19 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
     if (sl.art === "offen") return wer + " endet offen, mit keinem der vier Schlüsse.";
     return wer + " endet mit einem " + sl.text + ".";
   }
+  // Beta 6: Klasse 7/8 kennt nur Halb- und Ganzschluss. Die Rückmeldung nennt deshalb die Akkorde und keinen Trug- oder Plagalschluss.
+  function schlussSatz2(sl) {
+    if (!sl || !sl.art) return "";
+    if (sl.art === "trug") return "Deine Folge endet auf der Parallele der Tonika.";
+    if (sl.art === "plagal") return "Deine Folge endet auf der Tonika, davor steht aber die Subdominante.";
+    if (sl.art === "tonika") return "Deine Folge endet auf der Tonika, davor steht aber keine Dominante.";
+    if (sl.art === "offen") return "Deine Folge endet weder auf der Tonika noch auf der Dominante.";
+    return schlussSatz(sl, "Deine Folge");
+  }
   function kadenzAnzeigen(el, a, z, kopf, frei) {
     var akk = [null, null, null, null], p = frei ? "k-" : "u-";
     el.innerHTML = (kopf || "") + '<div class="karte" id="' + p + 'karte"><p class="typ">' + esc(frei ? "Akkorde legen" : a.titel) + '</p><p class="frage">' + esc(frei ? "Leg vier Akkorde in C-Dur und hör, wie die Folge schließt." : a.frage) + "</p>" +
-      '<div class="steine">' + FQ.KADENZ_AKKORDE.map(function (x) { return '<button type="button" class="stein akkstein f' + ({ T: 0, S: 2, D: 1, D7: 1, Tp: 4, Sp: 5, Dp: 3 }[FKT[x]]) + '" data-akk="' + x + '">' + x + "<small>" + FKT[x] + "</small></button>"; }).join("") + "</div>" +
+      '<div class="steine">' + (a.steine || FQ.KADENZ_AKKORDE).map(function (x) { return '<button type="button" class="stein akkstein f' + ({ T: 0, S: 2, D: 1, D7: 1, Tp: 4, Sp: 5, Dp: 3 }[FKT[x]]) + '" data-akk="' + x + '">' + x + "<small>" + FKT[x] + "</small></button>"; }).join("") + "</div>" +
       '<div class="plaetze" id="' + p + 'plaetze" role="group" aria-label="Deine Akkordfolge"></div><p class="klein" id="' + p + 'name" aria-live="polite"></p>' +
       '<div class="aktionen"><button type="button" class="btn stern" id="' + p + 'spiel"><span class="sym" aria-hidden="true"></span>Anhören</button><button type="button" class="btn" data-halt><span class="halt" aria-hidden="true"></span>Anhalten</button><button type="button" class="btn" id="' + p + 'leer">Alles wegnehmen</button>' +
       (frei ? "" : '<button type="button" class="btn stark" id="' + p + 'pruef">Prüfen</button><button type="button" class="btn" id="' + p + 'tipp">Tipp</button>') + "</div>" +
@@ -10658,9 +10677,9 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
         } else {
           U.versuch++;
           $(p + "rueck").innerHTML = '<div class="rueck schlecht"><h3>Noch nicht.</h3><p>' + esc(!e2.anfang && e2.schluss.art === a.ziel ? "Der Schluss stimmt. Die Folge soll aber mit der Tonika C beginnen." :
-            (e2.anfang ? "" : "Die Folge soll mit der Tonika C beginnen. ") + (schlussSatz(e2.schluss, "Deine Folge") || "Deine Folge endet ohne erkennbaren Schluss.") + " Gesucht ist ein " + FQ.SCHLUSS[a.ziel].name + ": " + FQ.SCHLUSS[a.ziel].kurz + ".") + esc(versucheSatz()) + "</p></div>";
+            (e2.anfang ? "" : "Die Folge soll mit der Tonika C beginnen. ") + ((a.leicht ? schlussSatz2(e2.schluss) : schlussSatz(e2.schluss, "Deine Folge")) || "Deine Folge endet ohne erkennbaren Schluss.") + " Gesucht ist ein " + FQ.SCHLUSS[a.ziel].name + ": " + FQ.SCHLUSS[a.ziel].kurz + ".") + esc(versucheSatz()) + "</p></div>";
           if (U.versuch >= 3) { alle("[data-akk]", $(p + "karte")).forEach(function (x) { x.disabled = true; }); $(p + "pruef").disabled = true;
-            uebenErgebnis(0, false, a, "Eine Lösung ist " + KADENZ_BSP[a.ziel] + ". " + FQ.SCHLUSS[a.ziel].text); }
+            uebenErgebnis(0, false, a, "Eine Lösung ist " + a.beispiel + ". " + FQ.SCHLUSS[a.ziel].text); }
         }
       }
     });
@@ -10815,7 +10834,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   /* ---------------------------------------------------------------- Arbeitsblatt */
   var BL = { seed: 1, n: 6, typen: null, qr: true, loesung: true };
   function blattAnsicht() {
-    var typen = typenFuer(Z.stufe, "blatt");
+    var typen = typenFuer(Z.stufe, "blatt").filter(function (t) { return !(t === "folge" && Z.stufe === 2 && String(window.location.href).indexOf(LINK) !== 0); });
     if (!BL.typen || BL.stufe !== Z.stufe) { BL.typen = typen.slice(); BL.stufe = Z.stufe; BL.seed = (Date.now() >>> 0); }
     $("v-blatt").innerHTML = "<h2>Arbeitsblatt: " + esc(FQ.STUFEN[Z.stufe]) + "</h2>" +
       "<p>Hier entsteht ein Hörblatt als PDF. Neben jeder Aufgabe steht ein QR-Code. Er öffnet die Web-Fassung des Form’o’mat mit einer Hörstation, an der die Aufgabe erklingt und die Lösung verborgen bleibt. Die Geräte brauchen dafür Internet. Das Lösungsblatt folgt auf einer eigenen Seite.</p>" +
@@ -10827,10 +10846,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<h3>Die Aufgaben</h3><p class="klein" id="bl-hinweis" aria-live="polite"></p><ol class="blattliste" id="bl-liste"></ol>' + einstellungen();
     blattListe();
   }
-  // seit Beta 5: Der Plan von „Kling, Glöckchen“ heißt ab Klasse 7/8 A B B′ A′. Der QR-Code führt zur Web-Fassung; solange dort eine ältere Fassung steht,
-  // zeigte die Hörstation für diese Aufgabe andere Antworten als das Blatt. Unter der Adresse der Web-Fassung selbst gilt die Liste nicht.
-  var BLATT_OHNE = String(window.location.href).indexOf(LINK) === 0 ? [] : ["bauplan.kg.2", "bauplan.kg.3", "bauplan.kg.4",
-    "form.os.2", "form.os.3", "form.os.4", "form.mb.2", "form.mb.3", "form.mb.4"];
+  // Kennungen, die nicht aufs Blatt sollen, weil die Web-Fassung (Ziel der QR-Codes) sie noch anders zeigt. Seit dem 24.12.2026 leer.
+  var BLATT_OHNE = [];
   function blattIds() {
     return FQ.serie(Z.stufe, BL.typen, BL.n + BLATT_OHNE.length, BL.seed).filter(function (id) { return BLATT_OHNE.indexOf(id) < 0; }).slice(0, BL.n);
   }
@@ -11009,8 +11026,10 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       hoer: [["stueck:gf", "„Die Gedanken sind frei“"], ["stueck:ik", "„Ihr Kinderlein, kommet“"]] },
     { stufen: [3], titel: "Vier Schlüsse", text: "<p><b>Ganzschluss:</b> Nach der Dominante kommt die Tonika. Das klingt fertig. Landet die Melodie dabei nicht auf dem Grundton, heißt der Ganzschluss unvollkommen und klingt weniger fest.</p><p><b>Halbschluss:</b> Der Teil endet auf der Dominante. Das klingt offen.</p><p><b>Trugschluss:</b> Nach der Dominante kommt statt der Tonika ihre Parallele, in Dur ein Mollakkord. Das klingt überraschend.</p><p><b>Plagalschluss:</b> Nach der Subdominante kommt die Tonika. Das klingt fertig, aber weicher als der Ganzschluss, wie ein Amen.</p>",
       hoer: [["schluss4.C.ganz.3", 0, "Ganzschluss"], ["schluss4.C.halb.3", 0, "Halbschluss"], ["schluss4.C.trug.3", 0, "Trugschluss"], ["schluss4.C.plagal.3", 0, "Plagalschluss"]] },
-    { stufen: [3], titel: "Kadenz: T, S und D", text: "<p><b>Tonika</b> (T), <b>Subdominante</b> (S) und <b>Dominante</b> (D) sind die drei Hauptakkorde einer Tonart. In C-Dur sind das C, F und G.</p><p>Die Kadenz T S D T geht einmal von zu Hause weg und kehrt zurück. In Dur hat jede Hauptfunktion eine Parallele, einen Mollakkord eine kleine Terz tiefer: Tp, Sp und Dp. D7 ist die Dominante mit einem vierten Ton, der Septime. Sie zieht noch stärker zur Tonika.</p>",
-      hoer: [["folge.C.T-S-D-T", 0, "T S D T"], ["folge.C.T-Tp-S-D", 0, "T Tp S D"]] },
+    { stufen: [2, 3], titel: "Kadenz: T, S und D", text: "<p><b>Tonika</b> (T), <b>Subdominante</b> (S) und <b>Dominante</b> (D) sind die drei Hauptakkorde einer Tonart. In C-Dur sind das C, F und G.</p><p>Die Kadenz T S D T geht einmal von zu Hause weg und kehrt zurück.</p><p>Viele Popsongs wiederholen immer wieder dieselben vier Akkorde. Man nennt sie <b style=\"white-space:nowrap\">4-Chord-Songs</b>. Eine häufige Folge ist T D Tp S, in C-Dur C G Am F. Tp ist die Parallele der Tonika, ein Mollakkord.</p>",
+      hoer: [["folge.C.T-S-D-T.2", 0, "T S D T"], ["folge.C.T-D-Tp-S.2", 0, "T D Tp S"]] },
+    { stufen: [3], titel: "Parallelen und D7", text: "<p>In Dur hat jede Hauptfunktion eine <b>Parallele</b>, einen Mollakkord eine kleine Terz tiefer: Tp, Sp und Dp. In C-Dur sind das Am, Dm und Em.</p><p><b>D7</b> ist die Dominante mit einem vierten Ton, der Septime. Sie zieht noch stärker zur Tonika.</p>",
+      hoer: [["folge.C.T-Tp-S-D", 0, "T Tp S D"], ["folge.C.T-Tp-Sp-D7", 0, "T Tp Sp D7"]] },
     { stufen: [3], titel: "Kettenrondo und Bogenrondo", text: "<p>Im <b>Kettenrondo</b> ist jedes Couplet neu: A B A C A D A.</p><p>Im <b>Bogenrondo</b> kommt das erste Couplet am Ende wieder: A B A C A B A. Die Form ist um die Mitte gespiegelt, wie ein Bogen.</p>",
       hoer: [["stueck:r2", "Kettenrondo"], ["stueck:r3", "Bogenrondo"]] },
     { stufen: [2, 3], titel: "Strophe und Refrain", text: "<p>In vielen Liedern und Songs wechseln <b>Strophe</b> und <b>Refrain</b> sich ab. Die Strophen haben dieselbe Melodie, aber jedes Mal einen neuen Text. Der Refrain kehrt mit gleichem Text wieder.</p><p>So ein Lied heißt <b>Strophenlied mit Refrain</b>. Hier erklingt es ohne Text. Du erkennst es daran, dass Strophe und Refrain mehrmals nacheinander kommen: A B A B.</p>",
@@ -11020,7 +11039,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   ];
   (function () {
     var folge = ["Formteile und Buchstaben", "Gleich, ähnlich, anders", "Offen oder fertig?", "Liedform A B", "Liedform A B A", "Rondo", "Periode: Vordersatz und Nachsatz",
-      "Halbschluss und Ganzschluss", "Liedform A A B A", "Strophe und Refrain", "Songform mit Bridge", "Barform", "Kettenrondo und Bogenrondo", "Kadenz: T, S und D", "Vier Schlüsse"];
+      "Halbschluss und Ganzschluss", "Kadenz: T, S und D", "Liedform A A B A", "Strophe und Refrain", "Songform mit Bridge", "Barform", "Kettenrondo und Bogenrondo", "Parallelen und D7", "Vier Schlüsse"];
     var neu = [];
     folge.forEach(function (t) { WISSEN.forEach(function (w) { if (w.titel === t) neu.push(w); }); });
     WISSEN.forEach(function (w) { if (neu.indexOf(w) < 0) neu.push(w); });
@@ -11087,8 +11106,8 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
   var ZWECK = {
     gleich: "vergleichen zwei Teile: gleich, ähnlich (A′) oder anders", schluss2: "hören, ob ein Teil offen oder fertig endet", form: "benennen die Form eines ganzen Stücks",
     bauplan: "wählen den Bauplan in Buchstaben", satz: "erkennen eine Hälfte als Vordersatz oder Nachsatz", periode: "finden unter drei Enden den Nachsatz",
-    schluss4: "bestimmen den Schluss einer Kadenz: in 7/8 Halb- oder Ganzschluss, ab 9/10 auch Trug- und Plagalschluss", folge: "erkennen eine Folge aus T, S, D und Parallelen", mitlegen: "legen beim Hören Teil für Teil einen Buchstaben",
-    legen: "bauen eine verlangte Form aus vier Bausteinen und hören sie an", kadenz: "ordnen vier Akkorde zu einem verlangten Schluss",
+    schluss4: "bestimmen den Schluss einer Kadenz: in 7/8 Halb- oder Ganzschluss, ab 9/10 auch Trug- und Plagalschluss", folge: "erkennen eine Folge aus Funktionen: in 7/8 aus T, S und D und die Folge T D Tp S, ab 9/10 auch mit weiteren Parallelen und D7", mitlegen: "legen beim Hören Teil für Teil einen Buchstaben",
+    legen: "bauen eine verlangte Form aus vier Bausteinen und hören sie an", kadenz: "ordnen vier Akkorde zu einem verlangten Schluss: in 7/8 Halb- oder Ganzschluss, ab 9/10 alle vier Schlüsse",
     teil: "erkennen in einem Song Intro, Strophe, Refrain, Bridge und Coda"
   };
   function lehrkraftAnsicht() {
@@ -11110,7 +11129,7 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       '<h2 id="lk-ziel">Wozu der Form’o’mat?</h2>' +
       "<p>Mit dem Form’o’mat üben Lernende, musikalische Formen zu hören und zu benennen: gleiche, ähnliche und neue Teile, Liedformen, Rondo, Periode, Barform, Songform und Schlüsse. Er knüpft an das Fenster Form im Satzbaukasten an. Die Stücke stammen aus dessen Bibliothek, dazu kommen Modellstücke, die für den Form’o’mat geschrieben sind: Formbausteine, drei Rondos daraus und zwei Songs mit Bridge.</p>" +
       "<p>Der Thüringer Lehrplanentwurf verlangt für die Klassenstufen 5 und 6, Motiv und Thema, das Rondo und die Liedform A B A zu erklären, hörend zu erfassen und zu beschreiben, im Notenbild zu erkennen, zu musizieren oder in Bewegung zu übertragen und in eigene Gestaltungen umzusetzen (Lehrplanentwurf 2026, 2.1.2.2). Aus der Grundschule setzt er voraus, dass die Kinder Wiederholungen erkennen und Abschnitte hörend wiedererkennen und benennen (Lernausgangslage Jahrgangsstufe 4, S. 10). Daran knüpft „Gleich oder anders?“ an. Der Form’o’mat übernimmt das Hören und das Bauen. Musizieren, Bewegen und das Notenbild gehören in den Unterricht, die Noten dazu liefert der Satzbaukasten.</p>" +
-      "<p>Für die Klassenstufen 7 und 8 verlangt der Entwurf, den Aufbau eines Popsongs hörend zu erkennen (2.2.3.1) und die einfache Kadenz oder das Prinzip des 4-Chord-Songs in Aufbau und Funktion zu erklären (2.2.2.1). Für die Klassenstufe 9 nennt er die Akkorde der einfachen Kadenz, die die Lernenden musizieren und beim Komponieren anwenden (2.3.2.1). Dazu passen in der Stufe Klasse 7/8 die Aufgaben zur Songform und zu Halb- und Ganzschluss. Akkordfolgen aus T, S und D übt der Form’o’mat erst in der Stufe Klasse 9/10, darunter mit T D Tp S die Folge des 4-Chord-Songs. Wer die Kadenz nach dem Entwurf in Klasse 7 oder 8 behandelt, wählt dafür die Stufe Klasse 9/10. Das Concerto grosso und das zwölftaktige Bluesschema, die der Entwurf für 7 und 8 unter „Musik und Form“ führt (S. 22 f.), kommen im Form’o’mat nicht vor.</p>" +
+      "<p>Für die Klassenstufen 7 und 8 verlangt der Entwurf, den Aufbau eines Popsongs hörend zu erkennen (2.2.3.1) und die einfache Kadenz oder das Prinzip des 4-Chord-Songs in Aufbau und Funktion zu erklären (2.2.2.1). Für die Klassenstufe 9 nennt er die Akkorde der einfachen Kadenz, die die Lernenden musizieren und beim Komponieren anwenden (2.3.2.1). Dazu passen in der Stufe Klasse 7/8 die Aufgaben zur Songform, zu Halb- und Ganzschluss, „Welche Akkordfolge?“ mit T, S und D und einer häufigen Folge des 4-Chord-Songs (T D Tp S) und „Akkorde legen“. Akkorde in Grundstellung zu bilden und ein Lied damit zu begleiten, verlangt der Entwurf ebenfalls. Das gehört in den Unterricht. Das Concerto grosso und das zwölftaktige Bluesschema, die der Entwurf für 7 und 8 unter „Musik und Form“ führt (S. 22 f.), kommen im Form’o’mat nicht vor.</p>" +
       "<p>Die zweiteilige Liedform, die Form A A B A, Periode, Barform, Ketten- und Bogenrondo und die vier Schlüsse nennt der Entwurf nicht. Diese Aufgaben sind ein Vorschlag. Prüfen Sie die Zuordnung an Ihrem schulinternen Lehrplan.</p>" +
       '<h2 id="lk-aufgaben">Die Aufgaben</h2><div class="tabrahmen" role="group" tabindex="0" aria-label="Tabelle der Aufgaben"><table class="tab"><thead><tr><th>Aufgabe</th><th>Klassen</th><th>Die Lernenden</th><th>Tafel, Blatt</th></tr></thead><tbody>' +
       Object.keys(FQ.TYPEN).map(function (t) { return "<tr><td><b>" + esc(FQ.TYPEN[t].name) + "</b></td><td>" + esc(stufenText(t)) + "</td><td>" + esc(ZWECK[t]) + "</td><td>" + (FQ.TYPEN[t].tafel ? "ja" : "nur beim Üben") + "</td></tr>"; }).join("") +
@@ -11119,11 +11138,11 @@ var SB_ASSETS = {"GLYPHS":{"clef":{"d":"M1.504 -1.048C1.436 -1.324 1.364 -1.604 
       "<li><b>Üben.</b> Eine Runde hat acht Aufgaben aus den Arten der Stufe. Zu jeder gibt es zwei Tipps, danach die Lösung mit Erklärung. Richtig ohne Tipp bringt zwei Sterne, mit Tipp oder im zweiten Versuch einen. Bei Aufgaben mit zwei Antworten gibt es keinen zweiten Versuch, bei den Bau-Aufgaben sind es drei. Beim Mitlegen zählt der Plan, wie er gelegt ist. Einen Stern gibt es dort, wenn nur Striche nicht stimmen oder wenn bei mindestens vier Teilen genau einer falsch ist. Bei „Welche Form?“, „Welcher Bauplan?“ und „Welche Akkordfolge?“ stehen die Antworten in jeder Runde in neuer Reihenfolge. Zu zweit wechseln sich zwei Lernende ab und sammeln getrennt. Wer eine laufende Runde verlassen will, wird vorher gefragt.</li>" +
       "<li><b>Zweite Chance.</b> Jede Aufgabenart, die im ersten Durchgang ohne Stern bleibt, kommt am Ende der Runde einmal wieder, mit einem neuen Beispiel und möglichst einem anderen Stück. Vorher nennt eine Zwischenseite den Stand, zu jeder dieser Arten die Lösung von eben, den ersten Tipp und die passende Wissenskarte. Der Tipp lässt sich in der Aufgabe ohne Abzug noch einmal aufrufen. Es sind höchstens vier Aufgaben, ihre Sterne zählen zur Runde. Wem die Zeit fehlt, überspringt die zweite Chance. Zu zweit gilt das je Person.</li>" +
       "<li><b>Haken.</b> Beim Üben allein führt die App je Stufe eine Liste der Aufgabenarten. Als Treffer zählt eine Aufgabe, die im ersten Durchgang auf Anhieb und ohne Tipp gelöst wird, also mit zwei Sternen. Bei Aufgaben mit vier oder fünf Antworten, beim Mitlegen und bei den Bau-Aufgaben bringt ein Treffer den Haken. Bei zwei oder drei Antworten braucht es zwei Treffer, in einer Runde oder verteilt auf mehrere, denn dort ist ein einzelner Treffer leicht geraten. Bleibt eine Art im ersten Durchgang ohne Stern, ist sie wieder offen, auch wenn die zweite Chance gelingt. Arten ohne Haken kommen in der nächsten Runde zuerst.</li>" +
-      "<li><b>Stufe geschafft.</b> Dafür braucht es zweierlei: eine Runde mit mindestens " + Math.ceil(MARKE * RUNDE * 2) + " von " + RUNDE * 2 + " Sternen (80 Prozent, aufgerundet auf ganze Sterne, wie im Musik’o’mat) und einen Haken an jeder Aufgabenart. Das dauert in jeder Stufe mindestens zwei Runden, weil acht Aufgaben für alle nötigen Treffer nicht reichen. Auf der Startseite steht dann ein Stern an der Stufe. Zu zweit zählt die App weder Haken noch geschaffte Stufen.</li>" +
+      "<li><b>Stufe geschafft.</b> Dafür braucht es zweierlei: eine Runde mit mindestens " + Math.ceil(MARKE * RUNDE * 2) + " von " + RUNDE * 2 + " Sternen (80 Prozent, aufgerundet auf ganze Sterne, wie im Musik’o’mat) und einen Haken an jeder Aufgabenart. Das dauert mindestens zwei Runden, in Klasse 7/8 mit zwölf Aufgabenarten mindestens drei, weil acht Aufgaben für alle nötigen Treffer nicht reichen. Auf der Startseite steht dann ein Stern an der Stufe. Zu zweit zählt die App weder Haken noch geschaffte Stufen.</li>" +
       "<li><b>Stand zeigen lassen.</b> Die beiden Ziele und die Liste der Aufgabenarten stehen auf der Seite „Üben“ und nach jeder Runde im Ergebnis. Das Schild „1 von 2“ zeigt, dass einer von zwei Treffern da ist. Ein Blick aufs Tablet zeigt Ihnen, welche Aufgabenarten dort noch offen sind. Der Stand bleibt auf dem Gerät. Auf Tablets, die mehrere Lernende nutzen, gilt er deshalb für alle. Unter „Üben“ lässt er sich löschen, zusammen mit den eingetragenen Namen.</li>" +
       "<li><b>Tafel.</b> Zwei Teams spielen gegeneinander. Die Aufgaben kommen in Paaren: zweimal nacheinander dieselbe Aufgabenart, einmal für jedes Team. So lösen beide Teams dieselben Arten. Welches Team ein Paar beginnt, wechselt von Paar zu Paar. Eine richtige Antwort bringt zwei Punkte. Ist die Antwort falsch, darf das andere Team antworten und bekommt für die richtige Antwort einen Punkt. Bei Aufgaben mit nur zwei Antworten entfällt die zweite Antwort. Eine Zeit zum Antworten lässt sich einstellen, sie läuft erst, wenn die Musik verklungen ist. Wer das Spiel vorzeitig beendet, sieht den Stand, aber keinen Sieger.</li>" +
       "<li><b>Arbeitsblatt.</b> Die App baut ein Hörblatt als PDF mit vier bis zehn Aufgaben. Jedes Stück kommt darauf möglichst nur einmal vor. Jeder QR-Code öffnet eine Hörstation, an der die Aufgabe beliebig oft erklingt. Das eignet sich für Stationen mit Tablets oder als Hausaufgabe mit Kopfhörern. Die QR-Codes führen zur Web-Fassung des Form’o’mat, ihre Adresse steht in der Fußzeile des Blatts. Die Geräte brauchen dafür Internet. Die Web-Fassung liegt bei GitHub Pages. Wie bei jeder Internetseite sieht der Anbieter beim Aufruf die Internetadresse des Geräts, die App selbst sendet nichts. Ohne QR-Codes spielen Sie die Aufgaben selbst ab, die Liste auf der Seite „Arbeitsblatt“ hat dafür zu jeder Aufgabe einen Knopf. Die Titel der Stücke stehen nur auf dem Lösungsblatt, das auf einer eigenen Seite folgt.</li>" +
-      "<li><b>Wissen.</b> Fünfzehn Karten erklären die Begriffe, jede mit Hörbeispielen. Die Seite öffnet mit den Karten der gewählten Stufe, „Alle Stufen“ zeigt alle. Die Formleiste auf den Karten folgt der Stufe: in Klasse 5/6 steht dort „offen“ und „fertig“, ab Klasse 7/8 Halbschluss und Ganzschluss.</li>" +
+      "<li><b>Wissen.</b> Sechzehn Karten erklären die Begriffe, jede mit Hörbeispielen. Die Seite öffnet mit den Karten der gewählten Stufe, „Alle Stufen“ zeigt alle. Die Formleiste auf den Karten folgt der Stufe: in Klasse 5/6 steht dort „offen“ und „fertig“, ab Klasse 7/8 Halbschluss und Ganzschluss.</li>" +
       "<li><b>Bauen.</b> Hier legen die Lernenden Formen aus vier Bausteinen und ordnen ab der Stufe Klasse 7/8 auch Akkorde zu Schlüssen, ohne Punkte. Beim freien Bauen nennt die App sofort, wie die Form heißt und womit die Folge schließt. In den Bau-Aufgaben der Übungsrunde steht das erst in der Rückmeldung. Das Bauen passt als Einstieg oder zur Sicherung.</li>" +
       "<li><b>Klang.</b> Die Melodie klingt wie Boomwhackers, Klavier und Bass begleiten. Mit dem Schalter „Klavier spielt mit“ lassen sich beide abschalten. Für Ganz- und Trugschluss sollten sie mitspielen, weil der Bass den Unterschied trägt. Auch das Einzählen lässt sich abschalten.</li></ul>" +
       '<h2 id="lk-wege">Methodische Wege</h2><ol>' +
