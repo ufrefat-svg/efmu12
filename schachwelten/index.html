@@ -17127,7 +17127,7 @@ var APP = (function () {
       text = L === 'mini' ? 'Tipp eine Figur an!' : L === 'kind' ? howKid : lastTxt || howBig;
     } else {
       title = L === 'mini' || L === 'kind' ? 'Du bist dran!' : 'Du bist am Zug';
-      text = L === 'mini' ? 'Tipp eine Figur an!' : L === 'kind' ? howKid + (small && !early ? '' : ' Der Knopf „Tipp" hilft dir.') : (lastTxt || howBig);
+      text = L === 'mini' ? 'Tipp eine Figur an!' : L === 'kind' ? howKid + (small && !early ? '' : ' Der Knopf „Tipp“ hilft dir.') : (lastTxt || howBig);
     }
     var nodes = null;
     if (TXT.kidsLevel(ctx)) nodes = [legend(color ? 'b' : 'w')];
@@ -18653,7 +18653,7 @@ var APP = (function () {
         head(s, 'Welche Figur soll ziehen?');
         s.appendChild(el('p', { class: 'lead', text: farbName(G.pos.side) + ' ist am Zug' + (G.pos.inCheck() ? ' und steht im Schach' : '') + '. ' + (froms.length === 1 ? 'Eine Figur kann' : froms.length + ' Figuren können') + ' ziehen.' }));
         froms.forEach(function (f) {
-          var t = typAuf(f), n = zielFelder(byFrom[f]).length, d = TXT.themeDef(t), c = NAMEN[t], zahl = n === 1 ? '1 Zug' : n + ' Züge';
+          var t = typAuf(f), n = zielFelder(byFrom[f]).length, d = TXT.themeDef(t), c = NAMEN[t], zahl = n === 1 ? '1\u00a0Zug' : n + '\u00a0Züge';
           g.appendChild(el('button', { class: 'zl', type: 'button', 'aria-label': figurName(t, true) + ' auf ' + feldName(f) + ', ' + zahl, onclick: function () { SND.play('click'); zuglisteScreen(f); } }, [
             symbolBild(t, side), el('span', null, [c.name + ' ' + feldName(f), el('small', { text: (d && d.name !== c.name ? d.name + ', ' : '') + zahl })])
           ]));
@@ -21068,7 +21068,7 @@ var SCHOOL = (function () {
         var left = 0;
         for (var i = 0; i < 128; i++) { if (i & 0x88) { i += 7; continue; } if (cur.pos.b[i] && (cur.pos.b[i] >> 3) === 1) left++; }
         if (!left) return taskDone();
-        if (!pieceMoves(cur.pos, s).length) { taskCoach(kids() ? 'Oh, da geht es nicht weiter. Tipp auf „Neu starten".' : 'Keine Züge mehr möglich. Neu starten?'); return; }
+        if (!pieceMoves(cur.pos, s).length) { taskCoach(kids() ? 'Oh, da geht es nicht weiter. Tipp auf „Neu starten“.' : 'Keine Züge mehr möglich. Neu starten?'); return; }
       }
       SCENE.addHighlight({ sq: s, kind: 'sel', tag: 'tgt' });
       if (!cur.place) showTargets(cur.pos, s);
