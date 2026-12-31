@@ -614,11 +614,78 @@ body.party #panel > * { pointer-events: none !important; }
   .player.turn { background: rgba(58, 40, 22, .97) !important; }
 }
 
+/* ---- Bedienhilfen: Tastatur, Zugliste, Ansagen, Mindestgrößen ---- */
+.nur-vorlesen, .leise:not(:focus):not(:active) { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0 !important; }
+#toast.satz { font-family: "Lexend", system-ui, sans-serif !important; font-size: 16px; font-weight: 500; line-height: 1.35; white-space: normal; text-align: center; width: max-content; max-width: min(430px, calc(100% - 28px)); border-radius: 18px; padding: 10px 18px; }
+#gl:focus { outline: none; }
+#gl:focus-visible { outline: 3px solid #f0c76c !important; outline-offset: -3px; }
+#modal .sheet:focus { outline: none; }
+#actions { position: relative; }
+#actions.mit-liste { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+/* ohne die Bedienhilfe „Knopf Zugliste“: unsichtbar, bis die Tabulatortaste ihn erreicht. Dann klappt er über der Leiste auf, ohne sie zu verschieben */
+#actions .btn.leise:focus, #actions .btn.leise:active { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 3; flex-direction: row; gap: 8px; min-height: 48px; padding: 8px 16px; font-size: 15px !important; background: #2a1a0c !important; box-shadow: 0 6px 20px rgba(8, 4, 2, .5) !important; }
+.zl-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.zl-grid.zl-feld { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.zl { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 9px 14px; border-radius: 16px; text-align: left;
+  border: 2px solid rgba(255, 244, 224, .3) !important; background: rgba(255, 244, 224, .08) !important; color: #f6eedf !important; font-size: 20px !important; font-weight: 600 !important; line-height: 1.15; }
+.zl:hover { background: rgba(255, 244, 224, .16) !important; }
+.zl:focus-visible { outline: 3px solid #f0c76c !important; outline-offset: 2px; }
+.zl img { width: 42px; height: 42px; flex: 0 0 auto; }
+.zl small { display: block; font-size: 14px; font-weight: 400; color: #e4d7c1 !important; margin-top: 2px; }
+.zl-feld .zl { justify-content: center; text-align: center; font-size: 24px !important; }
+.zl.schlag { border-color: #ff9d94 !important; }
+.zl-stellung summary { cursor: pointer; font-size: 15px; font-weight: 600; color: #f6eedf !important; padding: 6px 0; }
+.zl-stellung summary:focus-visible { outline: 2px solid #f0c76c !important; outline-offset: 2px; }
+#modal p.zl-text { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #e4d7c1 !important; }
+.tasten { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 15px; line-height: 1.35; }
+.tasten dt { font-weight: 600; color: #f6eedf !important; }
+.tasten dd { margin: 0; color: #e4d7c1 !important; }
+.btn.hilfen-knopf { justify-content: flex-start; text-align: left; gap: 12px; padding: 10px 14px; }
+.btn.hilfen-knopf svg { flex: 0 0 auto; }
+.btn.hilfen-knopf small { display: block; font-size: 13px; font-weight: 400; line-height: 1.3; color: #e4d7c1 !important; margin-top: 2px; }
+/* kleine Schrift war auf dem Telefon bis 10 px klein: Untergrenze 12 px */
+.brand .bs { font-size: 12px; }
+.legend small { font-size: 12px; }
+.player .turnDot { font-size: 12px; }
+.choice small, .tg small { font-size: 13px; }
+@media (max-aspect-ratio: 11/10), (max-width: 760px) and (max-aspect-ratio: 3/2) {
+  .player .turnDot { font-size: 12px; }
+  .legend small, .legend b:only-child { font-size: 12px; letter-spacing: -.01em; }
+  .legend div { padding: 4px 1px 3px; }
+}
+@media (max-width: 420px) {
+  #actions .btn { font-size: 13px !important; }
+  .zl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zl-grid.zl-feld { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zl { padding: 8px 10px; gap: 9px; font-size: 18px !important; }
+  .zl img { width: 36px; height: 36px; }
+  .tasten { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .tasten dd { margin-bottom: 7px; }
+}
+/* Finger brauchen größere Ziele als die Maus */
+@media (pointer: coarse) {
+  .seg button { min-height: 42px; min-width: 42px; justify-content: center; }
+  /* Vorlese-Knopf: größere Tippfläche, ohne dass die Karte höher wird */
+  #coach .btn.speak { position: relative; }
+  #coach .btn.speak::after { content: ""; position: absolute; inset: -7px -6px; }
+}
+/* fünf Knöpfe in der Leiste: Beschriftung passt auch auf schmalen Knöpfen */
+@media (max-width: 960px) { #actions.mit-liste .btn { font-size: 12px !important; padding-left: 2px; padding-right: 2px; letter-spacing: -.01em; } }
+/* sehr kleine Telefone: Das Brett bekommt die volle Breite, die Karte bleibt kurz */
+@media (max-aspect-ratio: 11/10) and (max-height: 640px) {
+  #panel { max-height: 40%; }
+  #coach { overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 11px 9px; gap: 5px; }
+  #coach .ct h2 { font-size: 16px; }
+  #coach .badge { width: 24px; height: 24px; }
+  #coach p { font-size: 14px; line-height: 1.35; }
+  #coach .legend { display: none; }
+}
+
 </style>
 <div id="app">
   <main id="stage" aria-label="Schachbrett">
     <canvas id="bg" aria-hidden="true"></canvas>
-    <canvas id="gl" aria-label="3D-Schachbrett. Tippe eine Figur an und dann das Zielfeld, oder schiebe die Figur hin. Zwei Finger drehen das Brett."></canvas>
+    <canvas id="gl" tabindex="-1" role="application" aria-roledescription="Schachbrett" aria-label="Schachbrett. Pfeiltasten bewegen den Feldzeiger, die Eingabetaste wählt Figur und Zielfeld, L öffnet die Zugliste. Ohne Tastatur: Knopf Zugliste."></canvas>
     <div id="spot" aria-hidden="true"></div>
     <div id="curtain" aria-hidden="true"><div class="cl"></div><div class="cr"></div><div class="cv"></div></div>
     <div class="hud" id="hudTL">
@@ -628,6 +695,7 @@ body.party #panel > * { pointer-events: none !important; }
     <div class="hud" id="hudBL"><span class="pill" id="thinkPill" hidden></span></div>
     <div class="hud" id="hudBC"><span class="pill dark" id="previewPill" hidden>Vorschau: so könnte es weitergehen</span></div>
     <div id="toast" role="status" aria-live="polite"></div>
+    <div id="ansage" class="nur-vorlesen" role="status" aria-live="polite"></div>
   </main>
   <aside id="panel" aria-label="Spielinfo">
     <section id="players" aria-label="Spieler"></section>
@@ -4677,6 +4745,7 @@ var ART = (function () {
     name: 'Orchester',
     tagline: 'Ein ganzes Orchester spielt mit',
     fight: 'fortissimo',
+    figures3d: 'orch',
     sfx: 'orchestra',
     sides: {
       w: { label: 'Elfenbein', ink: '#3b2a20', faceLine: '#3b2a20', skinLine: '#3b2a20', cheek: '#f0a19c', gold: '#e3ae3f', gem: '#d94a5c',
@@ -9200,6 +9269,508 @@ var KN3D = (function () {
   return { build: build, BUILD: BUILD };
 })();
 
+/* ---- src/gfx/orchester3d.js ---- */
+/* ==========================================================================
+   Schachwelten – Orchester als 3D-Welt
+   Dirigent, Sängerin, Pauke, Geige, Waldhorn und Achtelnote als runde Trickfilmfiguren:
+   weiche Formen, große Augen mit Iris, Brauen für die Mimik, glänzender Lack und Messing.
+   Jede Seite hat eigene Netze: Elfenbein mit Gold (hell) und Schwarzlack mit Silber und Weinrot (dunkel).
+   Der Helligkeitsunterschied zwischen den Seiten ist groß, damit man sie auch mit schwachen Augen trennt.
+   Bewegliche Arme sind eigene Netze (Taktstock, Schlägel, Bogen, Geste), siehe TABLE, Zeichnen der Figuren.
+   Lokale Achsen: y nach oben, Gesicht nach +z. Rechte Hand der Figur bei x < 0.
+   ========================================================================== */
+var OR3D = (function () {
+  'use strict';
+  var G = GEO, M = G.M, T = G.T, S = G.S, RX = G.RX, RY = G.RY, RZ = G.RZ, DEG = Math.PI / 180, TAU = Math.PI * 2;
+  var MAT = W3D.MAT;
+
+  function mt(col, gloss, metal) { return G.mat(col, gloss === undefined ? 0.4 : gloss, metal || 0, 0, 4); }
+  // Farbe abdunkeln oder aufhellen (k < 1 dunkler, k > 1 heller), als '#rrggbb'
+  function ton(hex, k) {
+    var n = parseInt(hex.replace('#', ''), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    function f(v) { return Math.max(0, Math.min(255, Math.round(k <= 1 ? v * k : v + (255 - v) * (k - 1)))); }
+    return '#' + ((1 << 24) | (f(r) << 16) | (f(g) << 8) | f(b)).toString(16).slice(1);
+  }
+  // Elfenbein statt Reinweiß: etwas dunkler und gelber, sonst überstrahlt das Licht die Formen auf hellen Feldern
+  function elf(hex) {
+    var n = parseInt(hex.replace('#', ''), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    if (Math.min(r, g, b) < 190) return hex;
+    r = Math.round(r * 0.955); g = Math.round(g * 0.905); b = Math.round(b * 0.77);
+    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+  }
+  function pal(c, side) {
+    var hell = side === 'w', haut = '#f1c39c';
+    if (hell) { var c2 = {}; Object.keys(c).forEach(function (k) { c2[k] = typeof c[k] === 'string' && c[k].charAt(0) === '#' && ['shirt', 'pearl', 'mitt', 'baton', 'bowHair', 'head', 'string'].indexOf(k) < 0 ? elf(c[k]) : c[k]; }); c = c2; }
+    return {
+      hell: hell,
+      base: mt(hell ? c.base : '#231c21', 0.62), baseRing: mt(c.metal, 0.9, 1), baseTop: mt(hell ? c.baseDk : '#3d3239', 0.5),
+      metal: mt(c.metal, 0.9, 1), metalDk: mt(c.metalDk, 0.82, 1), gold: mt(c.gold, 0.92, 1), gem: mt(c.gem, 0.96), pearl: mt(c.pearl, 0.92),
+      coat: mt(c.coat, 0.36), coatDk: mt(c.coatDk, 0.34), shirt: mt(c.shirt, 0.42), skin: mt(haut, 0.42), skinShade: mt(ton(haut, 0.84), 0.36), lid: mt(ton(haut, 0.93), 0.4),
+      hair: mt(c.hair, 0.34), bow: mt(c.bow, 0.55), baton: mt(c.baton, 0.75), cork: mt(c.cork, 0.3), shoe: mt(hell ? '#b99a68' : '#141014', 0.8),
+      glove: mt(c.glove, 0.5), dress: mt(c.dress, 0.52), dressDk: mt(c.dressDk, 0.46), locks: mt(c.locks, 0.36), lip: mt(c.lip, 0.7),
+      stick: mt(c.stick, 0.55), felt: mt(c.felt, 0.1), kettle: mt(c.kettle, 0.86, hell ? 0.72 : 0.5), kettleDk: mt(c.kettleDk, 0.7, 0.5), head: mt(c.head, 0.3),
+      // helle Geige in Honigfarbe: Elfenbein auf hellem Feld war als Geige kaum zu erkennen
+      wood: mt(hell ? '#e6b263' : c.wood, 0.8), woodDk: mt(hell ? '#a86f30' : c.woodDk, 0.72), fboard: mt(c.fboard, 0.6), purf: mt(c.purf, 0.5), string: mt(c.string, 0.9, 1), bridge: mt(c.bridge, 0.4),
+      bowHair: mt(c.bowHair, 0.3), bowStick: mt(c.bowStick, 0.6),
+      brass: mt(c.brass, 0.92, hell ? 1 : 0.85), brassLt: mt(c.brassLt, 0.94, 1), brassDk: mt(c.brassDk, 0.8, 1), bellIn: mt(c.bellIn, 0.5),
+      note: mt(c.note, 0.84), noteDk: mt(ton(c.note, hell ? 0.86 : 1.25), 0.8), mitt: mt(c.mitt, 0.5),
+      cheek: mt(c.cheek, 0.3), line: mt(c.faceLine, 0.3), skinLine: mt(c.skinLine, 0.3), iris: mt(hell ? '#7a4a1e' : '#3f6f8f', 0.9, 0), dark: mt('#1b1418', 0.4)
+    };
+  }
+  function lathe(b, pts, mat, o) {
+    o = o || {};
+    var prof = G.profileAO(G.profile(pts, o.sub || 4), { ground: o.ground === undefined ? 0.085 : o.ground });
+    G.lathe(b, o.m || G.ident(), prof, mat, { segs: o.segs || 26 });
+    return prof;
+  }
+  function ball(b, x, y, z, sx, sy, sz, mat, o) {
+    o = o || {};
+    G.sphere(b, M(o.m || G.ident(), T(x, y, z), o.r || G.ident(), S(sx, sy === undefined ? sx : sy, sz === undefined ? sx : sz)), mat, { segs: o.segs || 16, ao: o.ao });
+  }
+  function cap(b, p0, p1, r0, r1, mat, o) { G.capsule(b, p0, p1, r0, r1, mat, { m: o && o.m, segs: (o && o.segs) || 12, flat0: o && o.flat0, flat1: o && o.flat1 }); }
+  // Podest in der Farbe der Seite: heller oder dunkler Lack, oben eine Stufe, außen ein Ring aus Gold oder Silber
+  function podest(b, P, R) {
+    lathe(b, [[0, 0], [R - 0.02, 0, 1], [R, 0.02], [R, 0.058], [R - 0.022, 0.08, 1], [R - 0.06, 0.08, 1], [R - 0.075, 0.098], [0, 0.1]], P.base, { sub: 2, ground: 0, segs: 30 });
+    G.torus(b, T(0, 0.04, 0), R + 0.004, 0.017, P.baseRing, { segs: 34, tube: 6 });
+  }
+  // Auge mit farbiger Iris: Augapfel, dunkle Fassung dahinter, Iris, Pupille und Lichtpunkt. Iris und Pupille folgen dem Blick.
+  function auge(b, c, dir, r, P, o) {
+    o = o || {};
+    dir = G.norm(dir);
+    var x = G.norm(G.cross([0, 1, 0], dir)), y = G.cross(dir, x);
+    if (o.socket !== false) G.sphere(b, M(T(c[0] - dir[0] * r * 0.3, c[1] - dir[1] * r * 0.3, c[2] - dir[2] * r * 0.3), S(r * 1.15)), o.socket || MAT.socket, { segs: 14, ao: 0.8 });
+    G.sphere(b, M(T(c[0], c[1], c[2]), S(r)), MAT.eyeW, { segs: 18 });
+    var ic = G.add(c, G.mulS(dir, r * 0.7)), pc = G.add(c, G.mulS(dir, r * 0.82));
+    G.sphere(b, M(G.basis(x, y, dir, ic), S(r * 0.66, r * 0.66, r * 0.34)), G.withFlag(P.iris, 2), { segs: 18 });
+    G.sphere(b, M(G.basis(x, y, dir, pc), S(r * 0.38, r * 0.38, r * 0.27)), MAT.pupil, { segs: 16 });
+    var gc = G.add(G.add(c, G.mulS(dir, r * 1.03)), G.add(G.mulS(y, r * 0.26), G.mulS(x, -r * 0.24)));
+    G.sphere(b, M(T(gc[0], gc[1], gc[2]), S(r * 0.17)), MAT.glint, { segs: 8 });
+    // Oberlid: nimmt dem Blick das Starren
+    if (o.lid) G.sphere(b, M(T(c[0], c[1] + r * 0.74, c[2] + r * 0.08), S(r * 1.1, r * 0.5, r * 1.04)), o.lid, { segs: 16 });
+  }
+  // Braue als kleiner Bogen über einem Auge; pts in der Ebene vor dem Gesicht
+  function braue(b, pts, r) {
+    var rad = [], n = pts.length - 1;
+    for (var i = 0; i <= n; i++) { var t = i / n * 2 - 1; rad.push([r * 0.2 * (1 - 0.6 * t * t), r * 0.13 * (1 - 0.5 * t * t)]); }
+    G.tube(b, G.ident(), pts.map(function (p, i) { var t = i / n * 2 - 1; return [p[0], p[1] + r * 0.2 * (1 - t * t), p[2]]; }), rad, MAT.brow, { segs: 8 });
+  }
+  // Augenpaar mit Brauen auf einem runden Kopf (Mitte 0, cy, cz; Radius R). Liefert die Brauenmitte für die Mimik.
+  function augen(b, P, cy, cz, R, y, r, sep, o) {
+    o = o || {};
+    var dy = y - cy, Rr = Math.sqrt(Math.max(1e-4, R * R - dy * dy));
+    var yb = y + r * (o.browUp || 1.28), dyb = yb - cy, Rb = Math.sqrt(Math.max(1e-4, R * R - dyb * dyb)) + (o.browOut || 0.012);
+    var sink = o.sink === undefined ? 0.42 : o.sink, cx = 0;
+    [-1, 1].forEach(function (sg) {
+      var dh = [Math.sin(sep * sg), 0, Math.cos(sep)], k = Rr - r * sink;
+      auge(b, [dh[0] * k, y, cz + dh[2] * k], [dh[0], o.up === undefined ? 0.1 : o.up, dh[2]], r, P, { socket: o.socket, lid: o.lid });
+      var pts = [], n = 6, w = r * (o.browW || 2.3) / Rb;
+      for (var i = 0; i <= n; i++) { var t = i / n * 2 - 1, az = sep * sg * 1.04 + t * w * 0.5; pts.push([Math.sin(az) * Rb, yb, cz + Math.cos(az) * Rb]); }
+      braue(b, pts, r);
+      cx = Math.abs(Math.sin(sep * 1.04) * Rb);
+    });
+    return [cx, yb];
+  }
+  // Augenpaar auf einem Drechselkörper in der Höhe y
+  function augenRund(b, P, prof, y, r, sep, o) {
+    o = o || {};
+    var R = G.radiusAt(prof, y), yb = y + r * (o.browUp || 1.28), Rb = G.radiusAt(prof, yb) + 0.012, w = r * 2.3 / Math.max(0.05, Rb), cx = 0;
+    [-1, 1].forEach(function (sg) {
+      var dh = [Math.sin(sep * sg), 0, Math.cos(sep)], k = R - r * (o.sink === undefined ? 0.42 : o.sink);
+      auge(b, [dh[0] * k, y, dh[2] * k], [dh[0], o.up === undefined ? 0.1 : o.up, dh[2]], r, P, { socket: o.socket });
+      var pts = [], n = 6;
+      for (var i = 0; i <= n; i++) { var t = i / n * 2 - 1, az = sep * sg * 1.04 + t * w * 0.5; pts.push([Math.sin(az) * Rb, yb, Math.cos(az) * Rb]); }
+      braue(b, pts, r);
+      cx = Math.abs(Math.sin(sep * 1.04) * Rb);
+    });
+    return [cx, yb];
+  }
+  // Bäckchen und Lächeln auf einer Fläche: zf(x, y) liefert die Tiefe der Oberfläche
+  function backen(b, P, zf, y, x, r) {
+    [-1, 1].forEach(function (sg) {
+      var z0 = zf(sg * x, y), z1 = zf(sg * (x + 0.01), y), a = Math.atan2(z0 - z1, 0.01);
+      ball(b, sg * x, y, z0 - r * 0.22, r, r * 0.74, r * 0.34, P.cheek, { r: RY(sg * a), segs: 12 });
+    });
+  }
+  function laecheln(b, P, zf, y, w, dick, mat, tief) {
+    var pts = [], rad = [], n = 8;
+    for (var i = 0; i <= n; i++) {
+      var t = i / n * 2 - 1, x = t * w, yy = y + (tief === undefined ? 0.42 : tief) * w * t * t;
+      pts.push([x, yy, zf(x, yy) + dick * 0.35]); rad.push(dick * (1 - 0.45 * t * t));
+    }
+    G.tube(b, G.ident(), pts, rad, mat || P.line, { segs: 8 });
+  }
+  function kugelZ(cy, cz, R) { return function (x, y) { var d = R * R - x * x - (y - cy) * (y - cy); return cz + Math.sqrt(Math.max(1e-5, d)); }; }
+  function rundZ(prof) { return function (x, y) { var R = G.radiusAt(prof, y); return Math.sqrt(Math.max(1e-5, R * R - x * x)); }; }
+  // kurzer Arm mit runder Hand: von der Schulter (Ursprung) zur Hand
+  function arm(b, hand, r, sleeve, mitt) {
+    cap(b, [0, 0, 0], hand, r, r * 0.88, sleeve, { segs: 12 });
+    ball(b, hand[0], hand[1], hand[2], r * 1.3, r * 1.3, r * 1.3, mitt, { segs: 14 });
+  }
+  function armFest(b, at, hand, r, sleeve, mitt) {
+    var h = [at[0] + hand[0], at[1] + hand[1], at[2] + hand[2]];
+    cap(b, at, h, r, r * 0.88, sleeve, { segs: 12 });
+    ball(b, h[0], h[1], h[2], r * 1.3, r * 1.3, r * 1.3, mitt, { segs: 14 });
+    return h;
+  }
+  // Krone: Reif mit Zacken, Kugeln auf den Spitzen, Steine im Reif. kreuz: Kreuz auf dem Scheitel (König)
+  function krone(b, P, y, R, hoch, n, o) {
+    o = o || {};
+    var z0 = o.z || 0, i, a;
+    lathe(b, [[R - 0.016, y], [R, y, 1], [R + 0.004, y + hoch * 0.5], [R, y + hoch, 1], [R - 0.014, y + hoch, 1], [R - 0.014, y + 0.004, 1]], P.gold, { sub: 2, ground: 0.3, segs: 30, m: T(0, 0, z0) });
+    for (i = 0; i < n; i++) {
+      a = (i / n) * TAU;
+      cap(b, [Math.sin(a) * R * 0.97, y + hoch, z0 + Math.cos(a) * R * 0.97], [Math.sin(a) * R * 1.06, y + hoch + (o.zacke || hoch * 0.9), z0 + Math.cos(a) * R * 1.06], R * 0.2, R * 0.05, P.gold, { segs: 8 });
+      ball(b, Math.sin(a) * R * 1.07, y + hoch + (o.zacke || hoch * 0.9) + R * 0.06, z0 + Math.cos(a) * R * 1.07, R * 0.105, R * 0.105, R * 0.105, o.perle ? P.pearl : P.gold, { segs: 8 });
+      var g = a + TAU / n / 2;
+      ball(b, Math.sin(g) * (R + 0.004), y + hoch * 0.5, z0 + Math.cos(g) * (R + 0.004), R * 0.13, R * 0.13, R * 0.07, P.gem, { r: RY(g), segs: 10 });
+    }
+  }
+
+  // ---------------------------------------------------------------- Figuren
+  var BUILD = {};
+  // Bauer: Achtelnote. Der Notenkopf trägt das Gesicht, Hals und Fähnchen ragen hoch hinaus.
+  BUILD.p = function (P, c) {
+    var body = new G.Builder();
+    podest(body, P, 0.27);
+    cap(body, [0, 0.09, 0], [0, 0.2, 0], 0.085, 0.07, P.noteDk, { segs: 14 });
+    var C = [0, 0.365, 0], rad = [0.278, 0.208, 0.222], til = 0.3, ca = Math.cos(til), sa = Math.sin(til);
+    G.sphere(body, M(T(C[0], C[1], C[2]), RZ(til), S(rad[0], rad[1], rad[2])), P.note, { segs: 30, rings: 20, ao: function (p) { return p[1] < -0.55 ? 0.72 : 1; } });
+    function zf(x, y) { var dx = x - C[0], dy = y - C[1], u = (ca * dx + sa * dy) / rad[0], v = (-sa * dx + ca * dy) / rad[1]; return rad[2] * Math.sqrt(Math.max(1e-4, 1 - u * u - v * v)); }
+    // Notenhals und Fähnchen
+    cap(body, [0.236, 0.42, 0], [0.236, 1.04, 0], 0.044, 0.04, P.metal, { segs: 14 });
+    G.tube(body, G.ident(), [[0.236, 1.06, 0], [0.3, 0.985, 0], [0.385, 0.885, 0], [0.43, 0.76, 0], [0.41, 0.635, 0], [0.37, 0.575, 0]],
+      [[0.04, 0.04], [0.04, 0.07], [0.038, 0.082], [0.034, 0.068], [0.026, 0.04], [0.012, 0.012]], P.metal, { segs: 12, side: [0, 0, 1] });
+    ball(body, 0.236, 1.045, 0, 0.05, 0.05, 0.05, P.metal, { segs: 12 });
+    var ey = 0.39, r = 0.066, ex = 0.094, yb = ey + r * 1.3;
+    [-1, 1].forEach(function (sg) {
+      var x = sg * ex;
+      auge(body, [x, ey, zf(x, ey) - r * 0.42], [sg * 0.2, 0.12, 1], r, P, { socket: P.noteDk });
+      var pts = [];
+      for (var i = 0; i <= 6; i++) { var t = i / 6 * 2 - 1, bx = x + t * r * 1.15; pts.push([bx, yb - 0.004 * t * t, zf(bx, yb) + 0.012]); }
+      braue(body, pts, r);
+    });
+    backen(body, P, zf, 0.33, 0.158, 0.042);
+    laecheln(body, P, zf, 0.292, 0.052, 0.011);
+    return { body: body, wpn: null, sh: null, d: { eyeY: ey, brow: [ex, yb], top: 1.1, grip: 0.82, kind: 'note', reach: 0.3, browCol: c.faceLine } };
+  };
+  // Turm: Kesselpauke auf ihrem Gestell. Die Stimmschrauben stehen wie Zinnen um das Fell, zwei Schlägel sind die Arme.
+  BUILD.r = function (P, c) {
+    var body = new G.Builder(), wpn = new G.Builder(), sh = new G.Builder(), i, a;
+    podest(body, P, 0.31);
+    for (i = 0; i < 4; i++) {
+      a = (i * 90 + 45) * DEG;
+      cap(body, [Math.sin(a) * 0.235, 0.09, Math.cos(a) * 0.235], [Math.sin(a) * 0.15, 0.5, Math.cos(a) * 0.15], 0.028, 0.024, P.metal, { segs: 10 });
+    }
+    G.torus(body, T(0, 0.22, 0), 0.205, 0.017, P.metalDk, { segs: 30, tube: 6 });
+    G.torus(body, T(0, 0.4, 0), 0.172, 0.017, P.metalDk, { segs: 30, tube: 6 });
+    var prof = lathe(body, [[0, 0.4], [0.1, 0.412], [0.2, 0.465], [0.272, 0.575], [0.308, 0.715], [0.318, 0.86, 1], [0.318, 0.9, 1], [0.3, 0.908, 1], [0, 0.912]], P.kettle, { ground: 0.3, segs: 34 });
+    // Fell und Spannreifen
+    lathe(body, [[0, 0.914], [0.296, 0.914, 1], [0.3, 0.908, 1]], P.head, { sub: 2, ground: 0.5, segs: 34 });
+    G.torus(body, T(0, 0.9, 0), 0.322, 0.026, P.metal, { segs: 38, tube: 8 });
+    for (i = 0; i < 6; i++) {
+      a = (i * 60 + 30) * DEG;
+      var x = Math.sin(a) * 0.348, z = Math.cos(a) * 0.348;
+      cap(body, [x, 0.8, z], [x, 1.0, z], 0.018, 0.018, P.metal, { segs: 8 });
+      ball(body, x, 0.8, z, 0.03, 0.022, 0.03, P.metalDk, { segs: 10 });
+      G.rbox(body, M(T(x, 1.022, z), RY(a)), 0.062, 0.024, 0.024, 0.013, P.metal, {});
+    }
+    var br = augenRund(body, P, prof, 0.69, 0.078, 27 * DEG, { socket: P.kettleDk, sink: 0.4 });
+    var zf = rundZ(prof);
+    backen(body, P, zf, 0.615, 0.168, 0.044);
+    laecheln(body, P, zf, 0.572, 0.062, 0.012);
+    // Schlägel: Arm, Stiel, Filzkopf. Die Stiele zeigen schräg über das Fell.
+    [[wpn, -1], [sh, 1]].forEach(function (q) {
+      var bb = q[0], sg = q[1], hand = [sg * 0.035, 0.11, 0.07];
+      arm(bb, hand, 0.034, P.kettleDk, P.mitt);
+      var e = [hand[0] - sg * 0.2, hand[1] + 0.2, hand[2] + 0.04];
+      cap(bb, [hand[0] + sg * 0.05, hand[1] - 0.05, hand[2] - 0.01], e, 0.014, 0.012, P.stick, { segs: 8 });
+      ball(bb, e[0], e[1], e[2], 0.062, 0.062, 0.062, P.felt, { segs: 14 });
+    });
+    return { body: body, wpn: wpn, sh: sh, d: { eyeY: 0.69, brow: br, top: 1.05, grip: 0.86, armAt: [-0.325, 0.75, 0.03], shAt: [0.325, 0.75, 0.03], kind: 'mallets', reach: 0.4, browCol: c.faceLine } };
+  };
+  // Läufer: Geige. Schlank, die Schnecke als Spitze, der Bogen in der rechten Hand.
+  BUILD.b = function (P, c) {
+    var body = new G.Builder(), wpn = new G.Builder(), i;
+    podest(body, P, 0.29);
+    // Korpus: Umriss als Folge [Höhe, halbe Breite, halbe Tiefe]
+    var U = [[0.1, 0.06, 0.03], [0.125, 0.15, 0.056], [0.17, 0.2, 0.07], [0.24, 0.226, 0.078], [0.31, 0.222, 0.08], [0.38, 0.188, 0.078], [0.44, 0.146, 0.074], [0.485, 0.128, 0.072],
+      [0.53, 0.134, 0.072], [0.59, 0.162, 0.074], [0.65, 0.182, 0.074], [0.71, 0.176, 0.07], [0.76, 0.14, 0.062], [0.795, 0.09, 0.05], [0.812, 0.04, 0.03]];
+    function breit(y) { for (var k = 1; k < U.length; k++) if (y <= U[k][0]) { var t = (y - U[k - 1][0]) / (U[k][0] - U[k - 1][0]); return [U[k - 1][1] + (U[k][1] - U[k - 1][1]) * t, U[k - 1][2] + (U[k][2] - U[k - 1][2]) * t]; } return [U[U.length - 1][1], U[U.length - 1][2]]; }
+    function zf(x, y) { var w = breit(Math.max(0.1, y)); return w[1] * Math.sqrt(Math.max(0.04, 1 - (x * x) / (w[0] * w[0]))); }
+    G.tube(body, G.ident(), U.map(function (u) { return [0, u[0], 0]; }), U.map(function (u) { return [u[1], u[2]]; }), P.wood, { segs: 26, side: [1, 0, 0], ao: function (t) { return t < 0.08 ? 0.72 + t * 3.5 : 1; } });
+    // Randwulst vorn und hinten (Einlage), ein wenig dunkler
+    [1, -1].forEach(function (sz) {
+      var pts = [], rad = [];
+      for (i = 1; i < U.length - 1; i++) { pts.push([U[i][1] * 0.93, U[i][0], sz * U[i][2] * 0.5]); rad.push(0.012); }
+      G.tube(body, G.ident(), pts, rad, P.woodDk, { segs: 6 });
+      G.tube(body, G.ident(), pts.map(function (p) { return [-p[0], p[1], p[2]]; }), rad, P.woodDk, { segs: 6 });
+    });
+    // Schalllöcher
+    [-1, 1].forEach(function (sg) {
+      var f = [[0.092, 0.4], [0.074, 0.435], [0.086, 0.48], [0.068, 0.525], [0.08, 0.56]], pts = f.map(function (q) { return [sg * q[0], q[1], zf(q[0], q[1]) + 0.004]; });
+      G.tube(body, G.ident(), pts, [0.006, 0.01, 0.011, 0.01, 0.006], P.dark, { segs: 6 });
+      ball(body, pts[0][0] + sg * 0.008, pts[0][1], pts[0][2], 0.015, 0.015, 0.007, P.dark, { segs: 8 });
+      ball(body, pts[4][0] - sg * 0.008, pts[4][1], pts[4][2], 0.015, 0.015, 0.007, P.dark, { segs: 8 });
+    });
+    // Hals, Griffbrett, Wirbelkasten, Wirbel, Schnecke
+    cap(body, [0, 0.79, 0.02], [0, 1.16, 0.02], 0.038, 0.034, P.woodDk, { segs: 12 });
+    G.rbox(body, T(0, 0.875, 0.083), 0.036, 0.255, 0.014, 0.01, P.fboard, { seg: 2 });
+    G.rbox(body, T(0, 1.185, 0.03), 0.04, 0.066, 0.04, 0.016, P.woodDk, { seg: 2 });
+    [[1.15, 1], [1.2, -1], [1.17, -1], [1.22, 1]].forEach(function (q, k) {
+      var sg = q[1];
+      cap(body, [sg * 0.03, q[0], 0.03], [sg * 0.112, q[0] + 0.006, 0.03], 0.011, 0.011, P.fboard, { segs: 8 });
+      ball(body, sg * 0.122, q[0] + 0.007, 0.03, 0.014, 0.026, 0.026, P.fboard, { segs: 10 });
+    });
+    G.torus(body, M(T(0, 1.292, 0.05), RZ(90 * DEG)), 0.05, 0.032, P.wood, { segs: 24, tube: 9 });
+    ball(body, 0, 1.292, 0.05, 0.052, 0.036, 0.036, P.woodDk, { segs: 12 });
+    // Steg und Saiten
+    var zs = zf(0, 0.505);
+    G.rbox(body, T(0, 0.505, zs + 0.018), 0.074, 0.02, 0.009, 0.006, P.bridge, { seg: 2 });
+    for (i = 0; i < 4; i++) {
+      var k = i / 3 * 2 - 1;
+      cap(body, [k * 0.05, 0.512, zs + 0.034], [k * 0.02, 1.13, 0.1], 0.0042, 0.0042, P.string, { segs: 5 });
+    }
+    // Gesicht auf dem unteren Bauch
+    var ey = 0.3, r = 0.06, ex = 0.088, yb = ey + r * 1.3;
+    [-1, 1].forEach(function (sg) {
+      var x = sg * ex;
+      auge(body, [x, ey, zf(x, ey) - r * 0.36], [sg * 0.16, 0.1, 1], r, P, { socket: P.woodDk });
+      var pts = [];
+      for (var j = 0; j <= 6; j++) { var t = j / 6 * 2 - 1, bx = x + t * r * 1.12; pts.push([bx, yb, zf(bx, yb) + 0.012]); }
+      braue(body, pts, r);
+    });
+    backen(body, P, zf, 0.243, 0.15, 0.038);
+    laecheln(body, P, zf, 0.21, 0.048, 0.01);
+    // linker Arm ruht an der Taille
+    armFest(body, [0.172, 0.63, 0.01], [0.028, -0.1, 0.075], 0.03, P.woodDk, P.mitt);
+    // rechter Arm führt den Bogen
+    var hand = [-0.04, -0.09, 0.1];
+    arm(wpn, hand, 0.03, P.woodDk, P.mitt);
+    var bm = M(T(hand[0], hand[1], hand[2]), RZ(7 * DEG), RX(6 * DEG));
+    cap(wpn, [0, -0.16, 0], [0, 0.62, 0], 0.012, 0.009, P.bowStick, { m: bm, segs: 8 });
+    G.rbox(wpn, M(bm, T(0.016, 0.225, 0)), 0.005, 0.375, 0.009, 0.003, P.bowHair, { seg: 1 });
+    G.rbox(wpn, M(bm, T(0.012, -0.135, 0)), 0.018, 0.03, 0.014, 0.006, P.fboard, { seg: 2 });
+    ball(wpn, 0.012, 0.615, 0, 0.016, 0.022, 0.011, P.bowStick, { m: bm, segs: 8 });
+    return { body: body, wpn: wpn, sh: null, d: { eyeY: ey, brow: [ex, yb], top: 1.37, grip: 1.05, armAt: [-0.172, 0.63, 0.01], kind: 'bow', reach: 0.44, browCol: c.faceLine } };
+  };
+  // Springer: Waldhorn. Die Windung ist der Körper, der Schalltrichter schaut als Kopf nach vorn und trägt das Gesicht.
+  // Ohren und Zackenmähne erinnern an das Pferd.
+  BUILD.n = function (P, c) {
+    var body = new G.Builder(), i;
+    podest(body, P, 0.3);
+    // Windungen (Ringe in der Ebene quer zum Blick)
+    var RXq = RX(90 * DEG);
+    G.torus(body, M(T(0, 0.43, 0), RXq), 0.262, 0.052, P.brass, { segs: 44, tube: 12 });
+    G.torus(body, M(T(0, 0.43, -0.07), RXq), 0.215, 0.042, P.brass, { segs: 40, tube: 10 });
+    G.torus(body, M(T(0, 0.43, 0.058), RXq), 0.17, 0.03, P.brassLt, { segs: 36, tube: 8 });
+    // Ventile mit Drückern
+    [-0.092, 0, 0.092].forEach(function (x, k) {
+      var y = 0.44 - k * 0.012;
+      cap(body, [x, y, -0.02], [x, y, 0.1], 0.043, 0.043, P.brassDk, { segs: 14, flat0: true, flat1: true });
+      ball(body, x, y, 0.105, 0.046, 0.046, 0.016, P.brassLt, { segs: 14 });
+      cap(body, [x, y + 0.04, 0.085], [x - 0.05, y + 0.13, 0.11], 0.01, 0.01, P.brassLt, { segs: 6 });
+      ball(body, x - 0.055, y + 0.14, 0.112, 0.03, 0.012, 0.022, P.brassLt, { r: RZ(0.5), segs: 10 });
+    });
+    // Mundrohr mit Mundstück, links oben
+    G.tube(body, G.ident(), [[-0.2, 0.6, 0.02], [-0.262, 0.7, 0.03], [-0.3, 0.8, 0.05], [-0.31, 0.875, 0.08]], [0.022, 0.02, 0.019, 0.019], P.brass, { segs: 10 });
+    cap(body, [-0.312, 0.875, 0.082], [-0.318, 0.93, 0.105], 0.02, 0.04, P.brassLt, { segs: 12, flat1: true });
+    // Schallstück: von der Windung nach hinten oben, dann als Trichter nach vorn. Achse des Trichters: 26 Grad über der Waagrechten
+    var el = 26 * DEG, d = [0, Math.sin(el), Math.cos(el)], Bc = [0, 1.0, 0.13], bm = M(T(Bc[0], Bc[1], Bc[2]), RX(90 * DEG - el));
+    var hals = [[0.255, 0.44, -0.02], [0.262, 0.58, -0.09], [0.205, 0.72, -0.2], [0.1, 0.83, -0.265], [0.02, 0.88, -0.24]];
+    var ende = [Bc[0] - d[0] * 0.33, Bc[1] - d[1] * 0.33, Bc[2] - d[2] * 0.33];
+    hals.push([ende[0], ende[1] - 0.004, ende[2] - 0.01], [Bc[0] - d[0] * 0.3, Bc[1] - d[1] * 0.3, Bc[2] - d[2] * 0.3]);
+    G.tube(body, G.ident(), hals, [0.05, 0.054, 0.058, 0.062, 0.066, 0.068, 0.07], P.brass, { segs: 16 });
+    // Trichter außen und innen
+    lathe(body, [[0.07, -0.3], [0.082, -0.22], [0.112, -0.145], [0.165, -0.08], [0.232, -0.032], [0.292, -0.004], [0.3, 0.006, 1]], P.brass, { m: bm, ground: -9, segs: 40 });
+    G.torus(body, M(bm, T(0, 0.004, 0)), 0.298, 0.014, P.brassLt, { segs: 44, tube: 7 });
+    lathe(body, [[0.292, 0.004, 1], [0.262, -0.014], [0.236, -0.034], [0.218, -0.058, 1]], P.brassLt, { m: bm, ground: -9, segs: 40 });
+    // Gesichtsscheibe im Trichter, leicht gewölbt
+    var tief = -0.088;
+    lathe(body, [[0.222, tief + 0.022, 1], [0.17, tief + 0.03], [0.09, tief + 0.036], [0, tief + 0.038]], P.bellIn, { m: bm, ground: -9, segs: 36 });
+    // Punkt im Trichter (x seitlich, h nach oben auf der Scheibe) in den Raum umrechnen
+    function ort(x, h, vor) { return G.xfP(bm, [x, tief + 0.038 - (x * x + h * h) * 0.34 + (vor || 0), -h]); }
+    var r = 0.068, ex = 0.086, eh = 0.04, eyeC = ort(ex, eh, 0), ey = eyeC[1];
+    [-1, 1].forEach(function (sg) {
+      var p = ort(sg * ex, eh, -r * 0.3);
+      auge(body, p, [d[0] + sg * 0.12, d[1], d[2]], r, P, { socket: P.brassDk });
+      var pts = [];
+      for (var j = 0; j <= 6; j++) { var t = j / 6 * 2 - 1; pts.push(ort(sg * ex + t * r * 1.1, eh + r * 1.26, 0.02)); }
+      braue(body, pts, r);
+    });
+    var yb = ort(ex, eh + r * 1.26, 0.02)[1];
+    // Lächeln und Bäckchen auf der Scheibe
+    (function () {
+      var pts = [], rad = [];
+      for (var j = 0; j <= 8; j++) { var t = j / 8 * 2 - 1; pts.push(ort(t * 0.056, -0.088 + 0.024 * t * t, 0.012)); rad.push(0.0105 * (1 - 0.45 * t * t)); }
+      G.tube(body, G.ident(), pts, rad, P.line, { segs: 8 });
+      [-1, 1].forEach(function (sg) { var p = ort(sg * 0.15, -0.045, 0.004); ball(body, p[0], p[1], p[2], 0.036, 0.026, 0.012, P.cheek, { r: RX(90 * DEG - el - 90 * DEG), segs: 10 }); });
+    })();
+    // Ohren am oberen Rand, Zackenmähne über den Trichter nach hinten
+    [-1, 1].forEach(function (sg) {
+      var a0 = G.xfP(bm, [sg * 0.135, -0.03, -0.262]), a1 = G.xfP(bm, [sg * 0.185, -0.045, -0.4]);
+      cap(body, a0, a1, 0.058, 0.012, P.brass, { segs: 12 });
+      cap(body, G.xfP(bm, [sg * 0.137, -0.012, -0.275]), G.xfP(bm, [sg * 0.172, -0.024, -0.365]), 0.03, 0.006, P.bellIn, { segs: 8 });
+    });
+    [[-0.07, 0.262, 0.1], [-0.14, 0.2, 0.094], [-0.21, 0.142, 0.084], [-0.275, 0.1, 0.07]].forEach(function (q) {
+      var p0 = G.xfP(bm, [0, q[0], -q[1] + 0.03]), p1 = G.xfP(bm, [0, q[0] - 0.035, -q[1] - q[2]]);
+      cap(body, p0, p1, 0.04, 0.008, P.brassDk, { segs: 10 });
+    });
+    var top = G.xfP(bm, [0.185, -0.045, -0.4])[1] + 0.02;
+    return { body: body, wpn: null, sh: null, d: { eyeY: ey, brow: [ex, yb], top: top, grip: 1.0, kind: 'horn', reach: 0.3, browCol: c.faceLine } };
+  };
+  // Dame: Sängerin im Abendkleid mit Krönchen, Perlenkette und langen Handschuhen. Der rechte Arm singt mit.
+  BUILD.q = function (P, c) {
+    var body = new G.Builder(), wpn = new G.Builder(), i, a;
+    podest(body, P, 0.31);
+    var rock = lathe(body, [[0, 0.09], [0.262, 0.09, 1], [0.27, 0.115], [0.252, 0.2], [0.21, 0.36], [0.16, 0.52], [0.115, 0.65], [0.094, 0.74], [0.1, 0.8], [0.118, 0.87], [0.124, 0.93], [0.105, 0.985], [0.06, 1.01], [0, 1.015]], P.dress, { segs: 32 });
+    G.torus(body, T(0, 0.115, 0), 0.27, 0.02, P.gold, { segs: 36, tube: 6 });
+    // Falten im Rock
+    for (i = 0; i < 10; i++) {
+      a = (i / 10) * TAU + 0.3;
+      var pts = [], rad = [];
+      [0.16, 0.3, 0.46, 0.6].forEach(function (y, k) { var R = G.radiusAt(rock, y) - 0.012; pts.push([Math.sin(a) * R, y, Math.cos(a) * R]); rad.push([0.022, 0.03, 0.026, 0.014][k]); });
+      G.tube(body, G.ident(), pts, rad, P.dressDk, { segs: 6 });
+    }
+    G.torus(body, T(0, 0.745, 0), 0.098, 0.02, P.gold, { segs: 26, tube: 6 });
+    ball(body, 0, 0.745, 0.108, 0.026, 0.026, 0.016, P.gem, { segs: 10 });
+    // Hals, Perlenkette
+    cap(body, [0, 0.99, 0], [0, 1.08, 0.004], 0.05, 0.046, P.skin, { segs: 12 });
+    for (i = 0; i < 13; i++) { a = (i / 12 - 0.5) * 3.9; ball(body, Math.sin(a) * 0.076, 1.012 - Math.cos(a) * 0.016, Math.cos(a) * 0.076 + 0.004, 0.017, 0.017, 0.017, P.pearl, { segs: 8 }); }
+    // Kopf
+    var cy = 1.235, cz = 0.012, R = 0.192;
+    ball(body, 0, cy, cz, R, R * 0.985, R, P.skin, { segs: 26 });
+    // Frisur: Haube hinten und oben, Scheitel, Locken an den Schläfen, Dutt
+    ball(body, 0, cy + 0.028, cz - 0.03, R * 1.04, R * 1.02, R * 1.03, P.locks, { segs: 24 });
+    ball(body, 0, cy + 0.05, cz + 0.05, R * 0.93, R * 0.86, R * 0.9, P.locks, { segs: 22 });
+    [-1, 1].forEach(function (sg) {
+      ball(body, sg * 0.168, cy - 0.02, cz + 0.03, 0.062, 0.1, 0.075, P.locks, { segs: 14 });
+      ball(body, sg * 0.176, cy - 0.125, cz + 0.02, 0.05, 0.07, 0.055, P.locks, { segs: 12 });
+      ball(body, sg * 0.192, cy - 0.02, cz, 0.024, 0.03, 0.024, P.pearl, { segs: 8 });
+    });
+    ball(body, 0, cy + 0.15, cz - 0.15, 0.105, 0.1, 0.1, P.locks, { segs: 16 });
+    // Gesicht ausschneiden heißt hier: Gesicht vor die Haare setzen
+    ball(body, 0, cy - 0.018, cz + 0.045, R * 0.9, R * 0.86, R * 0.84, P.skin, { segs: 24 });
+    var fz = function (x, y) { var u = x / (R * 0.9), v = (y - cy + 0.018) / (R * 0.86); return cz + 0.045 + R * 0.84 * Math.sqrt(Math.max(1e-4, 1 - u * u - v * v)); };
+    var ey = cy - 0.012, r = 0.058, ex = 0.076, yb = ey + r * 1.72;
+    [-1, 1].forEach(function (sg) {
+      var x = sg * ex;
+      auge(body, [x, ey, fz(x, ey) - r * 0.5], [sg * 0.2, 0.06, 1], r, P, { socket: P.skinShade, lid: P.lid });
+      var pts = [];
+      for (var j = 0; j <= 6; j++) { var t = j / 6 * 2 - 1, bx = x + t * r * 1.1; pts.push([bx, yb, fz(bx, yb) + 0.006]); }
+      braue(body, pts, r * 0.8);
+      // Wimpern
+      cap(body, [x + sg * r * 0.8, ey + r * 0.5, fz(x + sg * r * 0.8, ey + r * 0.5)], [x + sg * r * 1.32, ey + r * 0.92, fz(x + sg * r * 1.1, ey + r * 0.8) - 0.004], 0.008, 0.003, P.dark, { segs: 5 });
+      cap(body, [x + sg * r * 0.95, ey + r * 0.15, fz(x + sg * r * 0.9, ey + r * 0.15)], [x + sg * r * 1.5, ey + r * 0.38, fz(x + sg * r * 1.15, ey + r * 0.3) - 0.006], 0.008, 0.003, P.dark, { segs: 5 });
+    });
+    ball(body, 0, cy - 0.062, fz(0, cy - 0.062) - 0.006, 0.02, 0.018, 0.02, P.skinShade, { segs: 10 });
+    backen(body, P, fz, cy - 0.082, 0.108, 0.036);
+    // Mund: singt
+    ball(body, 0, cy - 0.118, fz(0, cy - 0.118) - 0.008, 0.034, 0.03, 0.016, P.lip, { segs: 14 });
+    ball(body, 0, cy - 0.118, fz(0, cy - 0.118) + 0.002, 0.02, 0.017, 0.01, P.dark, { segs: 10 });
+    krone(body, P, cy + 0.165, 0.112, 0.046, 5, { z: cz + 0.01, zacke: 0.07, perle: true });
+    // linker Arm: Hand auf der Brust. Rechter Arm: große Geste
+    armFest(body, [0.128, 0.92, 0], [-0.045, -0.13, 0.11], 0.036, P.glove, P.glove);
+    var hand = [-0.075, -0.045, 0.15];
+    arm(wpn, hand, 0.036, P.glove, P.glove);
+    return { body: body, wpn: wpn, sh: null, d: { eyeY: ey, brow: [ex, yb], top: cy + 0.165 + 0.046 + 0.095, grip: 1.3, armAt: [-0.128, 0.92, 0], kind: 'geste', reach: 0.3, browCol: c.locks } };
+  };
+  // König: Dirigent im Frack mit wilder Mähne, Fliege und Krone mit Kreuz. Der rechte Arm führt den Taktstock.
+  BUILD.k = function (P, c) {
+    var body = new G.Builder(), wpn = new G.Builder(), i, a;
+    podest(body, P, 0.33);
+    // Lackschuhe, Hosenbeine
+    [-1, 1].forEach(function (sg) {
+      ball(body, sg * 0.082, 0.125, 0.05, 0.062, 0.04, 0.1, P.shoe, { segs: 14 });
+      cap(body, [sg * 0.078, 0.14, 0], [sg * 0.07, 0.55, 0], 0.062, 0.07, P.coat, { segs: 14 });
+    });
+    // Frack: Rumpf, Schöße hinten
+    var rumpf = lathe(body, [[0, 0.5], [0.15, 0.5, 1], [0.166, 0.53], [0.16, 0.62], [0.168, 0.74], [0.196, 0.86], [0.205, 0.95], [0.17, 1.03], [0.1, 1.07], [0, 1.08]], P.coat, { ground: 0.4, segs: 30 });
+    [-1, 1].forEach(function (sg) {
+      G.tube(body, G.ident(), [[sg * 0.075, 0.6, -0.14], [sg * 0.09, 0.44, -0.175], [sg * 0.1, 0.28, -0.185], [sg * 0.095, 0.17, -0.17]], [[0.075, 0.03], [0.07, 0.026], [0.058, 0.022], [0.03, 0.014]], P.coatDk, { segs: 10, side: [1, 0, 0] });
+    });
+    // Hemdbrust, Revers, Knöpfe, Fliege
+    var zr = rundZ(rumpf);
+    ball(body, 0, 0.84, zr(0, 0.84) - 0.035, 0.085, 0.18, 0.045, P.shirt, { segs: 18 });
+    [-1, 1].forEach(function (sg) {
+      G.tube(body, G.ident(), [[sg * 0.06, 1.03, zr(0.06, 1.0) + 0.004], [sg * 0.1, 0.9, zr(0.1, 0.9) + 0.008], [sg * 0.075, 0.74, zr(0.075, 0.74) + 0.008], [sg * 0.02, 0.63, zr(0.02, 0.63) + 0.004]], [[0.02, 0.012], [0.04, 0.014], [0.034, 0.014], [0.012, 0.01]], P.coatDk, { segs: 8, side: [1, 0, 0] });
+      ball(body, sg * 0.13, 0.6, zr(0.13, 0.6), 0.02, 0.02, 0.012, P.gold, { segs: 8 });
+    });
+    [0.82, 0.74].forEach(function (y) { ball(body, 0, y, zr(0, y) + 0.008, 0.013, 0.013, 0.008, P.dark, { segs: 8 }); });
+    var zb = zr(0, 1.0) + 0.03;
+    [-1, 1].forEach(function (sg) { cap(body, [sg * 0.012, 1.0, zb], [sg * 0.082, 1.0, zb + 0.004], 0.016, 0.042, P.bow, { segs: 10, flat1: false }); });
+    ball(body, 0, 1.0, zb + 0.008, 0.024, 0.024, 0.02, P.bow, { segs: 10 });
+    // Kopf mit Ohren
+    var cy = 1.3, cz = 0.01, R = 0.205;
+    ball(body, 0, cy, cz, R, R * 0.98, R, P.skin, { segs: 26 });
+    [-1, 1].forEach(function (sg) { ball(body, sg * R * 0.97, cy - 0.01, cz - 0.01, R * 0.17, R * 0.24, R * 0.16, P.skin, { segs: 12 }); });
+    // wilde Mähne: Büschel rund um den Kopf, die Stirn bleibt frei
+    [[62, 0.1, 0.085], [95, 0.02, 0.092], [125, -0.03, 0.09], [155, 0.04, 0.085], [180, 0.0, 0.09], [205, 0.04, 0.085], [235, -0.03, 0.09], [265, 0.02, 0.092], [298, 0.1, 0.085],
+      [80, 0.14, 0.07], [120, 0.13, 0.08], [160, 0.15, 0.08], [200, 0.15, 0.08], [240, 0.13, 0.08], [280, 0.14, 0.07]].forEach(function (q) {
+      a = q[0] * DEG;
+      ball(body, Math.sin(a) * R * 0.98, cy + q[1], cz + Math.cos(a) * R * 0.98, q[2], q[2] * 1.05, q[2], P.hair, { segs: 12 });
+    });
+    ball(body, 0, cy + 0.115, cz - 0.03, R * 0.86, R * 0.6, R * 0.86, P.hair, { segs: 18 });
+    var br = augen(body, P, cy, cz, R, cy + 0.012, 0.064, 24 * DEG, { socket: P.skinShade, browW: 2.5, lid: P.lid, browUp: 1.74 });
+    var fz = kugelZ(cy, cz, R);
+    ball(body, 0, cy - 0.045, fz(0, cy - 0.045) - 0.012, 0.036, 0.032, 0.034, P.skinShade, { segs: 12 });
+    backen(body, P, fz, cy - 0.068, 0.118, 0.04);
+    // Schnurrbart und Lächeln
+    [-1, 1].forEach(function (sg) { G.tube(body, G.ident(), [[0, cy - 0.082, fz(0, cy - 0.082) + 0.006], [sg * 0.05, cy - 0.086, fz(0.05, cy - 0.086) + 0.008], [sg * 0.098, cy - 0.066, fz(0.098, cy - 0.066) + 0.002]], [0.02, 0.019, 0.008], P.hair, { segs: 8 }); });
+    laecheln(body, P, fz, cy - 0.118, 0.04, 0.009, P.skinLine);
+    // Krone mit Kreuz
+    krone(body, P, cy + 0.158, 0.14, 0.06, 6, { z: cz, zacke: 0.075 });
+    ball(body, 0, cy + 0.215, cz, 0.128, 0.075, 0.128, P.bow, { segs: 16 });
+    G.rbox(body, T(0, cy + 0.385, cz), 0.022, 0.105, 0.02, 0.01, P.gold, { seg: 2 });
+    G.rbox(body, T(0, cy + 0.41, cz), 0.072, 0.022, 0.02, 0.01, P.gold, { seg: 2 });
+    // linker Arm ruht, rechter Arm mit Taktstock
+    armFest(body, [0.2, 0.93, 0], [0.03, -0.2, 0.09], 0.05, P.coat, P.skin);
+    var hand = [-0.035, -0.15, 0.13];
+    arm(wpn, hand, 0.05, P.coat, P.skin);
+    var tm = M(T(hand[0], hand[1], hand[2] + 0.02), RX(48 * DEG), RZ(-10 * DEG));
+    cap(wpn, [0, -0.05, 0], [0, 0.03, 0], 0.03, 0.022, P.cork, { m: tm, segs: 10 });
+    cap(wpn, [0, 0.03, 0], [0, 0.5, 0], 0.013, 0.005, P.baton, { m: tm, segs: 8 });
+    return { body: body, wpn: wpn, sh: null, d: { eyeY: cy + 0.012, brow: br, top: cy + 0.385 + 0.11, grip: 1.42, armAt: [-0.2, 0.93, 0], kind: 'baton', reach: 0.5, browCol: c.hair } };
+  };
+
+  // Umriss als Scheibenstapel aus den Eckpunkten (für das Antippen)
+  var FL = 16;
+  function silFrom(list, top) {
+    var n = 9, r = new Array(n).fill(0.07);
+    list.forEach(function (it) {
+      var v = it.b.v, m = it.m;
+      for (var i = 0; i < v.length; i += FL) {
+        var p = m ? G.xfP(m, [v[i], v[i + 1], v[i + 2]]) : [v[i], v[i + 1], v[i + 2]];
+        var k = Math.floor(p[1] / top * n);
+        if (k < 0 || k >= n) continue;
+        r[k] = Math.max(r[k], Math.min(0.42, Math.hypot(p[0], p[2])));
+      }
+    });
+    return r.map(function (rr, k) { return [top * k / n, top * (k + 1) / n, rr + 0.02]; });
+  }
+  // Alle Figuren bauen: je Seite eigene Netze. mesh(built) wandelt in Netze des Renderers.
+  function build(theme, mesh) {
+    var out = { data: {}, w: {}, b: {}, orch: true };
+    ['w', 'b'].forEach(function (side) {
+      var c = theme.sides[side], P = pal(c, side);
+      'prnbqk'.split('').forEach(function (t) {
+        var r = BUILD[t](P, c), d = r.d;
+        if (!out.data[t]) {
+          var list = [{ b: r.body }];
+          if (r.wpn) list.push({ b: r.wpn, m: T(d.armAt[0], d.armAt[1], d.armAt[2]) });
+          if (r.sh) list.push({ b: r.sh, m: T(d.shAt[0], d.shAt[1], d.shAt[2]) });
+          d.sil = silFrom(list, d.top);
+          d.browCol = { w: null, b: null };
+          out.data[t] = d;
+        }
+        out.data[t].browCol[side] = G.lin(r.d.browCol || c.faceLine);
+        out[side][t] = { body: mesh(r.body.build()), wpn: r.wpn ? mesh(r.wpn.build()) : null, sh: r.sh ? mesh(r.sh.build()) : null };
+      });
+    });
+    return out;
+  }
+  return { build: build, BUILD: BUILD };
+})();
+
 /* ---- src/art/rueck.js ---- */
 /* Rückseiten der Pappfiguren: dieselbe Zeichnung, aber mit Hinterkopf statt Gesicht und Rücken statt Bauch.
    Wer schon im Profil gezeichnet ist (SEITE), braucht keine Rückseite: Diese Karte dreht nur die Nase weg. */
@@ -9668,7 +10239,7 @@ var TEX = (function () {
   // ---- Effekt-Atlas (128er-Zellen) ----
   var FX_CELLS = ['blob', 'glow', 'ring', 'dot', 'sqsoft', 'puff', 'star', 'spark', 'leaf', 'note', 'note2', 'drop', 'ball', 'confetti', 'disc', 'discRing',
     'excl', 'bolt', 'beam', 'vine', 'arrowHead', 'heart', 'shuriken', 'shard',
-    'halo', 'wing', 'hook', 'pole', 'rose', 'curtainS', 'crack', 'hole', 'feather', 'glove', 'flag', 'broom'];
+    'halo', 'wing', 'hook', 'pole', 'rose', 'curtainS', 'crack', 'hole', 'feather', 'glove', 'flag', 'broom', 'frame', 'ziel', 'ringK'];
   function fxAtlas() {
     var S = 1024, C = 128, c = canvas(S, S), x = c.getContext('2d');
     var uv = {};
@@ -9695,6 +10266,16 @@ var TEX = (function () {
     var h = C / 2, g;
     x.lineJoin = 'round'; x.lineCap = 'round';
     switch (name) {
+      case 'frame':
+        // Feldzeiger der Tastatur: heller Rahmen mit dunklen Kanten, auf jedem Brett zu sehen
+        x.strokeStyle = '#0c0b12'; x.lineWidth = C * 0.18; roundRect(x, C * 0.1, C * 0.1, C * 0.8, C * 0.8, C * 0.1); x.stroke();
+        x.strokeStyle = '#ffffff'; x.lineWidth = C * 0.09; roundRect(x, C * 0.1, C * 0.1, C * 0.8, C * 0.8, C * 0.1); x.stroke(); break;
+      case 'ziel':
+        x.fillStyle = '#0c0b12'; x.beginPath(); x.arc(h, h, h * 0.94, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#ffffff'; x.beginPath(); x.arc(h, h, h * 0.7, 0, Math.PI * 2); x.fill(); break;
+      case 'ringK':
+        x.strokeStyle = '#0c0b12'; x.lineWidth = C * 0.2; x.beginPath(); x.arc(h, h, h * 0.76, 0, Math.PI * 2); x.stroke();
+        x.strokeStyle = '#ffffff'; x.lineWidth = C * 0.11; x.beginPath(); x.arc(h, h, h * 0.76, 0, Math.PI * 2); x.stroke(); break;
       case 'blob':
         g = x.createRadialGradient(h, h, 0, h, h, h);
         g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.55, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -10048,7 +10629,8 @@ var TABLE = (function () {
     night: { dir: [-0.46, 0.74, 0.49], col: [2.3, 2.5, 3.0], sky: [0.15, 0.19, 0.30], ground: [0.16, 0.13, 0.14], fill: [0.30, 0.25, 0.22], rim: [0.25, 0.3, 0.5] },
     warm: { dir: [-0.5, 0.66, 0.56], col: [3.6, 2.6, 1.6], sky: [0.2, 0.2, 0.22], ground: [0.3, 0.19, 0.1], fill: [0.36, 0.27, 0.2], rim: [0.3, 0.25, 0.25] }
   };
-  var THEME_LIGHT = { traditional: 'wood', muehle: 'wood', ninja: 'night', space: 'night', castle: 'warm', orchestra: 'warm' };
+  LIGHT.konzert = { dir: [-0.48, 0.7, 0.53], col: [3.5, 2.75, 1.9], sky: [0.22, 0.23, 0.27], ground: [0.3, 0.2, 0.12], fill: [0.4, 0.31, 0.25], rim: [0.42, 0.46, 0.62] };
+  var THEME_LIGHT = { traditional: 'wood', muehle: 'wood', ninja: 'night', space: 'night', castle: 'warm', orchestra: 'konzert' };
 
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function mix(a, b, k) { return a + (b - a) * k; }
@@ -10111,11 +10693,15 @@ var TABLE = (function () {
     // Holzfiguren-Welten: Traditionell und Mühle (gleiches Zimmer, gleiches Licht)
     th = { id: theme.id, classic: theme.id === 'traditional' || theme.game === 'muehle', muehle: theme.game === 'muehle', T: tex, props: props, light: LIGHT[THEME_LIGHT[theme.id] || 'stage'] };
     // Ritterburg: Figuren als 3D-Trickfilmfiguren (beim ersten Besuch gebaut)
-    if (theme.knights3d && typeof KN3D !== 'undefined') {
-      if (!R.knight || R.knightTheme !== theme.id) {
-        try { R.knight = KN3D.build(theme, LIT.mesh); R.knightTheme = theme.id; }
-        catch (e) { R.knight = null; if (window.console) console.error('Ritter nicht verfügbar:', e); }
+    // Orchester: ebenso, gebaut von OR3D. Die Netze jeder Welt bleiben liegen, damit ein Wechsel sie nicht neu bauen muss.
+    var B3 = theme.knights3d && typeof KN3D !== 'undefined' ? KN3D : theme.figures3d === 'orch' && typeof OR3D !== 'undefined' ? OR3D : null;
+    if (B3) {
+      R.figs = R.figs || {};
+      if (R.figs[theme.id] === undefined) {
+        try { R.figs[theme.id] = B3.build(theme, LIT.mesh); }
+        catch (e) { R.figs[theme.id] = null; if (window.console) console.error('3D-Figuren nicht verfügbar:', e); }
       }
+      R.knight = R.figs[theme.id]; R.knightTheme = theme.id;
       th.knights = !!R.knight;
     }
     th.solid = th.classic || !!th.knights;
@@ -10488,6 +11074,48 @@ var TABLE = (function () {
     p.frameIdx = fi;
   }
 
+  // Orchester: Die Arme folgen der Pose. Die Schlägel wirbeln auf dem Fell, der Taktstock schlägt den Takt,
+  // der Bogen streicht, die Sängerin hebt den Arm. In Ruhe wiegen sie sich ein wenig.
+  function orchArms(items, p, c, d, km, model, life) {
+    if (!km.wpn) return;
+    var t = c.clock, ph = p.breath || 0, pose = p.pose, k = d.kind, sway = life ? Math.sin(t * 1.25 + ph * 1.7) : 0;
+    var schwach = pose === 'hurt' || pose === 'shock' || pose === 'swoon' || pose === 'dead';
+    var at = T(d.armAt[0], d.armAt[1], d.armAt[2]), am;
+    if (k === 'mallets') {
+      // u = wie weit der Schlägel zum Fell gesenkt ist
+      var u1, u2;
+      if (pose === 'attack') { u1 = 0.32 + Math.sin(t * 27) * 0.42; u2 = 0.32 - Math.sin(t * 27) * 0.42; }
+      else if (pose === 'cheer' || pose === 'taunt') { u1 = -0.62 + Math.sin(t * 9) * 0.18; u2 = -0.62 + Math.sin(t * 9 + 1.6) * 0.18; }
+      else if (schwach) { u1 = u2 = 0.55; }
+      else if (pose === 'step') { u1 = 0.1 + Math.sin(t * 11) * 0.22; u2 = 0.1 - Math.sin(t * 11) * 0.22; }
+      else { u1 = sway * 0.06; u2 = -sway * 0.06; }
+      items.push({ mesh: km.wpn, model: M(model, at, RZ(-u1)), fade: p.alpha });
+      if (km.sh) items.push({ mesh: km.sh, model: M(model, T(d.shAt[0], d.shAt[1], d.shAt[2]), RZ(u2)), fade: p.alpha });
+      return;
+    }
+    var a = sway * 0.06, yaw = 0, roll = 0;
+    if (k === 'baton') {
+      if (pose === 'attack') { a = -0.72 + Math.sin(t * 12) * 0.46; yaw = Math.sin(t * 6) * 0.42; }
+      else if (pose === 'cheer' || pose === 'taunt') { a = -1.45 + Math.sin(t * 8) * 0.16; yaw = Math.sin(t * 4) * 0.2; }
+      else if (schwach) { a = 0.25; roll = 0.3; }
+      else if (pose === 'step') { a = -0.2 + Math.sin(t * 10) * 0.22; }
+      else { a = -0.12 + sway * 0.07; }
+    } else if (k === 'bow') {
+      if (pose === 'attack') { roll = 0.95 + Math.sin(t * 15) * 0.2; yaw = 0.35; a = -0.25 + Math.sin(t * 15) * 0.12; }
+      else if (pose === 'cheer' || pose === 'taunt') { a = -0.95 + Math.sin(t * 8) * 0.14; }
+      else if (schwach) { a = 0.3; roll = -0.35; }
+      else if (pose === 'step') { a = Math.sin(t * 10) * 0.2; }
+    } else if (k === 'geste') {
+      if (pose === 'attack') { a = -1.25 + Math.sin(t * 7) * 0.12; yaw = -0.35 + Math.sin(t * 3.5) * 0.15; }
+      else if (pose === 'cheer' || pose === 'taunt') { a = -1.6 + Math.sin(t * 8) * 0.14; yaw = -0.2; }
+      else if (schwach) { a = 0.3; }
+      else if (pose === 'step') { a = -0.1 + Math.sin(t * 9) * 0.16; }
+      else { a = -0.1 + sway * 0.08; }
+    }
+    am = M(model, at, RY(yaw), RX(a), RZ(roll));
+    items.push({ mesh: km.wpn, model: am, fade: p.alpha });
+  }
+
   // Ritterburg: Figur mit eigenem Waffenarm und Schildarm.
   // p.arm (Schwung: < 0 ausholen, > 0 zuschlagen), p.armYaw, p.armRoll (Klinge quer), p.guard (Schild hoch, 0..1),
   // p.lean (nach vorn beugen), p.face = [x, z] (im Kampf dorthin schauen)
@@ -10502,7 +11130,7 @@ var TABLE = (function () {
     // im Kampf zum Gegner drehen, aber nie ganz mit dem Rücken zum Betrachter
     if (p.face && p.busy && p.look === 'side') want = clamp(wrap(Math.atan2(p.face[0] - p.x, p.face[1] - p.z) - az), -1.3, 1.3);
     // das Ritterpferd zeigt in Ruhe sein Profil halb, sonst sähe man vom langen Kopf nur die Stirn
-    else if (p.type === 'n' && !p.busy) { if (vp.u > 0.5 || p.seeT > c.clock || !GAZE.foes) want -= 0.55; }
+    else if (p.type === 'n' && !p.busy && !K.orch) { if (vp.u > 0.5 || p.seeT > c.clock || !GAZE.foes) want -= 0.55; }
     else if (!p.busy && I && I.k > 0.01 && !(I.p === p)) {
       var rel = wrap(Math.atan2(I.x - p.x, I.z - p.z) - az - want), turn = clamp(rel * 0.6, -0.85, 0.85) * I.k * (1 - 0.6 * vp.u);
       want += turn; rel -= turn;
@@ -10520,13 +11148,14 @@ var TABLE = (function () {
     var eyeU = [d.eyeY, e.sq, e.gx, e.gy], browU = [d.brow[0], d.brow[1], e.ba + BROW_REST, e.bl + (Math.max(e.sq, 0.6) - 1) * 0.1];
     var t2 = d.browCol[p.side];
     items.push({ mesh: km.body, model: model, tint2: t2, fade: p.alpha, eye: eyeU, brow: browU });
-    if (km.wpn) {
+    if (K.orch) orchArms(items, p, c, d, km, model, life);
+    else if (km.wpn) {
       // in Ruhe wiegt sich die Waffe ein wenig
       var sway = life ? Math.sin(c.clock * 1.25 + p.breath * 1.7) * 0.05 : 0;
       var am = M(model, T(d.armAt[0], d.armAt[1], d.armAt[2]), RY(p.armYaw || 0), RX((p.arm || 0) + sway), RZ(p.armRoll || 0));
       items.push({ mesh: km.wpn, model: am, fade: p.alpha });
     }
-    if (km.sh) {
+    if (!K.orch && km.sh) {
       var g = p.guard || 0;
       items.push({ mesh: km.sh, model: M(model, T(d.shAt[0], d.shAt[1], d.shAt[2]), RY(-0.85 * g), RX(-0.55 * g)), fade: p.alpha });
     }
@@ -10646,7 +11275,7 @@ var SCENE = (function () {
   };
   var pieces = [], props = [], particles = [], ribbons = [], floaters = [], highlights = [], arrows = [];
   var nextId = 1;
-  var opts = { idleLife: true, badges: false, coords: true, discs: true, table: true };
+  var opts = { idleLife: true, badges: false, badgeSize: 0, strong: false, coords: true, discs: true, table: true };
   // Tisch-Welt: Zimmer mit Tisch und Schachautomat (Licht-Renderer). roomAz = Drehung des Zimmers, es folgt der Brettseite.
   var tableOn = false, roomAz = 0, lastDt = 0.016, camDist = 16, dprCap = 2, followU = null, PIXEL_BUDGET = 3.2e6;
   var interest = { x: 0, y: 0, z: 0, k: 0 };
@@ -11401,16 +12030,19 @@ var SCENE = (function () {
       drawHighlights(pulse);
       drawArrows();
       GLR.flush();
-      if (opts.badges && badgeTex) {
+      if (opts.badges && !opts.badgeSize && badgeTex) {
         // Schachsymbol vorn am Fuß jeder Figur
         for (var bi = 0; bi < pieces.length; bi++) {
           var bp = pieces[bi];
           if (!bp.visible || bp.captured || bp.alpha < 0.5 || bp.tip || !badgeTex.uv[bp.side + bp.type]) continue;
-          var bs = 0.3 * bp.scale;
+          var bs = smallBadgeSize() * bp.scale;
           spriteQuad(badgeTex.tex, badgeTex.uv[bp.side + bp.type], bp.x + R[0] * 0.3 - away[0] * 0.34, bp.y + 0.03, bp.z + R[2] * 0.3 - away[2] * 0.34, bs, bs, R, U, 0, 1, [1, 1, 1, bp.alpha], null, 0);
         }
         GLR.flush();
       }
+      // Bedienhilfen: kräftige Zielpunkte und große Symbole liegen über den Figuren, Sprechblasen bleiben darüber
+      GLR.depth(false, false); drawHighlights(pulse, 1); GLR.flush(); GLR.depth(true, false);
+      drawBigBadges(R, U, away);
       // an Figuren hängende Bildchen sitzen am Aufsteller (leicht nach hinten geneigt) oder senkrecht über der Holzfigur
       var ln = ctx.lean, sl = Math.sin(ln), cl = Math.cos(ln);
       followU = TABLE.solid ? [0, 1, 0] : [away[0] * sl, cl, away[2] * sl];
@@ -11436,6 +12068,8 @@ var SCENE = (function () {
       GLR.flush();
       followU = null;
       if (arrows.length) { GLR.depth(false, false); drawArrows(true); GLR.flush(); GLR.depth(true, false); }
+      // der Feldzeiger der Tastatur liegt über allem, auch über Sprechblasen
+      GLR.depth(false, false); drawHighlights(pulse, 2); GLR.flush(); GLR.depth(true, false);
     };
     return TABLE.render(ctx);
   }
@@ -11525,14 +12159,19 @@ var SCENE = (function () {
     var ce = Math.cos(cam.el), se = Math.sin(cam.el);
     var U = [away[0] * se, ce, away[2] * se];
     var topK = smooth(52 * DEG, 86 * DEG, cam.el);
+    // mit großen Symbolen warten die Sprechblasen, bis die Scheiben gezeichnet sind
+    var spaeter = bigBadgesOn() ? [] : null;
     for (i = 0; i < drawList.length; i++) {
       var it = drawList[i];
       if (it.kind === 'piece') drawPiece(it.o, R, U, away, se, topK);
       else if (it.kind === 'prop') drawProp(it.o, R, U);
       else if (it.kind === 'part') drawParticle(it.o, R, U);
-      else if (it.kind === 'float') drawFloater(it.o, R, U);
+      else if (it.kind === 'float') { if (spaeter) spaeter.push(it.o); else drawFloater(it.o, R, U); }
       else if (it.kind === 'ribbon') drawRibbon(it.o);
     }
+    // Bedienhilfen: kräftige Zielpunkte und große Symbole liegen über den Figuren, Sprechblasen bleiben darüber
+    GLR.flush(); GLR.depth(false, false); drawHighlights(pulse, 1); GLR.flush(); GLR.depth(true, false);
+    if (spaeter) { drawBigBadges(R, U, away); for (i = 0; i < spaeter.length; i++) drawFloater(spaeter[i], R, U); }
     if (spot.k > 0.01) {
       // Lichtkegel von oben
       drawRibbon({ a: [spot.x, 9.5, spot.z], b: [spot.x, 0.02, spot.z], w: spot.r * 1.9, cell: 'beam', col: [1, 0.95, 0.78], alpha: 0.11 * spot.k, add: true });
@@ -11545,6 +12184,8 @@ var SCENE = (function () {
       GLR.flush();
       GLR.depth(true, false);
     }
+    // der Feldzeiger der Tastatur liegt über allem, auch über Sprechblasen
+    GLR.depth(false, false); drawHighlights(pulse, 2); GLR.flush(); GLR.depth(true, false);
   }
 
   function hexToRgb(h) {
@@ -11570,12 +12211,24 @@ var SCENE = (function () {
     bad: { cell: 'sqsoft', col: [0.95, 0.25, 0.25], a: 0.5, size: 0.96 },
     tap: { cell: 'sqsoft', col: [0.3, 0.6, 1], a: 0.45, size: 0.96 },
     hole: { cell: 'hole', col: [1, 1, 1], a: 1, size: 1.0 },
-    crack: { cell: 'crack', col: [1, 1, 1], a: 0.9, size: 1.2 }
+    crack: { cell: 'crack', col: [1, 1, 1], a: 0.9, size: 1.2 },
+    cursor: { cell: 'frame', col: [1, 1, 1], a: 1, size: 1.0 }
   };
-  function drawHighlights(pulse) {
+  // Bedienhilfe „Kräftige Markierungen“: Zielpunkte hell mit dunklem Rand, letzter Zug deutlicher
+  var HL_STRONG = {
+    move: { cell: 'ziel', col: [1, 0.9, 0.2], a: 1, size: 0.58 },
+    cap: { cell: 'ringK', col: [1, 0.42, 0.34], a: 1, size: 1.04 },
+    last: { cell: 'sqsoft', col: [1, 0.86, 0.25], a: 0.62, size: 0.98 },
+    attack: { cell: 'ziel', col: [1, 0.36, 0.34], a: 0.95, size: 0.44 }
+  };
+  // top: weitere Durchgänge ohne Tiefentest. 1: kräftige Zielpunkte scheinen durch Figuren. 2: der Feldzeiger, ganz zuletzt.
+  function drawHighlights(pulse, top) {
     var uv = FX.uv;
     for (var i = 0; i < highlights.length; i++) {
-      var h = highlights[i], st = HL_STYLE[h.kind] || HL_STYLE.last;
+      var h = highlights[i];
+      if (top === 2 ? h.kind !== 'cursor' : top === 1 ? !(opts.strong && (h.kind === 'move' || h.kind === 'cap')) : h.kind === 'cursor') continue;
+      var st = (opts.strong && h.a == null && HL_STRONG[h.kind]) || HL_STYLE[h.kind] || HL_STYLE.last;
+      if (top === 1) { var gq = h.sq != null ? sqXZ(h.sq) : [h.x, h.z]; GLR.flat(fxTex, 0, gq[0], 0.004, gq[1], st.size, st.size, 0, uv[st.cell], [st.col[0], st.col[1], st.col[2], 0.5]); continue; }
       var xz = h.sq != null ? sqXZ(h.sq) : [h.x, h.z];
       var a = (h.a != null ? h.a : st.a) * (st.pulse || h.pulse ? 0.55 + 0.45 * pulse : 1);
       var col = h.col || st.col, size = (h.size || st.size) * (st.pulse || h.pulse ? 0.95 + 0.08 * pulse : 1);
@@ -11659,8 +12312,8 @@ var SCENE = (function () {
     var e = GAZE.card(p, A, cam.az, topK, clock, lastDt), rs = e.back && A.back;
     spriteQuad(rs ? A.back.tex : A.tex, rs ? A.back.frames[p.pose === 'step' ? 1 : 0] : (A.frames[fi] || A.frames[0]), bx, by, bz, w * Math.max(0.06, Math.cos(e.tau)), h, R, Up, rot, e.flip, col, p, 0, p.pivot || 0);
     p.frameIdx = fi;
-    if (opts.badges && !p.captured && p.alpha > 0.5 && badgeTex && !tip && badgeTex.uv[p.side + p.type]) {
-      var bs = 0.3 * sc;
+    if (opts.badges && !opts.badgeSize && !p.captured && p.alpha > 0.5 && badgeTex && !tip && badgeTex.uv[p.side + p.type]) {
+      var bs = smallBadgeSize() * sc;
       var bU = [U[0], U[1], U[2]];
       spriteQuad(badgeTex.tex, badgeTex.uv[p.side + p.type], bx + R[0] * w * 0.32, by, bz + R[2] * w * 0.32, bs, bs, R, bU, 0, 1, [1, 1, 1, p.alpha], null, 0);
     }
@@ -11838,24 +12491,86 @@ var SCENE = (function () {
     return [(q[0] + 1) / 2 * cssW, (1 - (q[1] + 1) / 2) * cssH];
   }
 
-  // ---------------------------------------------------------------- Plaketten (klassische Symbole)
-  function buildBadges() {
-    var C = 128, c = TEX.canvas(1024, 256), x = c.getContext('2d'), uv = {};
-    var types = ['k', 'q', 'r', 'b', 'n', 'p'], jobs = [];
+  // ---------------------------------------------------------------- Große Symbole (Bedienhilfe „Sehen“)
+  // Jede Figur trägt vorn auf ihrem Feld eine Scheibe mit dem Schachsymbol: helle Scheibe für Hell, dunkle für Dunkel.
+  // Die Scheiben stehen zur Kamera gedreht, werden zuletzt und ohne Tiefentest gezeichnet, von hinten nach vorn.
+  // So kann keine Figur sie verdecken. Ein Tipp auf eine Scheibe meint genau diese Figur (badgeAt).
+  var bigTex = null, badgeFrame = 0;
+  function bigBadgeSVG(side, t) {
+    var hell = side === 'w', papier = hell ? '#fffdf4' : '#15131d', tinte = hell ? '#15131d' : '#fffdf4';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">' +
+      '<circle cx="60" cy="60" r="58.4" fill="' + papier + '"/>' +
+      '<circle cx="60" cy="60" r="52.4" fill="' + papier + '" stroke="' + tinte + '" stroke-width="7.5"/>' +
+      '<g transform="translate(6 11.4) scale(1.08)"><path d="' + ART.SYMBOL_PATHS[t] + '" fill="' + tinte + '" stroke="' + tinte + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      (t === 'b' ? '<path d="M45.5 33.5l6.5 9.5" fill="none" stroke="' + papier + '" stroke-width="4.6" stroke-linecap="round"/>' : '') + '</g></svg>';
+  }
+  function buildBigBadges() {
+    var C = 256, c = TEX.canvas(2048, 512), x = c.getContext('2d'), uv = {}, jobs = [];
     ['w', 'b'].forEach(function (side, si) {
-      types.forEach(function (t, ti) {
-        var fill = side === 'w' ? '#ffffff' : '#262335', stroke = side === 'w' ? '#262335' : '#ffffff';
-        var bg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="56" fill="' + (side === 'w' ? '#262335' : '#f5f0e6') + '" stroke="' + (side === 'w' ? '#f5c542' : '#7c8db5') + '" stroke-width="8"/>' +
-          '<g transform="translate(14 12) scale(0.92)"><path d="' + ART.SYMBOL_PATHS[t] + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="5" stroke-linejoin="round"/></g></svg>';
-        jobs.push(TEX.loadSVG(bg).then(function (im) {
+      ['k', 'q', 'r', 'b', 'n', 'p'].forEach(function (t, ti) {
+        jobs.push(TEX.loadSVG(bigBadgeSVG(side, t)).then(function (im) {
           var px = ti * C, py = si * C;
-          x.drawImage(im, px + 4, py + 4, C - 8, C - 8);
-          uv[side + t] = [px / 1024, py / 256, (px + C) / 1024, (py + C) / 256];
+          x.drawImage(im, px + 6, py + 6, C - 12, C - 12);
+          uv[side + t] = [px / 2048, py / 512, (px + C) / 2048, (py + C) / 512];
         }));
       });
     });
-    return Promise.all(jobs).then(function () { badgeTex = { tex: GLR.texture(c, { mip: true }), uv: uv }; dirty = true; });
+    return Promise.all(jobs).then(function () { bigTex = { tex: GLR.texture(c, { mip: true }), uv: uv }; badgeTex = bigTex; dirty = true; });
   }
+  // Kleine Symbole am Fuß der Figur: 0,3 Feldbreiten, auf kleinen Bildschirmen so viel mehr, dass sie 16 Pixel erreichen
+  function smallBadgeSize() {
+    var a = toScreen(-0.5, 0, 0), b = toScreen(0.5, 0, 0), px = Math.hypot(b[0] - a[0], b[1] - a[1]) || 60;
+    return Math.max(0.3, Math.min(0.42, 16 / px));
+  }
+  // nicht auf der Startseite und nicht während der Disco-Party: Dort gibt es nichts zu ziehen
+  function bigBadgesOn() { return !!(opts.badges && opts.badgeSize && bigTex && viewName !== 'home' && !(typeof DISCO !== 'undefined' && DISCO.on)); }
+  // Größe in Feldbreiten. In flachen Ansichten liegen die Reihen im Bild dichter, dann werden die Scheiben kleiner,
+  // damit sie einander nicht zudecken.
+  function bigBadgeSize() {
+    var se = Math.sin(cam.el), sehr = opts.badgeSize > 1;
+    return Math.max(0.34, Math.min(sehr ? 0.84 : 0.62, se * (sehr ? 1.1 : 0.99)));
+  }
+  function drawBigBadges(R, U, away) {
+    if (!bigBadgesOn()) return;
+    var s = bigBadgeSize(), list = [], i, p;
+    var fwd = [-Math.cos(cam.el) * Math.sin(cam.az), -Math.sin(cam.el), -Math.cos(cam.el) * Math.cos(cam.az)];
+    for (i = 0; i < pieces.length; i++) {
+      p = pieces[i];
+      if (!p.visible || p.captured || p.alpha < 0.5 || p.tip || !bigTex.uv[p.side + p.type]) continue;
+      p.bdD = (p.x - eye[0]) * fwd[0] + (p.z - eye[2]) * fwd[2];
+      list.push(p);
+    }
+    list.sort(function (a, b) { return b.bdD - a.bdD; });
+    badgeFrame++;
+    var gl = GLR.gl;
+    // Tiefe mitschreiben (immer bestanden): Die Hintergrundunschärfe der Tisch-Welt lässt die Scheiben dann scharf
+    GLR.flush(); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.depthMask(true);
+    for (i = 0; i < list.length; i++) {
+      p = list[i];
+      var bs = s * Math.min(1, 0.4 + 0.6 * p.scale);
+      p.bd = p.bd || {};
+      spriteQuad(bigTex.tex, bigTex.uv[p.side + p.type], p.x - away[0] * 0.47, 0.012, p.z - away[2] * 0.47, bs, bs, R, U, 0, 1, [1, 1, 1, p.alpha], p.bd, 0);
+      p.bd.f = badgeFrame;
+    }
+    GLR.flush(); gl.depthFunc(gl.LEQUAL); gl.depthMask(false);
+  }
+  // Welche Scheibe liegt unter dem Zeiger? Liefert das Feld der Figur oder -1. Vorn liegende Scheiben haben Vorrang.
+  function badgeAt(clientX, clientY) {
+    if (!bigBadgesOn()) return -1;
+    var r = glc.getBoundingClientRect(), x = clientX - r.left, y = clientY - r.top, best = -1, bd = 1e9;
+    for (var i = 0; i < pieces.length; i++) {
+      var p = pieces[i], b = p.bd;
+      if (!b || b.f !== badgeFrame || !b.sr || p.captured || p.sq == null || p.sq < 0) continue;
+      var cx = (b.sr[0] + b.sr[2]) / 2, cy = (b.sr[1] + b.sr[3]) / 2, rad = Math.max(b.sr[2] - b.sr[0], b.sr[3] - b.sr[1]) / 2;
+      if (Math.hypot(x - cx, y - cy) > rad) continue;
+      if (p.bdD < bd) { bd = p.bdD; best = p.sq; }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- Plaketten (klassische Symbole)
+  // Kleine und große Symbole nutzen dieselbe Zeichnung (siehe buildBigBadges)
+  function buildBadges() { return buildBigBadges(); }
 
   return {
     init: init, resize: resize, setTheme: setTheme, rebuildBoard: rebuildBoard, buildBadges: buildBadges,
@@ -11867,7 +12582,7 @@ var SCENE = (function () {
     emit: emit, burst: burst, ribbon: ribbon, removeRibbon: removeRibbon, word: word, tafel: tafel, note: note, bubble: bubble, floatCell: floatCell, removeFloater: removeFloater,
     tween: tween, setTimeScale: setTimeScale, setFastForward: setFastForward, setSlowMo: setSlowMo,
     spotOn: spotOn, spotOff: spotOff, addHook: addHook, partyFrame: partyFrame, fitExtra: fitExtra, boardPoint: boardPoint,
-    pick: pick, toScreen: toScreen, sqXZ: sqXZ, xzSq: xzSq, headTop: headTop,
+    pick: pick, toScreen: toScreen, sqXZ: sqXZ, xzSq: xzSq, headTop: headTop, badgeAt: badgeAt, bigBadgeSVG: bigBadgeSVG, buildBigBadges: buildBigBadges,
     markDirty: function () { dirty = true; },
     useTable: useTable, setQuality: setQuality, stage: stage, setInsets: setInsets, snapView: snapView, get table() { return tableOn; }, get interest() { return interest; }, get roomAz() { return roomAz; },
     get viewName() { return viewName; }, debug: debug, renderOnce: renderOnce,
@@ -15353,7 +16068,7 @@ var SPEECH = (function () {
   function say(text, o) {
     if (!synth || !text) return;
     try {
-      synth.cancel();
+      if (!(o && o.queue)) synth.cancel();
       var u = new SpeechSynthesisUtterance(clean(text));
       u.lang = 'de-DE'; if (voice) u.voice = voice;
       u.rate = (o && o.rate) || 0.95; u.pitch = 1.05;
@@ -15430,6 +16145,8 @@ var DOM = (function () {
     copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
     edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
     back: svg('<path d="M15 5l-7 7 7 7"/>'),
+    list: svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.1"/><circle cx="4.5" cy="12" r="1.1"/><circle cx="4.5" cy="18" r="1.1"/>'),
+    hilfe: svg('<circle cx="12" cy="4.6" r="1.9"/><path d="M4.5 8.8c5 1.5 10 1.5 15 0"/><path d="M12 9.9v5"/><path d="M12 14.9l-3.4 6.1M12 14.9l3.4 6.1"/>'),
     check: svg('<path d="M5 12.5l4.5 4.5L19 7"/>'),
     trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M8 21h8M9 17h6"/>'),
     map: svg('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
@@ -16132,7 +16849,9 @@ var APP = (function () {
     jugend: { cpu: 4, trainer: 2, tips: 'direkt', speak: false },
     profi: { cpu: 8, trainer: 1, tips: 'direkt', speak: false }
   };
-  var DEFAULT_SETTINGS = { walk: true, fightStyle: 'theater', bubbles: true, fightCam: true, idle: true, chances: true, speed: 1, sound: true, volume: 0.7, badges: true, coords: true, discs: true, muehleFly: true, partyStyle: 'mix', rotateDuo: true, view: 'tilt', gfx: 'auto', camFollow: true, klang: true, klangVoice: 'bell', worry: true, praise: true };
+  var DEFAULT_SETTINGS = { walk: true, fightStyle: 'theater', bubbles: true, fightCam: true, idle: true, chances: true, speed: 1, sound: true, volume: 0.7, badges: true, coords: true, discs: true, muehleFly: true, partyStyle: 'mix', rotateDuo: true, view: 'tilt', gfx: 'auto', camFollow: true, klang: true, klangVoice: 'bell', worry: true, praise: true,
+    // Bedienhilfen: Symbolgröße (-1 je nach Welt, 0 klein, 1 groß, 2 sehr groß), kräftige Markierungen, nur antippen, Zielhilfe, Zug bestätigen, Züge ansagen, Knopf „Zugliste“
+    badgeSize: -1, strong: false, tapOnly: false, snap: false, confirm: false, sayMoves: false, listBtn: false };
   var TRAINER_LABELS = ['Aus', 'Nur grobe Fehler', 'Auch Fehler', 'Auch Ungenauigkeiten'];
   var store = { profiles: [], activeId: null, settings: {}, theme: 'traditional', game: null, school: {}, duo: null };
   var G = null, busy = false, animating = false, previewing = false, modalOpen = false;
@@ -16198,6 +16917,7 @@ var APP = (function () {
       var toMuehle = THEMES[id].game === 'muehle';
       if (toMuehle && G && !G.over) { persistGame(); G = null; }
       return ANIM.curtain(true).then(function () { return SCENE.setTheme(THEMES[id]); }).then(function () {
+        SCENE.opts.badgeSize = symbolStufe();
         if (homeOpen) {
           if (toMuehle) MGAME.homeScene();
           else if (!G) SCENE.setFromPosition(new CH.Position().load(CH.START_FEN));
@@ -16225,7 +16945,10 @@ var APP = (function () {
     ANIM.setSettings({ walk: s.walk, fightStyle: s.fightStyle, bubbles: s.bubbles, fightCam: s.fightCam, speed: s.speed });
     SCENE.opts.idleLife = !!s.idle;
     SCENE.opts.badges = !!s.badges;
+    SCENE.opts.badgeSize = symbolStufe();
+    SCENE.opts.strong = !!s.strong;
     SCENE.opts.discs = !!s.discs;
+    zugangSync();
     if (SCENE.opts.coords !== s.coords) { SCENE.opts.coords = s.coords; SCENE.rebuildBoard(); }
     // Grafik: Tisch-Welt (mit Stufe) oder die flache Bühne
     var wantTable = s.gfx !== 'flat';
@@ -16251,6 +16974,7 @@ var APP = (function () {
     });
     seg.appendChild(el('button', { type: 'button', title: 'Brett drehen', 'aria-label': 'Brett drehen', html: ICON.rotate + '<span>Drehen</span>', onclick: function () { SND.play('click'); SCENE.rotateBase(SCENE.cam.base + Math.PI); } }));
     $('#brandBtn').onclick = function () { themePicker(); };
+    zugangSync();
   }
   function markView(v) { Array.prototype.forEach.call(document.querySelectorAll('#viewSeg button[data-view]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false'); }); }
   function setView(v) {
@@ -16292,7 +17016,7 @@ var APP = (function () {
   }
   var toastTimer = null;
   function toast(text, ms) {
-    var t = $('#toast'); t.textContent = text; t.classList.add('show');
+    var t = $('#toast'); t.textContent = text; t.classList.add('show'); t.classList.toggle('satz', text.length > 22);
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, ms || 1300);
   }
   function thinking(on, text) {
@@ -16333,6 +17057,8 @@ var APP = (function () {
   // ------------------------------------------------------------------ Trainer-Karte
   var lastCoach = null;
   function coach(spec) {
+    // jede andere Meldung beendet die offene Frage „Diesen Zug spielen?“
+    if (wartet && !spec.frage) { bestaetigenWeg(); undrop(); }
     lastCoach = spec;
     var c = $('#coach');
     DOM.clear(c);
@@ -16360,7 +17086,7 @@ var APP = (function () {
       c.appendChild(row);
     }
     fitCoach(spec);
-    if ((spec.speak !== false) && prof && prof.speak && (spec.title || spec.text)) SPEECH.say(spoken);
+    if ((spec.speak !== false) && prof && prof.speak && (spec.title || spec.text)) SPEECH.say(spoken, performance.now() < ansageBis ? { queue: true } : null);
   }
   // Telefon im Hochformat: Die Karte ist so hoch wie ihr Inhalt. Damit das Brett bei wechselnden kurzen Texten
   // nicht dauernd die Größe ändert, merkt sie sich die Höhe der letzten einfachen Meldungen und bleibt mindestens so hoch.
@@ -16407,7 +17133,9 @@ var APP = (function () {
     if (TXT.kidsLevel(ctx)) nodes = [legend(color ? 'b' : 'w')];
     var lines = [text];
     if (G.chance && G.chanceAt === G.moves.length) lines = [TXT.chanceLamp(ctx)];
-    else if (early && L !== 'mini') lines.push(L === 'profi' ? 'Lange drücken zeigt Wert und Reichweite einer Figur.' : 'Halte eine Figur länger gedrückt, dann stellt sie sich vor.');
+    else if (early && L !== 'mini' && !store.settings.tapOnly && !store.settings.sayMoves) lines.push(L === 'profi' ? 'Lange drücken zeigt Wert und Reichweite einer Figur.' : 'Halte eine Figur länger gedrückt, dann stellt sie sich vor.');
+    // Bedienhilfe „Züge ansagen“: Der letzte Zug steht auch als Text da
+    if (store.settings.sayMoves && last && last.worte) lines.unshift(nameOf(last.color) + ': ' + last.worte + '.');
     coach({ tone: G.chance && G.chanceAt === G.moves.length ? 'hint' : 'info', title: title, text: lines, speak: L === 'mini', nodes: nodes });
   }
   function legend(side) {
@@ -16424,6 +17152,7 @@ var APP = (function () {
   function renderPlayers() {
     var box = $('#players');
     DOM.clear(box);
+    zugangSync();
     if (mOn()) { MGAME.renderPlayers(box); return; }
     if (!G) return;
     var th = THEMES[store.theme];
@@ -16449,6 +17178,8 @@ var APP = (function () {
   function renderActions() {
     var a = $('#actions');
     DOM.clear(a);
+    // Zugliste: steht für Vorleseprogramme und die Tabulatortaste immer bereit, sichtbar mit der Bedienhilfe „Knopf Zugliste“
+    a.appendChild(el('button', { class: 'btn leise', id: 'listBtn', type: 'button', hidden: true, html: ICON.list + '<span>Zugliste</span>', onclick: function () { SND.unlock(); SND.play('click'); zuglisteScreen(); } }));
     a.appendChild(el('button', { class: 'btn', id: 'btnHint', type: 'button', html: ICON.bulb + '<span>Tipp</span>', onclick: function () { SND.unlock(); showHints(); } }));
     a.appendChild(el('button', { class: 'btn', id: 'btnUndo', type: 'button', html: ICON.undo + '<span>Zurück</span>', onclick: function () { SND.unlock(); undo(); } }));
     a.appendChild(el('button', { class: 'btn', id: 'btnNew', type: 'button', html: ICON.home + '<span>Start</span>', onclick: function () { SND.unlock(); SND.play('click'); modeScreen(); } }));
@@ -16718,7 +17449,7 @@ var APP = (function () {
     var cap = null;
     if (fl & CH.F_EP) cap = 'p';
     else if (pos.b[to]) cap = CH.TYPE_CHARS.charAt(pos.b[to] & 7);
-    return { uci: CH.moveToUci(m), san: pos.san(m, 'de'), sanEn: pos.san(m, 'en'), color: us, cap: cap, capSide: us ? 'w' : 'b', from: CH.mFrom(m), to: to };
+    return { uci: CH.moveToUci(m), san: pos.san(m, 'de'), sanEn: pos.san(m, 'en'), color: us, cap: cap, capSide: us ? 'w' : 'b', from: CH.mFrom(m), to: to, worte: zugWorte(pos, m) };
   }
   function persistGame() {
     if (!G || G.mode === 'school') return;
@@ -16916,10 +17647,12 @@ var APP = (function () {
 
   function onSquare(sq) {
     if (!isHumanTurn()) return;
+    // offene Frage „Diesen Zug spielen?“: derselbe Zielpunkt noch einmal heißt ja, alles andere verwirft sie
+    if (wartet) { if (sq === CH.mTo(wartet.cands[0])) { bestaetigenJa(); return; } bestaetigenWeg(); undrop(); }
     var pc = G.pos.b[sq];
     if (G.sel >= 0 && sq !== G.sel) {
       var cands = G.legal.filter(function (m) { return CH.mFrom(m) === G.sel && CH.mTo(m) === sq; });
-      if (cands.length) { clearWhy(); tryMove(cands); return; }
+      if (cands.length) { clearWhy(); if (store.settings.confirm) bestaetigen(cands); else tryMove(cands); return; }
     }
     if (pc && (pc >> 3) === G.pos.side) {
       if (G.sel === sq) { var hadWhy = whyOn; deselect(); SND.play('deselect'); if (hadWhy) coachIdle(); return; }
@@ -17111,6 +17844,9 @@ var APP = (function () {
       SCENE.addHighlight({ sq: from, kind: 'last', tag: 'last' }); SCENE.addHighlight({ sq: to, kind: 'last', tag: 'last' });
       klangNote(to, { accent: !!victim });
       if (klangOn() && bachPlayed(rec.color)) setTimeout(function () { if (G === game) bachMoment(); }, 700);
+      // für Vorleseprogramme und die Ansage: wer hat wie gezogen, steht jemand im Schach
+      var nachZug = pos.inCheck() ? (pos.legalMoves().length ? ' Schach!' : ' Schachmatt!') : '';
+      ansage(nameOf(rec.color) + ': ' + rec.worte + '.' + nachZug, true);
       if (pos.inCheck()) {
         var ksq = pos.kings[pos.side], kp = SCENE.pieceAt(ksq);
         SCENE.addHighlight({ sq: ksq, kind: 'check', tag: 'check' });
@@ -17135,7 +17871,10 @@ var APP = (function () {
     }
     G.over = null;
     SND.play('deselect');
+    if (wartet) { bestaetigenWeg(); undrop(); }
+    deselect();
     rebuildScene(); renderMoves(); renderPlayers(); persistGame();
+    ansage('Zug zurückgenommen.');
     clearHints();
     startTurn();
   }
@@ -17447,7 +18186,7 @@ var APP = (function () {
   // Zwei Finger: Brett drehen, neigen und zoomen. Die Maus dreht die Ansicht, wenn sie neben den Figuren zieht.
   function setupInput() {
     var cv = $('#gl'), ptrs = {}, n = 0, gesture = null, pinch0 = 0, mid0 = null, startX = 0, startY = 0, lastX = 0, lastY = 0, ptype = 'mouse';
-    var holdTimer = null, held = false, grab = null;
+    var holdTimer = null, held = false, grab = null, downT = 0;
     // gesture: null (noch offen), 'piece' (Figur wird geschoben), 'orbit' (Maus dreht), 'none' (Finger ohne Figur), 'two' (zwei Finger)
     cv.addEventListener('pointerdown', function (e) {
       SND.unlock();
@@ -17456,11 +18195,12 @@ var APP = (function () {
       n = Object.keys(ptrs).length;
       clearTimeout(holdTimer);
       if (n === 1) {
-        gesture = null; held = false; ptype = e.pointerType || 'mouse';
+        gesture = null; held = false; ptype = e.pointerType || 'mouse'; downT = performance.now();
         startX = lastX = e.clientX; startY = lastY = e.clientY;
         grab = e.button > 0 ? null : grabCandidate(e.clientX, e.clientY);
-        // lange drücken: die Figur stellt sich vor
-        if (e.button === 0 || e.button === undefined) holdTimer = setTimeout(function () {
+        zeigerAus();
+        // lange drücken: die Figur stellt sich vor (nicht bei „Nur antippen“: dort zählt auch ein langer Druck als Tippen)
+        if (!store.settings.tapOnly && (e.button === 0 || e.button === undefined)) holdTimer = setTimeout(function () {
           if (gesture || Object.keys(ptrs).length !== 1) return;
           held = true; onHold(startX, startY);
         }, 480);
@@ -17479,9 +18219,11 @@ var APP = (function () {
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       n = Object.keys(ptrs).length;
       if (n === 1 && gesture !== 'two') {
-        if (!gesture && Math.hypot(e.clientX - startX, e.clientY - startY) > (grab ? 6 : 9)) {
+        // „Nur antippen“: Schieben ist aus, und ein unruhiger Finger darf sich bis 28 Pixel bewegen
+        var nurTipp = store.settings.tapOnly && ptype !== 'mouse';
+        if (!gesture && Math.hypot(e.clientX - startX, e.clientY - startY) > (nurTipp ? 28 : store.settings.tapOnly ? 12 : grab ? 6 : 9)) {
           clearTimeout(holdTimer);
-          if (grab && startDrag(grab, ptype)) gesture = 'piece';
+          if (grab && !store.settings.tapOnly && startDrag(grab, ptype)) gesture = 'piece';
           else gesture = ptype === 'mouse' && !held ? 'orbit' : 'none';
         }
         if (gesture === 'piece') moveDrag(e.clientX, e.clientY);
@@ -17499,8 +18241,12 @@ var APP = (function () {
       delete ptrs[e.pointerId];
       var left = Object.keys(ptrs).length;
       clearTimeout(holdTimer);
-      if (was && gesture === 'piece') endDrag();
-      else if (was && !gesture && !held && left === 0) onTap(e.clientX, e.clientY);
+      if (was && gesture === 'piece') {
+        // kürzer als eine Viertelsekunde und weniger als 24 Pixel: Das war ein Tipp. Die Figur kehrt zurück und bleibt gewählt.
+        if (drag && !drag.mill && performance.now() - downT < 230 && Math.hypot(e.clientX - startX, e.clientY - startY) < 24) cancelDrag();
+        else endDrag();
+      }
+      else if (was && !gesture && !held && left === 0) { if (store.settings.tapOnly) onTap(startX, startY); else onTap(e.clientX, e.clientY); }
       if (left === 1 && gesture === 'two') { mid0 = null; pinch0 = 0; }
       if (left === 0) { gesture = null; held = false; grab = null; mid0 = null; }
     }
@@ -17512,9 +18258,19 @@ var APP = (function () {
     });
     cv.addEventListener('wheel', function (e) { e.preventDefault(); SCENE.zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
     window.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab' && modalOpen) { modalTab(e); return; }
       if (e.key === 'Escape' && drag) { cancelDrag(); return; }
-      if (e.key === 'Escape' && modalOpen && !$('#modal').getAttribute('data-locked')) closeModal();
+      if (e.key === 'Escape' && modalOpen && !$('#modal').getAttribute('data-locked')) { closeModal(); return; }
+      if (e.key === 'Escape' && wartet && !modalOpen && document.activeElement !== cv) bestaetigenAb();
     });
+    // Tastatur auf dem Brett: Feldzeiger, Auswahl, Zugliste
+    cv.addEventListener('keydown', brettTaste);
+    cv.addEventListener('focus', function () {
+      var sichtbar = false;
+      try { sichtbar = cv.matches(':focus-visible'); } catch (er) { sichtbar = false; }
+      if (sichtbar && !homeOpen && !mOn() && (mode === 'game' || mode === 'school') && zeigerAn()) ansage(feldAnsage(zeiger.sq));
+    });
+    cv.addEventListener('blur', zeigerAus);
     // Safari (iPad, iPhone): Zwei-Finger-Zoom und Doppeltippen sollen nicht die ganze Seite vergrößern
     ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
   }
@@ -17527,6 +18283,12 @@ var APP = (function () {
     if (mOn()) return modalOpen || homeOpen || (typeof DISCO !== 'undefined' && DISCO.on) ? null : MGAME.grab(x, y);
     if (modalOpen || homeOpen || animating || previewing || busy || mode !== 'game' || !G || G.over || !isHumanTurn()) return null;
     if (typeof DISCO !== 'undefined' && DISCO.on) return null;
+    // große Symbolscheibe unter dem Finger: genau diese Figur ist gemeint
+    var bq = SCENE.badgeAt(x, y);
+    if (bq >= 0) {
+      var bfig = SCENE.pieceAt(bq);
+      return bfig && G.pos.b[bq] && (G.pos.b[bq] >> 3) === G.pos.side && G.legal.some(function (m) { return CH.mFrom(m) === bq; }) ? { sq: bq, p: bfig } : null;
+    }
     var pk = SCENE.pick(x, y), side = G.pos.side ? 'b' : 'w', own = (pk.hits || []).filter(function (h) { return h.side === side && !h.captured; })[0];
     var sq = own ? own.sq : -1;
     if (sq < 0 && pk.sq >= 0 && G.pos.b[pk.sq] && (G.pos.b[pk.sq] >> 3) === G.pos.side) sq = pk.sq;
@@ -17664,8 +18426,18 @@ var APP = (function () {
     var side = G.pos.side ? 'b' : 'w';
     var targets = G.sel >= 0 ? G.legal.filter(function (m) { return CH.mFrom(m) === G.sel; }).map(CH.mTo) : null;
     var sq = chooseSquare(pk, hits, targets, side, G.sel);
+    // Bedienhilfen: Ein Tipp auf eine große Symbolscheibe meint genau diese Figur. „Knapp daneben zählt“ nimmt bei einem
+    // Tipp neben ein Zielfeld das nächste Zielfeld und bei einem Tipp auf ein leeres Feld die nächste eigene Figur, die ziehen kann.
+    var bsq = SCENE.badgeAt(x, y);
+    if (bsq >= 0) sq = bsq;
+    else if (store.settings.snap) {
+      var eigen = sq >= 0 && G.pos.b[sq] && (G.pos.b[sq] >> 3) === G.pos.side, nah = -1;
+      if (targets) { if (targets.indexOf(sq) < 0 && !eigen) nah = naheWahl(pk, targets); }
+      else if (!(sq >= 0 && G.pos.b[sq])) nah = naheWahl(pk, null);
+      if (nah >= 0) sq = nah;
+    }
     // erneutes Tippen an derselben Stelle wählt die Figur dahinter
-    if (lastTap && Math.hypot(x - lastTap.x, y - lastTap.y) < 26 && G.sel >= 0 && sq === G.sel) {
+    if (bsq < 0 && lastTap && Math.hypot(x - lastTap.x, y - lastTap.y) < 26 && G.sel >= 0 && sq === G.sel) {
       var own = hits.filter(function (h) { return h.side === side; });
       var idx = own.map(function (h) { return h.sq; }).indexOf(G.sel);
       if (own.length > 1) sq = own[(idx + 1) % own.length].sq;
@@ -17690,21 +18462,330 @@ var APP = (function () {
     return hits[0] ? hits[0].sq : pk.sq;
   }
 
+  // ------------------------------------------------------------------ Bedienhilfen
+  // Ziehen ohne genaues Zielen und ohne Zeiger: Tastatur mit Feldzeiger, Zugliste mit großen Knöpfen, Ansagen für
+  // Vorleseprogramme, Zug bestätigen, nur antippen, Zielhilfe. Jeder Weg endet bei onSquare, also bei denselben Regeln
+  // und demselben Trainer wie das Antippen auf dem Brett.
+  var NAMEN = ART.CHESS_NAMES, MEHRZAHL = { k: 'Könige', q: 'Damen', r: 'Türme', b: 'Läufer', n: 'Springer', p: 'Bauern' };
+  function feldName(sq) { return 'abcdefgh'.charAt(sq & 7) + ((sq >> 4) + 1); }
+  function farbName(c) { return c ? 'Schwarz' : 'Weiß'; }
+  function typAuf(sq) { return G && G.pos.b[sq] ? CH.TYPE_CHARS.charAt(G.pos.b[sq] & 7) : ''; }
+  // „Springer“, in den Themenwelten auf Wunsch „Springer (Waldhorn)“
+  function figurName(t, lang) { var d = TXT.themeDef(t), c = NAMEN[t]; return lang && d && d.name !== c.name ? c.name + ' (' + d.name + ')' : c.name; }
+  // Meldung für Vorleseprogramme (unsichtbarer Bereich). laut: bei eingeschalteter Ansage auch vorlesen
+  var ansageT = null, ansageBis = 0;
+  function ansage(text, laut) {
+    var a = $('#ansage');
+    if (a) {
+      clearTimeout(ansageT);
+      // gleicher Wortlaut zweimal hintereinander: kurz leeren, sonst liest das Vorleseprogramm ihn nicht noch einmal
+      if (a.textContent === text) { a.textContent = ''; ansageT = setTimeout(function () { a.textContent = text; }, 70); }
+      else a.textContent = text;
+    }
+    if (laut && store.settings.sayMoves && SPEECH.available) { SPEECH.say(text); ansageBis = performance.now() + 2600; }
+  }
+  // Ein Zug in Worten, vor dem Ausführen berechnet: „Springer von g8 nach f6, schlägt den Bauern“
+  function zugWorte(pos, m) {
+    var from = CH.mFrom(m), to = CH.mTo(m), fl = CH.mFlags(m), pr = CH.mPromo(m), t = CH.TYPE_CHARS.charAt(pos.b[from] & 7);
+    if (fl & CH.F_CASTLE) return (to > from ? 'kurze' : 'lange') + ' Rochade, König nach ' + feldName(to);
+    var s = NAMEN[t].name + ' von ' + feldName(from) + ' nach ' + feldName(to);
+    if (fl & CH.F_CAP) {
+      var vt = (fl & CH.F_EP) ? 'p' : CH.TYPE_CHARS.charAt(pos.b[to] & 7), v = NAMEN[vt];
+      s += ', schlägt ' + (v.g === 'f' ? 'die ' : 'den ') + v.akk + ((fl & CH.F_EP) ? ' im Vorbeigehen' : '');
+    }
+    if (pr) s += ', wird zu ' + NAMEN[CH.TYPE_CHARS.charAt(pr)].name;
+    return s;
+  }
+  function gross(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Was steht auf dem Feld? „e2, weißer Bauer“, „e4, frei, Zielfeld“
+  function feldAnsage(sq) {
+    var p = SCENE.pieceAt(sq), s = feldName(sq);
+    if (p && NAMEN[p.type]) s += ', ' + (p.side === 'w' ? 'weiß' : 'schwarz') + (NAMEN[p.type].g === 'f' ? 'e ' : 'er ') + figurName(p.type, true);
+    else s += ', frei';
+    if (G && G.sel === sq) s += ', gewählt';
+    else if (G && G.sel >= 0 && G.legal && G.legal.some(function (m) { return CH.mFrom(m) === G.sel && CH.mTo(m) === sq; })) s += ', Zielfeld';
+    return s;
+  }
+  function zielFelder(ms) { var seen = {}, out = []; ms.forEach(function (m) { var to = CH.mTo(m); if (!seen[to]) { seen[to] = 1; out.push(to); } }); return out; }
+
+  // ---- Feldzeiger für die Tastatur
+  var zeiger = { sq: -1, an: false };
+  function zeigerZeigen() {
+    SCENE.removeHighlights('cursor');
+    if (zeiger.an && zeiger.sq >= 0 && !homeOpen && !mOn()) SCENE.addHighlight({ sq: zeiger.sq, kind: 'cursor', tag: 'cursor' });
+  }
+  function zeigerAus() { if (!zeiger.an) return; zeiger.an = false; zeigerZeigen(); }
+  function zeigerAn() {
+    if (zeiger.sq < 0) zeiger.sq = G && G.sel >= 0 ? G.sel : (viewerColor() ? 6 * 16 + 4 : 16 + 4);
+    if (!zeiger.an) { zeiger.an = true; zeigerZeigen(); return true; }
+    return false;
+  }
+  // Schritt in Bildrichtung: Das Nachbarfeld, das auf dem Bildschirm am ehesten in dieser Richtung liegt. So stimmen
+  // die Pfeiltasten auch bei gedrehtem Brett.
+  function zeigerSchritt(dx, dy) {
+    var cur = zeiger.sq, c = SCENE.sqXZ(cur), a = SCENE.toScreen(c[0], 0, c[1]), best = -1, bd = 0.3;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+      var f = (cur & 7) + d[0], r = (cur >> 4) + d[1];
+      if (f < 0 || f > 7 || r < 0 || r > 7) return;
+      var s = r * 16 + f, q = SCENE.sqXZ(s), b = SCENE.toScreen(q[0], 0, q[1]), vx = b[0] - a[0], vy = b[1] - a[1], l = Math.hypot(vx, vy) || 1, dot = (vx * dx + vy * dy) / l;
+      if (dot > bd) { bd = dot; best = s; }
+    });
+    if (best < 0) return;
+    zeiger.sq = best; zeigerZeigen(); ansage(feldAnsage(best));
+  }
+  function zeigerSprung(sq) { zeiger.sq = sq; zeigerZeigen(); ansage(feldAnsage(sq)); }
+  // Eingabetaste auf dem Feld: dasselbe wie ein Tipp genau auf dieses Feld
+  function zeigerWahl() {
+    if (animating || previewing) { SCENE.setFastForward(true); return; }
+    if (G && G.over && mode !== 'school') { ANIM.stopShow(); return; }
+    if (introOn) { clearIntro(); if (isHumanTurn()) coachIdle(); }
+    var sq = zeiger.sq, xz = SCENE.sqXZ(sq);
+    if (mode === 'school') { SCHOOL.onSquare(sq, { sq: sq, x: xz[0], z: xz[1], hits: [], piece: SCENE.pieceAt(sq), pieceSq: sq }); return; }
+    if (!G || G.over) return;
+    if (!isHumanTurn()) { ansage(busy ? 'Einen Moment.' : 'Du bist gerade nicht am Zug.'); return; }
+    if (wartet && sq === CH.mTo(wartet.cands[0])) { bestaetigenJa(); return; }
+    var vorher = G.sel;
+    onSquare(sq);
+    if (G && G.sel === sq && vorher !== sq) {
+      var ziele = zielFelder(G.legal.filter(function (m) { return CH.mFrom(m) === sq; })).map(feldName);
+      ansage(NAMEN[typAuf(sq)].name + ' ' + feldName(sq) + ' gewählt. ' + (ziele.length ? 'Ziele: ' + ziele.join(', ') + '.' : 'Diese Figur kann gerade nicht ziehen.'));
+    }
+  }
+  var tastenHinweis = false;
+  function brettTaste(e) {
+    if (modalOpen || homeOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (typeof DISCO !== 'undefined' && DISCO.on) return;
+    var k = e.key, low = k.length === 1 ? k.toLowerCase() : k;
+    if (mOn()) { if (k === 'Enter' || k === ' ') { toast('Mühle: Steine antippen oder schieben', 2200); e.preventDefault(); } return; }
+    var richtung = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
+    var bekannt = richtung || k === 'Enter' || k === ' ' || k === 'Escape' || /^[a-h1-8li]$/.test(low);
+    if (!bekannt) return;
+    if (k === 'Escape') {
+      if (wartet) bestaetigenAb();
+      else if (G && G.sel >= 0) { deselect(); SND.play('deselect'); ansage('Auswahl aufgehoben.'); }
+      else return;
+      e.preventDefault(); return;
+    }
+    e.preventDefault();
+    if (low === 'l') { zuglisteScreen(); return; }
+    var neu = zeigerAn();
+    if (!tastenHinweis) { tastenHinweis = true; toast('Pfeiltasten bewegen, Eingabe wählt, L zeigt die Zugliste', 3200); }
+    if (richtung) { if (neu) ansage(feldAnsage(zeiger.sq)); else zeigerSchritt(richtung[0], richtung[1]); }
+    else if (k === 'Enter' || k === ' ') zeigerWahl();
+    else if (low === 'i') { if (G && mode === 'game' && typAuf(zeiger.sq)) introduce(zeiger.sq); }
+    else if (/^[a-h]$/.test(low)) zeigerSprung((zeiger.sq & 0x70) | 'abcdefgh'.indexOf(low));
+    else if (/^[1-8]$/.test(low)) zeigerSprung((zeiger.sq & 7) | ((+low - 1) << 4));
+  }
+
+  // ---- Zug bestätigen: Der gewählte Zug wird erst gezeigt und dann auf Knopfdruck gespielt
+  var wartet = null;
+  function bestaetigenWeg() { wartet = null; SCENE.removeHighlights('frage'); SCENE.removeArrows('frage'); }
+  function bestaetigen(cands) {
+    var m = cands[0], from = CH.mFrom(m), to = CH.mTo(m), text = gross(zugWorte(G.pos, m).replace(/, wird zu .*/, ''));
+    bestaetigenWeg();
+    wartet = { cands: cands, id: G.id, n: G.moves.length };
+    SCENE.addHighlight({ sq: to, kind: 'good', tag: 'frage' });
+    SCENE.addArrow({ from: from, to: to, col: [0.2, 0.8, 0.4], tag: 'frage', knight: (G.pos.b[from] & 7) === 2 });
+    coach({ tone: 'info', title: 'Diesen Zug spielen?', text: text + '.', speak: false, frage: true, buttons: [
+      { label: 'Ziehen', primary: true, icon: ICON.check, onClick: bestaetigenJa },
+      { label: 'Abbrechen', onClick: bestaetigenAb }
+    ] });
+    ansage('Diesen Zug spielen? ' + text + '.', true);
+  }
+  function bestaetigenJa() {
+    var w = wartet;
+    bestaetigenWeg();
+    // nur spielen, wenn die Stellung noch dieselbe ist (kein Zurück, keine neue Partie dazwischen)
+    if (w && G && G.id === w.id && G.moves.length === w.n && isHumanTurn() && G.legal.indexOf(w.cands[0]) >= 0) { clearWhy(); tryMove(w.cands); }
+    else undrop();
+  }
+  function bestaetigenAb() {
+    bestaetigenWeg(); undrop();
+    if (G) { deselect(); if (isHumanTurn()) coachIdle(); }
+    ansage('Abgebrochen.');
+  }
+
+  // ---- Zielhilfe: knapp daneben getippt zählt. Liefert das nächste erlaubte Zielfeld oder die nächste eigene Figur, die ziehen kann.
+  function naheWahl(pk, targets) {
+    if (!G || mode !== 'game' || pk.x == null) return -1;
+    var best = -1, bd = targets ? 0.95 : 0.8, list = targets;
+    if (!list) { list = []; G.legal.forEach(function (m) { var f = CH.mFrom(m); if (list.indexOf(f) < 0) list.push(f); }); }
+    list.forEach(function (sq) { var q = SCENE.sqXZ(sq), d = Math.hypot(q[0] - pk.x, q[1] - pk.z); if (d < bd) { bd = d; best = sq; } });
+    return best;
+  }
+
+  // ---- Zugliste: alle erlaubten Züge als große Knöpfe, erst die Figur, dann das Ziel
+  // dieselbe Scheibe wie auf dem Brett
+  function symbolBild(t, side) {
+    return el('img', { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SCENE.bigBadgeSVG(side, t)), alt: '', draggable: 'false' });
+  }
+  function stellungText() {
+    var out = [];
+    [0, 1].forEach(function (c) {
+      var by = {};
+      for (var sq = 0; sq < 128; sq++) {
+        if (sq & 0x88) { sq += 7; continue; }
+        var pc = G.pos.b[sq];
+        if (pc && (pc >> 3) === c) { var t = CH.TYPE_CHARS.charAt(pc & 7); (by[t] = by[t] || []).push(feldName(sq)); }
+      }
+      var teile = [];
+      'kqrbnp'.split('').forEach(function (t) { if (by[t]) teile.push((by[t].length > 1 ? MEHRZAHL[t] : NAMEN[t].name) + ' ' + by[t].join(', ')); });
+      out.push(farbName(c) + ': ' + teile.join('; ') + '.');
+    });
+    return out;
+  }
+  function letzterZugText() {
+    if (!G || !G.moves.length) return '';
+    var last = G.moves[G.moves.length - 1];
+    return last.worte ? nameOf(last.color) + ': ' + last.worte + '.' : '';
+  }
+  function zuglisteScreen(von) {
+    if (mOn()) { toast('Die Zugliste gibt es beim Schach.', 2000); return; }
+    if (!G || G.over || mode !== 'game') { toast('Gerade läuft keine Schachpartie.', 2000); return; }
+    if (!isHumanTurn() || animating) { toast('Gleich bist du dran.', 1600); return; }
+    if (wartet) bestaetigenWeg();
+    var side = G.pos.side ? 'b' : 'w', byFrom = {}, ORD = 'kqrbnp';
+    G.legal.forEach(function (m) { var f = CH.mFrom(m); (byFrom[f] = byFrom[f] || []).push(m); });
+    var froms = Object.keys(byFrom).map(Number).sort(function (a, b) { return ORD.indexOf(typAuf(a)) - ORD.indexOf(typAuf(b)) || (a & 7) - (b & 7) || (a >> 4) - (b >> 4); });
+    openModal(function (s) {
+      var g = el('div', { class: 'zl-grid' });
+      if (von == null || !byFrom[von]) {
+        head(s, 'Welche Figur soll ziehen?');
+        s.appendChild(el('p', { class: 'lead', text: farbName(G.pos.side) + ' ist am Zug' + (G.pos.inCheck() ? ' und steht im Schach' : '') + '. ' + (froms.length === 1 ? 'Eine Figur kann' : froms.length + ' Figuren können') + ' ziehen.' }));
+        froms.forEach(function (f) {
+          var t = typAuf(f), n = zielFelder(byFrom[f]).length, d = TXT.themeDef(t), c = NAMEN[t], zahl = n === 1 ? '1 Zug' : n + ' Züge';
+          g.appendChild(el('button', { class: 'zl', type: 'button', 'aria-label': figurName(t, true) + ' auf ' + feldName(f) + ', ' + zahl, onclick: function () { SND.play('click'); zuglisteScreen(f); } }, [
+            symbolBild(t, side), el('span', null, [c.name + ' ' + feldName(f), el('small', { text: (d && d.name !== c.name ? d.name + ', ' : '') + zahl })])
+          ]));
+        });
+        s.appendChild(g);
+        var lz = letzterZugText(), det = el('details', { class: 'zl-stellung' }, [el('summary', { text: 'Stellung als Text' })]);
+        if (lz) det.appendChild(el('p', { class: 'zl-text', text: 'Letzter Zug. ' + lz }));
+        stellungText().forEach(function (z) { det.appendChild(el('p', { class: 'zl-text', text: z })); });
+        s.appendChild(det);
+        s.appendChild(el('div', { class: 'mfoot' }, [el('button', { class: 'btn', type: 'button', html: '<span>Schließen</span>', onclick: function () { SND.play('click'); closeModal(); } })]));
+      } else {
+        var t = typAuf(von);
+        head(s, NAMEN[t].name + ' ' + feldName(von) + ': wohin?');
+        g.classList.add('zl-feld');
+        var seen = {};
+        byFrom[von].slice().sort(function (a, b) { return (CH.mTo(a) & 7) - (CH.mTo(b) & 7) || (CH.mTo(a) >> 4) - (CH.mTo(b) >> 4); }).forEach(function (m) {
+          var to = CH.mTo(m);
+          // Umwandlung: vier Züge führen auf dasselbe Feld, die Wahl der Figur kommt danach
+          if (seen[to]) return;
+          seen[to] = 1;
+          var fl = CH.mFlags(m), cap = !!(fl & CH.F_CAP), vt = cap ? ((fl & CH.F_EP) ? 'p' : typAuf(to)) : '';
+          var sub = cap ? 'schlägt ' + (NAMEN[vt].g === 'f' ? 'die ' : 'den ') + NAMEN[vt].akk : (fl & CH.F_CASTLE) ? (to > von ? 'kurze Rochade' : 'lange Rochade') : CH.mPromo(m) ? 'Umwandlung' : '';
+          g.appendChild(el('button', { class: 'zl' + (cap ? ' schlag' : ''), type: 'button', 'aria-label': NAMEN[t].name + ' von ' + feldName(von) + ' nach ' + feldName(to) + (sub ? ', ' + sub : ''), onclick: function () {
+            SND.play('click'); closeModal();
+            if (!G || !isHumanTurn()) return;
+            if (G.sel !== von) { clearHints(); clearWhy(); select(von, { hop: false }); }
+            zeiger.sq = to;
+            onSquare(to);
+          } }, [el('span', null, [feldName(to), sub ? el('small', { text: sub }) : null])]));
+        });
+        s.appendChild(g);
+        s.appendChild(el('div', { class: 'mfoot' }, [
+          el('button', { class: 'btn', type: 'button', html: ICON.back + '<span>Andere Figur</span>', onclick: function () { SND.play('click'); zuglisteScreen(); } }),
+          el('button', { class: 'btn', type: 'button', html: '<span>Schließen</span>', onclick: function () { SND.play('click'); closeModal(); } })
+        ]));
+      }
+    });
+  }
+
+  // Symbolgröße: die Wahl aus den Bedienhilfen. Ohne Wahl groß in der Orchesterwelt (Instrumente sind keine gewohnten
+  // Schachformen und zeigen ihrem Spieler den Rücken), sonst klein.
+  function symbolStufe() {
+    var s = store.settings, th = THEMES[store.theme];
+    if (!s.badges) return 0;
+    return s.badgeSize >= 0 ? s.badgeSize : th && th.figures3d === 'orch' ? 1 : 0;
+  }
+  // ---- Bedienhilfen: alle Hilfen an einem Ort
+  function hilfenScreen() {
+    var st = store.settings;
+    openModal(function (s) {
+      head(s, 'Bedienhilfen');
+      s.appendChild(el('p', { class: 'lead', text: 'Für alle, die die Figuren schwer erkennen oder das Brett nicht genau treffen. Jede Hilfe lässt sich einzeln einschalten.' }));
+      function tg(key, label, sub) {
+        return el('label', { class: 'tg' }, [el('input', { type: 'checkbox', id: 'set_' + key, checked: st[key] ? true : null, onchange: function (e) { st[key] = e.target.checked; save(); applySettings(); } }), el('span', { html: label + (sub ? '<small>' + sub + '</small>' : '') })]);
+      }
+      s.appendChild(el('h3', { text: 'Sehen' }));
+      s.appendChild(field('Schachsymbol an jeder Figur', choiceGroup([
+        { label: 'Aus', value: 'aus' },
+        { label: 'Klein', value: 'klein', sub: 'Am Fuß der Figur' },
+        { label: 'Groß', value: 'gross', sub: 'Vorn auf dem Feld, nie verdeckt' },
+        { label: 'Sehr groß', value: 'riesig', sub: 'Fast so groß wie das Feld' }
+      ], !st.badges ? 'aus' : ['klein', 'gross', 'riesig'][symbolStufe()], function (v) { st.badges = v !== 'aus'; st.badgeSize = v === 'riesig' ? 2 : v === 'gross' ? 1 : 0; save(); applySettings(); })));
+      s.appendChild(el('div', { class: 'toggles' }, [tg('strong', 'Kräftige Markierungen', 'Zielfelder als große Punkte mit Rand, letzter Zug deutlicher')]));
+      s.appendChild(el('p', { class: 'note', text: 'Helle Figuren tragen eine helle Scheibe, dunkle eine dunkle. Im Orchester sind die Symbole von Anfang an groß. Deine Wahl gilt in allen Welten. Am größten sind die Felder in der Ansicht „Oben“.' }));
+      s.appendChild(el('h3', { text: 'Ziehen' }));
+      s.appendChild(el('div', { class: 'toggles' }, [
+        tg('listBtn', 'Knopf „Zugliste“', 'Alle erlaubten Züge als große Knöpfe: erst die Figur, dann das Ziel. Der Knopf steht unten neben „Tipp“'),
+        tg('confirm', 'Zug bestätigen', 'Vor jedem Zug fragt die App nach. So zieht nichts aus Versehen'),
+        tg('tapOnly', 'Nur antippen', 'Schieben ist aus. Auch ein langer oder unruhiger Fingerdruck zählt als Tippen'),
+        tg('snap', 'Knapp daneben zählt', 'Ein Tipp neben ein erlaubtes Zielfeld nimmt das nächste Zielfeld')
+      ]));
+      if (G && !G.over && mode === 'game' && !mOn()) s.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn', type: 'button', html: ICON.list + '<span>Zugliste jetzt öffnen</span>', onclick: function () { SND.play('click'); zuglisteScreen(); } })]));
+      s.appendChild(el('h3', { text: 'Hören' }));
+      if (SPEECH.available) s.appendChild(el('div', { class: 'toggles' }, [tg('sayMoves', 'Züge ansagen', 'Jeder Zug wird vorgelesen und steht als Text in der Trainer-Karte')]));
+      s.appendChild(el('p', { class: 'note', text: 'Vorleseprogramme wie VoiceOver oder TalkBack bekommen jeden Zug als Text gemeldet, auch ohne diese Ansage. Die Stellung als Text steht in der Zugliste.' }));
+      s.appendChild(el('h3', { text: 'Tastatur' }));
+      var dl = el('dl', { class: 'tasten' });
+      [['Tab', 'zum Brett und zu den Knöpfen'], ['Pfeiltasten', 'Feldzeiger bewegen'], ['a bis h, 1 bis 8', 'Feldzeiger auf Linie oder Reihe setzen'], ['Eingabe, Leertaste', 'Figur wählen, dann das Ziel wählen'],
+        ['Esc', 'Auswahl aufheben'], ['L', 'Zugliste öffnen'], ['I', 'Die Figur auf dem Feld stellt sich vor']].forEach(function (z) { dl.appendChild(el('dt', { text: z[0] })); dl.appendChild(el('dd', { text: z[1] })); });
+      s.appendChild(dl);
+      s.appendChild(el('p', { class: 'note', text: 'Mühle spielst du weiter mit Antippen oder Schieben. Tastatur und Zugliste gibt es beim Schach und in der Figurenschule.' }));
+      s.appendChild(el('div', { class: 'mfoot' }, [el('button', { class: 'btn primary', type: 'button', html: ICON.check + '<span>Fertig</span>', onclick: closeModal })]));
+    });
+  }
+  // Brett für die Tastatur erreichbar machen, Knopf „Zugliste“ ein- oder ausblenden
+  function zugangSync() {
+    var cv = $('#gl'), lb = $('#listBtn');
+    if (cv) cv.tabIndex = homeOpen ? -1 : 0;
+    if (lb) {
+      // ohne die Einstellung bleibt der Knopf für Vorleseprogramme und die Tabulatortaste da und zeigt sich, sobald er den Fokus hat
+      lb.hidden = !(!homeOpen && mode === 'game' && !mOn() && G && !G.over);
+      lb.classList.toggle('leise', !store.settings.listBtn);
+      lb.parentNode.classList.toggle('mit-liste', !lb.hidden && !!store.settings.listBtn);
+    }
+    if (homeOpen) zeigerAus();
+  }
+
   // ------------------------------------------------------------------ Dialoge
+  // Der Fokus geht in den Dialog und beim Schließen dorthin zurück, wo er vorher war. Die Tabulatortaste bleibt im Dialog.
+  var modalBack = null;
+  function modalTab(e) {
+    var sheet = $('#modal .sheet');
+    if (!sheet) return;
+    var f = Array.prototype.filter.call(sheet.querySelectorAll('button, [href], input, select, textarea, summary, video[controls], [tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) { e.preventDefault(); return; }
+    var a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || a === sheet || !sheet.contains(a))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (a === last || !sheet.contains(a))) { e.preventDefault(); first.focus(); }
+  }
   function openModal(build, o) {
     o = o || {};
     var m = $('#modal');
     filmOff();
+    if (!modalOpen) modalBack = document.activeElement;
     DOM.clear(m);
-    var sheet = el('div', { class: 'sheet card', role: 'dialog', 'aria-modal': 'true' });
+    var sheet = el('div', { class: 'sheet card', role: 'dialog', 'aria-modal': 'true', tabindex: '-1' });
     build(sheet);
+    var titel = sheet.querySelector('h1');
+    if (titel) { titel.id = 'dialogTitel'; sheet.setAttribute('aria-labelledby', 'dialogTitel'); }
     m.appendChild(sheet);
     m.hidden = false; modalOpen = true;
+    try { sheet.focus({ preventScroll: true }); } catch (e) { /* ohne */ }
     if (o.locked) m.setAttribute('data-locked', '1'); else m.removeAttribute('data-locked');
     m.onclick = function (e) { if (e.target === m && !o.locked) closeModal(); };
     sheet.scrollTop = 0;
   }
-  function closeModal() { filmOff(); $('#modal').hidden = true; modalOpen = false; }
+  function closeModal() {
+    filmOff();
+    var war = modalOpen, back = modalBack;
+    $('#modal').hidden = true; modalOpen = false; modalBack = null;
+    if (war && back && back.focus && document.contains(back) && back !== document.body) { try { back.focus({ preventScroll: true }); } catch (e) { /* ohne */ } }
+  }
   function head(sheet, title, closable) {
     var h = el('div', { class: 'mhead' }, [el('h1', { text: title })]);
     if (closable !== false) h.appendChild(el('button', { class: 'btn small', type: 'button', 'aria-label': 'Schließen', html: ICON.close, onclick: function () { SND.play('click'); closeModal(); } }));
@@ -17761,6 +18842,7 @@ var APP = (function () {
     var p = activeProfile();
     h.appendChild(el('div', { class: 'hm-tools' }, [
       el('button', { class: 'btn small', type: 'button', id: 'homeFilm', 'data-k': 'homeFilm', 'aria-label': 'Film ansehen', html: ICON.film + '<span>Film</span>', onclick: function () { SND.unlock(); SND.play('click'); filmScreen(false); } }),
+      el('button', { class: 'btn small', type: 'button', id: 'homeHilfen', 'data-k': 'homeHilfen', 'aria-label': 'Bedienhilfen', html: ICON.hilfe + '<span>Bedienhilfen</span>', onclick: function () { SND.unlock(); SND.play('click'); hilfenScreen(); } }),
       el('button', { class: 'btn small', type: 'button', id: 'homeSettings', 'data-k': 'homeSettings', 'aria-label': 'Einstellungen', html: ICON.gear + '<span>Einstellungen</span>', onclick: function () { SND.unlock(); SND.play('click'); settingsScreen(); } })
     ]));
     var left = el('div', { class: 'hm-left' });
@@ -17868,6 +18950,7 @@ var APP = (function () {
     } else { deselect(); clearIntro(); persistGame(); }
     var was = homeOpen, h = $('#home');
     homeOpen = true;
+    zugangSync();
     syncRobot();
     renderHome();
     document.body.classList.add('home');
@@ -17881,6 +18964,7 @@ var APP = (function () {
   function closeHome() {
     if (!homeOpen) return;
     homeOpen = false;
+    zugangSync();
     document.body.classList.remove('home');
     var h = $('#home');
     h.hidden = true; h.classList.remove('enter');
@@ -18190,6 +19274,7 @@ var APP = (function () {
     var st = store.settings;
     openModal(function (s) {
       head(s, 'Einstellungen');
+      s.appendChild(el('button', { class: 'btn hilfen-knopf', type: 'button', id: 'zuHilfen', html: ICON.hilfe + '<span>Bedienhilfen<small>Große Symbole, kräftige Markierungen, Tastatur, Zugliste, Ansage</small></span>', onclick: function () { SND.play('click'); hilfenScreen(); } }));
       function tg(key, label, sub) {
         return el('label', { class: 'tg' }, [el('input', { type: 'checkbox', id: 'set_' + key, checked: st[key] ? true : null, onchange: function (e) { st[key] = e.target.checked; save(); applySettings(); } }), el('span', { html: label + (sub ? '<small>' + sub + '</small>' : '') })]);
       }
@@ -18242,7 +19327,6 @@ var APP = (function () {
       s.appendChild(el('h3', { text: 'Ton und Brett' }));
       var t2 = el('div', { class: 'toggles' }, [
         tg('sound', 'Geräusche', 'Schritte, Kämpfe, Fanfaren'),
-        tg('badges', 'Schachsymbol an jeder Figur', 'Hilft beim Lernen der Figuren'),
         tg('coords', 'Koordinaten am Rand', 'a bis h und 1 bis 8'),
         tg('discs', 'Farbige Sockelringe', 'Gold für Hell, Silber für Dunkel')
       ]);
@@ -18370,6 +19454,8 @@ var APP = (function () {
       if (mOn()) g.appendChild(tile({ icon: ICON.school, title: 'So geht Mühle', sub: 'Die Regeln in einfachen Worten', onClick: function () { MGAME.rules(); } }));
       else g.appendChild(tile({ icon: ICON.palette, title: 'Welt wählen', sub: THEMES[store.theme].name, onClick: themePicker }));
       g.appendChild(tile({ icon: ICON.gear, title: 'Einstellungen', sub: 'Grafik, Animation, Ton, Brett', onClick: settingsScreen }));
+      g.appendChild(tile({ icon: ICON.hilfe, title: 'Bedienhilfen', sub: 'Große Symbole, Tastatur, Zugliste, Ansage', onClick: hilfenScreen }));
+      if (G && !G.over && mode === 'game' && !mOn() && isHumanTurn()) g.appendChild(tile({ icon: ICON.list, title: 'Zugliste', sub: 'Alle erlaubten Züge als große Knöpfe', onClick: function () { zuglisteScreen(); } }));
       g.appendChild(tile({ icon: ICON.film, title: 'Film', sub: 'So geht’s, in gut einer Minute', onClick: function () { filmScreen(false); } }));
       var ap = activeProfile();
       if (ap.id !== 'gast') g.appendChild(tile({ icon: ICON.map, title: 'Könnenskarte', sub: ap.name, onClick: function () { skillMap(ap); } }));
