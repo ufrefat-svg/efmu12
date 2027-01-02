@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Vierklang: Erklärspiel für den Musikunterricht. Fachbegriffe auf dem Würfelbrett erklären, an der Tafel, zu zweit, allein gegen den Klangbot, als Kreuzworträtsel oder als Druckversion. 69 Pakete für Klasse 5 bis 12, eigene Pakete in der Werkstatt.">
+<meta name="description" content="Vierklang: Erklärspiel für den Musikunterricht. Fachbegriffe auf dem Würfelbrett erklären, an der Tafel, zu zweit, allein gegen den Klangbot, als Kreuzworträtsel oder als Druckversion. 70 Pakete für Klasse 5 bis 12, eigene Pakete in der Werkstatt.">
 <meta name="color-scheme" content="light">
 <title>Vierklang · Erklärspiel für den Musikunterricht</title>
 <script defer src="lib/jspdf.umd.min.js"></script>
@@ -16655,6 +16655,205 @@ BUILTIN_PACKS.push(
 }
 );
 
+/* ---------- Paket ab Version 4.18: Hook, Groove, Interpolation ---------- */
+BUILTIN_PACKS.push(
+{
+  id: 'k09-hook',
+  title: 'Hook, Groove, Interpolation: Pop verstehen',
+  blurb: 'Wie Popsongs grooven, warum eine Hook hängen bleibt und was passiert, wenn jemand fremde Musik übernimmt.',
+  subject: 'Musik',
+  grade: 'Klasse 8 bis 10',
+  grades: [8, 9, 10],
+  module: 'Lehrplan-Entwurf 2026: Klassenstufe 7/8, Pflichtmodul Rock- und Popmusikstile; Klassenstufe 9, Pflichtmodul Musiknutzung im digitalen Raum',
+  cover: { color: 'lime', icon: 'headphones' },
+  checked: false,
+  note: 'Begriffe zu Groove, Bass und Akkorden, Hook und Text sowie zum Übernehmen fremder Musik, dazu fünf Songs mit besonderer Herkunft, mit drei Hörfeldern. Passt zum Klangtresor-Abenteuer „Die gestohlene Hook“. Texte mit KI erstellt, noch nicht durchgehend geprüft.',
+  sources: [],
+  terms: [
+    T('backbeat', 'Backbeat', 'begriff', 1, 'Groove',
+      'Betonung der Zählzeiten 2 und 4 im Viervierteltakt, meist gespielt von der kleinen Trommel. Sie gibt Rock, Soul und Pop ihren Antrieb.',
+      ['Betonung auf 2 und 4', 'meist kleine Trommel', 'typisch für Rock und Pop'],
+      ['ein Bauteil des Grooves', 'das Klatschen des Publikums auf 2 und 4 bei einem Rockkonzert', 'Betont werden dabei die Zählzeiten …'],
+      { distractors: ['Betonung der Zählzeiten 1 und 3, meist gespielt von der großen Trommel.'], zeig: {
+          auftrag: 'Geht auf jeden Schlag einen Schritt und klatscht auf die Zählzeiten 2 und 4.',
+          merkmale: ['Schritte laufen gleichmäßig', 'Klatschen kommt auf 2', 'Klatschen kommt auf 4']
+      } }),
+    T('fourfloor', 'Four-on-the-Floor', 'hoeren', 1, 'Groove',
+      'Die große Trommel schlägt auf jede Viertel des Taktes, also viermal gleichmäßig. Das Muster ist typisch für Disco, House und Techno und gut zum Tanzen.',
+      ['große Trommel auf jeder Viertel', 'gleichmäßiger Puls', 'Disco, House und Techno'],
+      ['ein Bauteil des Grooves', 'der durchlaufende tiefe Schlag in vielen Clubtracks', ''],
+      { media: { type: 'synth', id: 'pg_fourfloor' }, distractors: ['Die große Trommel setzt auf der Eins aus und kommt erst auf der Drei.', 'Kleine Trommel und Becken spielen ohne festen Puls.'] }),
+    T('onedrop', 'One Drop', 'hoeren', 2, 'Groove',
+      'Schlagzeugmuster des Reggae: Auf der ersten Zählzeit bleibt es leer, große und kleine Trommel setzen ihren Akzent gemeinsam auf die dritte.',
+      ['erste Zählzeit bleibt leer', 'Akzent auf der dritten', 'typisch für Reggae'],
+      ['ein Bauteil des Grooves', 'das Schlagzeug in vielen Reggae-Songs von Bob Marley and the Wailers', ''],
+      { media: { type: 'synth', id: 'pg_onedrop' }, distractors: ['Die große Trommel schlägt gleichmäßig auf jede Viertel des Taktes.', 'Die kleine Trommel spielt einen durchgehenden Wirbel.'], zeig: {
+          auftrag: 'Zählt laut bis vier. Stampft nur auf die 3 und lasst die 1 leer.',
+          merkmale: ['alle zählen gemeinsam', 'auf 1 passiert nichts', 'Stampfen kommt auf 3']
+      } }),
+    T('offbeat', 'Offbeat', 'begriff', 1, 'Groove',
+      'Die Stellen zwischen den Zählzeiten, beim Mitzählen auf „und“. Werden sie betont, federt die Musik. Im Reggae spielt die Gitarre genau dort ihre kurzen Akkorde.',
+      ['zwischen den Zählzeiten', 'beim Zählen auf „und“', 'Gitarre im Reggae'],
+      ['ein Bauteil des Grooves', 'die offene Hi-Hat zwischen den Schlägen der großen Trommel im Disco-Groove', 'So heißen die Stellen …'],
+      { distractors: ['Die Stellen direkt auf den Zählzeiten 1, 2, 3 und 4.'], zeig: {
+          auftrag: 'Geht gleichmäßig durch den Raum und schnipst genau zwischen euren Schritten.',
+          merkmale: ['Schritte laufen gleichmäßig', 'Schnipsen liegt zwischen den Schritten', 'Tempo bleibt gleich']
+      } }),
+    T('ghostnote', 'Ghost Note', 'begriff', 3, 'Groove',
+      'Sehr leise gespielter Schlag oder Ton zwischen den betonten Schlägen. Man spürt ihn eher, als dass man ihn hört. Er macht den Rhythmus dichter und lebendiger.',
+      ['sehr leise gespielt', 'zwischen betonten Schlägen', 'macht den Rhythmus dichter'],
+      ['ein Bauteil des Grooves', 'die leisen Zwischenschläge auf der kleinen Trommel in vielen Funk-Songs', 'Damit ist ein Schlag gemeint, der …'],
+      { distractors: ['Besonders lauter Schlag auf das Becken am Anfang eines neuen Songteils.'] }),
+    T('oktavbass', 'Oktavbass', 'hoeren', 2, 'Bass und Akkorde',
+      'Der Bass springt ständig zwischen einem tiefen Ton und demselben Ton acht Stufen höher. Zusammen mit der durchlaufenden großen Trommel prägt das viele Disco-Songs.',
+      ['Sprung zwischen tief und hoch', 'beide Töne heißen gleich', 'typisch für Disco'],
+      ['eine Spielweise', 'das hüpfende Muster unter vielen Disco-Songs der 1970er-Jahre', ''],
+      { media: { type: 'synth', id: 'pg_oktavbass' }, distractors: ['Der Bass hält einen einzigen langen Ton über mehrere Takte.', 'Der Bass geht schrittweise eine Tonleiter hinauf.'] }),
+    T('vierakkord', 'Vier-Akkord-Schleife', 'begriff', 1, 'Bass und Akkorde',
+      'Kurze Klangfolge, meist einen Takt je Klang, die sich durch einen ganzen Song oder Songteil wiederholt. Sehr viele Hits nutzen dieselben Stufen. Deshalb gehört eine so verbreitete Folge niemandem allein.',
+      ['vier Klänge in Wiederholung', 'in sehr vielen Hits', 'gehört niemandem allein'],
+      ['ein harmonischer Baustein', 'die Folge C, G, a-Moll, F, über der sich viele Refrains nacheinander singen lassen', 'Immer wieder erklingen dabei …'],
+      { distractors: ['Folge aus zwölf Takten mit den Stufen I, IV und V, auf der der Blues beruht.'] }),
+    T('powerchord', 'Powerchord', 'begriff', 2, 'Bass und Akkorde',
+      'Klang aus Grundton und Quinte, oft mit verdoppeltem Grundton. Weil die Terz fehlt, ist er weder Dur noch Moll. Mit Verzerrung klingt er auf der E-Gitarre kräftig und klar.',
+      ['Grundton und Quinte', 'Terz fehlt', 'verzerrte E-Gitarre'],
+      ['ein harmonischer Baustein', 'die E-Gitarre im Hauptriff vieler Rock- und Metalsongs', 'Dieser Klang besteht nur aus …'],
+      { distractors: ['Dreiklang aus Grundton, großer Terz und Quinte.'] }),
+    T('rueckung', 'Rückung', 'begriff', 2, 'Bass und Akkorde',
+      'Ein Songteil erklingt plötzlich als Ganzes einen Halbton oder Ganzton höher, ohne vorbereitende Überleitung. Oft trifft das den letzten Refrain und steigert noch einmal die Energie.',
+      ['plötzlich höher', 'ohne Überleitung', 'oft im letzten Refrain'],
+      ['ein harmonischer Baustein', 'der letzte Refrain vieler Balladen, der auf einmal höher gesungen wird', 'Ein Songteil wird dabei …'],
+      { distractors: ['Ein Songteil wird dabei leiser und langsamer, bis er verstummt.'], zeig: {
+          auftrag: 'Singt eine bekannte Refrainzeile und wiederholt sie sofort einen Ton höher.',
+          merkmale: ['dieselbe Zeile zweimal', 'zweites Mal höher', 'kein Zwischenspiel dazwischen']
+      } }),
+    T('riff', 'Riff', 'begriff', 1, 'Bass und Akkorde',
+      'Kurze, einprägsame Tonfolge, die ständig wiederkehrt, meist von Gitarre, Bass oder Keyboard gespielt. Sie trägt oft den ganzen Song und ist sofort zu erkennen.',
+      ['kurze Tonfolge', 'wiederholt sich ständig', 'meist Gitarre oder Bass'],
+      ['eine Spielweise', 'der Anfang von „Smoke on the Water“ (Deep Purple, 1972)', 'Gemeint ist eine kurze Figur, die …'],
+      { distractors: ['Freies, langes Solo, in dem jede Wendung nur einmal vorkommt.'], zeig: {
+          auftrag: 'Erfindet eine Figur aus höchstens fünf Tönen und wiederholt sie viermal genau gleich.',
+          merkmale: ['Figur ist kurz', 'viermal wiederholt', 'jedes Mal gleich']
+      } }),
+    T('hook', 'Hook', 'begriff', 1, 'Hook und Text',
+      'Einprägsamste Stelle eines Songs, die nach dem ersten Hören hängen bleibt. Das kann eine Gesangszeile, ein Sound oder eine Instrumentalfigur sein. Der englische Name bedeutet Haken.',
+      ['bleibt sofort hängen', 'Zeile, Sound oder Figur', 'oft im Refrain'],
+      ['ein Baustein des Songwritings', 'die Zeile, die man nach dem Konzert auf dem Heimweg noch summt', 'So nennt man die Stelle, die …'],
+      { distractors: ['Ruhiger Teil am Anfang eines Songs, in dem noch niemand singt.'], zeig: {
+          auftrag: 'Summt die einprägsamste Stelle eines bekannten Songs, ohne den Titel zu verraten.',
+          merkmale: ['nur wenige Töne', 'Song wird erkannt', 'Stelle klingt abgeschlossen']
+      } }),
+    T('topline', 'Topline', 'begriff', 2, 'Hook und Text',
+      'Gesangsmelodie mit Text, die über einen fertigen Beat oder Akkorde geschrieben wird. Im Pop entstehen Begleitung und Gesang häufig getrennt und durch verschiedene Leute.',
+      ['Gesangsmelodie mit Text', 'über fertigem Beat', 'oft eigene Spezialist:innen'],
+      ['ein Baustein des Songwritings', 'die Melodie, die eine Sängerin im Studio zu einem zugeschickten Instrumental erfindet', 'Gemeint ist die Melodie, die …'],
+      { distractors: ['Tiefste Stimme eines Songs, die den Grundton der Akkorde spielt.'] }),
+    T('reimschema', 'Reimschema', 'begriff', 1, 'Hook und Text',
+      'Ordnung, in der die Zeilenenden eines Textes gleich klingen. Man schreibt sie mit kleinen Buchstaben auf, zum Beispiel aabb oder abab.',
+      ['Ordnung der Zeilenenden', 'Buchstaben wie aabb', 'gliedert den Text'],
+      ['ein Baustein des Songwritings', 'die Buchstabenfolge aabb, wenn die erste und zweite sowie die dritte und vierte Zeile zusammengehören', 'Mit Buchstaben hält man fest, …'],
+      { distractors: ['Ordnung, in der die Instrumente eines Songs nacheinander einsetzen.'] }),
+    T('adlib', 'Ad-lib', 'begriff', 2, 'Hook und Text',
+      'Spontan wirkender Einwurf neben der Hauptstimme, etwa ein Ruf, ein Echo oder eine Verzierung. Er füllt Pausen, macht eine Aufnahme lebendig und gehört im Rap oft zum Markenzeichen.',
+      ['Einwurf neben der Hauptstimme', 'Ruf, Echo oder Verzierung', 'füllt Pausen'],
+      ['ein Baustein des Songwritings', 'die kurzen Rufe im Hintergrund vieler Trap-Songs', 'So heißen kurze Einwürfe, die …'],
+      { distractors: ['Genau notierte zweite Stimme, die den ganzen Refrain in Terzen mitsingt.'], zeig: {
+          auftrag: 'Eine Person spricht zwei Zeilen im Takt, eine zweite wirft in die Pausen kurze Rufe ein.',
+          merkmale: ['Hauptstimme bleibt im Takt', 'Rufe liegen in den Pausen', 'beide sind gut zu hören']
+      } }),
+    T('postchorus', 'Post-Chorus', 'begriff', 3, 'Hook und Text',
+      'Kurzer Abschnitt direkt nach dem Refrain, der dessen Energie hält oder steigert. Oft besteht er aus wenigen wiederholten Silben oder einer Instrumentalfigur.',
+      ['direkt nach dem Refrain', 'hält die Energie', 'wenige Silben oder Figur'],
+      ['ein Baustein des Songwritings', 'die Synthesizerfigur, die in vielen Dance-Songs direkt auf den gesungenen Refrain folgt', 'Dieser Abschnitt folgt …'],
+      { distractors: ['Abschnitt vor dem Refrain, der die Spannung aufbaut.'] }),
+    T('interpolation', 'Interpolation', 'begriff', 2, 'Übernehmen',
+      'Eine fremde Melodie, ein Riff oder eine Textzeile wird neu eingespielt oder gesungen und in einen neuen Song eingebaut. Die alte Aufnahme selbst kommt nicht vor.',
+      ['fremde Melodie neu eingespielt', 'Teil eines neuen Songs', 'alte Aufnahme kommt nicht vor'],
+      ['eine Art, fremde Musik zu nutzen', 'Coolios „Gangsta’s Paradise“ (1995), das Musik aus Stevie Wonders „Pastime Paradise“ (1976) aufgreift', 'Eine fremde Melodie wird dabei …'],
+      { distractors: ['Ein Stück der alten Aufnahme wird herausgeschnitten und wiederholt.'], zeig: {
+          auftrag: 'Baut die ersten fünf Töne eines bekannten Liedes in eine eigene, neue Melodie ein.',
+          merkmale: ['bekannter Anfang ist erkennbar', 'Melodie geht neu weiter', 'alles selbst gesungen']
+      } }),
+    T('sample', 'Sample', 'begriff', 1, 'Übernehmen',
+      'Ausschnitt aus einer vorhandenen Aufnahme, der in einem neuen Stück verwendet wird, oft in ständiger Wiederholung. Man hört dabei den Originalklang der alten Platte.',
+      ['Ausschnitt einer Aufnahme', 'Originalklang bleibt hörbar', 'oft in Schleife'],
+      ['eine Art, fremde Musik zu nutzen', 'die Takte eines alten Soul-Songs, die unter einem Rap durchlaufen', 'So nennt man einen Ausschnitt, der …'],
+      { distractors: ['Fremde Melodie, die jemand für den neuen Song selbst neu einsingt.'] }),
+    T('coverversion', 'Coverversion', 'begriff', 1, 'Übernehmen',
+      'Ein vorhandener Song wird als Ganzes von anderen Musiker:innen neu eingespielt. Text und Melodie bleiben weitgehend gleich, Klang und Stil dürfen anders sein.',
+      ['ganzer Song neu eingespielt', 'andere Musiker:innen', 'Text und Melodie bleiben'],
+      ['eine Art, fremde Musik zu nutzen', '„Hurt“ von Nine Inch Nails in der Fassung von Johnny Cash (2002)', 'Ein ganzer Song wird dabei …'],
+      { distractors: ['Nur ein kurzes Motiv eines Songs taucht in einem neuen Stück auf.'] }),
+    T('clearing', 'Sample-Clearing', 'begriff', 3, 'Übernehmen',
+      'Einholen der Erlaubnis, bevor ein fremder Ausschnitt veröffentlicht wird. Gefragt werden müssen in der Regel zwei Seiten: wer die Rechte am Song hat und wer die Rechte an der Aufnahme hat.',
+      ['Erlaubnis vor der Veröffentlichung', 'Rechte am Song', 'Rechte an der Aufnahme'],
+      ['ein Schritt vor der Veröffentlichung', 'die Anfrage an Verlag und Plattenfirma, ob vier Sekunden eines alten Songs genutzt werden dürfen', 'Vor der Veröffentlichung holt man …'],
+      { distractors: ['Entfernen von Knacksen und Rauschen aus einer alten Aufnahme.'] }),
+    T('credits', 'Credits', 'begriff', 2, 'Übernehmen',
+      'Angaben dazu, wer einen Song geschrieben, produziert und eingespielt hat. Von den Angaben zum Songwriting hängt ab, wer an den Einnahmen beteiligt wird.',
+      ['wer schrieb und produzierte', 'stehen zu jedem Song', 'entscheiden über Einnahmen'],
+      ['ein Schritt vor der Veröffentlichung', 'die Namensliste, die ein Streamingdienst unter „Mitwirkende“ zeigt', 'Dort steht, wer …'],
+      { distractors: ['Liste der Songs, die eine Band bei einem Konzert spielt.'] }),
+    T('sevenrings', '7 Rings', 'werk', 1, 'Songs mit Vorgeschichte',
+      'Hit von Ariana Grande aus dem Jahr 2019. Seine Strophen greifen die Melodie von „My Favorite Things“ aus dem Musical „The Sound of Music“ von 1959 auf. Deren Schöpfer stehen mit in den Angaben zum Songwriting.',
+      ['Ariana Grande, 2019', 'Melodie aus einem Musical', 'Rodgers und Hammerstein beteiligt'],
+      ['ein Song mit Vorgeschichte', 'der Streit um Einnahmen: 90 Prozent der Songwriting-Anteile gingen nach Presseberichten an die Rechteinhaber des Musicals', 'Dieser Song greift …'],
+      { distractors: ['Rap-Hit von 1979 über dem nachgespielten Groove eines Disco-Songs.'] }),
+    T('rappersdelight', 'Rapper’s Delight', 'werk', 2, 'Songs mit Vorgeschichte',
+      'Erster großer Rap-Hit, 1979 von der Sugarhill Gang. Die Begleitung spielt den Groove von „Good Times“ der Discoband Chic nach. Nach einer Klagedrohung wurden deren Songwriter als Urheber eingetragen.',
+      ['Sugarhill Gang, 1979', 'Groove von Chic nachgespielt', 'erster großer Rap-Hit'],
+      ['ein Song mit Vorgeschichte', 'die Basslinie, die im Sommer 1979 zuerst in den Discos zu hören war', 'Dieser Song machte …'],
+      { distractors: ['Britischer Hit von 1997 mit einer Streicherfigur aus einer Orchesteraufnahme.'] }),
+    T('bittersweet', 'Bitter Sweet Symphony', 'werk', 2, 'Songs mit Vorgeschichte',
+      'Hit der Band The Verve von 1997. Die Streicherfigur stammt aus einer Orchesterfassung eines Stones-Songs von 1965. Nach einem Rechtsstreit gingen die Einnahmen des Songwritings an andere. Erst 2019 erhielt der Sänger seine Rechte zurück.',
+      ['The Verve, 1997', 'Streicher aus alter Aufnahme', 'Rechte erst 2019 zurück'],
+      ['ein Song mit Vorgeschichte', 'Richard Ashcroft, der 22 Jahre auf die Songwriting-Einnahmen warten musste', 'Bei diesem Song ging es vor Gericht um …'],
+      { distractors: ['Hit aus dem Jahr 2019, der eine Musicalmelodie von 1959 neu singt.'] }),
+    T('amenbreak', 'Amen Break', 'werk', 2, 'Songs mit Vorgeschichte',
+      'Schlagzeugsolo von etwa sieben Sekunden aus einem Stück der Soulband The Winstons von 1969. Es wurde in Tausenden Tracks verwendet, vor allem in Hip-Hop, Jungle und Drum and Bass. Die Band bekam dafür keine Tantiemen.',
+      ['The Winstons, 1969', 'sieben Sekunden Schlagzeug', 'in Tausenden Tracks'],
+      ['ein Song mit Vorgeschichte', 'der Schlagzeuger Gregory Coleman, dessen vier Takte ganze Stile geprägt haben', 'Diese vier Takte Schlagzeug …'],
+      { distractors: ['Basslinie aus einem Disco-Song, die 1979 für einen Rap nachgespielt wurde.'] }),
+    T('lion', 'The Lion Sleeps Tonight', 'werk', 3, 'Songs mit Vorgeschichte',
+      'Welthit der Gruppe The Tokens von 1961. Die Musik geht auf „Mbube“ zurück, das Solomon Linda 1939 in Südafrika aufnahm. Er starb arm. Erst 2006 einigte sich seine Familie mit den Rechteinhabern auf eine Beteiligung.',
+      ['The Tokens, 1961', 'Solomon Linda, Südafrika, 1939', 'Einigung erst 2006'],
+      ['ein Song mit Vorgeschichte', 'das Lied, das viele aus Disneys „König der Löwen“ kennen', 'Dieser Welthit geht zurück auf …'],
+      { distractors: ['Hit der Band The Verve, der eine Streicheraufnahme von 1965 nutzt.'] })
+  ],
+  links: [
+    ['backbeat', 'onedrop', 'Der Backbeat liegt auf 2 und 4, im Unterschied dazu setzt der One Drop seinen Akzent auf die 3.'],
+    ['fourfloor', 'oktavbass', 'Four-on-the-Floor und Oktavbass gehören im Disco-Song zusammen, weil die Trommel den Puls hält und der Bass darüber springt.'],
+    ['offbeat', 'onedrop', 'Im Reggae ergänzen sich One Drop und Offbeat: Die Trommel lässt die 1 leer, die Gitarre spielt zwischen den Schlägen.'],
+    ['ghostnote', 'backbeat', 'Ghost Notes liegen leise zwischen den Schlägen, dadurch wirkt der laute Backbeat noch stärker.'],
+    ['riff', 'powerchord', 'Viele Rocksongs beginnen mit einem Riff aus Powerchords, weil die Töne auch mit Verzerrung klar bleiben.'],
+    ['riff', 'hook', 'Ein Riff kann die Hook eines Songs sein, wenn es sofort im Ohr bleibt.'],
+    ['hook', 'topline', 'Die Hook steckt oft in der Topline, weil sich eine gesungene Zeile besonders gut merken lässt.'],
+    ['topline', 'reimschema', 'Wer eine Topline schreibt, achtet auch auf das Reimschema, damit Melodie und Zeilenenden zusammenpassen.'],
+    ['vierakkord', 'topline', 'Über derselben Vier-Akkord-Schleife kann jede neue Topline einen anderen Song ergeben.'],
+    ['vierakkord', 'credits', 'Eine Vier-Akkord-Schleife ist so verbreitet, dass sie allein kein Grund für einen Eintrag in den Credits ist.'],
+    ['rueckung', 'hook', 'Nach einer Rückung erklingt die Hook höher, deshalb wirkt der letzte Refrain wie eine Steigerung.'],
+    ['adlib', 'topline', 'Ad-libs umspielen die Topline und füllen die Pausen zwischen den Zeilen.'],
+    ['postchorus', 'hook', 'Manchmal steckt die stärkste Hook erst im Post-Chorus, zum Beispiel in wenigen wiederholten Silben.'],
+    ['interpolation', 'sevenrings', '7 Rings ist eine Interpolation, weil Ariana Grande die Musicalmelodie neu singt und keine alte Aufnahme verwendet.'],
+    ['interpolation', 'rappersdelight', 'Bei Rapper’s Delight spielte eine Studioband den Groove von Chic nach, deshalb spricht man vor allem von Interpolation.'],
+    ['sample', 'bittersweet', 'Das Sample in Bitter Sweet Symphony stammt aus einer Orchesteraufnahme von 1965.'],
+    ['sample', 'amenbreak', 'Der Amen Break ist eines der am häufigsten verwendeten Samples der Popgeschichte.'],
+    ['sample', 'clearing', 'Wer ein Sample veröffentlichen will, kümmert sich vorher um das Sample-Clearing, weil sonst ein Rechtsstreit droht.'],
+    ['bittersweet', 'clearing', 'Bitter Sweet Symphony zeigt, dass zum Sample-Clearing zwei Fragen gehören: die Rechte an der Aufnahme und die Rechte am Song.'],
+    ['lion', 'credits', 'Solomon Linda fehlte lange in den Credits von The Lion Sleeps Tonight, obwohl die Musik auf seine Aufnahme zurückgeht.'],
+    ['coverversion', 'interpolation', 'Eine Coverversion spielt den ganzen Song neu ein, im Unterschied dazu übernimmt die Interpolation nur einen Teil.'],
+    ['interpolation', 'credits', 'Nach einer Interpolation stehen die Urheber:innen der alten Melodie meist mit in den Credits.']
+  ],
+  pairs: [
+    ['sample', 'interpolation', 'Ein Sample übernimmt ein Stück der alten Aufnahme mit ihrem Originalklang; bei der Interpolation wird die fremde Melodie neu eingespielt oder gesungen.', 'Ausschnitt der alten Aufnahme', 'Melodie wird neu eingespielt', 'Herkunft des Klangs'],
+    ['coverversion', 'interpolation', 'Die Coverversion spielt einen ganzen Song neu ein; die Interpolation baut nur ein Stück davon in einen neuen Song ein.', 'ganzer Song', 'Teil in neuem Song', 'Umfang der Übernahme'],
+    ['backbeat', 'offbeat', 'Der Backbeat betont die Zählzeiten 2 und 4; der Offbeat liegt zwischen den Zählzeiten, beim Mitzählen auf „und“.', 'auf 2 und 4', 'zwischen den Zählzeiten', 'Lage im Takt'],
+    ['hook', 'topline', 'Die Hook ist die einprägsamste Stelle und kann auch ein Sound oder ein Riff sein; die Topline ist die gesamte Gesangsmelodie mit Text.', 'einprägsamste Stelle', 'ganze Gesangsmelodie mit Text', 'Umfang und Aufgabe'],
+    ['vierakkord', 'rueckung', 'Die Vier-Akkord-Schleife wiederholt dieselben Klänge und gibt Halt; die Rückung setzt einen Teil plötzlich höher und steigert die Energie.', 'Wiederholung gibt Halt', 'plötzlich höher, mehr Energie', 'Wirkung im Song']
+  ]
+}
+);
+
 /* Vierklang · eingebettete Schriften, SIL Open Font License 1.1 (github.com/google/fonts)
    lilita: Lilita One, Copyright (c) 2011 Juan Montoreano, Reserved Font Name „Lilita“; die reduzierte Fassung heißt intern
    „Vierklang Display“ und wird nur in CSS unter dem Familiennamen 'Lilita One' angesprochen.
@@ -16750,6 +16949,7 @@ const TOPICS = [
   ['theater', 'Musiktheater und Film'], ['medien', 'Medien und Gesellschaft'], ['welt', 'Musikkulturen der Welt'], ['praxis', 'Musizieren und Tanz'], ['andere', 'Andere Fächer']
 ];
 const TOPIC_OF = {
+  'k09-hook': 'pop',
   'k12-cage': 'geschichte', 'k11-fuge': 'lehre', 'k09-bearbeitung': 'medien',
   'k05-rhythmus': 'lehre', grundlagen: 'lehre', 'k06-notenschrift': 'lehre', 'k06-durmoll': 'lehre', 'k06-ausdruck': 'lehre', 'k07-intervalle': 'lehre', 'k07-rhythmus': 'lehre', 'k09-harmonik': 'lehre', 'k11-harmonik': 'lehre', 'k08-begleitung': 'lehre', 'k12-abitur': 'lehre',
   'k05-instrumente': 'instrumente', 'k05-stimme': 'instrumente', 'k06-tonerzeugung': 'instrumente', 'k07-band': 'instrumente', 'k07-stimme': 'instrumente', 'k10-chor': 'instrumente',
@@ -17951,6 +18151,31 @@ Object.assign(Sound, {
           const tt = e + k * 2 * b; seq(S, tt, b, O.slice(0, 2), 'strings', 0.08);
           S.hit('kick', tt, 0.5); S.hit('snare', tt + b, 0.35); S.hit('hat', tt + b / 2, 0.2); S.hit('hat', tt + 1.5 * b, 0.2);
         }
+      }
+    }
+  });
+}
+
+/* ---------- Klangrezepte des Pakets Hook, Groove, Interpolation (ab Version 4.18) ---------- */
+{
+  const takt = (S, t, b, n, f) => { for (let k = 0; k < n; k++) f(t + k * 4 * b, k); };
+  Object.assign(SYNTH, {
+    pg_fourfloor: {
+      run(S, t) {
+        const b = 60 / 120;
+        takt(S, t, b, 3, (a) => { for (let i = 0; i < 4; i++) { S.hit('kick', a + i * b, 0.6); S.hit('hatopen', a + (i + 0.5) * b, 0.16); } S.hit('snare', a + b, 0.25); S.hit('snare', a + 3 * b, 0.25); });
+      }
+    },
+    pg_onedrop: {
+      run(S, t) {
+        const b = 60 / 92;
+        takt(S, t, b, 3, (a) => { for (let i = 0; i < 8; i++) S.hit('hat', a + i * b / 2, 0.16); S.hit('kick', a + 2 * b, 0.6); S.hit('snare', a + 2 * b, 0.35); for (let i = 0; i < 4; i++) [60, 64, 67].forEach((m) => S.note(m, a + (i + 0.5) * b, b * 0.2, 'organ', 0.06)); });
+      }
+    },
+    pg_oktavbass: {
+      run(S, t) {
+        const b = 60 / 118, G = [45, 41, 48];
+        takt(S, t, b, 3, (a, k) => { for (let i = 0; i < 8; i++) S.note(G[k] + (i % 2 ? 12 : 0), a + i * b / 2, b * 0.42, 'pluck', 0.42); for (let i = 0; i < 4; i++) S.hit('hat', a + i * b, 0.1); });
       }
     }
   });

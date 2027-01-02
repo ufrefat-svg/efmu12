@@ -158,7 +158,7 @@ body.raum-offen { overflow: hidden; }
 .task { font-size: 1.1rem; font-weight: 700; }
 .media { background: #FFFFFF !important; border: 1.5px solid #E2D8C3 !important; border-radius: 16px; padding: 0.8rem; display: grid; gap: 0.6rem; justify-items: start; }
 .media .mt { font-weight: 900; }
-.staffscroll { overflow-x: auto; max-width: 100%; padding: 0.2rem 0; -webkit-overflow-scrolling: touch; }
+.staffscroll { overflow-x: auto; max-width: 100%; padding: 1rem 0 0.6rem; -webkit-overflow-scrolling: touch; }
 .staffscroll svg.staff { max-width: none; }
 svg.staff .nt.on { color: #E8590C !important; }
 svg.staff .nt.sel { color: #C1502E !important; }
@@ -6257,6 +6257,340 @@ function sortRight(id) { const a = ADV[id]; if (!a) return; [a.intro].concat(a.p
   sortRight('samba');
 })();
 
+/* ============ Klasse 7/8 · Die vertauschte Setlist (Rock, Reggae, Disco, Funk: Stile am Groove erkennen) ============ */
+/* Song und Grooves: eigene Komposition. Vereinfachte Grundmuster der Stile, keine Übernahme aus vorhandenen Aufnahmen. */
+(function () {
+  const ROOTS = [36, 45, 41, 43];                       /* C, A, F, G */
+  const CH = [[60, 64, 67], [60, 64, 69], [60, 65, 69], [59, 62, 67]];
+  const MEL = 'G4:q C5:q E5:q D5:e C5:e C5:h r:q A4:q F4:q A4:q C5:q A4:e G4:e D5:h B4:h';
+  /* Schlagzeug je Takt in Sechzehnteln, x leise Schläge o */
+  const ST = {
+    rock:   { bpm: 124, bd: 'x.......x.x.....', sn: '....x.......x...', hh: 'x.x.x.x.x.x.x.x.', oh: '', bass: [0, 2, 4, 6, 8, 10, 12, 14].map(s => [s, 2, 0]), ch: [0, 2, 4, 6, 8, 10, 12, 14], cd: 2, ci: 'pluck', cv: 0.2, mel: 'lead' },
+    reggae: { bpm: 82, bd: '........x.......', sn: '........x.......', hh: 'x.x.x.x.x.x.x.x.', oh: '', bass: [[0, 3, 0], [3, 1, 0], [6, 2, 7], [10, 4, 0]], ch: [2, 6, 10, 14], cd: 1, ci: 'organ', cv: 0.3, mel: 'clarinet' },
+    disco:  { bpm: 118, bd: 'x...x...x...x...', sn: '....x.......x...', hh: '', oh: '..x...x...x...x.', bass: [0, 2, 4, 6, 8, 10, 12, 14].map((s, i) => [s, 2, i % 2 ? 12 : 0]), ch: [0], cd: 15, ci: 'strings', cv: 0.16, mel: 'lead' },
+    funk:   { bpm: 100, bd: 'x.....x...x.....', sn: '....x.......x...', hh: 'xxxxxxxxxxxxxxxx', oh: '', bass: [[0, 2, 0], [3, 1, 12], [6, 1, 0], [7, 1, 10], [10, 1, 12], [14, 1, 7]], ch: [3, 6, 11, 14], cd: 1, ci: 'pluck', cv: 0.3, mel: 'trumpet' }
+  };
+  const pat = (str, bars, off) => { const o = []; for (let b = 0; b < bars; b++) for (let i = 0; i < 16; i++) if (str[i] === 'x') o.push({ t: b * 48 + i * 3, d: 3, p: 60 }); return o; };
+  const drm = (S, bars, off, v) => ['bd', 'sn', 'hh', 'oh'].filter(k => S[k]).map(k => ({ drum: k, seq: pat(S[k], bars), vol: { bd: 0.8, sn: 0.55, hh: 0.4, oh: 0.55 }[k] * (v || 1), off: off || 0 }));
+  const bas = (S, bars, off, v) => { const o = []; for (let b = 0; b < bars; b++) S.bass.forEach(([s, d, iv]) => o.push({ t: b * 48 + s * 3, d: d * 3, p: ROOTS[b % 4] + iv })); return { inst: 'bass', seq: o, vol: v || 0.5, off: off || 0 }; };
+  const crd = (S, bars, off) => { const o = []; for (let b = 0; b < bars; b++) S.ch.forEach(s => o.push({ t: b * 48 + s * 3, d: S.cd * 3, p: CH[b % 4] })); return { inst: S.ci, seq: o, vol: S.cv, off: off || 0 }; };
+  const song = (k, bars, off, mel) => { const S = ST[k]; const t = drm(S, bars, off).concat([bas(S, bars, off), crd(S, bars, off)]); if (mel !== false) t.push({ inst: S.mel, s: MEL, vol: S.mel === 'clarinet' ? 0.42 : 0.32, off: off || 0 }); return t; };
+  const ver = (k, label, mel) => ({ label, bpm: ST[k].bpm, tracks: song(k, 4, 0, mel) });
+  const B = 48;
+  /* Konzertmitschnitt: alle Teile im selben Tempo, damit nur der Groove wechselt */
+  const live = { label: 'Der Konzertmitschnitt', bpm: 104, tracks: [].concat(song('disco', 2, 0, false), song('reggae', 2, 2 * B, false), song('funk', 2, 4 * B, false), song('rock', 2, 6 * B, false), song('disco', 2, 8 * B, false)) };
+  const OPT = ['Trommel', 'Akkord', 'frei'];
+  const REG = ['frei', 'Akkord', 'frei', 'Akkord', 'Trommel', 'Akkord', 'frei', 'Akkord'];
+  const regListen = v => { const t = k => { const o = []; for (let b = 0; b < 2; b++) v.forEach((x, i) => { if (x === k) o.push({ t: b * 48 + i * 6, d: 3, p: k === 'Akkord' ? CH[0] : 60 }); }); return o; }; return { bpm: 82, tracks: [{ drum: 'bd', seq: t('Trommel'), vol: 0.8 }, { drum: 'sn', seq: t('Trommel'), vol: 0.5 }, { inst: 'organ', seq: t('Akkord'), vol: 0.3 }, { drum: 'hh', seq: pat(ST.reggae.hh, 2), vol: 0.3 }] }; };
+  const BN = ['C3:e C3:e C3:e C3:e C3:e C3:e C3:e C3:e', 'C2:e C3:e C2:e C3:e C2:e C3:e C2:e C3:e', 'C3:q r:e G3:e r:q C3:q'];
+  const bsvg = (s, l) => staffSVG(seq(s), { clef: 'f', S: 8, meter: [4, 4], aria: l });
+  addAdv({
+    id: 'groove', title: 'Die vertauschte Setlist', short: 'Rock, Reggae, Disco oder Funk? Stile am Groove erkennen', kl: '7/8', lp: 'LP26', min: 45, scene: 'pop',
+    story: {
+      intro: 'Eine Coverband ist auf Tour. Ihr Trick: Sie spielt einen einzigen Song in vier Stilen. Kurz vor dem Auftritt ist die Kiste mit der Setlist umgekippt, alles liegt durcheinander. Die Tür zur Bühne öffnet sich erst, wenn jemand die Stile auseinanderhält.',
+      outroTitle: 'Bühne frei!', outro: 'Die Setlist stimmt wieder, das Publikum tanzt. Ihr habt vier Stile am Groove erkannt: am Platz der Trommeln, am Spiel der Akkorde und am Bass. Das gelingt euch jetzt auch bei Songs aus eurer Playlist.'
+    },
+    clips: {
+      rock: ver('rock', 'Fassung in Rot'), reggae: ver('reggae', 'Fassung in Grün'), disco: ver('disco', 'Fassung in Silber'), funk: ver('funk', 'Fassung in Lila'),
+      reggaeB: { label: 'Nur Trommeln und Akkorde', bpm: 82, tracks: drm(ST.reggae, 4).concat([crd(ST.reggae, 4)]) },
+      discoB: { label: 'Nur der Bass mit Trommeln', bpm: 118, tracks: drm(ST.disco, 4, 0, 0.6).concat([bas(ST.disco, 4, 0, 0.75)]) },
+      live,
+      pRock: { label: 'Rock zum Mitmachen', bpm: 104, tracks: song('rock', 8, 0, false) }, pReg: { label: 'Reggae zum Mitmachen', bpm: 76, tracks: song('reggae', 8, 0, false) }
+    },
+    auftakt: { title: 'Wer steht auf der Eins?', text: 'Alle gehen zum Song durch den Raum und setzen auf jeden Schlag einen Fuß. Dazu klatschen wir auf 2 und 4. Bleibt die Musik stehen, zeigen alle mit den Fingern, auf welcher Zählzeit sie gerade waren. Danach kurz sammeln: Welches Instrument hat euch beim Gehen geholfen?', clip: 'pRock', clipLabel: 'Der Song zum Gehen' },
+    heft: {
+      title: 'Programmheft: Ein Song, vier Stile',
+      parts: [
+        { t: 'Was ist ein Groove?', h: 'Der <b>Groove</b> ist das rhythmische Muster, das Schlagzeug, Bass und Begleitung gemeinsam spielen. Er wiederholt sich und bringt Menschen in Bewegung. Am Groove erkennt man viele Stile schon nach wenigen Sekunden.' },
+        { t: 'Rock und Disco', h: 'Im <b>Rock</b> liegt die Snare auf 2 und 4, das ist der <b>Backbeat</b>. E-Gitarre und Bass treiben in Achteln. In der <b>Disco</b> der 1970er-Jahre schlägt die Bassdrum auf jede Viertel. Das heißt <b>Four on the Floor</b>. Der Bass springt oft in Oktaven.' },
+        { t: 'Reggae', h: '<b>Reggae</b> entstand Ende der 1960er-Jahre in Jamaika. Gitarre oder Orgel spielen kurze Akkorde zwischen den Schlägen, im <b>Offbeat</b>. Im Muster <b>One Drop</b> bleibt die Eins leer, das Schlagzeug setzt seinen Akzent auf die 3.' },
+        { t: 'Funk', h: '<b>Funk</b> entwickelte sich Mitte der 1960er-Jahre in den USA, geprägt von James Brown und seiner Band. Die Eins ist stark betont, dazwischen greifen kurze Sechzehntel von Bass, Gitarre und Schlagzeug ineinander.' }
+      ],
+      quiz: [
+        { q: 'Wo liegen im Reggae die kurzen Akkorde?', opts: ['zwischen den Schlägen, im Offbeat', 'immer auf der Eins', 'nur auf der Vier'], ok: 0 },
+        { q: 'Was bedeutet „Four on the Floor“?', opts: ['vier Leute tanzen', 'die Bassdrum schlägt auf jede Viertel', 'der Song hat vier Strophen'], ok: 1 },
+        { q: 'Auf welchen Zählzeiten liegt im Rock die Snare?', opts: ['1 und 3', '2 und 4', 'nur auf der 3'], ok: 1 }
+      ],
+      quellen: ['Lehrplan Musik Gymnasium Thüringen 2026 (Entwurf), Pflichtmodul Rock- und Popmusikstile 7/8, S. 24.', 'Die Grooves im Spiel sind vereinfachte Grundmuster. Echte Songs weichen davon ab.']
+    },
+    intro: {
+      id: '0', title: 'Zweimal derselbe Song?', place: 'Hinter der Bühne',
+      story: 'Aus der Kiste sind zwei Aufnahmen gefallen, eine mit rotem und eine mit grünem Aufkleber. Der Tontechniker behauptet, es sei beide Male derselbe Song.',
+      task: 'Hört beide Fassungen. Achtet zuerst auf die Melodie, dann auf Schlagzeug und Begleitung. Was ist gleich geblieben, was hat sich verändert?',
+      media: [{ type: 'clips', items: [{ clip: 'rock', label: 'Fassung in Rot' }, { clip: 'reggae', label: 'Fassung in Grün' }] }],
+      mech: { type: 'choice', cols: 2, opts: [{ t: 'Der Groove ist gleich, die Melodie ist neu.' }, { t: 'Die Melodie ist gleich, der Groove ist neu.' }, { t: 'Melodie und Groove sind gleich, nur das Tempo ist neu.' }, { t: 'Es sind zwei ganz verschiedene Songs.' }], ok: 1 },
+      hints: ['Summt die Melodie der ersten Fassung mit. Passt sie auch zur zweiten?', 'Klopft bei beiden Fassungen mit, wo die Trommeln schlagen.', 'Die Melodie bleibt, der Groove wechselt.'],
+      wissen: { t: 'Groove', a: 'das Muster, das den Stil prägt', m: 'Der <b>Groove</b> ist das Muster aus Schlagzeug, Bass und Begleitung. Derselbe Song kann mit einem anderen Groove in einem ganz anderen Stil klingen.', b: 'Auch Klang, Tempo und Instrumente gehören zum Stil. Der Groove ist oft das deutlichste Merkmal.' },
+      nope: 'Summt die Melodie mit und vergleicht noch einmal.', paper: { decoys: ['A', 'C', 'D'] }
+    },
+    paths: [
+      {
+        id: 'A', title: 'Die vier Aufkleber', place: 'An den Instrumentenkoffern',
+        story: 'Auf jedem Koffer steht, wie der Groove gebaut ist. Nur weiß niemand mehr, welche Aufnahme in welchen Koffer gehört.',
+        task: 'Hört die vier Fassungen. Ordnet jeder Aufnahme die Beschreibung zu, die zu ihrem Groove passt.',
+        mech: { type: 'match', left: [{ id: '1', clip: 'funk', cl: 'Aufnahme 1' }, { id: '2', clip: 'disco', cl: 'Aufnahme 2' }, { id: '3', clip: 'reggae', cl: 'Aufnahme 3' }, { id: '4', clip: 'rock', cl: 'Aufnahme 4' }], right: [{ id: 'D', t: 'Disco: Bassdrum auf jeder Viertel' }, { id: 'F', t: 'Funk: starke Eins, viele kurze Sechzehntel' }, { id: 'K', t: 'Rock: Backbeat, Bass und Gitarre in Achteln' }, { id: 'R', t: 'Reggae: kurze Akkorde zwischen den Schlägen' }], ok: { 1: 'F', 2: 'D', 3: 'R', 4: 'K' } },
+        hints: ['Stampft den Puls mit. Bei welcher Aufnahme stampft die Bassdrum jedes Mal mit?', 'Sucht die langsamste Aufnahme: Dort antwortet die Orgel zwischen euren Schritten.', 'Aufnahme 1 Funk, 2 Disco, 3 Reggae, 4 Rock.'],
+        wissen: { t: 'Vier Stile', a: 'am Groove erkennen', m: '<b>Rock</b>: Backbeat auf 2 und 4, treibende Achtel. <b>Disco</b>: Bassdrum auf jeder Viertel. <b>Reggae</b>: Akkorde im Offbeat. <b>Funk</b>: starke Eins und verzahnte Sechzehntel.', b: 'Viele Songs mischen Stile. Dann hilft es, Schlagzeug, Bass und Begleitung einzeln zu beschreiben.' },
+        key: { v: 'Stil', label: 'Stile sortiert' }, nope: 'Mindestens ein Koffer ist noch falsch beklebt. Hört nur auf die Bassdrum.',
+        paper: { decoys: ['F-D-K-R', 'D-F-R-K'] }
+      },
+      {
+        id: 'B', title: 'Die leere Eins', place: 'Am Schlagzeug',
+        story: 'Der Reggae-Groove ist aus dem Übungsheft gerissen. Die Schlagzeugerin erinnert sich: „Auf der Eins passiert nichts. Genau das macht ihn so lässig.“',
+        task: 'Hört Trommeln und Akkorde. Tippt in jedes Feld, bis stimmt, was dort erklingt: Trommel, Akkord oder frei. Das leise Ticken zählt nicht mit.',
+        media: [{ type: 'clip', clip: 'reggaeB', label: 'Trommeln und Akkorde anhören' }],
+        mech: { type: 'fill', cols: 4, opts: OPT, slots: REG.map((x, i) => i === 0 ? { fixed: true, v: x } : {}), ok: REG, cellLabel: i => ['1', '+', '2', '+', '3', '+', '4', '+'][i], listen: regListen },
+        hints: ['Zählt laut „1 und 2 und 3 und 4 und“. Kommen die Akkorde auf den Zahlen oder auf „und“?', 'Die Trommel schlägt in jedem Takt nur einmal, in der zweiten Takthälfte.', 'Frei, Akkord, frei, Akkord, Trommel, Akkord, frei, Akkord.'],
+        wissen: { t: 'Offbeat', a: 'zwischen den Schlägen', m: 'Der <b>Offbeat</b> liegt zwischen den Schlägen, auf „und“. Im Reggae spielen Gitarre oder Orgel dort kurze Akkorde.', b: 'Das Muster mit leerer Eins und Akzent auf der 3 heißt <b>One Drop</b>. Es gibt im Reggae auch andere Grooves.' },
+        key: { v: 'Offbeat', label: 'Offbeat gefunden' }, nope: 'Der Groove stolpert noch. Zählt laut mit „und“.',
+        paper: { decoys: ['Trommel Akkord frei Akkord Trommel Akkord frei Akkord', 'Akkord frei Akkord frei Trommel frei Akkord frei'] }
+      },
+      {
+        id: 'C', title: 'Das Blatt vom Bass', place: 'Am Bassverstärker',
+        story: 'Drei Notenblätter kleben am Verstärker. Nur eines gehört zur Disco-Fassung. Der Bassist sagt: „Ich springe die ganze Zeit.“',
+        task: 'Hört den Bass der Disco-Fassung. Welches Notenblatt zeigt, was er spielt?',
+        media: [{ type: 'clip', clip: 'discoB', label: 'Den Bass anhören', note: 'Der Bass spielt das Muster viermal, jedes Mal von einem anderen Grundton aus. Die Noten zeigen den ersten Takt.' }],
+        mech: { type: 'choice', cols: 3, opts: [{ svg: bsvg(BN[0], 'Blatt A'), t: 'Blatt A' }, { svg: bsvg(BN[1], 'Blatt B'), t: 'Blatt B' }, { svg: bsvg(BN[2], 'Blatt C'), t: 'Blatt C' }], ok: 1 },
+        hints: ['Zeigt mit der Hand mit: Bleibt der Bass auf einer Höhe, oder geht es auf und ab?', 'Der Bass wechselt zwischen tief und hoch. Sucht das Blatt, auf dem die Notenköpfe springen.', 'Blatt B: tiefes und hohes C im Wechsel.'],
+        wissen: { t: 'Oktavbass', a: 'derselbe Ton, tief und hoch', m: 'Der <b>Oktavbass</b> wechselt zwischen einem Ton und seiner <b>Oktave</b>. Zusammen mit der Bassdrum auf jeder Viertel ergibt das den typischen Disco-Schwung.', b: 'Blatt A zeigt durchgehende Achtel auf einem Ton, wie oft im Rock.' },
+        key: { v: 'Oktave', label: 'Bass erkannt' }, nope: 'Der Bassist schüttelt den Kopf. Zeigt die Tonhöhe mit der Hand mit.',
+        paper: { decoys: ['A', 'C'] }
+      }
+    ],
+    tresor: {
+      id: 'T', title: 'Die Setlist', place: 'An der Bühnentür',
+      story: 'Auf dem Handy der Band ist ein Mitschnitt vom letzten Konzert. Die Reihenfolge der Stile ist der Code für die Bühnentür.',
+      task: 'Hört den Mitschnitt. Nach jeweils zwei Takten wechselt der Groove. Legt die fünf Teile in die Reihenfolge, in der sie erklingen.',
+      media: [{ type: 'clip', clip: 'live', label: 'Den Mitschnitt anhören', big: true }],
+      mech: { type: 'order', items: [{ id: 'A', t: 'Rock: Snare auf 2 und 4, Bass in geraden Achteln' }, { id: 'B', t: 'Disco, zum ersten Mal: Bassdrum auf jeder Viertel' }, { id: 'C', t: 'Funk: kurze Sechzehntel, der Bass springt und setzt aus' }, { id: 'D', t: 'Disco, zum zweiten Mal' }, { id: 'E', t: 'Reggae: leere Eins, Akkorde auf „und“' }], ok: ['B', 'E', 'C', 'A', 'D'] },
+      hints: ['Nutzt eure Schlüssel: Wo springt der Bass in Oktaven, wo bleibt die Eins leer?', 'Der Mitschnitt beginnt und endet mit demselben Stil. Alle Teile haben hier dasselbe Tempo, achtet also nur auf den Groove.', 'Disco B, Reggae E, Funk C, Rock A, Disco D.'],
+      wissen: { t: 'Stile unterscheiden', a: 'Trommel, Bass, Begleitung', m: 'Wer einen Stil bestimmen will, hört nacheinander auf drei Dinge: Wo schlägt die <b>Bassdrum</b>? Was macht der <b>Bass</b>? Wo liegen die <b>Akkorde</b>?', b: 'Das Tempo allein reicht nicht. Im Mitschnitt laufen alle Stile gleich schnell und klingen doch verschieden.' },
+      win: 'Die Bühnentür springt auf!', after: 'Hinter der Tür hängt der Spickzettel der Band, aber mit Lücken. Füllt ihn aus. Danach seid ihr dran.', paper: { decoys: ['BECDA', 'BAECD'] }
+    },
+    probe: {
+      title: 'Ein Körper, zwei Grooves', clip: 'pRock', clipLabel: 'Rock zum Mitmachen', clip2: 'pReg', clip2Label: 'Reggae zum Mitmachen',
+      text: 'Spielt zuerst den Rock-Groove, dann den Reggae-Groove mit dem Körper. Übt langsam ohne Musik, dann mit Begleitung. Wechselt zum Schluss auf ein Zeichen von einem Groove in den anderen.',
+      classText: 'Die Klasse teilt sich in Trommeln, Akkorde und Puls. Eine Person gibt das Zeichen zum Wechsel zwischen Rock und Reggae.',
+      parts: [
+        { name: 'Rock', what: 'Stampfen auf 1 und 3, klatschen auf 2 und 4. Wer mag, patscht dazu leise Achtel auf die Oberschenkel.' },
+        { name: 'Reggae', what: 'Die 1 bleibt leer. Stampfen auf 3, schnipsen auf jedes „und“.' },
+        { name: 'Puls', what: 'Eine Person geht auf der Stelle und zählt leise mit: 1 und 2 und 3 und 4 und.' },
+        { name: 'Zeichen', what: 'Eine Person hebt vier Schläge vor dem Wechsel die Hand.' }
+      ],
+      check: ['Beide Grooves liefen mindestens vier Takte ohne Abbruch.', 'Im Reggae blieb die Eins wirklich leer.', 'Der Wechsel kam gemeinsam.', 'Alle hatten eine Aufgabe.']
+    },
+    merk: {
+      title: 'Spickzettel: Stile am Groove erkennen',
+      text: 'Das Muster aus Schlagzeug, Bass und Begleitung heißt __ . Im Rock liegt die Snare auf 2 und 4, das ist der __ . In der __ schlägt die Bassdrum auf jede Viertel, der Bass springt oft in __ . Im Reggae spielen Gitarre oder Orgel zwischen den Schlägen, im __ . Der __ betont die Eins und arbeitet mit vielen kurzen Sechzehnteln.',
+      gaps: ['Groove', 'Backbeat', 'Disco', 'Oktaven', 'Offbeat', 'Funk'], extra: ['Terzen', 'Auftakt', 'Walzer']
+    },
+    profi: {
+      title: 'Erfindet einen Disco-Bass', steps: 8, dur: 'e', meter: [4, 4], group: 2, pitches: [60, 57, 55, 52, 50, 48], inst: 'bass', seal: 'GROOVE-PROFI', label: p => p === 60 ? 'C hoch' : deName(p),
+      task: 'Erfindet ein Bassmuster für einen Takt. Beim Anhören läuft dazu der Disco-Beat.',
+      rules: [
+        { t: 'Das Muster beginnt mit dem tiefen C.', f: (n, all) => all[0] === 48 },
+        { t: 'Mindestens ein Oktavsprung: Tiefes und hohes C folgen direkt aufeinander.', f: n => n.some((p, i) => i > 0 && Math.abs(p - n[i - 1]) === 12) },
+        { t: 'Mindestens fünf Töne', f: n => n.length >= 5 },
+        { t: 'Mindestens eine Pause, damit es atmet.', f: (n, all) => n.length > 0 && Array.from({ length: 8 }, (_, i) => all[i]).some(p => p == null) }
+      ],
+      clip: sq => ({ bpm: 118, tracks: reps(4, 48, () => [{ inst: 'bass', seq: sq.map(n => Object.assign({}, n, { p: n.p == null ? null : n.p - 12 })), vol: 0.7 }]).concat(drm(ST.disco, 4)) })
+    },
+    team: 'Wer hat bei euch zuerst auf die Trommeln gehört, wer auf den Bass, und wie seid ihr euch einig geworden?',
+    debrief: [
+      { q: 'Woran habt ihr die vier Stile unterschieden?', eh: 'Rock: Snare auf 2 und 4, Bass und Gitarre in geraden Achteln. Disco: Bassdrum auf jeder Viertel, Oktavbass. Reggae: leere Eins, Akzent auf der 3, kurze Akkorde auf „und“. Funk: starke Eins, kurze verzahnte Sechzehntel in Bass, Gitarre und Hi-Hat.' },
+      { q: 'Warum klang derselbe Song jedes Mal anders, obwohl Melodie und Akkorde gleich blieben?', eh: 'Der Groove verteilt die Betonungen neu. Damit ändern sich Bewegung, Spannung und Ausdruck. Auch Tempo und Instrumente tragen dazu bei. Melodie und Harmonie allein legen den Stil noch nicht fest.' },
+      { q: 'Nehmt einen Song, den ihr gerade oft hört: Zu welchem Stil passt sein Groove, und wo passt er zu keinem?', eh: 'Individuelle Antworten mit Begründung an Bassdrum, Bass und Begleitung. Viele aktuelle Songs mischen Merkmale, etwa Four on the Floor mit Reggae-Akkorden. Die Antwort „Mischung“ ist richtig, wenn die Merkmale genannt werden.' }
+    ],
+    lpRefs: ['78-pop', '78-musiz', '78-lehre', 'praxis'],
+    teacher: {
+      ziel: { haupt: 'Die Schüler:innen können vier Stile der Rock- und Popmusik anhand ihres Grooves hörend unterscheiden, sodass sie im Tresor die fünf Teile eines Mitschnitts in die richtige Reihenfolge bringen.', teil: ['vier Fassungen eines Songs den Merkmalen von Rock, Disco, Reggae und Funk zuordnen (Weg A)', 'den Offbeat im Reggae hörend erfassen und im Raster darstellen (Weg B)', 'einen Oktavbass im Notenbild erkennen (Weg C)'] },
+      plan: { szene: 'Eine Coverband spielt einen Song in vier Stilen, die Setlist ist durcheinandergeraten.', instr: 'Körperinstrumente, auf Wunsch Cajón, Bass und Keyboard', wege: ['vier Fassungen den Groove-Beschreibungen zuordnen', 'den Reggae-Groove im Achtelraster nachbauen', 'den Disco-Bass im Notenbild finden'], tresor: 'fünf Teile eines Mitschnitts am Groove erkennen und ordnen', probe: 'Rock- und Reggae-Groove mit Bodypercussion spielen und auf Zeichen wechseln', beleg: 'eine Gruppe spielt beide Grooves, die Klasse benennt den Wechsel', klasse: 'die Klasse spielt beide Grooves in drei Gruppen mit gemeinsamem Wechsel' },
+      sache: 'Der Groove ist das wiederkehrende rhythmische Zusammenspiel von Schlagzeug, Bass und Begleitung. Im Rock trägt der Backbeat (Snare auf 2 und 4) bei durchlaufenden Achteln. Disco, in den 1970er-Jahren in den Clubs der USA groß geworden, setzt die Bassdrum auf jede Viertel (Four on the Floor), die offene Hi-Hat auf die Achtel dazwischen und häufig einen Oktavbass. Reggae entstand Ende der 1960er-Jahre in Jamaika aus Ska und Rocksteady; Gitarre oder Orgel spielen Akkorde im Offbeat. Im One Drop liegen Bassdrum und Snare gemeinsam auf der 3, die 1 bleibt frei. Wird der Takt doppelt so schnell gezählt, verschieben sich die Zählzeiten, das Muster bleibt dasselbe. Funk entwickelte sich ab Mitte der 1960er-Jahre um James Brown: betonte Eins, Sechzehntelraster, ineinandergreifende kurze Figuren.',
+      reduktion: ['<b>Ein Muster je Stil:</b> Jeder Stil kennt viele Grooves. Das Spiel nutzt je ein vereinfachtes Grundmuster.', '<b>Synthetische Klänge:</b> Gitarrenverzerrung, Slap-Bass und Studioklang fehlen. Spielen Sie nach dem Spiel echte Aufnahmen.', '<b>Nur Merkmale, wenig Geschichte:</b> Herkunft und gesellschaftlicher Hintergrund der Stile gehören in die Stunden danach.'],
+      voraus: ['Die Klasse zählt Achtel sicher mit „und“.', 'Der Bassschlüssel muss nicht gelesen werden. Die Richtung der Notenköpfe reicht für Weg C.', 'Der Begriff Backbeat ist hilfreich, aber nicht nötig.'],
+      stolper: [['Stile werden am Tempo festgemacht', 'In Weg A unterscheiden sich die Tempi, im Tresor laufen alle Teile gleich schnell. Fragen Sie dort nach: Woran hört ihr es jetzt?'], ['Der Offbeat rutscht auf den Schlag', 'Lassen Sie die Füße gehen und nur die Hände auf „und“ schnipsen. Erst danach kommt die Musik dazu.'], ['Reggae als Urlaubsmusik', 'Reggae ist auch Protestmusik und eng mit der Geschichte Jamaikas verbunden. Ein Song von Bob Marley oder Peter Tosh in der Folgestunde rückt das gerade.']],
+      davor: 'Die Klasse hat über Songs aus ihrem Alltag gesprochen und Kriterien gesammelt, mit denen sich Musik beschreiben lässt.',
+      danach: 'Die Gruppen untersuchen je einen echten Song zu einem der Stile, gestalten ein Merkmalplakat und spielen einen Klassensong in zwei Stilen. Passende Blätter stehen im Materialpaket Popmusik (Abschnitte B und D).',
+      quellen: ['Thüringer Lehrplan Musik Gymnasium 2026 (Entwurf), Klassenstufe 7/8: S. 24 (Rock- und Popmusikstile), S. 21 f. (Musizieren, Rhythmen).', 'Thüringer Lehrplan Musik 2012, Lernbereich 2.2.2.3 Populäre Musik (7/8), S. 22 f. (gilt für 7/8 bis zum Schuljahr 2026/27).', 'Markus Sauter: Schlagzeug-Grooves als grundlegende Merkmale von Stilen der Pop- und Rockmusik (Landesbildungsserver Baden-Württemberg, Lehrkräftefortbildung, o. J.), zur Idee, Stile über Bodypercussion zu erschließen.', 'Die Stilbeschreibungen sind mit Hilfe von KI verfasst und stützen sich auf allgemeines Fachwissen. Bitte vor dem Einsatz gegenlesen.'],
+      urkunde: 'vier Stile am Groove erkennen · den Offbeat spielen · einen Oktavbass lesen',
+      prep: ['App auf den Tablets öffnen oder das Druckpaket vorbereiten', 'Platz zum Gehen und Stampfen schaffen', 'Ein Zeichen für den Groove-Wechsel absprechen'],
+      material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Kopfhörer oder kleine Lautsprecher mit gutem Bass', 'Spickzettel (Merkblatt) in der App oder als Kopie'],
+      hints: ['Die Bässe sind auf Tablet-Lautsprechern leise. Mit Kopfhörern geht Weg C deutlich leichter.', 'Für schnelle Gruppen: im Profi-Siegel einen eigenen Disco-Bass erfinden.', 'Unter „Anpassen“ lassen sich eigene Aufnahmen einsetzen.']
+    }
+  });
+  sortRight('groove');
+})();
+
+/* ============ Klasse 9/10 · Die gestohlene Hook (Cover, Sample, Interpolation, Vier-Akkord-Schema) ============ */
+/* „Nachtlinie“, „Morgenlicht“ und alle Vergleichsstücke: eigene Kompositionen für dieses Abenteuer. */
+(function () {
+  const ROOT = { a: 45, F: 41, C: 48, G: 43 };
+  const TRI = { a: [57, 60, 64], F: [57, 60, 65], C: [55, 60, 64], G: [55, 59, 62] };
+  const PR = ['a', 'F', 'C', 'G'];
+  /* Hook von „Nachtlinie“ und ihre Verwandten */
+  const H1 = 'E5:e E5:e D5:e C5:e D5:q. A4:e', H2 = 'C5:e C5:e A4:e G4:e A4:h', H3 = 'E5:e E5:e D5:e C5:e E5:q G5:q', H4 = 'D5:q. B4:e D5:h';
+  const HOOK = [H1, H2, H3, H4].join(' ');
+  /* Interpolation: Takt 1 und 3 beginnen gleich, die Enden sind verändert */
+  const N1 = 'E5:e E5:e D5:e C5:e D5:q. G5:e', N2 = 'F5:e E5:e D5:e C5:e A4:h', N3 = 'E5:e E5:e D5:e C5:e G5:q E5:q', N4 = 'D5:e E5:e D5:e B4:e G4:h';
+  const NEU = [N1, N2, N3, N4].join(' ');
+  /* ganz andere Melodie über denselben Akkorden */
+  const FREMD = 'r:q A4:q C5:q E5:q F5:h. C5:q G5:h E5:h D5:w';
+  const ch = (off, v, inst) => ({ inst: inst || 'pad', seq: PR.map((c, i) => ({ t: i * 48, d: 48, p: TRI[c] })), vol: v || 0.2, off: off || 0 });
+  const bs = (off, v, m) => { const o = []; PR.forEach((c, i) => (m === 'e' ? [0, 6, 12, 18, 24, 30, 36, 42] : [0, 18, 24, 42]).forEach(t => o.push({ t: i * 48 + t, d: 6, p: ROOT[c] }))); return { inst: 'bass', seq: o, vol: v || 0.45, off: off || 0 }; };
+  const dr = (bars, off, v) => ([['bd', [0, 18, 24], 0.75], ['sn', [12, 36], 0.55], ['hh', [0, 6, 12, 18, 24, 30, 36, 42], 0.32]].map(([k, ts, vo]) => ({ drum: k, seq: [].concat(...Array.from({ length: bars }, (_, b) => ts.map(t => ({ t: b * 48 + t, d: 3, p: 60 })))), vol: vo * (v || 1), off: off || 0 })));
+  const ORI = off => dr(4, off, 0.8).concat([{ inst: 'lead', s: HOOK, vol: 0.36, off: off || 0, wet: 1.5 }, ch(off, 0.22), bs(off, 0.42, 'e')]);
+  const NEUH = off => dr(4, off).concat([{ inst: 'voice', s: NEU, vol: 0.5, off: off || 0 }, ch(off, 0.2, 'epiano'), bs(off, 0.46)]);
+  /* Sample: der erste halbe Takt der Aufnahme, als Schleife unter neuem Beat */
+  const CUT = 'E5:e E5:e D5:e C5:e';
+  const loop = (bars) => { const o = []; for (let i = 0; i < bars * 2; i++) { o.push({ inst: 'lead', s: CUT, vol: 0.34, off: i * 24, wet: 1.5 }); o.push({ inst: 'pad', seq: [{ t: 0, d: 24, p: TRI.a }], vol: 0.22, off: i * 24 }); } return o; };
+  const RAP = { drum: 'block', seq: seq('r:e C4:e C4:s C4:s C4:e C4:q C4:e C4:e r:e C4:s C4:s C4:e C4:e C4:q r:q r:e C4:e C4:s C4:s C4:e C4:q C4:e C4:e C4:e C4:e C4:e C4:e C4:q r:q'), vol: 0.5 };
+  const S = 48;
+  addAdv({
+    id: 'hook', title: 'Die gestohlene Hook', short: 'Cover, Sample oder Interpolation? Zwei Songs unter der Lupe', kl: '9', lp: 'LP26', min: 45, scene: 'studio',
+    story: {
+      intro: 'Morgen soll „Morgenlicht“ erscheinen, der erste Song einer Schulband. Da kommt eine Nachricht: „Eure Hook ist geklaut. Sie stammt aus unserem Song ‚Nachtlinie‘.“ Das Studio sperrt die Datei. Nur ein Gutachten mit Belegen aus der Musik öffnet den Tresor.',
+      outroTitle: 'Fall geklärt!', outro: 'Euer Gutachten hat beide Bands an einen Tisch gebracht. Sie einigen sich: Die Urheber:innen von „Nachtlinie“ stimmen zu und stehen ab jetzt mit in den Credits. „Morgenlicht“ darf erscheinen.'
+    },
+    clips: {
+      alt: { label: '„Nachtlinie“, die Hook', bpm: 104, tracks: ORI(0) },
+      neu: { label: '„Morgenlicht“, die Hook', bpm: 96, tracks: NEUH(0) },
+      m1: { label: 'Motiv 1', bpm: 96, tracks: [{ inst: 'piano', s: 'A4:e C5:e A4:e G4:e A4:h', vol: 0.5 }] },
+      m2: { label: 'Motiv 2', bpm: 96, tracks: [{ inst: 'piano', s: 'E5:e E5:e D5:e C5:e D5:h', vol: 0.5 }] },
+      m3: { label: 'Motiv 3', bpm: 96, tracks: [{ inst: 'piano', s: 'G4:q E5:q C5:h', vol: 0.5 }] },
+      fCover: { label: 'Archiv 1', bpm: 84, tracks: [{ inst: 'cello', s: HOOK, oct: -1, vol: 0.5 }, { inst: 'piano', seq: [].concat(...PR.map((c, i) => [0, 1, 2, 1, 0, 1, 2, 1].map((k, j) => ({ t: i * 48 + j * 6, d: 6, p: TRI[c][k] })))), vol: 0.3 }] },
+      fSample: { label: 'Archiv 2', bpm: 104, tracks: loop(4).concat(dr(4, 0, 1.1), [RAP, { inst: 'bass', s: 'A1:q. A1:e r:q E2:q A1:q. A1:e r:h A1:q. A1:e r:q E2:q A1:q. A1:e r:h', vol: 0.55 }]) },
+      fInter: { label: 'Archiv 3', bpm: 96, tracks: NEUH(0) },
+      fEigen: { label: 'Archiv 4', bpm: 100, tracks: dr(4, 0, 0.9).concat([{ inst: 'flute', s: FREMD, vol: 0.45 }, ch(0, 0.24, 'epiano'), bs(0, 0.45)]) },
+      akk: { label: 'Nur die Akkorde von „Morgenlicht“', bpm: 88, tracks: [ch(0, 0.34, 'epiano'), { inst: 'bass', seq: PR.map((c, i) => ({ t: i * 48, d: 44, p: ROOT[c] })), vol: 0.6 }] },
+      ref: { label: 'Hook von „Nachtlinie“', bpm: 92, tracks: [{ inst: 'piano', s: H1 + ' ' + H2, vol: 0.5 }] },
+      cmp: { label: 'Hook von „Morgenlicht“', bpm: 92, tracks: [{ inst: 'piano', s: N1 + ' ' + N2, vol: 0.5 }] },
+      begl: { label: 'Begleitung zum Mitspielen', bpm: 92, count: 4, tracks: reps(4, 4 * S, () => dr(4, 0).concat([ch(0, 0.16), bs(0, 0.4)])) }
+    },
+    auftakt: { title: 'Ohrwurm-Staffel', text: 'Eine Person summt den Anfang eines bekannten Refrains, höchstens vier Töne. Wer ihn erkennt, summt den nächsten Ton dazu. Danach kurz sammeln: Wie viele Töne habt ihr gebraucht, bis ihr den Song erkannt habt?', clip: 'alt', clipLabel: 'Die Hook von „Nachtlinie“' },
+    heft: {
+      title: 'Programmheft: Fremde Musik im eigenen Song',
+      parts: [
+        { t: 'Cover, Sample, Interpolation', h: 'Bei einer <b>Coverversion</b> wird ein ganzer Song neu eingespielt. Ein <b>Sample</b> ist ein Ausschnitt aus der fremden Aufnahme selbst. Bei einer <b>Interpolation</b> wird eine fremde Melodie oder ein Riff neu eingespielt und in einen neuen Song eingebaut.' },
+        { t: 'Ein bekanntes Beispiel', h: 'Ariana Grandes „7 Rings“ (2019) greift die Melodie von „My Favorite Things“ aus dem Musical „The Sound of Music“ (1959) auf. Die Urheber Rodgers und Hammerstein stehen in den Credits. Das ist eine Interpolation.' },
+        { t: 'Vier Akkorde für alle', h: 'Sehr viele Popsongs nutzen dieselben vier Akkorde in einer Schleife. In a-Moll und C-Dur sind das oft a, F, C und G. Eine so verbreitete Folge gehört niemandem allein.' },
+        { t: 'Wer muss zustimmen?', h: 'Melodie und Text sind durch das <b>Urheberrecht</b> geschützt. Wer eine wiedererkennbare Melodie übernimmt, braucht in der Regel die Erlaubnis der Urheber:innen. Bei einem Sample kommen die Rechte an der <b>Aufnahme</b> hinzu. Ob ein Einzelfall erlaubt ist, entscheiden im Streit Gerichte.' }
+      ],
+      quiz: [
+        { q: 'Was ist ein Sample?', opts: ['ein Ausschnitt aus einer vorhandenen Aufnahme', 'eine neu eingespielte Melodie', 'ein Song mit vier Akkorden'], ok: 0 },
+        { q: 'Was unterscheidet die Interpolation vom Sample?', opts: ['Sie ist immer kürzer.', 'Die fremde Melodie wird neu eingespielt.', 'Sie kommt nur im Rap vor.'], ok: 1 },
+        { q: 'Zwei Songs haben dieselben vier Akkorde. Was folgt daraus?', opts: ['Einer hat vom anderen geklaut.', 'Für sich allein noch nichts, die Folge ist weit verbreitet.', 'Beide müssen gelöscht werden.'], ok: 1 }
+      ],
+      quellen: ['Esther Hall: Zitieren in der Popmusik, Arbeits- und Lösungsblatt (Leuphana Universität Lüneburg, 2025, CC BY-SA 4.0), zur Unterscheidung von Cover, Sample und Interpolation.', 'Urheberrechtsgesetz (UrhG) §§ 2, 23, 51a und 85.']
+    },
+    intro: {
+      id: '0', title: 'Die Nachricht', place: 'Im Regieraum',
+      story: 'Auf dem Bildschirm liegen beide Songs nebeneinander. Bevor jemand von Diebstahl spricht, müsst ihr wissen, um welche Stelle es geht.',
+      task: 'Hört beide Hooks. Welches kurze Motiv kommt in beiden vor? Vergleicht mit den drei Motiven am Klavier.',
+      media: [{ type: 'clips', items: [{ clip: 'alt', label: '„Nachtlinie“' }, { clip: 'neu', label: '„Morgenlicht“' }] }],
+      mech: { type: 'choice', cols: 3, opts: [{ t: 'Motiv 1', clip: 'm1' }, { t: 'Motiv 2', clip: 'm2' }, { t: 'Motiv 3', clip: 'm3' }], ok: 1 },
+      hints: ['Hört nur auf den Anfang der beiden Hooks und singt ihn nach.', 'Das gesuchte Motiv beginnt mit zwei gleichen Tönen und geht dann abwärts.', 'Motiv 2 steht am Anfang beider Hooks.'],
+      wissen: { t: 'Hook', a: 'die Stelle, die hängen bleibt', m: 'Die <b>Hook</b> ist die einprägsamste Stelle eines Songs, oft der Anfang des Refrains. Schon wenige Töne mit eigenem Rhythmus reichen, damit man sie wiedererkennt.', b: 'Darum wird in Streitfällen oft über sehr kurze Stellen gestritten.' },
+      nope: 'Singt den Anfang beider Hooks nach und vergleicht.', paper: { decoys: ['A', 'C'] }
+    },
+    paths: [
+      {
+        id: 'A', title: 'Das Archiv', place: 'Im Archiv des Studios',
+        story: 'Im Archiv liegen vier Stücke, die alle mit „Nachtlinie“ zu tun haben sollen. Jemand hat die Etiketten abgerissen.',
+        task: 'Hört zuerst noch einmal „Nachtlinie“, dann die vier Stücke. Was wurde jeweils mit dem Song gemacht? Ordnet die Etiketten zu.',
+        media: [{ type: 'clip', clip: 'alt', label: 'Zum Vergleich: „Nachtlinie“' }],
+        mech: { type: 'match', left: [{ id: '1', clip: 'fCover', cl: 'Archiv 1' }, { id: '2', clip: 'fSample', cl: 'Archiv 2' }, { id: '3', clip: 'fInter', cl: 'Archiv 3' }, { id: '4', clip: 'fEigen', cl: 'Archiv 4' }], right: [{ id: 'C', t: 'Cover: die ganze Hook, neu eingespielt' }, { id: 'I', t: 'Interpolation: ein Motiv, neu gesungen und weitergeführt' }, { id: 'K', t: 'eigener Song, nur dieselben Akkorde' }, { id: 'S', t: 'Sample: ein Stück der alten Aufnahme in Schleife' }], ok: { 1: 'C', 2: 'S', 3: 'I', 4: 'K' } },
+        hints: ['Fragt bei jedem Stück: Höre ich den alten Klang, oder spielt jemand neu?', 'Ein Stück wiederholt denselben winzigen Ausschnitt im Originalklang. Ein anderes spielt die ganze Hook mit anderen Instrumenten.', 'Archiv 1 Cover, 2 Sample, 3 Interpolation, 4 eigener Song.'],
+        wissen: { t: 'Cover, Sample, Interpolation', a: 'drei Wege, fremde Musik zu nutzen', m: 'Ein <b>Cover</b> spielt den Song neu ein. Ein <b>Sample</b> übernimmt ein Stück der <b>Aufnahme</b>. Eine <b>Interpolation</b> übernimmt ein Stück der <b>Melodie</b> und spielt es neu ein.', b: 'Die Prüffrage lautet: Wurde die Aufnahme übernommen oder nur die Komposition?' },
+        key: { v: 'Etikett', label: 'Art der Übernahme' }, nope: 'Mindestens ein Etikett klebt falsch. Achtet auf den Klang: alt oder neu eingespielt?',
+        paper: { decoys: ['C-I-S-K', 'S-C-I-K'] }
+      },
+      {
+        id: 'B', title: 'Die Akkordwand', place: 'Am Keyboard',
+        story: 'In der Nachricht steht auch: „Sogar die Akkorde sind gleich!“ An der Wand hängt die Folge von „Nachtlinie“: a, F, C, G. Prüft, ob das stimmt.',
+        task: 'Hört die Akkorde von „Morgenlicht“, jeder dauert einen Takt. Tippt in jedes Feld, bis der richtige Akkord erscheint. Mit „Eure Fassung anhören“ vergleicht ihr.',
+        media: [{ type: 'clip', clip: 'akk', label: 'Die Akkorde anhören' }],
+        mech: { type: 'fill', cols: 4, opts: ['C', 'F', 'G', 'a'], slots: PR.map((x, i) => i === 0 ? { fixed: true, v: 'a' } : {}), ok: PR, cellLabel: i => 'Takt ' + (i + 1), listen: v => ({ bpm: 88, tracks: [{ inst: 'epiano', seq: v.map((c, i) => c ? { t: i * 48, d: 48, p: TRI[c] } : null).filter(Boolean), vol: 0.34 }, { inst: 'bass', seq: v.map((c, i) => c ? { t: i * 48, d: 44, p: ROOT[c] } : null).filter(Boolean), vol: 0.6 }] }) },
+        hints: ['Summt den Basston jedes Taktes mit. Steigt oder fällt er?', 'Von Takt 1 zu Takt 2 geht der Bass eine Terz nach unten (a, g, f), danach springt er nach oben.', 'a, F, C, G: dieselbe Folge wie in „Nachtlinie“.'],
+        wissen: { t: 'Vier-Akkord-Schema', a: 'eine Folge, viele Songs', m: 'Die Folge <b>a, F, C, G</b> läuft in sehr vielen Popsongs in einer Schleife. In C-Dur sind das die Stufen vi, IV, I und V.', b: 'Gleiche Akkorde sind deshalb kein Beleg für eine Übernahme. Entscheidend ist, was darüber erklingt: Melodie, Rhythmus, Text.' },
+        key: { v: 'Akkorde', label: 'Akkorde verglichen' }, nope: 'Eure Folge klingt noch anders. Vergleicht die Basstöne.',
+        paper: { decoys: ['a G F C', 'a F G C'] }
+      },
+      {
+        id: 'C', title: 'Ton für Ton', place: 'Am Notenpult',
+        story: 'Der Streit dreht sich um zwei Takte. Legt die Noten nebeneinander und sucht, was die Schulband selbst erfunden hat.',
+        task: 'Vergleicht beide Hooks Ton für Ton. Tippt in „Morgenlicht“ auf alle Noten, die anders sind als an derselben Stelle in „Nachtlinie“.',
+        layout: 'wide', media: [{ type: 'clips', items: [{ clip: 'ref', label: '„Nachtlinie“ am Klavier' }, { clip: 'cmp', label: '„Morgenlicht“ am Klavier' }] }],
+        mech: { type: 'tap', s: N1 + ' ' + N2, multi: true, ok: [5, 6, 7, 8, 9], title: '„Morgenlicht“, Takt 1 und 2: Hier tippen', ref: { s: H1 + ' ' + H2, title: '„Nachtlinie“, Takt 1 und 2' }, opts: { S: 12, meter: [4, 4], perLine: 1 }, solTxt: 'der letzte Ton von Takt 1 und die ersten vier Töne von Takt 2 (g, f, e, d, c)' },
+        hints: ['Beide Zeilen haben gleich viele Noten. Geht sie paarweise durch: erste mit erster, zweite mit zweiter.', 'Die ersten fünf Noten sind gleich, und auch der Schlusston stimmt überein. Der Unterschied liegt dazwischen.', 'Es sind fünf Noten: die letzte in Takt 1 und die ersten vier in Takt 2.'],
+        wissen: { t: 'Motiv vergleichen', a: 'Tonhöhe und Rhythmus', m: 'Ein <b>Motiv</b> erkennt man an Tonhöhen und Rhythmus. Hier sind die ersten fünf Töne samt Rhythmus gleich, danach geht die Melodie eigene Wege.', b: 'Die fünf gleichen Töne sind genau die, die beim Hören hängen bleiben. Deshalb fällt die Übernahme sofort auf.' },
+        key: { v: 'Motiv', label: 'Motiv verglichen' }, nope: 'Vergleicht noch einmal Note für Note, auch den Schluss.',
+        paper: { code: '5 Noten', decoys: ['3 Noten', '7 Noten'] }
+      }
+    ],
+    tresor: {
+      id: 'T', title: 'Das Gutachten', place: 'Am Studiotresor',
+      story: 'Der Tresor verlangt ein Gutachten. Es zählt nur, was ihr mit Ohren und Noten belegen könnt.',
+      task: 'Welche Sätze gehören in euer Gutachten? Wählt alle aus, die durch eure drei Schlüssel belegt sind.',
+      media: [{ type: 'clips', items: [{ clip: 'alt', label: '„Nachtlinie“' }, { clip: 'neu', label: '„Morgenlicht“' }] }],
+      mech: { type: 'choice', multi: true, opts: [{ t: '„Morgenlicht“ verwendet ein Stück der alten Aufnahme.' }, { t: 'Die ersten fünf Töne der Hook stimmen in Tonhöhe und Rhythmus überein.' }, { t: 'Die gleichen Akkorde beweisen, dass geklaut wurde.' }, { t: 'Das Motiv wurde neu gesungen und weitergeführt: Es ist eine Interpolation.' }, { t: 'Die Akkordfolge ist so verbreitet, dass sie als Beleg nicht ausreicht.' }], ok: [1, 3, 4] },
+      hints: ['Prüft jeden Satz an einem Schlüssel: Art der Übernahme, Akkorde, Motiv.', 'Ist der alte Klang zu hören? Und was habt ihr an der Akkordwand gelernt?', 'Belegt sind B, D und E.'],
+      wissen: { t: 'Ein Gutachten schreiben', a: 'Behauptung, Beleg, Urteil', m: 'Ein Urteil über Musik braucht <b>Belege aus der Musik</b>: Welche Töne stimmen überein, was ist neu, was ist allgemein üblich?', b: 'Für eine Interpolation fragt man die Urheber:innen um Erlaubnis und nennt sie in den Credits. Das hätte die Schulband vorher tun sollen.' },
+      win: 'Der Tresor ist offen!', after: 'Im Tresor liegt ein Merkzettel für die nächste Produktion, leider mit Lücken. Füllt ihn aus. Danach baut ihr selbst eine Hook um.', paper: { decoys: ['ABD', 'BCE'] }
+    },
+    probe: {
+      title: 'Aus alt wird neu', clip: 'begl', clipLabel: 'Begleitung zum Mitspielen', clip2: 'alt', clip2Label: 'Die Hook von „Nachtlinie“',
+      text: 'Singt oder spielt zuerst die Hook von „Nachtlinie“ zur Begleitung. Verändert sie dann so, dass ein Cover und eine eigene Hook entstehen. Spielt beide Fassungen vor.',
+      classText: 'Jede Gruppe spielt zwei Fassungen vor. Die Klasse entscheidet: Cover, Interpolation oder etwas Eigenes? Und woran hört man es?',
+      parts: [
+        { name: 'Hook', what: 'Takt 1: e e d c d a · Takt 2: c c a g a. Auf einer Silbe singen oder auf Stabspielen und Keyboard spielen.', media: { type: 'staff', s: H1 + ' ' + H2, opts: { S: 9, meter: [4, 4], perLine: 1 }, aria: 'Hook von Nachtlinie, zwei Takte' } },
+        { name: 'Akkorde', what: 'a (a c e), F (f a c), C (c e g), G (g h d), je einen Takt. Jede Person übernimmt einen Ton.' },
+        { name: 'Cover', what: 'Alle Töne bleiben. Ändert Klang, Tempo oder Spielweise.' },
+        { name: 'Eigene Hook', what: 'Behaltet die Akkorde, erfindet eine neue Melodie. Sie soll beim Hören nicht mehr an „Nachtlinie“ erinnern.' }
+      ],
+      check: ['Beide Fassungen liefen ohne Abbruch zur Begleitung.', 'Beim Cover war die Hook sofort zu erkennen.', 'Die eigene Hook hat einen anderen Anfang und einen anderen Rhythmus.', 'Wir können sagen, was wir verändert haben.']
+    },
+    merk: {
+      title: 'Merkzettel für die Produktion',
+      text: 'Spielt eine Band einen ganzen Song neu ein, ist das eine __ . Ein Ausschnitt aus der fremden Aufnahme heißt __ . Wird eine fremde Melodie neu eingespielt und in einen neuen Song eingebaut, nennt man das __ . Die einprägsamste Stelle eines Songs ist die __ . Gleiche __ kommen in vielen Songs vor und sind allein kein Beleg. Wer eine erkennbare Melodie übernimmt, braucht in der Regel die Erlaubnis der __ .',
+      gaps: ['Coverversion', 'Sample', 'Interpolation', 'Hook', 'Akkorde', 'Urheber:innen'], extra: ['Bridge', 'Fans', 'Strophe']
+    },
+    profi: {
+      title: 'Eine eigene Hook über denselben Akkorden', steps: 8, dur: 'e', meter: [4, 4], group: 2, pitches: [79, 76, 74, 72, 69, 67], inst: 'lead', seal: 'HOOK-WERKSTATT', label: p => p === 79 ? 'G hoch' : deName(p),
+      task: 'Erfindet eine Hook aus acht Achteln. Sie erklingt viermal über a, F, C und G und darf nicht wie „Nachtlinie“ beginnen.',
+      rules: [
+        { t: 'Mindestens vier Töne', f: n => n.length >= 4 },
+        { t: 'Mindestens eine Pause', f: (n, all) => n.length > 0 && Array.from({ length: 8 }, (_, i) => all[i]).some(p => p == null) },
+        { t: 'Ein Ton kommt mindestens zweimal vor, damit sie hängen bleibt.', f: n => n.some((p, i) => n.indexOf(p) !== i) },
+        { t: 'Der Anfang ist nicht e, e, d, c.', f: n => n.length > 3 && !(n[0] === 76 && n[1] === 76 && n[2] === 74 && n[3] === 72) }
+      ],
+      clip: sq => ({ bpm: 96, tracks: reps(4, 48, () => [{ inst: 'lead', seq: sq, vol: 0.4 }]).concat(dr(4, 0), [ch(0, 0.2), bs(0, 0.42)]) })
+    },
+    team: 'Wart ihr euch beim Gutachten sofort einig? Welches Argument hat jemanden umgestimmt?',
+    debrief: [
+      { q: 'Worin unterscheiden sich Sample und Interpolation beim Hören?', eh: 'Beim Sample erklingt der Originalklang der Aufnahme, oft als Schleife: gleiche Instrumente, gleicher Raum. Bei der Interpolation wird nur die Melodie übernommen und neu eingespielt oder gesungen. Der Klang ist neu, die Tonfolge vertraut.' },
+      { q: 'Warum reichen gleiche Akkorde als Beleg nicht aus, fünf gleiche Töne der Hook dagegen schon eher?', eh: 'Die Folge a, F, C, G ist weit verbreitet und für sich genommen nicht individuell. Die Hook verbindet bestimmte Tonhöhen mit einem bestimmten Rhythmus und wird wiedererkannt. Ob das im Einzelfall rechtlich geschützt ist, entscheiden Gerichte, die Gruppe begründet hier musikalisch.' },
+      { q: 'Ist es fair, wenn Musiker:innen auf fremde Hooks zurückgreifen? Unter welchen Bedingungen?', eh: 'Individuelle Urteile mit Begründung. Mögliche Argumente dafür: Zitate als Hommage, Musik entsteht immer aus Musik, alte Songs werden wieder gehört. Dagegen: fremde Leistung, wenig Eigenes, Streit um Einnahmen. Bedingungen: fragen, nennen, beteiligen, eigenen Anteil hörbar machen.' }
+    ],
+    lpRefs: ['9-digital', '9-lehre', '9-musiz'],
+    teacher: {
+      ziel: { haupt: 'Die Schüler:innen können die Übernahme einer Hook in einem neuen Song anhand von Klang, Akkorden und Motiv beurteilen, sodass sie im Tresor die drei belegten Aussagen eines Gutachtens auswählen.', teil: ['Cover, Sample und Interpolation hörend unterscheiden (Weg A)', 'eine Akkordfolge hörend erfassen und als verbreitetes Schema einordnen (Weg B)', 'zwei Melodien im Notenbild vergleichen und Veränderungen markieren (Weg C)'] },
+      plan: { szene: 'Ein Studio am Tag vor der Veröffentlichung, eine Schulband wird des Diebstahls beschuldigt.', instr: 'Keyboards, Stabspiele oder Tablets, Stimme', wege: ['vier Stücke den Formen Cover, Sample, Interpolation und eigener Song zuordnen', 'die Akkordfolge von „Morgenlicht“ nach Gehör setzen', 'veränderte Töne im Notenbild markieren'], tresor: 'die belegten Aussagen für ein Gutachten auswählen', probe: 'eine Hook als Cover spielen und eine eigene Hook über denselben Akkorden erfinden', beleg: 'eine Gruppe spielt beide Fassungen und nennt zwei Veränderungen', klasse: 'die Klasse hört die Fassungen der Gruppen und ordnet sie begründet zu' },
+      sache: 'Popmusik greift ständig auf vorhandene Musik zurück. Die Coverversion spielt einen Song neu ein, das Sample übernimmt einen Ausschnitt der Tonaufnahme, die Interpolation übernimmt melodisches oder rhythmisches Material und spielt es neu ein. Rechtlich sind zwei Ebenen zu trennen: die Komposition (Urheberrecht) und die Aufnahme (Recht der Tonträgerhersteller, § 85 UrhG). Beim Sample sind beide berührt, bei der Interpolation nur die Komposition. Für das bloße Covern genügt meist die übliche Lizenzierung über die Verwertungsgesellschaft; wird das Werk bearbeitet, ist die Zustimmung der Urheber:innen nötig (§ 23 UrhG). Ausnahmen wie das Pastiche (§ 51a UrhG) hängen vom Einzelfall ab. Die Folge vi–IV–I–V ist eine der häufigsten Akkordschleifen der Popmusik. Ob eine kurze Tonfolge schutzfähig ist, lässt sich nicht an einer festen Zahl von Tönen ablesen. Das Spiel ersetzt keine Rechtsberatung.',
+      reduktion: ['<b>Erfundene Songs:</b> Alle Stücke sind eigens komponiert. So steckt keine geschützte Musik in der App, und niemand kennt die Lösung schon.', '<b>Recht im Grundsatz:</b> Das Spiel klärt, was musikalisch geschehen ist. Was daraus rechtlich folgt, bleibt bewusst vorsichtig formuliert.', '<b>Synthetische Stimme:</b> Die App singt ohne Text. Textübernahmen kommen deshalb nicht vor.'],
+      voraus: ['Die Klasse liest Noten im Violinschlüssel mit Hilfe.', 'Dur- und Molldreiklänge sind bekannt, der kleine Buchstabe a steht für a-Moll.', 'Der Begriff Refrain ist vertraut.'],
+      stolper: [['„Ab sieben Tönen ist es geklaut“', 'Eine feste Zahl gibt es nicht. Fragen Sie nach: Erkennt man die Stelle wieder, und was macht sie besonders?'], ['Sample und Interpolation werden verwechselt', 'Helfen Sie mit der Prüffrage: Höre ich die alte Aufnahme oder eine neue Einspielung?'], ['Beschuldigungen in der Klasse', 'Bei eigenen Produktionen kann die Frage nach Übernahmen persönlich werden. Sprechen Sie über die Musik, nicht über Personen.']],
+      davor: 'Die Klasse hat Songs in Formteile gegliedert und die Hook als einprägsamste Stelle bestimmt.',
+      danach: 'Die Klasse vergleicht echte Songpaare, etwa mit dem Arbeitsblatt „Zitieren in der Popmusik“ (Leuphana, CC BY-SA 4.0), und produziert eine eigene Interpolation gemeinfreier Musik in einer DAW. Die Blätter stehen im Materialpaket Popmusik (Abschnitte C und F).',
+      quellen: ['Esther Hall: Interpolation in der Popmusik, Unterrichtseinheit und Arbeitsblätter (Leuphana Universität Lüneburg, 2025, CC BY-SA 4.0).', 'Urheberrechtsgesetz (UrhG) §§ 2, 23, 51a, 85.', 'Thüringer Lehrplan Musik Gymnasium 2026 (Entwurf), Klassenstufe 9: S. 27 (Kadenz), S. 29 (Musiknutzung im digitalen Raum).', 'Thüringer Lehrplan Musik 2012, Lernbereich 2.3.1.2 Musik und Medien (9/10), S. 26 f. (gilt für Klasse 9 bis zum Schuljahr 2028/29).', 'Sachtexte mit Hilfe von KI verfasst, bitte vor dem Einsatz gegenlesen.'],
+      urkunde: 'Cover, Sample und Interpolation unterscheiden · Akkorde heraushören · Melodien vergleichen',
+      prep: ['App auf den Tablets öffnen oder das Druckpaket vorbereiten', 'Instrumente mit den Tönen g bis g bereitlegen', 'Für die Diskussion eine Pro-und-Kontra-Tafel vorbereiten'],
+      material: ['Tablets (eins je Gruppe oder eins je Weg) oder Rätselbögen', 'Kopfhörer oder Lautsprecher je Gruppe', 'Merkzettel (Merkblatt) in der App oder als Kopie'],
+      hints: ['Weg C geht auch ganz ohne Hören und eignet sich für ruhige Plätze.', 'Für schnelle Gruppen: im Profi-Siegel eine eigene Hook über denselben Akkorden erfinden.', 'Das Abenteuer passt auch in Klasse 10 zum Musikmarkt (Lehrplan 2012).']
+    }
+  });
+  sortRight('hook');
+})();
+
 /* ============ Eigene Fassungen und eigene Abenteuer: Daten, Speicher, Datei ============
    Eintrag e: { id, kind: 'fassung' | 'eigen', base?, created, updated, ov: {Pfad: Wert}, off: ['B'], rec: {clipId: recKey}, data? }
    Fassung = eingebautes Abenteuer mit Änderungen, das Original bleibt unverändert.
@@ -7352,7 +7686,7 @@ Object.assign(ACT, {
 
 /* ============ Start ============ */
 const KT_PUBLIC = true;
-const KT_VERSION = 'Beta 3.11 · 01.01.2027';
+const KT_VERSION = 'Beta 3.12 · 02.01.2027';
 function init() {
   Snd.on = Store.get('sound', true);
   shell();

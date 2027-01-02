@@ -1691,6 +1691,46 @@ var MATCHUPS = [
 var MODE_NAME = {besitz:'Ballbesitz', wechsel:'Abwechselnd', duell:'Zweikampf'};
 
 var EXAMPLES = [
+  {id:"sam-pop-grundwissen", titel:"Pop-Grundwissen: Song, Groove, Geschichte", thema:"Musik, Klasse 8 bis 10", gruppe:"m710", ordner:"Pop und Jazz", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Wie heißt der Songteil, der mehrmals wiederkehrt und oft den Titel enthält?", a:"Refrain", d:["Strophe","Bridge","Intro"], x:"Auf Englisch heißt er Chorus."},
+    {q:"Wie nennt man die Stelle im Song, die sofort im Ohr bleibt?", a:"Hook", d:["Break","Fade-out","Loop"], x:"Hook ist das englische Wort für Haken."},
+    {q:"Welcher Songteil führt zum Refrain hin und steigert die Spannung?", a:"Pre-Chorus", d:["Outro","Bridge","Solo"], x:"Er steht direkt vor dem Refrain, auf Englisch Chorus."},
+    {q:"Wie heißt der Teil, der gegen Ende eines Songs für Kontrast sorgt?", a:"Bridge", d:["Pre-Chorus","Intro","Riff"], x:"Danach kommt meist noch einmal der Refrain."},
+    {q:"Wie nennt man eine kurze, prägnante Figur, die zum Beispiel auf der E-Gitarre wiederholt wird?", a:"Riff", d:["Solo","Powerchord","Fill-in"], x:"Ein Riff kann einen ganzen Song tragen."},
+    {q:"Wie viele Takte hat das klassische Bluesschema?", a:"Zwölf", d:["Acht","Sechzehn","Vier"], x:"Es gliedert sich in drei Zeilen zu je vier Takten."},
+    {q:"Welche drei Stufen kommen im einfachen Bluesschema vor?", a:"I, IV und V", d:["I, II und III","I, V und VI","II, IV und VII"], x:"In C-Dur sind das C, F und G."},
+    {q:"Welche Akkordfolge ergibt das Schema I, V, vi, IV in C-Dur?", a:"C, G, Am, F", d:["C, F, G, C","Am, Dm, E, Am","C, Am, Dm, G"], x:"Darauf beruhen viele Popsongs."},
+    {q:"Auf welchen Zählzeiten spielt die Snare im Rock-Groove meist?", a:"Auf 2 und 4", d:["Auf 1 und 3","Nur auf der 1","Nur auf der 3"], x:"Das nennt man Backbeat."},
+    {q:"Woran erkennt man einen Disco-Groove besonders schnell?", a:"Die Bassdrum schlägt auf jede Viertel.", d:["Die Eins bleibt leer.","Es gibt kein Schlagzeug.","Der Takt hat drei Schläge."], x:"Das Muster heißt Four on the Floor."},
+    {q:"Wo liegen im Reggae die kurzen Akkorde von Gitarre oder Orgel?", a:"Zwischen den Schlägen", d:["Immer auf der 1","Nur im Refrain","Auf 1 und 3"], x:"Diese Stellen heißen Offbeat."},
+    {q:"In welchem Stadtteil von New York entstand der Hip-Hop?", a:"In der Bronx", d:["In Brooklyn","In Manhattan","In Queens"], x:"In den 1970er-Jahren."},
+    {q:"Wie heißt es, wenn man einen Ausschnitt aus einer Aufnahme in einen neuen Song einbaut?", a:"Sampling", d:["Mastering","Autotune","Overdub"], x:"Der Ausschnitt selbst heißt Sample."},
+    {q:"Aus welchem Land stammt der Reggae?", a:"Aus Jamaika", d:["Aus Kuba","Aus Brasilien","Aus Nigeria"], x:"Bob Marley machte ihn weltweit bekannt."},
+    {q:"Welches Label gründete Berry Gordy 1959 in Detroit?", a:"Motown", d:["Sun Records","Def Jam","Atlantic"], x:"Es startete unter dem Namen Tamla."},
+    {q:"Welche Band trat im Februar 1964 in der Ed Sullivan Show auf?", a:"The Beatles", d:["Queen","ABBA","The Doors"], x:"Rund 73 Millionen Menschen sahen zu."},
+    {q:"Welcher Kinofilm von 1977 machte Disco noch bekannter?", a:"Saturday Night Fever", d:["Grease","Flashdance","Dirty Dancing"], x:"Die Musik kam zu großen Teilen von den Bee Gees."},
+    {q:"Wie heißt das Album von Michael Jackson aus dem Jahr 1982?", a:"Thriller", d:["Bad","Dangerous","Purple Rain"], x:"Es gilt als meistverkauftes Album der Welt."},
+    {q:"Welche Band veröffentlichte 1991 das Album „Nevermind“?", a:"Nirvana", d:["Metallica","Green Day","Oasis"], x:"Der Stil heißt Grunge."},
+    {q:"Wofür steht die Abkürzung bpm?", a:"Beats per minute", d:["Bass per measure","Bars per music","Best pop mix"], x:"Also Schläge pro Minute."}
+  ]},
+  {id:"sam-cover-sample", titel:"Cover, Sample oder Interpolation?", thema:"Musik, Klasse 9 und 10", gruppe:"m710", ordner:"Pop und Jazz", quelle:"Sammlung", mc:true, fragen:[
+    {q:"Eine Band spielt einen ganzen Song einer anderen Band neu ein. Wie heißt das?", a:"Coverversion", d:["Sample","Remix","Jingle"], x:"Text und Melodie bleiben meist gleich, Klang und Stil dürfen sich ändern."},
+    {q:"Ein Stück der alten Aufnahme läuft als Schleife im neuen Song. Wie heißt das?", a:"Sample", d:["Coverversion","Interpolation","Playback"], x:"Man hört den Originalklang der alten Platte."},
+    {q:"Eine fremde Melodie wird neu eingesungen und in einen neuen Song eingebaut. Wie heißt das?", a:"Interpolation", d:["Sample","Coverversion","Mashup"], x:"Die alte Aufnahme selbst kommt dabei nicht vor."},
+    {q:"Welche Frage hilft, Sample und Interpolation zu unterscheiden?", a:"Höre ich die alte Aufnahme selbst?", d:["Ist der Song schneller?","Singt eine Frau oder ein Mann?","Hat der Song einen Refrain?"], x:"Ja bedeutet Sample, nein bedeutet Interpolation."},
+    {q:"Aus welchem Musical stammt die Melodie, die Ariana Grande in „7 Rings“ aufgreift?", a:"The Sound of Music", d:["Cats","Hamilton","West Side Story"], x:"Das Lied heißt „My Favorite Things“, das Musical kam 1959 heraus."},
+    {q:"Welcher Song von Chic liefert den Groove für „Rapper’s Delight“?", a:"Good Times", d:["Le Freak","Stayin’ Alive","I Feel Love"], x:"Eine Studioband spielte ihn 1979 nach."},
+    {q:"Wessen Song steckt in „Gangsta’s Paradise“ von Coolio?", a:"Ein Song von Stevie Wonder", d:["Ein Song von Elvis Presley","Ein Song von Queen","Ein Song von Madonna"], x:"Er heißt „Pastime Paradise“ und stammt von 1976."},
+    {q:"Aus welchem Song stammt die Basslinie von „Ice Ice Baby“?", a:"Under Pressure", d:["Another One Bites the Dust","Billie Jean","Seven Nation Army"], x:"Der Song von Queen und David Bowie erschien 1981."},
+    {q:"Was ist der „Amen Break“?", a:"Ein kurzes Schlagzeugsolo von 1969", d:["Eine Pause im Gottesdienst","Ein Tanz aus Jamaika","Der letzte Akkord eines Gospels"], x:"Es wurde in Tausenden Tracks verwendet, die Band bekam dafür keine Tantiemen."},
+    {q:"Wer schrieb den Song „I Will Always Love You“?", a:"Dolly Parton", d:["Whitney Houston","Mariah Carey","Celine Dion"], x:"Whitney Houstons Aufnahme von 1992 ist eine Coverversion."},
+    {q:"Aus welchem Land stammt das Lied, auf dem „The Lion Sleeps Tonight“ beruht?", a:"Südafrika", d:["Kenia","Jamaika","USA"], x:"Solomon Linda nahm es 1939 unter dem Titel „Mbube“ auf."},
+    {q:"Zwei Songs haben dieselben vier Akkorde. Was folgt daraus?", a:"Für sich allein noch nichts", d:["Einer ist sicher geklaut.","Beide sind Coverversionen.","Beide sind gemeinfrei."], x:"Häufige Akkordfolgen kommen in sehr vielen Songs vor."},
+    {q:"Welche zwei Rechte sind bei einem Sample meist betroffen?", a:"Am Song und an der Aufnahme", d:["Am Titel und am Datum","Am Konzertsaal und am Radio","Am Cover und am Poster"], x:"Deshalb fragt man in der Regel Verlag und Plattenfirma."},
+    {q:"Wie heißt das Einholen der Erlaubnis für ein Sample?", a:"Sample-Clearing", d:["Mastering","Streaming","Mixing"], x:"Am besten vor der Veröffentlichung."},
+    {q:"Was steht in den Credits eines Songs?", a:"Wer ihn geschrieben und produziert hat", d:["Wie oft er gestreamt wurde","Wie viel das Konzert kostet","Welche Akkorde er hat"], x:"Davon hängt auch ab, wer an den Einnahmen beteiligt wird."},
+    {q:"Welche Band musste 1997 nach einem Streit um Streicherklänge ihre Songwriting-Einnahmen abgeben?", a:"The Verve", d:["Coldplay","Radiohead","Blur"], x:"Der Song heißt „Bitter Sweet Symphony“. 2019 bekam der Sänger seine Rechte zurück."}
+  ]},
   {id:"sam-cage-ideen", titel:"John Cage: Stille, Geräusch, Zufall", thema:"Musik, Oberstufe", gruppe:"mos", ordner:"20. Jahrhundert", quelle:"Sammlung", mc:true, fragen:[
     {q:"Was steht in der Partitur von 4′33″ über jedem der drei Sätze?", a:"TACET", d:["Pianissimo","Ad libitum","Fermate"], x:"Lateinisch „es schweigt“: Die Spielenden spielen keinen Ton."},
     {q:"Wer spielte 1952 in Woodstock die Uraufführung von 4′33″?", a:"David Tudor", d:["John Cage selbst","Merce Cunningham","Morton Feldman"], x:"Zu Beginn jedes Satzes schloss er den Tastaturdeckel, am Ende öffnete er ihn wieder."},
