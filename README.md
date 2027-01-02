@@ -78,3 +78,7 @@ Die KI-Funktionen von Anno Musica, Kompetenz Fußball, Suno Studio, Entwurfsspie
 - Hospitationsbogen, Gesamtseminar (Impulse fürs Gespräch): https://claude.ai/artifact/WxsCdtxv63FLjiwnafoWju
 
 Gebaut mit Claude (Anthropic). Lernziele und Spielregeln: Ulrich Frefat.
+
+## Nutzung
+
+Seit 2.1.2027 steht in 36 Dateien ein Hinweis zur Nutzung: im Unterricht frei, Kopieren, Verändern und Veröffentlichen nur nach Rückfrage. Der Wortlaut und die Ausnahmen stehen in `LICENSE.md`.
