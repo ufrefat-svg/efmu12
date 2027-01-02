@@ -2168,7 +2168,7 @@ function baueStart() {
   h += '<h3 style="margin-top:14px">Deine Abzeichen</h3><div class="abzeichen">' + STATIONEN.map(function (st) { return pin(st.id, st.abz, fertig(st.id), (P().st[st.id] || {}).ohne && offen(st.id).length > 0); }).join('') + pin('etappe', 'Etappe 1', alleFertig()) + '</div>' +
     '<p class="leise">Jedes Abzeichen steht für etwas, das man hören oder zählen kann. Was genau, erfährst du im letzten Schritt jeder Station.</p>';
   if (Z.zugang !== 'solo') h += klassenzielHtml();
-  h += '<p class="leise fuss">Ukuleleschule von Ulrich Frefat' + (NETZ ? ' (<a href="https://ulifrefat.de" target="_blank" rel="noopener">ulifrefat.de</a>)' : '') + '. ' + FASSUNG + ' vom ' + DATUM + ', gebaut mit Claude (Anthropic) und noch nicht im Unterricht erprobt.</p></div>';
+  h += '<p class="leise fuss">Ukuleleschule von Ulrich Frefat' + (NETZ ? ' (<a href="mailto:ufrefat@googlemail.com">ufrefat@googlemail.com</a>)' : '') + '. ' + FASSUNG + ' vom ' + DATUM + ', gebaut mit Claude (Anthropic) und noch nicht im Unterricht erprobt.</p></div>';
   feldGriff = 'leer';
   $('#start').innerHTML = h; zusammen($('#start'));
   saitenfeld();
